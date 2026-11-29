@@ -382,6 +382,6 @@ window.addEventListener('dukelanguagechange', () => {
   if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
 });
 main();
-loadJSON('banner-calendar.json?v=20261128-official-agents-launch-1')
+loadJSON('banner-calendar.json?v=20261129-beta-preview-launch-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

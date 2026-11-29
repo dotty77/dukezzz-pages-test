@@ -1748,7 +1748,7 @@ async function initialize() {
     recordView = mountTuningRecords($("tuning-signal-stats"));
     recordWalletView = mountRecordWallet($("tuning-records-wallet"));
     render();
-    void fetchTuningJSON("banner-calendar.json?v=20261128-official-agents-launch-1").then((value) => {
+    void fetchTuningJSON("banner-calendar.json?v=20261129-beta-preview-launch-1").then((value) => {
       calendar = value;
       updateRecordView();
     }).catch(() => {

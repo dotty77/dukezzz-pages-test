@@ -17,7 +17,7 @@ let intentTimer = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const collections = {};
-const betaMode = () => state.version === 'beta';
+const betaMode = () => Boolean(state.metadata.branch);
 const localized = (zh, en) => window.DUKE_I18N?.language === 'en' ? en : zh;
 const itemName = item => betaMode() ? localized(item.name, item.nameEn || item.name) : window.DUKE_I18N.t(item.name);
 
@@ -49,10 +49,10 @@ function betaCitation(item) {
 }
 
 function quality(item) { return qualities[item.rarity] || {name:item.rarityLabel || '—',color:'#aebaa7'}; }
-function media(item) { return state.media[item.id] || item.media || {}; }
+function media(item) { if (betaMode()) return {}; return state.media[item.id] || item.media || {}; }
 function animation(item) { const a = media(item).animation; return a?.src && a.status !== 'pending' ? a : null; }
 function motionStatus(item) { return animation(item) ? 'animated' : media(item).animation?.status === 'pending' || item.hasAnimation || item.displayResource ? 'pending' : 'static'; }
-function icon(item) { if (betaMode()) return collections.beta.icons[item.iconKey] || null; const m = media(item); return m.icon || m.thumbnail || item.icon || null; }
+function icon(item) { if (betaMode()) return collections[state.version].icons[item.iconKey] || state.media[item.id]?.icon || null; const m = media(item); return m.icon || m.thumbnail || item.icon || null; }
 function normalize(item) {
   const originalCategory=plain(item.category || item.categoryName || '其他物资');
   return {...item, id:String(item.id), name:plain(item.name || `物资 ${item.id}`), description:plain(item.description || item.desc), originalCategory, category:categoryOverrides[String(item.id)] || originalCategory, rarity:Number(item.rarity), price:item.price ?? item.value ?? null};
@@ -163,7 +163,8 @@ function showItem(id, {updateURL=true} = {}) {
   const descriptions=[description,localized(item.sourceNote, item.sourceNoteEn || item.sourceNote),item.detailDescription,item.researchDescription].filter(Boolean);
   if(!descriptions.length)descriptions.push('当前配置未提供物资说明。');
   $('item-description').replaceChildren(...descriptions.flatMap((text,index)=>{const part=document.createElement('span');part.textContent=text;return index?['\n\n',part]:[part];}));
-  let sources=$('item-drop-sources');if(!sources){sources=document.createElement('section');sources.id='item-drop-sources';sources.className='item-drop-sources';sources.setAttribute('aria-label','物资产出来源');$('item-description').after(sources);}sources.hidden=!(item.originalCategory==='门禁卡'||item.originalCategory==='贵重物品'||[13012,14701].includes(item.categoryId)||item.id==='4311022');if(!sources.hidden)renderItemSources(item,sources);else{sources.dataset.item='';sources.replaceChildren();}
+  let sources=$('item-drop-sources');if(!sources){sources=document.createElement('section');sources.id='item-drop-sources';sources.className='item-drop-sources';sources.setAttribute('aria-label','物资产出来源');$('item-description').after(sources);}sources.hidden=betaMode()||!(item.originalCategory==='门禁卡'||item.originalCategory==='贵重物品'||[13012,14701].includes(item.categoryId)||item.id==='4311022');if(!sources.hidden)renderItemSources(item,sources);else{sources.dataset.item='';sources.replaceChildren();}
+  renderVersionComparison(item);
   renderItemRules(item);renderFacts(item);renderFavorite();renderTvLink(item);$('item-action-status').textContent='';$('item-evidence').innerHTML=sourceMarkup(item);
   $('item-evidence').parentElement.open=false;
   $('exhibit-stage').classList.remove('enlarged');$('media-enlarge').setAttribute('aria-pressed','false');$('media-enlarge').textContent='放大查看';
@@ -233,6 +234,37 @@ async function setMedia(kind) {
     stage.innerHTML=imageMarkup(item,true);handleImageErrors(stage);$('media-note').textContent=`动画读取失败，已显示原始图标。${error.message}`;
   }
 }
+function renderVersionComparison(item) {
+  const panel = $('item-version-comparison');
+  const latest = collections.beta35;
+  panel.hidden = true;
+  panel.replaceChildren();
+  if (!betaMode() || !latest) return;
+  if (latest.removedIds.includes(Number(item.id))) {
+    panel.textContent = localized('3.5 测试版已移除此编号', 'This ID was removed in the 3.5 beta.');
+  } else {
+    const comparison = latest.comparisons.find(entry => entry.ids.includes(Number(item.id)));
+    if (!comparison) return;
+    const title = document.createElement('b');
+    title.textContent = localized(comparison.label, comparison.labelEn);
+    panel.append(title);
+    for (const [version, value] of Object.entries(comparison.values)) {
+      const current = version === state.version;
+      const el = document.createElement(current ? 'strong' : 'a');
+      if (!current) {
+        const url = new URL(location.href);
+        url.searchParams.set('version', version);
+        url.hash = 'item=' + item.id;
+        el.href = url.href;
+      }
+      const meta = collections[version].metadata;
+      el.textContent = meta.version.split('.').slice(0, 2).join('.') + ' ' + previewEdition(meta) + ' ' + value;
+      panel.append(el);
+    }
+  }
+  panel.hidden = false;
+}
+
 function renderAbout() {
   if (betaMode()) {
     const meta = state.metadata;
@@ -252,6 +284,7 @@ function setCollection(version) {
   state.items = next.items;
   state.metadata = next.metadata;
   document.body.dataset.galleryVersion = version;
+  document.body.toggleAttribute('data-gallery-preview', betaMode());
   for (const button of $('gallery-versions').querySelectorAll('[data-version]')) {
     button.setAttribute('aria-pressed', String(button.dataset.version === version));
   }
@@ -278,13 +311,24 @@ function setCollection(version) {
 async function init() {
   state.ready=false;$('load-error').hidden=true;
   try {
-    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261127-creator-archive-launch-1'),fetch('assets/items/manifest.json?v=20261117-team-lazy-beta-launch-1')]);
+    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261129-beta-preview-launch-1'),fetch('assets/items/manifest.json?v=20261117-team-lazy-beta-launch-1')]);
     if(!catalogResponse.ok)throw new Error('物资清单读取失败');
     if(!mediaResponse.ok)throw new Error('物资媒体索引读取失败');
     const catalog=await catalogResponse.json(),mediaData=await mediaResponse.json();
     collections.release = {items: catalog.items.map(normalize), metadata: catalog.metadata || catalog.meta || {}};
-    if (catalog.beta?.items?.length) collections.beta = {items: catalog.beta.items.map(normalize), metadata: catalog.beta.metadata, icons: catalog.beta.icons || {}};
-    $('gallery-versions').hidden = !collections.beta;
+    for (const button of $('gallery-versions').querySelectorAll('[data-version]')) {
+      const version = button.dataset.version;
+      if (version === 'release') continue;
+      const source = catalog[version];
+      button.hidden = !source?.items?.length;
+      if (button.hidden) continue;
+      collections[version] = {
+        items: source.items.map(normalize), metadata: source.metadata,
+        icons: {...catalog.beta?.icons, ...source.icons},
+        comparisons: source.comparisons || [], removedIds: source.removedIds || []
+      };
+    }
+    $('gallery-versions').hidden = Object.keys(collections).length === 1;
     state.media=mediaData.items || mediaData;
     if(Array.isArray(state.media))state.media=Object.fromEntries(state.media.map(i=>[String(i.id),i]));
     state.version=null;state.ready=true;
@@ -296,7 +340,8 @@ $('gallery-versions').addEventListener('click', event => {
   const button = event.target.closest('[data-version]');
   if (!button || state.version === button.dataset.version) return;
   const url = new URL(location.href);
-  if (button.dataset.version === 'beta') url.searchParams.set('version', 'beta'); else url.searchParams.delete('version');
+  if (button.dataset.version === 'release') url.searchParams.delete('version');
+  else url.searchParams.set('version', button.dataset.version);
   url.hash = '';
   history.pushState(null, '', url);
   syncItemFromURL();
@@ -340,7 +385,7 @@ $('clear-filters').addEventListener('click',resetFilters);$('reset-empty').addEv
 $('load-more').addEventListener('click',()=>{state.shown+=72;renderGrid();});
 $('favorite-item').addEventListener('click',()=>{const id=state.selected?.id;if(!id)return;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
 $('copy-item-link').addEventListener('click',async()=>{const url=new URL(location.href);url.hash=`item=${encodeURIComponent(state.selected.id)}`;try{await navigator.clipboard.writeText(url.href);$('item-action-status').textContent='已复制这件物资的链接。';}catch{$('item-action-status').textContent=`可以复制地址栏链接：${url.href}`;}});
-$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261118-reviewed-ui-launch-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
+$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261129-beta-preview-launch-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
 $('previous-item').addEventListener('click',()=>stepItem(-1));$('next-item').addEventListener('click',()=>stepItem(1));
 $('close-item').addEventListener('click',()=>$('item-dialog').close());
 $('item-dialog').addEventListener('close', () => {
@@ -373,18 +418,20 @@ function syncItemFromURL() {
   if (!state.ready) return;
   const url = new URL(location.href);
   const id = new URLSearchParams(url.hash.slice(1)).get('item');
-  let version = url.searchParams.get('version') === 'beta' && collections.beta ? 'beta' : 'release';
-  if (id && !collections[version].items.some(item => item.id === id)) {
-    const other = version === 'release' ? 'beta' : 'release';
-    if (collections[other]?.items.some(item => item.id === id)) {
-      version = other;
-      if (version === 'beta') url.searchParams.set('version', 'beta'); else url.searchParams.delete('version');
+  const requested = url.searchParams.get('version');
+  let version = Object.hasOwn(collections, requested) ? requested : 'release';
+  if (id && version !== 'beta35' && !collections[version].items.some(item => item.id === id)) {
+    const match = Object.keys(collections).find(key => collections[key].items.some(item => item.id === id));
+    if (match) {
+      version = match;
+      url.searchParams.set('version', version);
       history.replaceState(history.state, '', url);
     }
   }
+  const versionChanged = version !== state.version;
   setCollection(version);
   if (id && state.items.some(item => item.id === id)) {
-    if (!$('item-dialog').open || state.selected?.id !== id) showItem(id, {updateURL:false});
+    if (versionChanged || !$('item-dialog').open || state.selected?.id !== id) showItem(id, {updateURL:false});
   } else if ($('item-dialog').open) $('item-dialog').close();
 }
 window.addEventListener('popstate', syncItemFromURL);

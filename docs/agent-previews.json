@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-29",
   "scope": "官方已公开的角色档案与预告；开放时间和正式效果以游戏内公告为准。",
   "agents": [
     {
@@ -734,7 +734,7 @@
       "status": "announced",
       "previewNote": "挽昼的三个分身可为敌人积累残痕。触发毁伤可积攒愿火；愿火与喧响值充足时，可发动双重终结技引爆烬痕，以烬灭造成真实伤害。\n额外能力「领袖之证」需要另一位击破、防护或锋御队友。入场或发动指定招式时，全队锋御获得「众愿一心」，提升锐暴伤害。",
       "announcedAt": "2026-10-23T04:00:13Z",
-      "updatedAt": "2026-11-28",
+      "updatedAt": "2026-11-29",
       "icon": "assets/agent-previews/sunbringer/sunbringer-poster.png",
       "artwork": "assets/agent-previews/sunbringer/sunbringer-poster.png",
       "officialArt": "assets/agent-previews/sunbringer/sunbringer-profile-zh.png",
@@ -811,13 +811,46 @@
       ],
       "sources": [
         {
+          "id": "ztalk-sunbringer",
+          "title": "ZTALK · 挽昼设计幕后",
+          "titleEn": "ZTALK · Behind the Design of Sunbringer",
+          "url": "https://www.miyoushe.com/zzz/article/79836290",
+          "date": "2026-11-29",
+          "urlEn": "https://www.hoyolab.com/article/47597058",
+          "featured": true
+        },
+        {
+          "id": "ep-streaming",
+          "title": "EP 音乐平台公告",
+          "titleEn": "EP streaming announcement (Chinese)",
+          "url": "https://www.miyoushe.com/zzz/article/79817859",
+          "date": "2026-11-28"
+        },
+        {
           "id": "triple-threat",
           "title": "挽昼 EP · Triple Threat",
           "titleEn": "Sunbringer EP · Triple Threat",
           "url": "https://www.miyoushe.com/zzz/article/79816837",
           "urlEn": "https://www.hoyolab.com/article/47586861",
           "date": "2026-11-28",
-          "featured": true
+          "featured": true,
+          "relatedLinks": [
+            {
+              "title": "QQ 音乐",
+              "titleEn": "QQ Music",
+              "url": "https://i.y.qq.com/v8/playsong.html?songid=746732036&source=yqq&ADTAG=hz_wb_sf&channelId=10081987"
+            },
+            {
+              "title": "酷狗音乐",
+              "titleEn": "Kugou Music",
+              "url": "https://m3ws.kugou.com/mixsong/gerika0e.html"
+            },
+            {
+              "title": "酷我音乐",
+              "titleEn": "Kuwo Music",
+              "url": "https://www.kuwo.cn/play_detail/674066026"
+            }
+          ]
         },
         {
           "id": "sunbringer-final-journey",
@@ -1001,6 +1034,19 @@
       "artCaption": "2026-10-24 官方代理人档案原图 · © miHoYo / HoYoverse",
       "media": [
         {
+          "id": "star-clip",
+          "title": "星韵流彩 · 音擎展示",
+          "titleEn": "Iridescent Starsong · W-Engine Showcase",
+          "sourceUrl": "https://www.miyoushe.com/zzz/article/79822383",
+          "sourceUrlEn": "https://www.hoyolab.com/article/47589520",
+          "width": 480,
+          "height": 854,
+          "src": "assets/agent-previews/official-clips-20261129/robin-zh.mp4",
+          "poster": "assets/agent-previews/official-clips-20261129/robin-zh.webp",
+          "srcEn": "assets/agent-previews/official-clips-20261129/robin-en.mp4",
+          "posterEn": "assets/agent-previews/official-clips-20261129/robin-en.webp"
+        },
+        {
           "id": "robin-kafka-contact",
           "src": "assets/agent-previews/official-20261106/robin-kafka-contact.mp4",
           "poster": "assets/agent-previews/official-20261106/robin-contact-poster.jpg",
@@ -1025,6 +1071,15 @@
         }
       ],
       "sources": [
+        {
+          "id": "star-clip",
+          "title": "星韵流彩 · 音擎展示",
+          "titleEn": "Iridescent Starsong · W-Engine Showcase",
+          "url": "https://www.miyoushe.com/zzz/article/79822383",
+          "date": "2026-11-28",
+          "urlEn": "https://www.hoyolab.com/article/47589520",
+          "featured": true
+        },
         {
           "id": "cosmic-beat",
           "title": "知更鸟时装 · 银河律动",
@@ -1339,6 +1394,21 @@
           "date": "2026-11-28",
           "featured": true
         }
+      ],
+      "media": [
+        {
+          "id": "cecilia-clip",
+          "title": "塞西莉亚 · 档案短片",
+          "titleEn": "Cecilia · Agent Record",
+          "sourceUrl": "https://www.miyoushe.com/zzz/article/79814860",
+          "sourceUrlEn": "https://www.hoyolab.com/article/47586020",
+          "width": 480,
+          "height": 944,
+          "src": "assets/agent-previews/official-clips-20261129/cecilia-zh.mp4",
+          "poster": "assets/agent-previews/official-clips-20261129/cecilia-zh.webp",
+          "srcEn": "assets/agent-previews/official-clips-20261129/cecilia-en.mp4",
+          "posterEn": "assets/agent-previews/official-clips-20261129/cecilia-en.webp"
+        }
       ]
     },
     {
@@ -1381,6 +1451,21 @@
           "urlEn": "https://www.hoyolab.com/article/47586385",
           "date": "2026-11-28",
           "featured": true
+        }
+      ],
+      "media": [
+        {
+          "id": "hugie-clip",
+          "title": "休琪 · 档案短片",
+          "titleEn": "Hugie · Agent Record",
+          "sourceUrl": "https://www.miyoushe.com/zzz/article/79815799",
+          "sourceUrlEn": "https://www.hoyolab.com/article/47586428",
+          "width": 480,
+          "height": 944,
+          "src": "assets/agent-previews/official-clips-20261129/hugie-zh.mp4",
+          "poster": "assets/agent-previews/official-clips-20261129/hugie-zh.webp",
+          "srcEn": "assets/agent-previews/official-clips-20261129/hugie-en.mp4",
+          "posterEn": "assets/agent-previews/official-clips-20261129/hugie-en.webp"
         }
       ]
     }
@@ -3408,6 +3493,19 @@
         "source": {
           "version": "3.4.5 BETA"
         }
+      },
+      "cecilia": {
+        "rank": "S",
+        "kind": "full",
+        "source": {
+          "version": "3.5.0 BETA"
+        },
+        "debutBetaVersion": "3.5.0",
+        "tabs": [
+          "beta",
+          "beta-skills",
+          "beta-engine"
+        ]
       }
     },
     "previewFactionsEn": {
@@ -3486,8 +3584,8 @@
       },
       {
         "path": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
-        "bytes": 8697888,
-        "sha256": "34960164b651b787ed411f99041ad4e33e49fc5d5f370f1af23eebbf8eb966bf"
+        "bytes": 24048963,
+        "sha256": "f55d067498192b73e66d39297f873ab4caad7e2afabb3496dbd129ba1fbefddc"
       }
     ],
     "assets": {
@@ -4812,6 +4910,162 @@
             "sha256": "87689acb97a699b4271669e7e5972f0b94720161ee918c0173bdb843d325a49c"
           }
         ]
+      },
+      "assets/agent-previews/official-clips-20261129/cecilia-zh.mp4": {
+        "bytes": 1055578,
+        "sha256": "8c1206384071de3e572aff4f2545c5b9d039eeed931a351d11a3204fa144b343",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 8697888,
+            "length": 1055578,
+            "sha256": "8c1206384071de3e572aff4f2545c5b9d039eeed931a351d11a3204fa144b343"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/cecilia-zh.webp": {
+        "bytes": 37902,
+        "sha256": "f7c2c9d89bd3bbe46dbf54dd6e7ff3fe43f3854f8ea4ba9900c5cebfdff5b04a",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 9753466,
+            "length": 37902,
+            "sha256": "f7c2c9d89bd3bbe46dbf54dd6e7ff3fe43f3854f8ea4ba9900c5cebfdff5b04a"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/cecilia-en.mp4": {
+        "bytes": 3946623,
+        "sha256": "1c37fc9aab52afc152cbf29a91b8888e6cde1b3a78529b7cce7de8f6c3d2cfbd",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 9791368,
+            "length": 3946623,
+            "sha256": "1c37fc9aab52afc152cbf29a91b8888e6cde1b3a78529b7cce7de8f6c3d2cfbd"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/cecilia-en.webp": {
+        "bytes": 15500,
+        "sha256": "4fe1a1d696845da0d676862acaab7f68ff854f657e6f1c15454ea50914ec98b4",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 13737991,
+            "length": 15500,
+            "sha256": "4fe1a1d696845da0d676862acaab7f68ff854f657e6f1c15454ea50914ec98b4"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/hugie-zh.mp4": {
+        "bytes": 865416,
+        "sha256": "c52b84dba4412b4e248b396af4139ebc20ab6e6fde644b48967c3ab7edb9ce42",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 13753491,
+            "length": 865416,
+            "sha256": "c52b84dba4412b4e248b396af4139ebc20ab6e6fde644b48967c3ab7edb9ce42"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/hugie-zh.webp": {
+        "bytes": 17810,
+        "sha256": "5a0adb21d5d067028004c88f653639ad0da42a1337ad4f26a43620801826dbba",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 14618907,
+            "length": 17810,
+            "sha256": "5a0adb21d5d067028004c88f653639ad0da42a1337ad4f26a43620801826dbba"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/hugie-en.mp4": {
+        "bytes": 3378207,
+        "sha256": "4b8d9b99625d756df6ad7f4dfb546cb1d86f24fe8ff1cc19b1230abb859afa21",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 14636717,
+            "length": 3378207,
+            "sha256": "4b8d9b99625d756df6ad7f4dfb546cb1d86f24fe8ff1cc19b1230abb859afa21"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/hugie-en.webp": {
+        "bytes": 6072,
+        "sha256": "fb0f714c4d05bf786c779cff2503ff13a8c8e967ee762603e823c8b18de51531",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 18014924,
+            "length": 6072,
+            "sha256": "fb0f714c4d05bf786c779cff2503ff13a8c8e967ee762603e823c8b18de51531"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/robin-zh.mp4": {
+        "bytes": 1204525,
+        "sha256": "373874f8c64d782135b726d0a671ef758d47a9afa9b103c03f377321a56caf69",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 18020996,
+            "length": 1204525,
+            "sha256": "373874f8c64d782135b726d0a671ef758d47a9afa9b103c03f377321a56caf69"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/robin-zh.webp": {
+        "bytes": 75076,
+        "sha256": "98815bb2c6cd15fa1c56aeb16ae04afa4cb29ea5df9adf689876ffec3a854abd",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 19225521,
+            "length": 75076,
+            "sha256": "98815bb2c6cd15fa1c56aeb16ae04afa4cb29ea5df9adf689876ffec3a854abd"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/robin-en.mp4": {
+        "bytes": 4669762,
+        "sha256": "714d833991d1ce60c77bf3d7ce8f600c41a4540b239a6102a552fd3af4afd553",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 19300597,
+            "length": 4669762,
+            "sha256": "714d833991d1ce60c77bf3d7ce8f600c41a4540b239a6102a552fd3af4afd553"
+          }
+        ]
+      },
+      "assets/agent-previews/official-clips-20261129/robin-en.webp": {
+        "bytes": 78604,
+        "sha256": "600aae4fcfd65316203f95227ea5153bf96b2fb8677d79551aad2f975f822c32",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
+            "offset": 23970359,
+            "length": 78604,
+            "sha256": "600aae4fcfd65316203f95227ea5153bf96b2fb8677d79551aad2f975f822c32"
+          }
+        ]
       }
     }
   },
@@ -4962,6 +5216,20 @@
         "titleEn": "Bangboo travel series, Day 1 · Download transparent cards (Chinese post)",
         "url": "https://www.miyoushe.com/zzz/article/79803065",
         "date": "2026-11-27"
+      },
+      {
+        "id": "bangboo-travel-day2",
+        "title": "布梦游记 DAY2 · 透卡",
+        "titleEn": "Bangboo travel series, Day 2 · Transparent cards (Chinese post)",
+        "url": "https://www.miyoushe.com/zzz/article/79822662",
+        "date": "2026-11-28",
+        "relatedLinks": [
+          {
+            "title": "下载 · 提取码 St4$(K!k",
+            "titleEn": "Download · Code St4$(K!k",
+            "url": "https://minas.mihoyo.com/d/b0bc7819d18d40b79f7f/"
+          }
+        ]
       }
     ]
   },

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-11-28",
+ "updatedAt": "2026-11-29",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -99,6 +99,18 @@
    "timezone": 8,
    "url": "https://www.miyoushe.com/zzz/article/79038118",
    "urlEn": "https://www.hoyolab.com/article/47150315"
+  },
+  {
+   "id": "v33-limited-spookies",
+   "title": "迷宫诡域 · 古怪限购",
+   "titleEn": "Enigma of the Labyrinth · Limited Spookies",
+   "text": "在大富豪商店兑换限时配饰「盈月归期」和菲林。",
+   "textEn": "Redeem the Full Moon Homecoming accessory and Polychromes at Boojee’s Store.",
+   "confirmedOpenAt": "2026-10-21T03:00:00Z",
+   "end": "2026-12-02 05:59:59",
+   "timezone": 8,
+   "url": "https://zenless.hoyoverse.com/zh-cn/news/166963",
+   "urlEn": "https://zenless.hoyoverse.com/en-us/news/166963"
   }
  ],
  "trainingEvent": {

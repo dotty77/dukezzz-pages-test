@@ -5,7 +5,7 @@ function setText(node,text,textEn){
   // Replace the text node so language switching never restores another refinement.
   node.textContent=text??'';
 }
-export const betaTabs=[['beta','测试服概览'],['beta-skills','技能与倍率'],['beta-cinema','测试服影画'],['beta-engine','测试服音擎']];
+export const betaTabs=[['beta','测试服概览','Beta overview'],['beta-skills','技能与倍率','Skills and multipliers'],['beta-cinema','测试服影画','Beta Mindscapes'],['beta-engine','测试服音擎','Beta W-Engines']];
 function isCreator(source) {
   return source?.branch === 'creator' || /\bCREATOR$/i.test(source?.version || '');
 }
@@ -154,7 +154,17 @@ function renderEngine(data){
   frag.append(isCreator(engine?.source) ? el('h3','','创作者服音擎','Creator preview W-Engine') : el('h3','','测试服音擎','Beta W-Engine'));
   if(!engine){frag.append(paragraph('源站暂缺本修订的专属音擎资料。','agent-section-note','The source has no signature W-Engine data for this revision.'));return frag;}
   if(engine.nameSource)frag.append(paragraph(`名称由${engine.nameSource.label}确认。`,'agent-section-note',`Name confirmed by the ${engine.nameSource.labelEn}.`));
+  frag.append(engineCard(engine,data));
+  for(const extra of data.otherEngines || [])frag.append(engineCard(extra,data));
+  return frag;
+}
+function engineCard(engine,data){
   const card=el('article','agent-equipment-card');card.append(equipmentHeading(engine));
+  if(data.otherEngines?.length){
+    const role=engine.signatureAgentId===data.id ? '专属' : '通用';
+    const roleEn=engine.signatureAgentId===data.id ? 'Signature' : 'General';
+    card.append(paragraph(`${engine.rank} 级 · ${role}支援音擎 · 60 级`,'agent-section-note',`Rank ${engine.rank} · ${roleEn} Support W-Engine · Lv. 60`));
+  }
   if(engine.context)card.append(paragraph(data.kind==='full'?'60 级 / 突破 5 阶':engine.context,'agent-section-note',data.kind==='full'?'Level 60 / Modification 5':engine.contextEn));
   if(engine.stats?.length)card.append(statsTable(engine.stats));
   if(engine.refinements?.length){
@@ -168,9 +178,11 @@ function renderEngine(data){
     if(text==='源站未填写音擎名称与效果名称；此处用角色名和 ID 标识。')card.append(paragraph('音擎及效果名称暂缺。','agent-source-note','W-Engine and effect names are unavailable.'));
     else card.append(paragraph(text,'agent-source-note',engine.notesEn?.[i]));
   }
-  frag.append(card);return frag;
+  if(data.otherEngines?.length)card.append(link(engine.source));
+  return card;
 }
 export function betaTabsFor(data){
+  if(data?.tabs)return betaTabs.filter(([key])=>data.tabs.includes(key));
   if(isCreator(data?.source) && data?.kind==='changes')return [['beta','创作者服变化','Creator preview changes']];
   if(isCreator(data?.source))return [['beta','创作者服概览','Creator overview'],['beta-skills','技能与倍率'],['beta-cinema','意象影画','Mindscapes'],['beta-engine','专属音擎','Signature W-Engine'],['beta-discs','测试服驱动盘']];
   return data?.kind==='changes' ? [['beta','测试服变化']] : [...betaTabs,['beta-discs','测试服驱动盘']];

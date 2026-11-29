@@ -1,7 +1,7 @@
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
 import {renderGraduation} from './agent-graduation.js?v=20261107-refresh-launch-1';
 import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
-import {betaTabsFor,previewLabel,renderBetaTab} from './agent-beta.js?v=20261127-creator-archive-launch-1';
+import {betaTabsFor,previewLabel,renderBetaTab} from './agent-beta.js?v=20261129-beta-preview-launch-1';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const node = document.createElement(tag); node.className = cls; node.textContent = text; return node; };
 const tabs = [['intro','角色介绍'],['graduation','毕业面板'],['skills','技能'],['cinema','影画'],['engine','专属音擎'],['discs','驱动盘']];
@@ -21,18 +21,18 @@ function matchesVersion(agent,value) {
   if(value==='released')return !agent.officialPreview;
   if(value===previewFilter)return !!agent.officialPreview;
   if(value===betaFilter)return !!agent.beta;
-  return debutVersion(agent.introducedVersion) === value;
+  return debutVersion(agent.introducedVersion || agent.beta?.debutBetaVersion) === value;
 }
 const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',电:'#9578c4',以太:'#b677a8',烈霜:'#67a1bd',玄墨:'#8266b3',风:'#67ad91',流明:'#c5a56a'};
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261128-official-agents-launch-1',
+  directory:'agent-previews.json?v=20261129-beta-preview-launch-1',
   details:'agent-details.json?v=20261111-refresh-launch-1',
   equipment:'agent-equipment.json?v=20261111-refresh-launch-1',
   builds:'agent-builds.json?v=20261121-equipment-scope-launch-1',
   graduation:'agent-graduation.json?v=20261027-agents-launch-1',
-  beta:'agent-beta.json?v=20261127-creator-archive-launch-1',
+  beta:'agent-beta.json?v=20261129-beta-preview-launch-1',
 };
 const downloads = new Map(), failures = new Set();
 const dialog = $('agent-dialog');
@@ -250,14 +250,19 @@ function setFilters() {
   }
   const releases = new Map();
   for (const agent of roster) {
-    const key = debutVersion(agent.introducedVersion);
-    if (key) releases.set(key, releases.get(key) || !agent.officialPreview);
+    const key = debutVersion(agent.introducedVersion || agent.beta?.debutBetaVersion);
+    if (!key) continue;
+    if (!releases.has(key)) releases.set(key, []);
+    releases.get(key).push(agent);
   }
   const latestFirst = (a, b) => b.localeCompare(a, 'en', {numeric:true});
   for (const key of [...releases.keys()].sort(latestFirst)) {
     const label = key.slice(0, -2);
-    const released = releases.get(key);
-    const option = bilingual('option', '', released ? label + ' 新增' : label + ' 预告', released ? 'Added in ' + label : label + ' preview');
+    const agents = releases.get(key);
+    let captions = [label + ' 测试', label + ' beta'];
+    if (agents.some(agent => !agent.officialPreview)) captions = [label + ' 新增', 'Added in ' + label];
+    else if (agents.some(agent => agent.introducedVersion)) captions = [label + ' 预告', label + ' preview'];
+    const option = bilingual('option', '', ...captions);
     option.value = key;
     $('agent-version').append(option);
   }
@@ -373,6 +378,8 @@ function renderPreviewMedia(agent) {
   const caption=el('div','agent-preview-media-caption'),currentTitle=el('p','agent-preview-current-title'),source=el('a','','在官方原文观看 ↗');
   source.target='_blank';source.rel='noopener noreferrer';caption.append(currentTitle,source);
   const error=localized('p','agent-preview-media-error','短片暂时无法播放，请前往官方原文观看。','This video is temporarily unavailable. Watch it on the official page.');error.hidden=true;error.setAttribute('role','status');
+  const clipSource=clip=>window.DUKE_I18N.language==='en' && /^assets\/[\w/-]+\.mp4$/.test(clip.srcEn || '') ? clip.srcEn : clip.src;
+  const clipPoster=clip=>window.DUKE_I18N.language==='en' && clip.posterEn ? clip.posterEn : clip.poster;
   let active=0,generation=0,controller=null,objectUrl=null;
   const release=()=>{
     generation++;controller?.abort();controller=null;
@@ -382,22 +389,23 @@ function renderPreviewMedia(agent) {
   video.releasePreviewMedia=release;
   const choose=index=>{
     release();active=index;const clip=clips[index];error.hidden=true;
-    setPictureSource(video,clip.poster,'poster');
-    const packed=!!previewBundles?.assets[clip.src];video.dataset.bundled=String(packed);
+    setPictureSource(video,clipPoster(clip),'poster');
+    const packed=!!previewBundles?.assets[clipSource(clip)];video.dataset.bundled=String(packed);
     loadButton.hidden=!packed;loadButton.disabled=false;setLocalizedText(loadButton,'加载并播放','Load and play');
-    if(!packed)video.src=clip.src;
+    if(!packed)video.src=clipSource(clip);
     video.width=Number(clip.width)||1440;video.height=Number(clip.height)||1080;
     setLocalizedText(currentTitle,clip.title,clip.titleEn);
     source.hidden=true;source.removeAttribute('href');
     try{const url=new URL(clip.sourceUrl);if(url.protocol==='https:'){source.dataset.sourceZh=url.href;delete source.dataset.sourceEn;if(clip.sourceUrlEn){const en=new URL(clip.sourceUrlEn);if(en.protocol==='https:')source.dataset.sourceEn=en.href;}source.href=window.DUKE_I18N.language==='en' && source.dataset.sourceEn ? source.dataset.sourceEn : url.href;source.hidden=false;}}catch{}
     [...choices.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
   };
+  video.updatePreviewLanguage=()=>{if(clips[active].srcEn)choose(active);};
   loadButton.onclick=async()=>{
     const clip=clips[active],token=generation;
     controller?.abort();controller=new AbortController();const request=controller;
     loadButton.disabled=true;setLocalizedText(loadButton,'正在加载…','Loading…');error.hidden=true;
     try {
-      const blob=await loadPackedMedia(clip.src,request.signal);
+      const blob=await loadPackedMedia(clipSource(clip),request.signal);
       if(generation!==token || request.signal.aborted || !video.isConnected)return;
       objectUrl=URL.createObjectURL(blob);video.src=objectUrl;loadButton.hidden=true;
       video.play().catch(()=>{});
@@ -407,7 +415,7 @@ function renderPreviewMedia(agent) {
   };
   clips.forEach((clip,index)=>{
     const button=el('button','agent-preview-clip');button.type='button';button.dataset.clip=clip.id;
-    const cover=picture(clip.poster);cover.loading='lazy';cover.width=96;cover.height=72;
+    const cover=picture(clipPoster(clip));if(clip.posterEn){cover.dataset.officialImageZh=clip.poster;cover.dataset.officialImageEn=clip.posterEn;}cover.loading='lazy';cover.width=96;cover.height=72;
     button.append(cover,localized('span','',clip.title,clip.titleEn));button.onclick=()=>choose(index);
     button.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(index+1)%clips.length;else if(e.key==='ArrowLeft')next=(index+clips.length-1)%clips.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=clips.length-1;else return;e.preventDefault();choose(next);choices.children[next].focus();};
     choices.append(button);
@@ -466,7 +474,7 @@ function renderIntro(agent) {
 }
 function officialSources(sources) {
   const links=el('div','agent-official-sources');
-  for(const source of sources){
+  for(const source of sources.flatMap(entry=>[entry,...(entry.relatedLinks || [])])){
     try{
       const url=new URL(source.url);if(url.protocol!=='https:')continue;
       const suffix=source.date ? ' · '+source.date+' ↗' : ' ↗';
@@ -806,7 +814,7 @@ $('agent-close').onclick=closeAgent;
 dialog.addEventListener('close',()=>{if(!dialog.open){releasePreviewMedia();releasePackedPicturesIn($('agent-dialog-hero'));}});
 window.addEventListener('pagehide',()=>{detailGeneration++;releasePreviewMedia();releasePackedPicturesIn(document);packedImageCache.clear();packedImageBytes=0;});
 window.addEventListener('pageshow',event=>{if(event.persisted){for(const img of $('agent-version-media').querySelectorAll('img[data-official-image-zh]'))setPictureSource(img,img.dataset.officialImageZh);renderGrid();if(selected && dialog.open){const tab=selectedTab;openAgent(selected.id);selectedTab=tab;renderDetail();}}});
-window.addEventListener('dukelanguagechange',()=>{const img=$('agent-detail-content').querySelector('[data-agent-official-art]');if(img && selected)setPictureSource(img,officialArtPath(selected));for(const img of document.querySelectorAll('img[data-official-image-zh]'))setPictureSource(img,window.DUKE_I18N.language==='en' && img.dataset.officialImageEn ? img.dataset.officialImageEn : img.dataset.officialImageZh);for(const a of document.querySelectorAll('a[data-source-zh]'))a.href=window.DUKE_I18N.language==='en' && a.dataset.sourceEn ? a.dataset.sourceEn : a.dataset.sourceZh;});
+window.addEventListener('dukelanguagechange',()=>{for(const video of document.querySelectorAll('video.agent-preview-video'))video.updatePreviewLanguage?.();const img=$('agent-detail-content').querySelector('[data-agent-official-art]');if(img && selected)setPictureSource(img,officialArtPath(selected));for(const img of document.querySelectorAll('img[data-official-image-zh]'))setPictureSource(img,window.DUKE_I18N.language==='en' && img.dataset.officialImageEn ? img.dataset.officialImageEn : img.dataset.officialImageZh);for(const a of document.querySelectorAll('a[data-source-zh]'))a.href=window.DUKE_I18N.language==='en' && a.dataset.sourceEn ? a.dataset.sourceEn : a.dataset.sourceZh;});
 dialog.addEventListener('cancel',e=>{e.preventDefault();closeAgent();});
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const box=dialog.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeAgent();});
 window.addEventListener('hashchange',readHash);

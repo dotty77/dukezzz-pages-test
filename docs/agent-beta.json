@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-29",
   "schemaVersion": 3,
-  "scope": "挽昼、知更鸟、卡芙卡、卡芙卡专属音擎与薇薇安的变更资料为 3.4.12 创作者服 D/R 20888497。其余条目附各自的测试服修订。",
-  "scopeEn": "Sunbringer, Robin, Kafka, Kafka’s signature W-Engine, and Vivian’s changes use creator preview 3.4.12 D/R 20888497. Other entries cite their own beta revisions.",
+  "scope": "塞西莉亚及两把支援音擎采用 3.5.0 测试服 D20904810 / R20911196。挽昼、知更鸟、卡芙卡、卡芙卡专属音擎与薇薇安的变更资料为 3.4.12 创作者服 D/R 20888497。其余条目附各自的测试服修订。",
+  "scopeEn": "Cecilia and two Support W-Engines use beta 3.5.0 D20904810 / R20911196. Sunbringer, Robin, Kafka, Kafka’s signature W-Engine, and Vivian’s changes use creator preview 3.4.12 D/R 20888497. Other entries cite their own beta revisions.",
   "changelogUrl": "https://zzz.gachabase.net/changelog/creator?branch=creator&lang=en",
   "agents": {
     "sunbringer": {
@@ -10623,6 +10623,2559 @@
       "potentialLevels": [],
       "numericChanges": [],
       "noNetChange": false
+    },
+    "cecilia": {
+      "id": 1671,
+      "slug": "cecilia",
+      "kind": "full",
+      "rank": "S",
+      "name": "塞西莉亚",
+      "nameEn": "Cecilia",
+      "source": {
+        "provider": "Gachabase",
+        "branch": "beta",
+        "version": "3.5.0 BETA",
+        "revision": 20904810,
+        "resourceRevision": 20911196,
+        "checkedAt": "2026-11-29",
+        "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
+        "snapshotSha256": {
+          "zh": "390d359d87908926c44d2a48c52247db2e092cebd4237b54e22bcd9e289cda66",
+          "en": "e830c18076bae960c22432dc7dec7cba8016d0a02b7364cefb8b50367f689e26"
+        },
+        "url": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.0/20904810/20911196?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.0/20904810/20911196?lang=en"
+      },
+      "element": "风属性",
+      "elementEn": "Wind",
+      "specialty": "支援",
+      "specialtyEn": "Support",
+      "faction": "妄想天使",
+      "factionEn": "Angels of Delusion",
+      "stats": [
+        {
+          "id": 11101,
+          "label": "基础生命值",
+          "labelEn": "Base HP",
+          "value": 8609,
+          "unit": ""
+        },
+        {
+          "id": 12101,
+          "label": "基础攻击力",
+          "labelEn": "Base ATK",
+          "value": 758,
+          "unit": ""
+        },
+        {
+          "id": 13101,
+          "label": "基础防御力",
+          "labelEn": "Base DEF",
+          "value": 594,
+          "unit": ""
+        },
+        {
+          "id": 12201,
+          "label": "基础冲击力",
+          "labelEn": "Base Impact",
+          "value": 83,
+          "unit": ""
+        },
+        {
+          "id": 20101,
+          "label": "暴击率",
+          "labelEn": "CRIT Rate",
+          "value": 19.4,
+          "unit": "%"
+        },
+        {
+          "id": 21101,
+          "label": "暴击伤害",
+          "labelEn": "CRIT DMG",
+          "value": 50,
+          "unit": "%"
+        },
+        {
+          "id": 31401,
+          "label": "异常掌控",
+          "labelEn": "Anomaly Mastery",
+          "value": 93,
+          "unit": ""
+        },
+        {
+          "id": 31201,
+          "label": "异常精通",
+          "labelEn": "Anomaly Proficiency",
+          "value": 92,
+          "unit": ""
+        },
+        {
+          "id": 23101,
+          "label": "穿透率",
+          "labelEn": "PEN Ratio",
+          "value": 0,
+          "unit": "%"
+        },
+        {
+          "id": 30501,
+          "label": "基础能量自动回复",
+          "labelEn": "Base Energy Regen",
+          "value": 1.2,
+          "unit": ""
+        }
+      ],
+      "skills": [
+        {
+          "id": 0,
+          "name": "普通攻击",
+          "nameEn": "Basic Attack",
+          "defaultLevel": 12,
+          "minLevel": 1,
+          "maxLevel": 16,
+          "moves": [
+            {
+              "id": 167100001,
+              "name": "普通攻击",
+              "nameEn": "Basic Attack",
+              "description": "连续点按 【普攻】 发动：操纵风刃进行至多五段攻击，造成风属性伤害。",
+              "descriptionEn": "Repeatedly press [Basic Attack] to activate: Control wind blades to unleash up to five attacks, dealing Wind DMG."
+            },
+            {
+              "id": 167100002,
+              "name": "协同普通攻击",
+              "nameEn": "Synergy Basic Attack",
+              "description": "协同攻击触发后，塞西莉亚入场发动至多五段协同普通攻击，对敌人造成风属性伤害。",
+              "descriptionEn": "After a Coordinated Attack is triggered, Cecilia enters the field and performs up to 5 Coordinated Basic Attacks, dealing Wind DMG to enemies."
+            }
+          ],
+          "multipliers": [
+            {
+              "id": 167100017,
+              "isTitle": true,
+              "label": "普通攻击",
+              "labelEn": "Basic Attack"
+            },
+            {
+              "id": 167100018,
+              "isTitle": false,
+              "label": "一段伤害倍率",
+              "labelEn": "1st-Hit DMG Multiplier",
+              "values": [
+                "38.4%",
+                "41.9%",
+                "45.4%",
+                "48.9%",
+                "52.4%",
+                "55.9%",
+                "59.4%",
+                "62.9%",
+                "66.4%",
+                "69.9%",
+                "73.4%",
+                "76.9%",
+                "80.4%",
+                "83.9%",
+                "87.4%",
+                "90.9%"
+              ],
+              "valuesEn": [
+                "38.4%",
+                "41.9%",
+                "45.4%",
+                "48.9%",
+                "52.4%",
+                "55.9%",
+                "59.4%",
+                "62.9%",
+                "66.4%",
+                "69.9%",
+                "73.4%",
+                "76.9%",
+                "80.4%",
+                "83.9%",
+                "87.4%",
+                "90.9%"
+              ]
+            },
+            {
+              "id": 167100019,
+              "isTitle": false,
+              "label": "二段伤害倍率",
+              "labelEn": "2nd-Hit DMG Multiplier",
+              "values": [
+                "49.5%",
+                "54%",
+                "58.5%",
+                "63%",
+                "67.5%",
+                "72%",
+                "76.5%",
+                "81%",
+                "85.5%",
+                "90%",
+                "94.5%",
+                "99%",
+                "103.5%",
+                "108%",
+                "112.5%",
+                "117%"
+              ],
+              "valuesEn": [
+                "49.5%",
+                "54%",
+                "58.5%",
+                "63%",
+                "67.5%",
+                "72%",
+                "76.5%",
+                "81%",
+                "85.5%",
+                "90%",
+                "94.5%",
+                "99%",
+                "103.5%",
+                "108%",
+                "112.5%",
+                "117%"
+              ]
+            },
+            {
+              "id": 167100020,
+              "isTitle": false,
+              "label": "三段伤害倍率",
+              "labelEn": "3rd-Hit DMG Multiplier",
+              "values": [
+                "99.7%",
+                "108.8%",
+                "117.9%",
+                "127%",
+                "136.1%",
+                "145.2%",
+                "154.3%",
+                "163.4%",
+                "172.5%",
+                "181.6%",
+                "190.7%",
+                "199.8%",
+                "208.9%",
+                "218%",
+                "227.1%",
+                "236.2%"
+              ],
+              "valuesEn": [
+                "99.7%",
+                "108.8%",
+                "117.9%",
+                "127%",
+                "136.1%",
+                "145.2%",
+                "154.3%",
+                "163.4%",
+                "172.5%",
+                "181.6%",
+                "190.7%",
+                "199.8%",
+                "208.9%",
+                "218%",
+                "227.1%",
+                "236.2%"
+              ]
+            },
+            {
+              "id": 167100021,
+              "isTitle": false,
+              "label": "四段伤害倍率",
+              "labelEn": "4th-Hit DMG Multiplier",
+              "values": [
+                "101.1%",
+                "110.3%",
+                "119.5%",
+                "128.7%",
+                "137.9%",
+                "147.1%",
+                "156.3%",
+                "165.5%",
+                "174.7%",
+                "183.9%",
+                "193.1%",
+                "202.3%",
+                "211.5%",
+                "220.7%",
+                "229.9%",
+                "239.1%"
+              ],
+              "valuesEn": [
+                "101.1%",
+                "110.3%",
+                "119.5%",
+                "128.7%",
+                "137.9%",
+                "147.1%",
+                "156.3%",
+                "165.5%",
+                "174.7%",
+                "183.9%",
+                "193.1%",
+                "202.3%",
+                "211.5%",
+                "220.7%",
+                "229.9%",
+                "239.1%"
+              ]
+            },
+            {
+              "id": 167100022,
+              "isTitle": false,
+              "label": "五段伤害倍率",
+              "labelEn": "5th-Hit DMG Multiplier",
+              "values": [
+                "192.3%",
+                "209.8%",
+                "227.3%",
+                "244.8%",
+                "262.3%",
+                "279.8%",
+                "297.3%",
+                "314.8%",
+                "332.3%",
+                "349.8%",
+                "367.3%",
+                "384.8%",
+                "402.3%",
+                "419.8%",
+                "437.3%",
+                "454.8%"
+              ],
+              "valuesEn": [
+                "192.3%",
+                "209.8%",
+                "227.3%",
+                "244.8%",
+                "262.3%",
+                "279.8%",
+                "297.3%",
+                "314.8%",
+                "332.3%",
+                "349.8%",
+                "367.3%",
+                "384.8%",
+                "402.3%",
+                "419.8%",
+                "437.3%",
+                "454.8%"
+              ]
+            },
+            {
+              "id": 167100023,
+              "isTitle": false,
+              "label": "一段失衡倍率",
+              "labelEn": "1st-Hit Daze Multiplier",
+              "values": [
+                "26%",
+                "27.2%",
+                "28.4%",
+                "29.6%",
+                "30.8%",
+                "32%",
+                "33.2%",
+                "34.4%",
+                "35.6%",
+                "36.8%",
+                "38%",
+                "39.2%",
+                "40.4%",
+                "41.6%",
+                "42.8%",
+                "44%"
+              ],
+              "valuesEn": [
+                "26%",
+                "27.2%",
+                "28.4%",
+                "29.6%",
+                "30.8%",
+                "32%",
+                "33.2%",
+                "34.4%",
+                "35.6%",
+                "36.8%",
+                "38%",
+                "39.2%",
+                "40.4%",
+                "41.6%",
+                "42.8%",
+                "44%"
+              ]
+            },
+            {
+              "id": 167100024,
+              "isTitle": false,
+              "label": "二段失衡倍率",
+              "labelEn": "2nd-Hit Daze Multiplier",
+              "values": [
+                "31.9%",
+                "33.4%",
+                "34.9%",
+                "36.4%",
+                "37.9%",
+                "39.4%",
+                "40.9%",
+                "42.4%",
+                "43.9%",
+                "45.4%",
+                "46.9%",
+                "48.4%",
+                "49.9%",
+                "51.4%",
+                "52.9%",
+                "54.4%"
+              ],
+              "valuesEn": [
+                "31.9%",
+                "33.4%",
+                "34.9%",
+                "36.4%",
+                "37.9%",
+                "39.4%",
+                "40.9%",
+                "42.4%",
+                "43.9%",
+                "45.4%",
+                "46.9%",
+                "48.4%",
+                "49.9%",
+                "51.4%",
+                "52.9%",
+                "54.4%"
+              ]
+            },
+            {
+              "id": 167100025,
+              "isTitle": false,
+              "label": "三段失衡倍率",
+              "labelEn": "3rd-Hit Daze Multiplier",
+              "values": [
+                "64.6%",
+                "67.6%",
+                "70.6%",
+                "73.6%",
+                "76.6%",
+                "79.6%",
+                "82.6%",
+                "85.6%",
+                "88.6%",
+                "91.6%",
+                "94.6%",
+                "97.6%",
+                "100.6%",
+                "103.6%",
+                "106.6%",
+                "109.6%"
+              ],
+              "valuesEn": [
+                "64.6%",
+                "67.6%",
+                "70.6%",
+                "73.6%",
+                "76.6%",
+                "79.6%",
+                "82.6%",
+                "85.6%",
+                "88.6%",
+                "91.6%",
+                "94.6%",
+                "97.6%",
+                "100.6%",
+                "103.6%",
+                "106.6%",
+                "109.6%"
+              ]
+            },
+            {
+              "id": 167100026,
+              "isTitle": false,
+              "label": "四段失衡倍率",
+              "labelEn": "4th-Hit Daze Multiplier",
+              "values": [
+                "62.4%",
+                "65.3%",
+                "68.2%",
+                "71.1%",
+                "74%",
+                "76.9%",
+                "79.8%",
+                "82.7%",
+                "85.6%",
+                "88.5%",
+                "91.4%",
+                "94.3%",
+                "97.2%",
+                "100.1%",
+                "103%",
+                "105.9%"
+              ],
+              "valuesEn": [
+                "62.4%",
+                "65.3%",
+                "68.2%",
+                "71.1%",
+                "74%",
+                "76.9%",
+                "79.8%",
+                "82.7%",
+                "85.6%",
+                "88.5%",
+                "91.4%",
+                "94.3%",
+                "97.2%",
+                "100.1%",
+                "103%",
+                "105.9%"
+              ]
+            },
+            {
+              "id": 167100027,
+              "isTitle": false,
+              "label": "五段失衡倍率",
+              "labelEn": "5th-Hit Daze Multiplier",
+              "values": [
+                "121.7%",
+                "127.3%",
+                "132.9%",
+                "138.5%",
+                "144.1%",
+                "149.7%",
+                "155.3%",
+                "160.9%",
+                "166.5%",
+                "172.1%",
+                "177.7%",
+                "183.3%",
+                "188.9%",
+                "194.5%",
+                "200.1%",
+                "205.7%"
+              ],
+              "valuesEn": [
+                "121.7%",
+                "127.3%",
+                "132.9%",
+                "138.5%",
+                "144.1%",
+                "149.7%",
+                "155.3%",
+                "160.9%",
+                "166.5%",
+                "172.1%",
+                "177.7%",
+                "183.3%",
+                "188.9%",
+                "194.5%",
+                "200.1%",
+                "205.7%"
+              ]
+            },
+            {
+              "id": 167100028,
+              "isTitle": true,
+              "label": "协同普通攻击",
+              "labelEn": "Synergy Basic Attack"
+            },
+            {
+              "id": 167100029,
+              "isTitle": false,
+              "label": "一段伤害倍率",
+              "labelEn": "1st-Hit DMG Multiplier",
+              "values": [
+                "14.2%",
+                "15.5%",
+                "16.8%",
+                "18.1%",
+                "19.4%",
+                "20.7%",
+                "22%",
+                "23.3%",
+                "24.6%",
+                "25.9%",
+                "27.2%",
+                "28.5%",
+                "29.8%",
+                "31.1%",
+                "32.4%",
+                "33.7%"
+              ],
+              "valuesEn": [
+                "14.2%",
+                "15.5%",
+                "16.8%",
+                "18.1%",
+                "19.4%",
+                "20.7%",
+                "22%",
+                "23.3%",
+                "24.6%",
+                "25.9%",
+                "27.2%",
+                "28.5%",
+                "29.8%",
+                "31.1%",
+                "32.4%",
+                "33.7%"
+              ]
+            },
+            {
+              "id": 167100030,
+              "isTitle": false,
+              "label": "二段伤害倍率",
+              "labelEn": "2nd-Hit DMG Multiplier",
+              "values": [
+                "14.2%",
+                "15.5%",
+                "16.8%",
+                "18.1%",
+                "19.4%",
+                "20.7%",
+                "22%",
+                "23.3%",
+                "24.6%",
+                "25.9%",
+                "27.2%",
+                "28.5%",
+                "29.8%",
+                "31.1%",
+                "32.4%",
+                "33.7%"
+              ],
+              "valuesEn": [
+                "14.2%",
+                "15.5%",
+                "16.8%",
+                "18.1%",
+                "19.4%",
+                "20.7%",
+                "22%",
+                "23.3%",
+                "24.6%",
+                "25.9%",
+                "27.2%",
+                "28.5%",
+                "29.8%",
+                "31.1%",
+                "32.4%",
+                "33.7%"
+              ]
+            },
+            {
+              "id": 167100031,
+              "isTitle": false,
+              "label": "三段伤害倍率",
+              "labelEn": "3rd-Hit DMG Multiplier",
+              "values": [
+                "28%",
+                "30.6%",
+                "33.2%",
+                "35.8%",
+                "38.4%",
+                "41%",
+                "43.6%",
+                "46.2%",
+                "48.8%",
+                "51.4%",
+                "54%",
+                "56.6%",
+                "59.2%",
+                "61.8%",
+                "64.4%",
+                "67%"
+              ],
+              "valuesEn": [
+                "28%",
+                "30.6%",
+                "33.2%",
+                "35.8%",
+                "38.4%",
+                "41%",
+                "43.6%",
+                "46.2%",
+                "48.8%",
+                "51.4%",
+                "54%",
+                "56.6%",
+                "59.2%",
+                "61.8%",
+                "64.4%",
+                "67%"
+              ]
+            },
+            {
+              "id": 167100032,
+              "isTitle": false,
+              "label": "四段伤害倍率",
+              "labelEn": "4th-Hit DMG Multiplier",
+              "values": [
+                "20%",
+                "21.9%",
+                "23.8%",
+                "25.7%",
+                "27.6%",
+                "29.5%",
+                "31.4%",
+                "33.3%",
+                "35.2%",
+                "37.1%",
+                "39%",
+                "40.9%",
+                "42.8%",
+                "44.7%",
+                "46.6%",
+                "48.5%"
+              ],
+              "valuesEn": [
+                "20%",
+                "21.9%",
+                "23.8%",
+                "25.7%",
+                "27.6%",
+                "29.5%",
+                "31.4%",
+                "33.3%",
+                "35.2%",
+                "37.1%",
+                "39%",
+                "40.9%",
+                "42.8%",
+                "44.7%",
+                "46.6%",
+                "48.5%"
+              ]
+            },
+            {
+              "id": 167100033,
+              "isTitle": false,
+              "label": "五段伤害倍率",
+              "labelEn": "5th-Hit DMG Multiplier",
+              "values": [
+                "53.2%",
+                "58.1%",
+                "63%",
+                "67.9%",
+                "72.8%",
+                "77.7%",
+                "82.6%",
+                "87.5%",
+                "92.4%",
+                "97.3%",
+                "102.2%",
+                "107.1%",
+                "112%",
+                "116.9%",
+                "121.8%",
+                "126.7%"
+              ],
+              "valuesEn": [
+                "53.2%",
+                "58.1%",
+                "63%",
+                "67.9%",
+                "72.8%",
+                "77.7%",
+                "82.6%",
+                "87.5%",
+                "92.4%",
+                "97.3%",
+                "102.2%",
+                "107.1%",
+                "112%",
+                "116.9%",
+                "121.8%",
+                "126.7%"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "name": "特殊技",
+          "nameEn": "Special Attack",
+          "defaultLevel": 12,
+          "minLevel": 1,
+          "maxLevel": 16,
+          "moves": [
+            {
+              "id": 167100003,
+              "name": "特殊技",
+              "nameEn": "Special Attack",
+              "description": "点按 【特殊技】 发动：操纵风刃攻击敌人，造成风属性伤害。",
+              "descriptionEn": "Press [Special Attack] to activate: Control wind blades to attack enemies, dealing Wind DMG."
+            },
+            {
+              "id": 167100004,
+              "name": "强化特殊技01",
+              "nameEn": "EX Special Attack 01",
+              "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升30%，塞西莉亚的暴击伤害额外提升15%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+              "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +30%, and Cecilia gains an additional 15% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat.",
+              "descriptionsByLevel": [
+                {
+                  "level": 1,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升19%，塞西莉亚的暴击伤害额外提升9.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +19%, and Cecilia gains an additional 9.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 2,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升20%，塞西莉亚的暴击伤害额外提升10%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +20%, and Cecilia gains an additional 10% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 3,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升21%，塞西莉亚的暴击伤害额外提升10.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +21%, and Cecilia gains an additional 10.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 4,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升22%，塞西莉亚的暴击伤害额外提升11%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +22%, and Cecilia gains an additional 11% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 5,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升23%，塞西莉亚的暴击伤害额外提升11.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +23%, and Cecilia gains an additional 11.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 6,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升24%，塞西莉亚的暴击伤害额外提升12%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +24%, and Cecilia gains an additional 12% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 7,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升25%，塞西莉亚的暴击伤害额外提升12.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +25%, and Cecilia gains an additional 12.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 8,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升26%，塞西莉亚的暴击伤害额外提升13%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +26%, and Cecilia gains an additional 13% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 9,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升27%，塞西莉亚的暴击伤害额外提升13.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +27%, and Cecilia gains an additional 13.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 10,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升28%，塞西莉亚的暴击伤害额外提升14%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +28%, and Cecilia gains an additional 14% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 11,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升29%，塞西莉亚的暴击伤害额外提升14.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +29%, and Cecilia gains an additional 14.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 12,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升30%，塞西莉亚的暴击伤害额外提升15%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +30%, and Cecilia gains an additional 15% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 13,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升31%，塞西莉亚的暴击伤害额外提升15.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +31%, and Cecilia gains an additional 15.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 14,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升32%，塞西莉亚的暴击伤害额外提升16%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +32%, and Cecilia gains an additional 16% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 15,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升33%，塞西莉亚的暴击伤害额外提升16.5%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +33%, and Cecilia gains an additional 16.5% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                },
+                {
+                  "level": 16,
+                  "description": "能量足够时，点按 【强化特殊技】 发动：\n攻击敌人并造成风属性伤害，随后开启[前奏状态]；每次发动本招式获得2次追加攻击机会。\n[前奏状态]期间，在后台停留并响应主控角色的行动：主控角色触发[极限闪避]、发动[支援突击]或攻击命中敌人时，塞西莉亚入场发动[追加强化特殊技]。\n每次触发消耗1次追加攻击机会。由[极限闪避]或[支援突击]触发后，需间隔5秒再次触发追加攻击。由攻击命中触发后，间隔为8秒。\n发动本招式时，全队角色获得[全队增益]效果：暴击伤害提升34%，塞西莉亚的暴击伤害额外提升17%。[全队增益]持续30秒，重复触发时刷新持续时间，脱战期间暂停计时。",
+                  "descriptionEn": "With enough Energy, press [EX Special Attack] to activate:\nAttack enemies, dealing Wind DMG, then enter the Prelude State. Each activation of this skill grants 2 Aftershock charges.\nDuring the Prelude State, Cecilia stays off-field and responds to the active character's actions: when the active character triggers a Perfect Dodge, activates an Assist Follow-Up, or lands an attack on an enemy, Cecilia enters the field and unleashes an Follow-Up EX Special Attack.\nEach trigger consumes 1 Aftershock charge. After being triggered by a Perfect Dodge or Assist Follow-Up, the next Aftershock can be triggered after 5s. After being triggered by an attack hit, the interval is 8s.\nWhen this skill is activated, all squad members gain the Brigade Buff effect: CRIT DMG +34%, and Cecilia gains an additional 17% CRIT DMG. The Brigade Buff lasts 30s; repeated triggers reset the duration, and the timer pauses while out of combat."
+                }
+              ]
+            },
+            {
+              "id": 167100005,
+              "name": "强化特殊技02",
+              "nameEn": "EX Special Attack 02",
+              "description": "[个人资源]达到上限时，或塞西莉亚在队伍中任意角色攻击命中精英及以上敌人并使其进入失衡后下一次换入时，点按 【强化特殊技】 发动：\n卷起风场，造成风属性伤害，并开启[副歌状态]。[副歌状态]的基础持续时间为5秒；进入时，塞西莉亚每拥有1点[个人资源]，此次状态的持续时间额外增加2.5秒。\n[副歌状态]期间，队友发动攻击时，塞西莉亚会入场发动[协同普通攻击]。\n发动本招式时，全队角色获得[全队增益]效果，重复触发时刷新持续时间。",
+              "descriptionEn": "When Personal Resources reach the cap, or the next time Cecilia is switched in after any squad member's attack hits an elite or tougher enemy and inflicts Daze, press [EX Special Attack] to activate:\nWhips up a wind field, dealing Wind DMG and entering Chorus State. The Base duration of Chorus State is 5s. Upon entering, each point of Personal Resources Cecilia has extends this duration by 2.5s.\nDuring Chorus State, whenever a teammate attacks, Cecilia enters the field and launches a Synergy Basic Attack.\nWhen this skill is activated, all squad members gain the Brigade Buff effect; repeated triggers reset the duration."
+            },
+            {
+              "id": 167100006,
+              "name": "追加强化特殊技",
+              "nameEn": "Follow-Up EX Special Attack",
+              "description": "满足协同触发条件时，塞西莉亚入场发动追加攻击，对敌人造成风属性伤害，并触发快速支援。",
+              "descriptionEn": "When the Synergy Trigger Requirement is met, Cecilia enters the field and launches an Aftershock, dealing Wind DMG to enemies and triggering a Quick Assist."
+            }
+          ],
+          "multipliers": [
+            {
+              "id": 167100034,
+              "isTitle": true,
+              "label": "特殊技",
+              "labelEn": "Special Attack"
+            },
+            {
+              "id": 167100035,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "62.9%",
+                "68.7%",
+                "74.5%",
+                "80.3%",
+                "86.1%",
+                "91.9%",
+                "97.7%",
+                "103.5%",
+                "109.3%",
+                "115.1%",
+                "120.9%",
+                "126.7%",
+                "132.5%",
+                "138.3%",
+                "144.1%",
+                "149.9%"
+              ],
+              "valuesEn": [
+                "62.9%",
+                "68.7%",
+                "74.5%",
+                "80.3%",
+                "86.1%",
+                "91.9%",
+                "97.7%",
+                "103.5%",
+                "109.3%",
+                "115.1%",
+                "120.9%",
+                "126.7%",
+                "132.5%",
+                "138.3%",
+                "144.1%",
+                "149.9%"
+              ]
+            },
+            {
+              "id": 167100036,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "53.2%",
+                "55.7%",
+                "58.2%",
+                "60.7%",
+                "63.2%",
+                "65.7%",
+                "68.2%",
+                "70.7%",
+                "73.2%",
+                "75.7%",
+                "78.2%",
+                "80.7%",
+                "83.2%",
+                "85.7%",
+                "88.2%",
+                "90.7%"
+              ],
+              "valuesEn": [
+                "53.2%",
+                "55.7%",
+                "58.2%",
+                "60.7%",
+                "63.2%",
+                "65.7%",
+                "68.2%",
+                "70.7%",
+                "73.2%",
+                "75.7%",
+                "78.2%",
+                "80.7%",
+                "83.2%",
+                "85.7%",
+                "88.2%",
+                "90.7%"
+              ]
+            },
+            {
+              "id": 167100037,
+              "isTitle": true,
+              "label": "强化特殊技01",
+              "labelEn": "EX Special Attack 01"
+            },
+            {
+              "id": 167100038,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "416.9%",
+                "454.8%",
+                "492.7%",
+                "530.6%",
+                "568.5%",
+                "606.4%",
+                "644.3%",
+                "682.2%",
+                "720.1%",
+                "758%",
+                "795.9%",
+                "833.8%",
+                "871.7%",
+                "909.6%",
+                "947.5%",
+                "985.4%"
+              ],
+              "valuesEn": [
+                "416.9%",
+                "454.8%",
+                "492.7%",
+                "530.6%",
+                "568.5%",
+                "606.4%",
+                "644.3%",
+                "682.2%",
+                "720.1%",
+                "758%",
+                "795.9%",
+                "833.8%",
+                "871.7%",
+                "909.6%",
+                "947.5%",
+                "985.4%"
+              ]
+            },
+            {
+              "id": 167100039,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "294.8%",
+                "308.2%",
+                "321.6%",
+                "335%",
+                "348.4%",
+                "361.8%",
+                "375.2%",
+                "388.6%",
+                "402%",
+                "415.4%",
+                "428.8%",
+                "442.2%",
+                "455.6%",
+                "469%",
+                "482.4%",
+                "495.8%"
+              ],
+              "valuesEn": [
+                "294.8%",
+                "308.2%",
+                "321.6%",
+                "335%",
+                "348.4%",
+                "361.8%",
+                "375.2%",
+                "388.6%",
+                "402%",
+                "415.4%",
+                "428.8%",
+                "442.2%",
+                "455.6%",
+                "469%",
+                "482.4%",
+                "495.8%"
+              ]
+            },
+            {
+              "id": 167100040,
+              "isTitle": false,
+              "label": "能量消耗",
+              "labelEn": "Energy Cost",
+              "values": [
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点",
+                "60点"
+              ],
+              "valuesEn": [
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60",
+                "60"
+              ]
+            },
+            {
+              "id": 167100041,
+              "isTitle": true,
+              "label": "强化特殊技02",
+              "labelEn": "EX Special Attack 02"
+            },
+            {
+              "id": 167100042,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "372.8%",
+                "406.7%",
+                "440.6%",
+                "474.5%",
+                "508.4%",
+                "542.3%",
+                "576.2%",
+                "610.1%",
+                "644%",
+                "677.9%",
+                "711.8%",
+                "745.7%",
+                "779.6%",
+                "813.5%",
+                "847.4%",
+                "881.3%"
+              ],
+              "valuesEn": [
+                "372.8%",
+                "406.7%",
+                "440.6%",
+                "474.5%",
+                "508.4%",
+                "542.3%",
+                "576.2%",
+                "610.1%",
+                "644%",
+                "677.9%",
+                "711.8%",
+                "745.7%",
+                "779.6%",
+                "813.5%",
+                "847.4%",
+                "881.3%"
+              ]
+            },
+            {
+              "id": 167100043,
+              "isTitle": false,
+              "label": "额外爆炸伤害倍率",
+              "labelEn": "Additional Explosion DMG Multiplier",
+              "values": [
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ],
+              "valuesEn": [
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            },
+            {
+              "id": 167100044,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "685.8%",
+                "717%",
+                "748.2%",
+                "779.4%",
+                "810.6%",
+                "841.8%",
+                "873%",
+                "904.2%",
+                "935.4%",
+                "966.6%",
+                "997.8%",
+                "1029%",
+                "1060.2%",
+                "1091.4%",
+                "1122.6%",
+                "1153.8%"
+              ],
+              "valuesEn": [
+                "685.8%",
+                "717%",
+                "748.2%",
+                "779.4%",
+                "810.6%",
+                "841.8%",
+                "873%",
+                "904.2%",
+                "935.4%",
+                "966.6%",
+                "997.8%",
+                "1029%",
+                "1060.2%",
+                "1091.4%",
+                "1122.6%",
+                "1153.8%"
+              ]
+            },
+            {
+              "id": 167100045,
+              "isTitle": false,
+              "label": "额外爆炸失衡倍率",
+              "labelEn": "Additional Explosion Daze Multiplier",
+              "values": [
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ],
+              "valuesEn": [
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            },
+            {
+              "id": 167100046,
+              "isTitle": true,
+              "label": "追加强化特殊技",
+              "labelEn": "Follow-Up EX Special Attack"
+            },
+            {
+              "id": 167100047,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "180.6%",
+                "197.1%",
+                "213.6%",
+                "230.1%",
+                "246.6%",
+                "263.1%",
+                "279.6%",
+                "296.1%",
+                "312.6%",
+                "329.1%",
+                "345.6%",
+                "362.1%",
+                "378.6%",
+                "395.1%",
+                "411.6%",
+                "428.1%"
+              ],
+              "valuesEn": [
+                "180.6%",
+                "197.1%",
+                "213.6%",
+                "230.1%",
+                "246.6%",
+                "263.1%",
+                "279.6%",
+                "296.1%",
+                "312.6%",
+                "329.1%",
+                "345.6%",
+                "362.1%",
+                "378.6%",
+                "395.1%",
+                "411.6%",
+                "428.1%"
+              ]
+            },
+            {
+              "id": 167100048,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "152.8%",
+                "159.8%",
+                "166.8%",
+                "173.8%",
+                "180.8%",
+                "187.8%",
+                "194.8%",
+                "201.8%",
+                "208.8%",
+                "215.8%",
+                "222.8%",
+                "229.8%",
+                "236.8%",
+                "243.8%",
+                "250.8%",
+                "257.8%"
+              ],
+              "valuesEn": [
+                "152.8%",
+                "159.8%",
+                "166.8%",
+                "173.8%",
+                "180.8%",
+                "187.8%",
+                "194.8%",
+                "201.8%",
+                "208.8%",
+                "215.8%",
+                "222.8%",
+                "229.8%",
+                "236.8%",
+                "243.8%",
+                "250.8%",
+                "257.8%"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "闪避",
+          "nameEn": "Dodge",
+          "defaultLevel": 12,
+          "minLevel": 1,
+          "maxLevel": 16,
+          "moves": [
+            {
+              "id": 167100007,
+              "name": "闪避",
+              "nameEn": "Dodge",
+              "description": "点按 【闪避】 发动：进行快速闪避。",
+              "descriptionEn": "Press [Dodge] to activate: Perform a quick dodge."
+            },
+            {
+              "id": 167100008,
+              "name": "闪避格挡",
+              "nameEn": "Dodge Block",
+              "description": "前向闪避奔跑期间，若剩余格挡点大于0，可以格挡敌人可格挡的攻击；每次成功格挡消耗1点格挡点，并改变对应风刃的显影效果。格挡点最多4点，每7.5秒恢复1点，离开该动作后仍会恢复。",
+              "descriptionEn": "While forward dodge running, if you have Block points remaining, you can Block enemy attacks that can be Blocked. Each successful Block consumes 1 Block point and changes the Reveal effect of the corresponding Wind blade. Block points max out at 4, restore 1 point every 7.5 seconds, and keep restoring even after you leave this Action."
+            },
+            {
+              "id": 167100009,
+              "name": "冲刺攻击",
+              "nameEn": "Dash Attack",
+              "description": "闪避时，点按 【普攻】 发动：向前方攻击敌人，造成风属性伤害。",
+              "descriptionEn": "Press [Basic Attack] during a dodge to activate: Attack enemies in front, dealing Wind DMG."
+            },
+            {
+              "id": 167100010,
+              "name": "闪避反击",
+              "nameEn": "Dodge Counter",
+              "description": "触发[极限闪避]后，点按 【普攻】 发动：对敌人进行反击，造成风属性伤害。",
+              "descriptionEn": "Press [Basic Attack] during a Perfect Dodge to activate: Counter the enemy, dealing Wind DMG."
+            }
+          ],
+          "multipliers": [
+            {
+              "id": 167100049,
+              "isTitle": true,
+              "label": "冲刺攻击",
+              "labelEn": "Dash Attack"
+            },
+            {
+              "id": 167100050,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "281.7%",
+                "307.4%",
+                "333.1%",
+                "358.8%",
+                "384.5%",
+                "410.2%",
+                "435.9%",
+                "461.6%",
+                "487.3%",
+                "513%",
+                "538.7%",
+                "564.4%",
+                "590.1%",
+                "615.8%",
+                "641.5%",
+                "667.2%"
+              ],
+              "valuesEn": [
+                "281.7%",
+                "307.4%",
+                "333.1%",
+                "358.8%",
+                "384.5%",
+                "410.2%",
+                "435.9%",
+                "461.6%",
+                "487.3%",
+                "513%",
+                "538.7%",
+                "564.4%",
+                "590.1%",
+                "615.8%",
+                "641.5%",
+                "667.2%"
+              ]
+            },
+            {
+              "id": 167100051,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "119.2%",
+                "124.7%",
+                "130.2%",
+                "135.7%",
+                "141.2%",
+                "146.7%",
+                "152.2%",
+                "157.7%",
+                "163.2%",
+                "168.7%",
+                "174.2%",
+                "179.7%",
+                "185.2%",
+                "190.7%",
+                "196.2%",
+                "201.7%"
+              ],
+              "valuesEn": [
+                "119.2%",
+                "124.7%",
+                "130.2%",
+                "135.7%",
+                "141.2%",
+                "146.7%",
+                "152.2%",
+                "157.7%",
+                "163.2%",
+                "168.7%",
+                "174.2%",
+                "179.7%",
+                "185.2%",
+                "190.7%",
+                "196.2%",
+                "201.7%"
+              ]
+            },
+            {
+              "id": 167100052,
+              "isTitle": true,
+              "label": "闪避反击",
+              "labelEn": "Dodge Counter"
+            },
+            {
+              "id": 167100053,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "268.1%",
+                "292.5%",
+                "316.9%",
+                "341.3%",
+                "365.7%",
+                "390.1%",
+                "414.5%",
+                "438.9%",
+                "463.3%",
+                "487.7%",
+                "512.1%",
+                "536.5%",
+                "560.9%",
+                "585.3%",
+                "609.7%",
+                "634.1%"
+              ],
+              "valuesEn": [
+                "268.1%",
+                "292.5%",
+                "316.9%",
+                "341.3%",
+                "365.7%",
+                "390.1%",
+                "414.5%",
+                "438.9%",
+                "463.3%",
+                "487.7%",
+                "512.1%",
+                "536.5%",
+                "560.9%",
+                "585.3%",
+                "609.7%",
+                "634.1%"
+              ]
+            },
+            {
+              "id": 167100054,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "199.9%",
+                "209%",
+                "218.1%",
+                "227.2%",
+                "236.3%",
+                "245.4%",
+                "254.5%",
+                "263.6%",
+                "272.7%",
+                "281.8%",
+                "290.9%",
+                "300%",
+                "309.1%",
+                "318.2%",
+                "327.3%",
+                "336.4%"
+              ],
+              "valuesEn": [
+                "199.9%",
+                "209%",
+                "218.1%",
+                "227.2%",
+                "236.3%",
+                "245.4%",
+                "254.5%",
+                "263.6%",
+                "272.7%",
+                "281.8%",
+                "290.9%",
+                "300%",
+                "309.1%",
+                "318.2%",
+                "327.3%",
+                "336.4%"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "连携技",
+          "nameEn": "Chain Attack",
+          "defaultLevel": 12,
+          "minLevel": 1,
+          "maxLevel": 16,
+          "moves": [
+            {
+              "id": 167100011,
+              "name": "连携技",
+              "nameEn": "Chain Attack",
+              "description": "触发[连携技]时，选择对应角色发动：操纵风刃连续攻击敌人，造成风属性伤害。\n发动时，塞西莉亚获得1点[个人资源]。",
+              "descriptionEn": "When a Chain Attack is triggered, select the character to activate: Controls wind blades to unleash consecutive attacks on enemies, dealing Wind DMG.\nUpon activation, Cecilia gains 1 point of Personal Resources."
+            },
+            {
+              "id": 167100012,
+              "name": "终结技",
+              "nameEn": "Ultimate",
+              "description": "喧响等级达到[极]时，点按 【终结技】 发动：操纵风刃连续攻击敌人并引发爆炸，造成风属性伤害；招式过程中触发快速支援。\n发动时，塞西莉亚获得2点[个人资源]；若当前未处于[副歌状态]，则进入[副歌状态]。",
+              "descriptionEn": "When Decibel Rating is at Maximum, press [Ultimate] to activate: Manipulate wind blades to launch consecutive attacks on enemies and trigger an explosion, dealing Wind DMG. A Quick Assist is triggered during the skill.\nUpon activation, Cecilia gains 2 Personal Resources. If she is not currently in the Chorus State, she enters the Chorus State."
+            }
+          ],
+          "multipliers": [
+            {
+              "id": 167100055,
+              "isTitle": true,
+              "label": "连携技",
+              "labelEn": "Chain Attack"
+            },
+            {
+              "id": 167100056,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "729.7%",
+                "796.1%",
+                "862.5%",
+                "928.9%",
+                "995.3%",
+                "1061.7%",
+                "1128.1%",
+                "1194.5%",
+                "1260.9%",
+                "1327.3%",
+                "1393.7%",
+                "1460.1%",
+                "1526.5%",
+                "1592.9%",
+                "1659.3%",
+                "1725.7%"
+              ],
+              "valuesEn": [
+                "729.7%",
+                "796.1%",
+                "862.5%",
+                "928.9%",
+                "995.3%",
+                "1061.7%",
+                "1128.1%",
+                "1194.5%",
+                "1260.9%",
+                "1327.3%",
+                "1393.7%",
+                "1460.1%",
+                "1526.5%",
+                "1592.9%",
+                "1659.3%",
+                "1725.7%"
+              ]
+            },
+            {
+              "id": 167100057,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "471.2%",
+                "492.7%",
+                "514.2%",
+                "535.7%",
+                "557.2%",
+                "578.7%",
+                "600.2%",
+                "621.7%",
+                "643.2%",
+                "664.7%",
+                "686.2%",
+                "707.7%",
+                "729.2%",
+                "750.7%",
+                "772.2%",
+                "793.7%"
+              ],
+              "valuesEn": [
+                "471.2%",
+                "492.7%",
+                "514.2%",
+                "535.7%",
+                "557.2%",
+                "578.7%",
+                "600.2%",
+                "621.7%",
+                "643.2%",
+                "664.7%",
+                "686.2%",
+                "707.7%",
+                "729.2%",
+                "750.7%",
+                "772.2%",
+                "793.7%"
+              ]
+            },
+            {
+              "id": 167100058,
+              "isTitle": true,
+              "label": "终结技",
+              "labelEn": "Ultimate"
+            },
+            {
+              "id": 167100059,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "912.1%",
+                "995.1%",
+                "1078.1%",
+                "1161.1%",
+                "1244.1%",
+                "1327.1%",
+                "1410.1%",
+                "1493.1%",
+                "1576.1%",
+                "1659.1%",
+                "1742.1%",
+                "1825.1%",
+                "1908.1%",
+                "1991.1%",
+                "2074.1%",
+                "2157.1%"
+              ],
+              "valuesEn": [
+                "912.1%",
+                "995.1%",
+                "1078.1%",
+                "1161.1%",
+                "1244.1%",
+                "1327.1%",
+                "1410.1%",
+                "1493.1%",
+                "1576.1%",
+                "1659.1%",
+                "1742.1%",
+                "1825.1%",
+                "1908.1%",
+                "1991.1%",
+                "2074.1%",
+                "2157.1%"
+              ]
+            },
+            {
+              "id": 167100060,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "170.6%",
+                "178.4%",
+                "186.2%",
+                "194%",
+                "201.8%",
+                "209.6%",
+                "217.4%",
+                "225.2%",
+                "233%",
+                "240.8%",
+                "248.6%",
+                "256.4%",
+                "264.2%",
+                "272%",
+                "279.8%",
+                "287.6%"
+              ],
+              "valuesEn": [
+                "170.6%",
+                "178.4%",
+                "186.2%",
+                "194%",
+                "201.8%",
+                "209.6%",
+                "217.4%",
+                "225.2%",
+                "233%",
+                "240.8%",
+                "248.6%",
+                "256.4%",
+                "264.2%",
+                "272%",
+                "279.8%",
+                "287.6%"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "支援技",
+          "nameEn": "Assist",
+          "defaultLevel": 12,
+          "minLevel": 1,
+          "maxLevel": 16,
+          "moves": [
+            {
+              "id": 167100013,
+              "name": "快速支援",
+              "nameEn": "Quick Assist",
+              "description": "前台角色被击飞时，点按 【换人】 发动：入场反击敌人，造成风属性伤害。",
+              "descriptionEn": "When the on-field character is launched, press [Switch] to activate: Switch in and Counter the enemy, dealing Wind DMG."
+            },
+            {
+              "id": 167100014,
+              "name": "招架支援",
+              "nameEn": "Defensive Assist",
+              "description": "前台角色即将受到可招架的攻击时，点按 【换人】 发动：招架敌人的攻击，对敌人施加失衡值。",
+              "descriptionEn": "When the on-field character is about to be hit by an enemy attack that can be parried, press [Switch] to activate: Parry the enemy's attack, inflicting Daze."
+            },
+            {
+              "id": 167100015,
+              "name": "支援突击",
+              "nameEn": "Assist Follow-Up",
+              "description": "发动[招架支援]后，点按 【普攻】 发动：向敌人发起支援突击，造成风属性伤害。",
+              "descriptionEn": "Press [Basic Attack] after a Defensive Assist to activate: Launch an Assist Follow-Up at enemies, dealing Wind DMG."
+            }
+          ],
+          "multipliers": [
+            {
+              "id": 167100061,
+              "isTitle": true,
+              "label": "快速支援",
+              "labelEn": "Quick Assist"
+            },
+            {
+              "id": 167100062,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "53.2%",
+                "58.1%",
+                "63%",
+                "67.9%",
+                "72.8%",
+                "77.7%",
+                "82.6%",
+                "87.5%",
+                "92.4%",
+                "97.3%",
+                "102.2%",
+                "107.1%",
+                "112%",
+                "116.9%",
+                "121.8%",
+                "126.7%"
+              ],
+              "valuesEn": [
+                "53.2%",
+                "58.1%",
+                "63%",
+                "67.9%",
+                "72.8%",
+                "77.7%",
+                "82.6%",
+                "87.5%",
+                "92.4%",
+                "97.3%",
+                "102.2%",
+                "107.1%",
+                "112%",
+                "116.9%",
+                "121.8%",
+                "126.7%"
+              ]
+            },
+            {
+              "id": 167100063,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "45%",
+                "47.1%",
+                "49.2%",
+                "51.3%",
+                "53.4%",
+                "55.5%",
+                "57.6%",
+                "59.7%",
+                "61.8%",
+                "63.9%",
+                "66%",
+                "68.1%",
+                "70.2%",
+                "72.3%",
+                "74.4%",
+                "76.5%"
+              ],
+              "valuesEn": [
+                "45%",
+                "47.1%",
+                "49.2%",
+                "51.3%",
+                "53.4%",
+                "55.5%",
+                "57.6%",
+                "59.7%",
+                "61.8%",
+                "63.9%",
+                "66%",
+                "68.1%",
+                "70.2%",
+                "72.3%",
+                "74.4%",
+                "76.5%"
+              ]
+            },
+            {
+              "id": 167100064,
+              "isTitle": true,
+              "label": "招架支援",
+              "labelEn": "Defensive Assist"
+            },
+            {
+              "id": 167100065,
+              "isTitle": false,
+              "label": "轻招架失衡倍率",
+              "labelEn": "Light Defensive Daze Multiplier",
+              "values": [
+                "271.3%",
+                "283.7%",
+                "296.1%",
+                "308.5%",
+                "320.9%",
+                "333.3%",
+                "345.7%",
+                "358.1%",
+                "370.5%",
+                "382.9%",
+                "395.3%",
+                "407.7%",
+                "420.1%",
+                "432.5%",
+                "444.9%",
+                "457.3%"
+              ],
+              "valuesEn": [
+                "271.3%",
+                "283.7%",
+                "296.1%",
+                "308.5%",
+                "320.9%",
+                "333.3%",
+                "345.7%",
+                "358.1%",
+                "370.5%",
+                "382.9%",
+                "395.3%",
+                "407.7%",
+                "420.1%",
+                "432.5%",
+                "444.9%",
+                "457.3%"
+              ]
+            },
+            {
+              "id": 167100066,
+              "isTitle": false,
+              "label": "重招架失衡倍率",
+              "labelEn": "Heavy Defensive Daze Multiplier",
+              "values": [
+                "342.8%",
+                "358.4%",
+                "374%",
+                "389.6%",
+                "405.2%",
+                "420.8%",
+                "436.4%",
+                "452%",
+                "467.6%",
+                "483.2%",
+                "498.8%",
+                "514.4%",
+                "530%",
+                "545.6%",
+                "561.2%",
+                "576.8%"
+              ],
+              "valuesEn": [
+                "342.8%",
+                "358.4%",
+                "374%",
+                "389.6%",
+                "405.2%",
+                "420.8%",
+                "436.4%",
+                "452%",
+                "467.6%",
+                "483.2%",
+                "498.8%",
+                "514.4%",
+                "530%",
+                "545.6%",
+                "561.2%",
+                "576.8%"
+              ]
+            },
+            {
+              "id": 167100067,
+              "isTitle": false,
+              "label": "连续招架失衡倍率",
+              "labelEn": "Chain Defensive Daze Multiplier",
+              "values": [
+                "166.8%",
+                "174.4%",
+                "182%",
+                "189.6%",
+                "197.2%",
+                "204.8%",
+                "212.4%",
+                "220%",
+                "227.6%",
+                "235.2%",
+                "242.8%",
+                "250.4%",
+                "258%",
+                "265.6%",
+                "273.2%",
+                "280.8%"
+              ],
+              "valuesEn": [
+                "166.8%",
+                "174.4%",
+                "182%",
+                "189.6%",
+                "197.2%",
+                "204.8%",
+                "212.4%",
+                "220%",
+                "227.6%",
+                "235.2%",
+                "242.8%",
+                "250.4%",
+                "258%",
+                "265.6%",
+                "273.2%",
+                "280.8%"
+              ]
+            },
+            {
+              "id": 167100068,
+              "isTitle": true,
+              "label": "支援突击",
+              "labelEn": "Assist Follow-Up"
+            },
+            {
+              "id": 167100069,
+              "isTitle": false,
+              "label": "伤害倍率",
+              "labelEn": "DMG Multiplier",
+              "values": [
+                "368.9%",
+                "402.5%",
+                "436.1%",
+                "469.7%",
+                "503.3%",
+                "536.9%",
+                "570.5%",
+                "604.1%",
+                "637.7%",
+                "671.3%",
+                "704.9%",
+                "738.5%",
+                "772.1%",
+                "805.7%",
+                "839.3%",
+                "872.9%"
+              ],
+              "valuesEn": [
+                "368.9%",
+                "402.5%",
+                "436.1%",
+                "469.7%",
+                "503.3%",
+                "536.9%",
+                "570.5%",
+                "604.1%",
+                "637.7%",
+                "671.3%",
+                "704.9%",
+                "738.5%",
+                "772.1%",
+                "805.7%",
+                "839.3%",
+                "872.9%"
+              ]
+            },
+            {
+              "id": 167100070,
+              "isTitle": false,
+              "label": "失衡倍率",
+              "labelEn": "Daze Multiplier",
+              "values": [
+                "268%",
+                "280.2%",
+                "292.4%",
+                "304.6%",
+                "316.8%",
+                "329%",
+                "341.2%",
+                "353.4%",
+                "365.6%",
+                "377.8%",
+                "390%",
+                "402.2%",
+                "414.4%",
+                "426.6%",
+                "438.8%",
+                "451%"
+              ],
+              "valuesEn": [
+                "268%",
+                "280.2%",
+                "292.4%",
+                "304.6%",
+                "316.8%",
+                "329%",
+                "341.2%",
+                "353.4%",
+                "365.6%",
+                "377.8%",
+                "390%",
+                "402.2%",
+                "414.4%",
+                "426.6%",
+                "438.8%",
+                "451%"
+              ]
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "核心技",
+          "nameEn": "Core Skill",
+          "defaultLevel": 6,
+          "levels": [
+            {
+              "level": 0,
+              "label": "未升级",
+              "labelEn": "Base",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升200点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升12点，额外提升的攻击力不超过600点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 200. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 12, up to a maximum of 600 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": []
+            },
+            {
+              "level": 1,
+              "label": "A",
+              "labelEn": "A",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升233点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升14点，额外提升的攻击力不超过700点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 233. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 14, up to a maximum of 700 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": [
+                {
+                  "id": 20101,
+                  "label": "暴击率",
+                  "labelEn": "CRIT Rate",
+                  "value": 4.8,
+                  "unit": "%"
+                }
+              ]
+            },
+            {
+              "level": 2,
+              "label": "B",
+              "labelEn": "B",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升267点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升16点，额外提升的攻击力不超过800点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 267. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 16, up to a maximum of 800 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": [
+                {
+                  "id": 12101,
+                  "label": "基础攻击力",
+                  "labelEn": "Base ATK",
+                  "value": 25,
+                  "unit": ""
+                },
+                {
+                  "id": 20101,
+                  "label": "暴击率",
+                  "labelEn": "CRIT Rate",
+                  "value": 4.8,
+                  "unit": "%"
+                }
+              ]
+            },
+            {
+              "level": 3,
+              "label": "C",
+              "labelEn": "C",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升300点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升18点，额外提升的攻击力不超过900点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 300. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 18, up to a maximum of 900 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": [
+                {
+                  "id": 12101,
+                  "label": "基础攻击力",
+                  "labelEn": "Base ATK",
+                  "value": 25,
+                  "unit": ""
+                },
+                {
+                  "id": 20101,
+                  "label": "暴击率",
+                  "labelEn": "CRIT Rate",
+                  "value": 9.6,
+                  "unit": "%"
+                }
+              ]
+            },
+            {
+              "level": 4,
+              "label": "D",
+              "labelEn": "D",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升333点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升20点，额外提升的攻击力不超过1000点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 333. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 20, up to a maximum of 1,000 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": [
+                {
+                  "id": 12101,
+                  "label": "基础攻击力",
+                  "labelEn": "Base ATK",
+                  "value": 50,
+                  "unit": ""
+                },
+                {
+                  "id": 20101,
+                  "label": "暴击率",
+                  "labelEn": "CRIT Rate",
+                  "value": 9.6,
+                  "unit": "%"
+                }
+              ]
+            },
+            {
+              "level": 5,
+              "label": "E",
+              "labelEn": "E",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升367点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升22点，额外提升的攻击力不超过1100点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 367. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 22, up to a maximum of 1,100 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": [
+                {
+                  "id": 12101,
+                  "label": "基础攻击力",
+                  "labelEn": "Base ATK",
+                  "value": 50,
+                  "unit": ""
+                },
+                {
+                  "id": 20101,
+                  "label": "暴击率",
+                  "labelEn": "CRIT Rate",
+                  "value": 14.4,
+                  "unit": "%"
+                }
+              ]
+            },
+            {
+              "level": 6,
+              "label": "F",
+              "labelEn": "F",
+              "moves": [
+                {
+                  "id": null,
+                  "name": "核心被动",
+                  "nameEn": "Core Passive",
+                  "description": "全队角色的攻击力提升400点。塞西莉亚的初始暴击率超过50%时，每超过1%，全队角色的攻击力额外提升24点，额外提升的攻击力不超过1200点。\n塞西莉亚发动[强化特殊技01]时获得2点[个人资源]，发动[追加强化特殊技]攻击命中敌人时获得1点[个人资源]。\n在[副歌状态]期间，前台角色重击命中敌人时，若塞西莉亚拥有至少1点[个人资源]，消耗1点[个人资源]，对范围内敌人造成200%代理人攻击力额外风属性伤害，1秒内最多触发一次。每次消耗[个人资源]时，视为塞西莉亚发动一次[强化特殊技]。\n当[个人资源]已达持有上限，或塞西莉亚处于[副歌状态]时，新获得的[个人资源]将被暂存。[副歌状态]结束时，清空当前持有的[个人资源]，并获得暂存的[个人资源]。",
+                  "descriptionEn": "Increases ATK of all squad members by 400. When Cecilia's initial CRIT Rate exceeds 50%, every 1% over the threshold further increases ATK of all squad members by 24, up to a maximum of 1,200 additional ATK.\nCecilia gains 2 Personal Resources when using EX Special Attack 01, and 1 Personal Resources when her Follow-Up EX Special Attack hits an enemy.\nDuring Chorus State, when the on-field character's heavy attack hits an enemy, if Cecilia has at least 1 Personal Resources, consume 1 Personal Resources to deal additional Wind DMG equal to 200% of the Agent's ATK to enemies within range. This effect can trigger once every 1s. Each time Personal Resources are consumed, it counts as Cecilia using an EX Special Attack.\nWhen Personal Resources are at max capacity, or while Cecilia is in Chorus State, newly gained Personal Resources are stored temporarily. When Chorus State ends, all currently held Personal Resources are cleared, and the stored Personal Resources are gained."
+                },
+                {
+                  "id": null,
+                  "name": "额外能力",
+                  "nameEn": "Additional Ability",
+                  "description": "队伍中存在[强攻]、[击破]或与自身阵营相同的角色时触发：\n塞西莉亚进入接战状态且为当前操作角色，或在接战状态下切换为当前操作角色时，若其能量不足60点，则立即回复至60点。该效果180秒内最多触发一次。\n塞西莉亚的[强化特殊技02]或[强化特殊技01]命中敌人时，使目标的失衡易伤倍率提升25%，持续40秒，重复触发时刷新持续时间。",
+                  "descriptionEn": "When another character in your squad is an Attack or Stun character, or shares the same Faction:\nWhen Cecilia enters combat as the active character, or is switched in as the active character while in combat, if her Energy is below 60, it is immediately restored to 60. This effect can trigger once every 180s.\nWhen Cecilia's EX Special Attack 02 or EX Special Attack 01 hits an enemy, the target's Stun DMG Multiplier increases by 25% for 40s, and repeated triggers reset the duration."
+                }
+              ],
+              "stats": [
+                {
+                  "id": 12101,
+                  "label": "基础攻击力",
+                  "labelEn": "Base ATK",
+                  "value": 75,
+                  "unit": ""
+                },
+                {
+                  "id": 20101,
+                  "label": "暴击率",
+                  "labelEn": "CRIT Rate",
+                  "value": 14.4,
+                  "unit": "%"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "核心 F：全队攻击力 +400。初始暴击率超过 50% 后，每多 1 个百分点再加 24，最多额外加 1,200。"
+      ],
+      "notesEn": [
+        "Core F grants 400 squad ATK. Each percentage point of initial CRIT Rate above 50% grants 24 more, up to 1,200 additional ATK."
+      ],
+      "engine": {
+        "id": 14167,
+        "signatureAgentId": 1671,
+        "rank": "S",
+        "source": {
+          "provider": "Gachabase",
+          "branch": "beta",
+          "version": "3.5.0 BETA",
+          "revision": 20904810,
+          "resourceRevision": 20911196,
+          "checkedAt": "2026-11-29",
+          "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
+          "snapshotSha256": {
+            "zh": "bca70fdefe6ca7e2d4ae2c524a51456322b4d89ac046fb26d4bdceeee2878a7b",
+            "en": "da8d5d85d6e3bb735ccbff39bc720ce7d301e1b7abe0fd8b04e07807945ea09d"
+          },
+          "url": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.0/20904810/20911196?lang=zh-CN",
+          "urlEn": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.0/20904810/20911196?lang=en"
+        },
+        "stats": [
+          {
+            "id": 12101,
+            "label": "基础攻击力",
+            "labelEn": "Base ATK",
+            "value": 713,
+            "unit": ""
+          },
+          {
+            "id": 20103,
+            "label": "暴击率",
+            "labelEn": "CRIT Rate",
+            "value": 24,
+            "unit": "%"
+          }
+        ],
+        "refinements": [
+          {
+            "level": 1,
+            "name": "梦映光含",
+            "nameEn": "Dreamlit Glow",
+            "description": "装备者发动[强化特殊技]造成风属性伤害时，获得一层效果：每层使全队角色造成的伤害提升12%，装备者造成的伤害额外提升8%，持续25秒，最多叠加2层，重复触发刷新持续时间。拥有2层效果时，全队角色的攻击力提升10%，装备者造成的风属性伤害无视目标15%的风属性伤害抗性，该效果全队唯一。",
+            "descriptionEn": "When the equipper uses an EX Special Attack to deal Wind DMG, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by 12%, and the equipper's DMG dealt is further increased by 8%, lasting 25s and stacking up to 2 times. Repeated triggers reset the duration. At 2 stacks, all squad members' ATK is increased by 10%, and Wind DMG dealt by the equipper ignores 15% of the target's Wind RES. Only one instance of this effect can exist in the same squad."
+          },
+          {
+            "level": 2,
+            "name": "梦映光含",
+            "nameEn": "Dreamlit Glow",
+            "description": "装备者发动[强化特殊技]造成风属性伤害时，获得一层效果：每层使全队角色造成的伤害提升13.8%，装备者造成的伤害额外提升9.2%，持续25秒，最多叠加2层，重复触发刷新持续时间。拥有2层效果时，全队角色的攻击力提升11.5%，装备者造成的风属性伤害无视目标15%的风属性伤害抗性，该效果全队唯一。",
+            "descriptionEn": "When the equipper uses an EX Special Attack to deal Wind DMG, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by 13.8%, and the equipper's DMG dealt is further increased by 9.2%, lasting 25s and stacking up to 2 times. Repeated triggers reset the duration. At 2 stacks, all squad members' ATK is increased by 11.5%, and Wind DMG dealt by the equipper ignores 15% of the target's Wind RES. Only one instance of this effect can exist in the same squad."
+          },
+          {
+            "level": 3,
+            "name": "梦映光含",
+            "nameEn": "Dreamlit Glow",
+            "description": "装备者发动[强化特殊技]造成风属性伤害时，获得一层效果：每层使全队角色造成的伤害提升15.6%，装备者造成的伤害额外提升10.4%，持续25秒，最多叠加2层，重复触发刷新持续时间。拥有2层效果时，全队角色的攻击力提升13%，装备者造成的风属性伤害无视目标15%的风属性伤害抗性，该效果全队唯一。",
+            "descriptionEn": "When the equipper uses an EX Special Attack to deal Wind DMG, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by 15.6%, and the equipper's DMG dealt is further increased by 10.4%, lasting 25s and stacking up to 2 times. Repeated triggers reset the duration. At 2 stacks, all squad members' ATK is increased by 13%, and Wind DMG dealt by the equipper ignores 15% of the target's Wind RES. Only one instance of this effect can exist in the same squad."
+          },
+          {
+            "level": 4,
+            "name": "梦映光含",
+            "nameEn": "Dreamlit Glow",
+            "description": "装备者发动[强化特殊技]造成风属性伤害时，获得一层效果：每层使全队角色造成的伤害提升17.4%，装备者造成的伤害额外提升11.6%，持续25秒，最多叠加2层，重复触发刷新持续时间。拥有2层效果时，全队角色的攻击力提升14.5%，装备者造成的风属性伤害无视目标15%的风属性伤害抗性，该效果全队唯一。",
+            "descriptionEn": "When the equipper uses an EX Special Attack to deal Wind DMG, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by 17.4%, and the equipper's DMG dealt is further increased by 11.6%, lasting 25s and stacking up to 2 times. Repeated triggers reset the duration. At 2 stacks, all squad members' ATK is increased by 14.5%, and Wind DMG dealt by the equipper ignores 15% of the target's Wind RES. Only one instance of this effect can exist in the same squad."
+          },
+          {
+            "level": 5,
+            "name": "梦映光含",
+            "nameEn": "Dreamlit Glow",
+            "description": "装备者发动[强化特殊技]造成风属性伤害时，获得一层效果：每层使全队角色造成的伤害提升19.2%，装备者造成的伤害额外提升12.8%，持续25秒，最多叠加2层，重复触发刷新持续时间。拥有2层效果时，全队角色的攻击力提升16%，装备者造成的风属性伤害无视目标15%的风属性伤害抗性，该效果全队唯一。",
+            "descriptionEn": "When the equipper uses an EX Special Attack to deal Wind DMG, they gain 1 stack of an effect: each stack increases DMG dealt by all squad members by 19.2%, and the equipper's DMG dealt is further increased by 12.8%, lasting 25s and stacking up to 2 times. Repeated triggers reset the duration. At 2 stacks, all squad members' ATK is increased by 16%, and Wind DMG dealt by the equipper ignores 15% of the target's Wind RES. Only one instance of this effect can exist in the same squad."
+          }
+        ],
+        "name": "沧心遗珠",
+        "nameEn": "Lost Pearl of the Ocean's Heart"
+      },
+      "otherEngines": [
+        {
+          "id": 13024,
+          "signatureAgentId": 0,
+          "rank": "A",
+          "source": {
+            "provider": "Gachabase",
+            "branch": "beta",
+            "version": "3.5.0 BETA",
+            "revision": 20904810,
+            "resourceRevision": 20911196,
+            "checkedAt": "2026-11-29",
+            "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
+            "snapshotSha256": {
+              "zh": "c8ef18b52fc235c32f58cecfadd019e162cd15b99691c1e3d0e1f61510403fd4",
+              "en": "7f767c6172d55bbe09bdc074dce572e59bb31b8cff1c4b7731b5e80c2234f506"
+            },
+            "url": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.0/20904810/20911196?lang=zh-CN",
+            "urlEn": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.0/20904810/20911196?lang=en"
+          },
+          "stats": [
+            {
+              "id": 12101,
+              "label": "基础攻击力",
+              "labelEn": "Base ATK",
+              "value": 594,
+              "unit": ""
+            },
+            {
+              "id": 20103,
+              "label": "暴击率",
+              "labelEn": "CRIT Rate",
+              "value": 18,
+              "unit": "%"
+            }
+          ],
+          "refinements": [
+            {
+              "level": 1,
+              "name": "缎彩欢声",
+              "nameEn": "Ribbons & Revelry",
+              "description": "装备者造成的伤害提升15%；发动[强化特殊技]时，全队攻击力提升6%，持续25秒。重复触发时刷新持续时间。",
+              "descriptionEn": "Increases the equipper's DMG by 15%. When using an EX Special Attack, the whole squad's ATK increases by 6% for 25s. Repeated triggers reset the duration."
+            },
+            {
+              "level": 2,
+              "name": "缎彩欢声",
+              "nameEn": "Ribbons & Revelry",
+              "description": "装备者造成的伤害提升17.3%；发动[强化特殊技]时，全队攻击力提升6.9%，持续25秒。重复触发时刷新持续时间。",
+              "descriptionEn": "Increases the equipper's DMG by 17.3%. When using an EX Special Attack, the whole squad's ATK increases by 6.9% for 25s. Repeated triggers reset the duration."
+            },
+            {
+              "level": 3,
+              "name": "缎彩欢声",
+              "nameEn": "Ribbons & Revelry",
+              "description": "装备者造成的伤害提升19.5%；发动[强化特殊技]时，全队攻击力提升7.8%，持续25秒。重复触发时刷新持续时间。",
+              "descriptionEn": "Increases the equipper's DMG by 19.5%. When using an EX Special Attack, the whole squad's ATK increases by 7.8% for 25s. Repeated triggers reset the duration."
+            },
+            {
+              "level": 4,
+              "name": "缎彩欢声",
+              "nameEn": "Ribbons & Revelry",
+              "description": "装备者造成的伤害提升21.8%；发动[强化特殊技]时，全队攻击力提升8.7%，持续25秒。重复触发时刷新持续时间。",
+              "descriptionEn": "Increases the equipper's DMG by 21.8%. When using an EX Special Attack, the whole squad's ATK increases by 8.7% for 25s. Repeated triggers reset the duration."
+            },
+            {
+              "level": 5,
+              "name": "缎彩欢声",
+              "nameEn": "Ribbons & Revelry",
+              "description": "装备者造成的伤害提升24%；发动[强化特殊技]时，全队攻击力提升9.6%，持续25秒。重复触发时刷新持续时间。",
+              "descriptionEn": "Increases the equipper's DMG by 24%. When using an EX Special Attack, the whole squad's ATK increases by 9.6% for 25s. Repeated triggers reset the duration."
+            }
+          ],
+          "name": "满分观众",
+          "nameEn": "Perfect Audience"
+        }
+      ]
     }
   }
 }
