@@ -16,13 +16,11 @@
   "notes": [
     "3.4.5 测试服资料，可能变动。",
     "角色与测试音擎的经验曲线未公开，本表不计经验材料或等级提升丁尼。",
-    "劫日凶刃、高维数据：劣梦残纱的图标暂缺。",
     "技能与核心技解锁等级采用来源网站的通用规则。"
   ],
   "notesEn": [
     "3.4.5 beta data; subject to change.",
     "Agent and beta W-Engine EXP curves are unavailable. EXP materials and level-up Denny are not included.",
-    "Icons for Doomsday Blade and Higher Dimensional Data: Tattered Dreamveil are unavailable.",
     "Skill and Core Skill level requirements use the source website's shared rules."
   ],
   "agentExp": null,
@@ -34,10 +32,7 @@
     "levelUpDenny": false,
     "unlockLevels": "source-site-client",
     "missingItemNames": [],
-    "missingItemIcons": [
-      110517,
-      110012
-    ],
+    "missingItemIcons": [],
     "missingSignatureWeaponAgentIds": []
   },
   "items": {
@@ -437,8 +432,8 @@
       "rarity": 4,
       "group": "core",
       "exp": null,
-      "icon": null,
-      "iconSource": null,
+      "icon": "data:image/webp;base64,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",
+      "iconSource": "https://act-upload.mihoyo.com/nap-obc-indep/2026/11/25/72175806/2ada5923503527fd4d59cb58471b7995_1396886467670201934.gif",
       "sourceNameMissing": {
         "zh": false,
         "en": false
@@ -480,8 +475,8 @@
       "rarity": 3,
       "group": "core",
       "exp": null,
-      "icon": null,
-      "iconSource": null,
+      "icon": "data:image/webp;base64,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",
+      "iconSource": "https://act-upload.mihoyo.com/nap-obc-indep/2026/11/25/72175806/066cf4582f5f51727eb3b90ce1b4adce_7701892846004125878.gif",
       "sourceNameMissing": {
         "zh": false,
         "en": false
@@ -1813,7 +1808,7 @@
       "revision": 20694646,
       "resourceRevision": 20694646,
       "checkedAt": "2026-11-20",
-      "scope": "Names and descriptions rechecked against individual bilingual material pages; icons remain unavailable. See each item source."
+      "scope": "Names and descriptions rechecked against individual bilingual material pages. See each item source."
     },
     "weaponIcons": {
       "checkedAt": "2026-11-20",
@@ -1825,6 +1820,14 @@
         "beta-14160": "57b25e0064232abc93a2d481c1ff537fe650851605575acf64d8e7a1fdef8500",
         "beta-14166": "2bbe4c20b4447ec55f6eaca906b64fb21075a02cc2f3af3103db7b9e1e665ac7",
         "beta-14165": "aa6ab6ae874c9b78c5c7bd6a1c00b6dcfc689a294e0da3a60530c3084866cdcd"
+      }
+    },
+    "officialMaterialIcons": {
+      "provider": "米游社 · 绝区零观测枢",
+      "checkedAt": "2026-11-29",
+      "pages": {
+        "110012": "https://baike.mihoyo.com/zzz/wiki/content/2331/detail",
+        "110517": "https://baike.mihoyo.com/zzz/wiki/content/2332/detail"
       }
     }
   }
