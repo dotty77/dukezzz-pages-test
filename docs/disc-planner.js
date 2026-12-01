@@ -962,7 +962,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=20261121-equipment-scope-launch-1','agent-builds.json?v=20261121-equipment-scope-launch-1','agent-equipment.json?v=20261111-refresh-launch-1','agent-details.json?v=20261111-refresh-launch-1','agent-graduation.json?v=20261027-agents-launch-1','disc-planner-mechanics.json?v=20261121-equipment-scope-launch-1'];
+  const paths=['disc-planner-data.json?v=20261121-equipment-scope-launch-1','agent-builds.json?v=20261121-equipment-scope-launch-1','agent-equipment.json?v=20261111-refresh-launch-1','agent-details.json?v=20261202-launch-info-1','agent-graduation.json?v=20261027-agents-launch-1','disc-planner-mechanics.json?v=20261121-equipment-scope-launch-1'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261121-equipment-scope-launch-1').catch(()=>null);
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);

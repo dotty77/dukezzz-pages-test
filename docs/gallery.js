@@ -81,6 +81,25 @@ function updateFilters() {
   state.filtered.sort(state.sort === 'name' ? byName : state.sort === 'price-desc' ? (a,b) => (b.price ?? -1) - (a.price ?? -1) || byName(a,b) : state.sort === 'price-asc' ? (a,b) => (a.price ?? Infinity) - (b.price ?? Infinity) || byName(a,b) : (a,b) => b.rarity - a.rarity || (b.price ?? -1) - (a.price ?? -1) || byName(a,b));
   renderGrid();
 }
+function filterSeasonNotes() {
+  const notes = $('season34-materials');
+  let matches = 0;
+  for (const row of notes.querySelectorAll('[data-search]')) {
+    const hit = window.DUKE_I18N.matches(row.dataset.search, state.search);
+    row.hidden = !hit;
+    if (hit) matches++;
+  }
+  notes.hidden = state.version === 'beta35' || !matches;
+  if (state.search && !notes.hidden) {
+    if (!notes.hasAttribute('data-search-open')) notes.dataset.searchOpen = String(notes.open);
+    notes.open = true;
+  } else if (notes.hasAttribute('data-search-open')) {
+    notes.open = notes.dataset.searchOpen === 'true';
+    delete notes.dataset.searchOpen;
+  }
+  return Boolean(state.search && !notes.hidden);
+}
+
 function renderGrid() {
   const visible = state.filtered.slice(0,state.shown);
   $('item-grid').innerHTML = visible.map(item => {
@@ -90,7 +109,11 @@ function renderGrid() {
   }).join('');
   handleImageErrors($('item-grid'));
   $('result-count').textContent = `找到 ${state.filtered.length} 件物资${state.filtered.length > visible.length ? ` · 已展示 ${visible.length} 件` : ''}`;
-  $('empty-state').hidden = state.filtered.length > 0;
+  const showSeasonMatch = filterSeasonNotes();
+  if (showSeasonMatch && !state.filtered.length) {
+    $('result-count').textContent = localized('找到相关赛季说明', 'Matching season notes');
+  }
+  $('empty-state').hidden = state.filtered.length > 0 || showSeasonMatch;
   $('load-more').hidden = visible.length >= state.filtered.length;
   $('load-more').textContent = `继续浏览 · 还有 ${state.filtered.length - visible.length} 件 ↓`;
   $('clear-filters').hidden = state.category === 'all' && state.rarity === 'all' && state.motion === 'all' && !state.search && !state.favoritesOnly;
@@ -385,7 +408,7 @@ $('clear-filters').addEventListener('click',resetFilters);$('reset-empty').addEv
 $('load-more').addEventListener('click',()=>{state.shown+=72;renderGrid();});
 $('favorite-item').addEventListener('click',()=>{const id=state.selected?.id;if(!id)return;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
 $('copy-item-link').addEventListener('click',async()=>{const url=new URL(location.href);url.hash=`item=${encodeURIComponent(state.selected.id)}`;try{await navigator.clipboard.writeText(url.href);$('item-action-status').textContent='已复制这件物资的链接。';}catch{$('item-action-status').textContent=`可以复制地址栏链接：${url.href}`;}});
-$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261129-beta-preview-launch-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
+$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261202-launch-info-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
 $('previous-item').addEventListener('click',()=>stepItem(-1));$('next-item').addEventListener('click',()=>stepItem(1));
 $('close-item').addEventListener('click',()=>$('item-dialog').close());
 $('item-dialog').addEventListener('close', () => {

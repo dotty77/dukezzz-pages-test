@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-01",
   "scope": "官方已公开的角色档案与预告；开放时间和正式效果以游戏内公告为准。",
   "agents": [
     {
@@ -689,15 +689,15 @@
       ],
       "cinemaNotices": {
         "1": {
-          "text": "官方勘误：一影「双份浓缩」的部分描述有误，实际效果正常，预计于 3.4 修正文案。",
-          "textEn": "Official correction: Part of the description of M1, “Double Espresso,” is incorrect. The effect works as intended. The text fix is scheduled for Version 3.4.",
+          "text": "3.4 官方勘误：命中时无视目标 15% 的风属性伤害抗性。实战效果不变。",
+          "textEn": "Version 3.4 wording correction: hits ignore 15% of the target’s Wind DMG RES. The combat effect is unchanged.",
           "source": {
-            "id": "severian-m1-correction",
-            "title": "3.3 已知问题公告",
-            "titleEn": "Version 3.3 known issues",
-            "url": "https://www.miyoushe.com/zzz/article/79038118",
-            "date": "2026-11-25",
-            "urlEn": "https://www.hoyolab.com/article/47150315"
+            "id": "severian-m1-correction-34",
+            "title": "3.4 官方更新说明",
+            "titleEn": "Version 3.4 Update Details",
+            "url": "https://store.steampowered.com/news/app/4162040/view/667252863011917055?l=schinese",
+            "urlEn": "https://store.steampowered.com/news/app/4162040/view/667252863011917055?l=english",
+            "date": "2026-12-01"
           }
         }
       }
@@ -759,6 +759,19 @@
       ],
       "media": [
         {
+          "id": "engine-20261201",
+          "title": "蜃炎梦火 · 音擎展示",
+          "titleEn": "Dragonfire Mirage · W-Engine Showcase",
+          "sourceUrl": "https://www.miyoushe.com/zzz/article/79842244",
+          "sourceUrlEn": "https://www.hoyolab.com/article/47599780",
+          "width": 480,
+          "height": 854,
+          "src": "assets/agent-previews/official-20261201/engine-79842244.mp4",
+          "poster": "assets/agent-previews/official-20261201/cover-79842244.webp",
+          "srcEn": "assets/agent-previews/official-20261201/engine-47599780.mp4",
+          "posterEn": "assets/agent-previews/official-20261201/cover-47599780.webp"
+        },
+        {
           "id": "sunbringer",
           "title": "挽昼 · 共同档案",
           "src": "assets/agent-previews/sunbringer/sunbringer-teaser.mp4",
@@ -810,6 +823,15 @@
         }
       ],
       "sources": [
+        {
+          "id": "engine-20261201",
+          "title": "蜃炎梦火 · 音擎展示",
+          "titleEn": "Dragonfire Mirage · W-Engine Showcase",
+          "date": "2026-11-29",
+          "url": "https://www.miyoushe.com/zzz/article/79842244",
+          "urlEn": "https://www.hoyolab.com/article/47599780",
+          "featured": true
+        },
         {
           "id": "ztalk-sunbringer",
           "title": "ZTALK · 挽昼设计幕后",
@@ -1026,7 +1048,7 @@
       "status": "announced",
       "previewNote": "知更鸟可在后台协奏，为全队提供护盾，提高防御力和伤害。她的终结技还能为锋御代理人回复锐能。",
       "announcedAt": "2026-10-09T12:07:09Z",
-      "updatedAt": "2026-11-28",
+      "updatedAt": "2026-11-30",
       "icon": "assets/agent-previews/robin/robin-poster.png",
       "artwork": "assets/agent-previews/robin/robin-poster.png",
       "officialArt": "assets/agent-previews/robin/robin-profile-zh.png",
@@ -1071,6 +1093,15 @@
         }
       ],
       "sources": [
+        {
+          "id": "demo-20261201",
+          "title": "知更鸟角色展示 · 幕间飞行",
+          "titleEn": "Robin Character Demo · Intermission Flight",
+          "date": "2026-11-30",
+          "url": "https://www.miyoushe.com/zzz/article/79855830",
+          "urlEn": "https://www.hoyolab.com/article/47606971",
+          "featured": true
+        },
         {
           "id": "star-clip",
           "title": "星韵流彩 · 音擎展示",
@@ -1473,7 +1504,7 @@
   "directory": {
     "version": 1,
     "gameVersion": "3.3.0",
-    "detailsBytes": 3367589,
+    "detailsBytes": 3367932,
     "agents": [
       {
         "name": "安比",
@@ -3369,7 +3400,7 @@
           "label": "3.3 上期 · 10 月 21 日开放"
         },
         "detailRange": [
-          3262575,
+          3262918,
           105012,
           19815450,
           19815450,
@@ -3408,10 +3439,10 @@
         },
         "detailRange": [
           3201139,
-          61428,
+          61771,
           20245314,
           20245314,
-          "0dc4b675a19fa6b1b3f347c0c8e0576f7f4c4cfaa411e99a4ad4536982b25fc3"
+          "f1d32edd21fd2b47515eedf8f33810db355ed17dad377a1033ffed9a83ee7585"
         ],
         "portrait": "assets/agent-portraits/agent-1631.webp"
       }
@@ -3579,8 +3610,8 @@
       },
       {
         "path": "assets/agent-previews/bundles/agents-20261114-001.bin",
-        "bytes": 1568540,
-        "sha256": "3ea875787fd68eb840bcad2f2cda8d08f3b60244c651463aaba0437974cd59a6"
+        "bytes": 6884040,
+        "sha256": "210a6694ff74f3f8eaa2f9c7d37aeabef1e6214cbc3fd39aeae217253a90e881"
       },
       {
         "path": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
@@ -5066,6 +5097,97 @@
             "sha256": "600aae4fcfd65316203f95227ea5153bf96b2fb8677d79551aad2f975f822c32"
           }
         ]
+      },
+      "assets/agent-previews/official-20261201/engine-79842244.mp4": {
+        "bytes": 997613,
+        "sha256": "c45b35ad304b2c46c768be84cc2475a58048278c3406f81b6311559ea9c52bbc",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 1568540,
+            "length": 997613,
+            "sha256": "c45b35ad304b2c46c768be84cc2475a58048278c3406f81b6311559ea9c52bbc"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261201/cover-79842244.webp": {
+        "bytes": 76352,
+        "sha256": "796a82d476d7e7cbca3bd052ad2b7f3494caa665bad64ba69f15e9a7d371ce17",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 2566153,
+            "length": 76352,
+            "sha256": "796a82d476d7e7cbca3bd052ad2b7f3494caa665bad64ba69f15e9a7d371ce17"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261201/engine-47599780.mp4": {
+        "bytes": 3936879,
+        "sha256": "6a1c69482d6963d843b008604f84a4e300b41320e08da70b5829c95d723ec4f0",
+        "mimeType": "video/mp4",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 2642505,
+            "length": 3936879,
+            "sha256": "6a1c69482d6963d843b008604f84a4e300b41320e08da70b5829c95d723ec4f0"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261201/cover-47599780.webp": {
+        "bytes": 75008,
+        "sha256": "021e38150b1b5f4e01bcb11c4265671b509a063acbbc23bf8427687b64635a1a",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 6579384,
+            "length": 75008,
+            "sha256": "021e38150b1b5f4e01bcb11c4265671b509a063acbbc23bf8427687b64635a1a"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261201/calendar-desktop.webp": {
+        "bytes": 81408,
+        "sha256": "2df49b9d6e04c5e7cafba9f48c23eb5fbbf13038be15147bca9c7f1f4cf4ae16",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 6654392,
+            "length": 81408,
+            "sha256": "2df49b9d6e04c5e7cafba9f48c23eb5fbbf13038be15147bca9c7f1f4cf4ae16"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261201/calendar-desktop-en.webp": {
+        "bytes": 78260,
+        "sha256": "a2cd94ea1794f11c8438ba17a6ad88785b95a96fcd3737ef3babce18e6e343f9",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 6735800,
+            "length": 78260,
+            "sha256": "a2cd94ea1794f11c8438ba17a6ad88785b95a96fcd3737ef3babce18e6e343f9"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261201/calendar-phone.webp": {
+        "bytes": 69980,
+        "sha256": "4506c4522ed72bb9ddd008f0a71a300e48d9b499f9243b7c75541f6aaccd48ae",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/agents-20261114-001.bin",
+            "offset": 6814060,
+            "length": 69980,
+            "sha256": "4506c4522ed72bb9ddd008f0a71a300e48d9b499f9243b7c75541f6aaccd48ae"
+          }
+        ]
       }
     }
   },
@@ -5228,6 +5350,53 @@
             "title": "下载 · 提取码 St4$(K!k",
             "titleEn": "Download · Code St4$(K!k",
             "url": "https://minas.mihoyo.com/d/b0bc7819d18d40b79f7f/"
+          }
+        ]
+      }
+    ],
+    "galleries": [
+      {
+        "id": "calendar-dec-2026",
+        "title": "2026 年 12 月月历壁纸",
+        "titleEn": "December 2026 calendar wallpapers",
+        "source": {
+          "id": "calendar-20261201",
+          "title": "12 月月历壁纸",
+          "titleEn": "December 2026 calendar wallpapers",
+          "date": "2026-12-01",
+          "url": "https://www.miyoushe.com/zzz/article/79877739",
+          "urlEn": "https://www.hoyolab.com/article/47617763",
+          "relatedLinks": [
+            {
+              "title": "下载电脑和手机原图 · 提取码 zzz2026bz",
+              "titleEn": "Download desktop and phone originals",
+              "url": "https://minas.mihoyo.com/d/a80b8e3e98e8468286aa/",
+              "urlEn": "https://hoyo.link/I7QT3xXEi"
+            }
+          ]
+        },
+        "pages": [
+          {
+            "id": "calendar-desktop",
+            "src": "assets/agent-previews/official-20261201/calendar-desktop.webp",
+            "width": 848,
+            "height": 477,
+            "originalUrl": "https://upload-bbs.mihoyo.com/upload/2026/12/01/152039148/2af2c1ba5bdcb760c104371cf819e825_8211601359187182354.png",
+            "caption": "电脑壁纸",
+            "captionEn": "Desktop wallpaper",
+            "srcEn": "assets/agent-previews/official-20261201/calendar-desktop-en.webp",
+            "widthEn": 848,
+            "heightEn": 477,
+            "originalUrlEn": "https://upload-os-bbs.hoyolab.com/upload/2026/11/30/0/2cf2bd0dfa5f1d939527b9fe5b880728_7028714136973379844.jpeg"
+          },
+          {
+            "id": "calendar-phone",
+            "src": "assets/agent-previews/official-20261201/calendar-phone.webp",
+            "width": 415,
+            "height": 900,
+            "originalUrl": "https://upload-bbs.mihoyo.com/upload/2026/12/01/152039148/22c79d5ca563a46864c2a3d90db4d39f_4319313984730746120.png",
+            "caption": "手机壁纸",
+            "captionEn": "Phone wallpaper"
           }
         ]
       }

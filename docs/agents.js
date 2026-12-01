@@ -27,12 +27,12 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261129-beta-preview-launch-1',
-  details:'agent-details.json?v=20261111-refresh-launch-1',
+  directory:'agent-previews.json?v=20261202-launch-info-1',
+  details:'agent-details.json?v=20261202-launch-info-1',
   equipment:'agent-equipment.json?v=20261111-refresh-launch-1',
   builds:'agent-builds.json?v=20261121-equipment-scope-launch-1',
   graduation:'agent-graduation.json?v=20261027-agents-launch-1',
-  beta:'agent-beta.json?v=20261129-beta-preview-launch-1',
+  beta:'agent-beta.json?v=20261202-launch-info-1',
 };
 const downloads = new Map(), failures = new Set();
 const dialog = $('agent-dialog');
@@ -824,8 +824,8 @@ try {
   installPreviewBundles(previewData.assetBundles);
   if(previewData.versionMedia) {
     const media=$('agent-version-media');
-    const {film,downloads=[],gallery}=previewData.versionMedia;
-    media.append(officialSources([film,...downloads]),renderArtworkGallery(gallery));
+    const {film,downloads=[],galleries=[],gallery}=previewData.versionMedia;
+    media.append(officialSources([film,...downloads]),...galleries.map(renderArtworkGallery),renderArtworkGallery(gallery));
     media.hidden=false;
   }
   const dossiers=previewData.agents,previews=dossiers.filter(p=>!p.supersededBy);

@@ -221,7 +221,7 @@ function attributePanel(agent,reference,selection,config){
   if(profile.available)panel.append(discWeightDetails(profile));
   const reasons=reference?.reasons||[];if(reasons.length)panel.append(el('p','showcase-reference-reason',reasons[0]));
   const source=el('p','showcase-reference-source');
-  const link=el('a','','查看角色依据 ↗');link.href=`agents.html?v=20261129-beta-preview-launch-1#agent=${agent.id}`;source.append(link);panel.append(source);if(custom)panel.append(localized('p','刷新后恢复角色建议。','Reloading restores the agent defaults.','showcase-reference-note'));
+  const link=el('a','','查看角色依据 ↗');link.href=`agents.html?v=20261202-launch-info-1#agent=${agent.id}`;source.append(link);panel.append(source);if(custom)panel.append(localized('p','刷新后恢复角色建议。','Reloading restores the agent defaults.','showcase-reference-note'));
   const status=el('p','showcase-preference-status',preferenceMessages.get(agent.id)||'');status.id='showcase-preference-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
   return panel;
 }
@@ -271,7 +271,7 @@ function renderResult(){
   const info=el('div');info.append(el('p','',guide.faction||'代理人'),el('h2','',agent.name));
   const meta=el('div','showcase-hero-meta');for(const value of [`${agent.rank} 级`,`Lv. ${agent.level}`,guide.element,guide.specialty].filter(Boolean))meta.append(el('span','',value));
   const cinema=el('div','showcase-mindscape');cinema.setAttribute('aria-label',`已解锁 ${agent.mindscape} 层影画`);for(let i=1;i<=6;i++)cinema.append(el('span',i<=agent.mindscape?'active':'',i));
-  info.append(meta,cinema);const link=el('a','showcase-guide-link','查看角色资料与配装 ↗');link.href=`agents.html?v=20261129-beta-preview-launch-1#agent=${agent.id}`;hero.append(img(agent.icon),info,link);
+  info.append(meta,cinema);const link=el('a','showcase-guide-link','查看角色资料与配装 ↗');link.href=`agents.html?v=20261202-launch-info-1#agent=${agent.id}`;hero.append(img(agent.icon),info,link);
   if(portraits[agent.id]?.src)hero.append(img(portraits[agent.id].src,'showcase-hero-art'));
   const planner=el('button','primary-button','带入当前配装，规划驱动盘 ↗');planner.type='button';planner.onclick=()=>{try{sessionStorage.setItem('bagel-disc-planner-handoff',JSON.stringify({...agent,planningTier:graduationTier}));location.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}&v=20260916-english-2`;}catch{planner.textContent='浏览器存储受限，请在驱动盘规划页重新读取展柜';}};hero.append(planner);
   const config=normalizedToConfiguration(agent,panelData);
@@ -392,7 +392,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261121-equipment-scope-launch-1','agent-equipment.json?v=20261111-refresh-launch-1','agent-details.json?v=20261111-refresh-launch-1','agent-portraits.json?v=20261021-v33-launch-1','disc-planner-data.json?v=20261121-equipment-scope-launch-1','agent-graduation.json?v=20261027-gachabase-all-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261121-equipment-scope-launch-1','agent-equipment.json?v=20261111-refresh-launch-1','agent-details.json?v=20261202-launch-info-1','agent-portraits.json?v=20261021-v33-launch-1','disc-planner-data.json?v=20261121-equipment-scope-launch-1','agent-graduation.json?v=20261027-gachabase-all-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

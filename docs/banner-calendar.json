@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-11-29",
+ "updatedAt": "2026-12-01",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -111,6 +111,40 @@
    "timezone": 8,
    "url": "https://zenless.hoyoverse.com/zh-cn/news/166963",
    "urlEn": "https://zenless.hoyoverse.com/en-us/news/166963"
+  },
+  {
+   "id": "v34-seven-day-check-in",
+   "title": "全新放送 · 签到领 10 抽",
+   "titleEn": "All-New Program · 10 Encrypted Master Tapes",
+   "text": "3.4 更新后，累计登录 7 天可领 10 张加密母带。",
+   "textEn": "Log in on 7 days after the 3.4 update to claim 10 Encrypted Master Tapes.",
+   "noticeDate": "2026-12-01",
+   "end": "2027-01-12 03:59:59",
+   "url": "https://zenless.hoyoverse.com/zh-cn/news/167533",
+   "urlEn": "https://zenless.hoyoverse.com/en-us/news/167533"
+  },
+  {
+   "id": "v34-pom-pom",
+   "title": "戏梦不知归处 · 领取邦布帕姆",
+   "titleEn": "Lost in a Theatrical Dream · Pom-Pom",
+   "text": "3.4 更新后，完成限时奖励任务可领联动邦布「帕姆」。",
+   "textEn": "Complete the limited-time reward missions after the 3.4 update to claim the Pom-Pom Bangboo.",
+   "noticeDate": "2026-11-30",
+   "end": "2027-01-12 03:59:59",
+   "url": "https://zenless.hoyoverse.com/zh-cn/news/167527",
+   "urlEn": "https://zenless.hoyoverse.com/en-us/news/167527"
+  },
+  {
+   "id": "v34-free-robin",
+   "title": "特别访客 · 免费领取知更鸟",
+   "titleEn": "Special Visitor · Free Robin",
+   "text": "3.4 更新后，登录可领 S 级知更鸟、40 级养成材料和一套驱动盘。",
+   "textEn": "Log in after the 3.4 update to claim S-Rank Robin, supplies to reach Lv. 40, and a set of Drive Discs.",
+   "noticeDate": "2026-12-01",
+   "end": "2027-02-24 05:59:59",
+   "timezone": 8,
+   "url": "https://zenless.hoyoverse.com/zh-cn/news/167532",
+   "urlEn": "https://zenless.hoyoverse.com/en-us/news/167532"
   }
  ],
  "trainingEvent": {
@@ -259,15 +293,23 @@
     "textEn": "Check in for seven days in The Final Battle Before Dawn for 480 Polychromes. Version check-ins also give 1,840 Polychromes, 10 Encrypted Master Tapes, 10 Boopons, and a Pom-Pom accessory."
    },
    {
-    "text": "参与「戏梦不知归处」可免费领取邦布帕姆。",
-    "textEn": "Play Lost in a Theatrical Dream to claim the Pom-Pom Bangboo."
-   },
-   {
     "text": "参与游戏内玩法可免费获得佩洛伊斯的影画和音擎进阶材料。",
     "textEn": "Play in-game activities to earn Pyrois's Mindscapes and W-Engine overclock materials for free."
    }
   ],
   "sources": [
+   {
+    "title": "更新维护",
+    "titleEn": "Update and maintenance",
+    "url": "https://zenless.hoyoverse.com/zh-cn/news/167502",
+    "urlEn": "https://zenless.hoyoverse.com/en-us/news/167502"
+   },
+   {
+    "title": "首发卡池",
+    "titleEn": "Launch channels",
+    "url": "https://zenless.hoyoverse.com/zh-cn/news/167503",
+    "urlEn": "https://zenless.hoyoverse.com/en-us/news/167503"
+   },
    {
     "title": "官方排期",
     "titleEn": "Official schedule",

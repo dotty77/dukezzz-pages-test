@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-02",
   "schemaVersion": 3,
-  "scope": "塞西莉亚及两把支援音擎采用 3.5.0 测试服 D20904810 / R20911196。挽昼、知更鸟、卡芙卡、卡芙卡专属音擎与薇薇安的变更资料为 3.4.12 创作者服 D/R 20888497。其余条目附各自的测试服修订。",
-  "scopeEn": "Cecilia and two Support W-Engines use beta 3.5.0 D20904810 / R20911196. Sunbringer, Robin, Kafka, Kafka’s signature W-Engine, and Vivian’s changes use creator preview 3.4.12 D/R 20888497. Other entries cite their own beta revisions.",
+  "scope": "塞西莉亚及两把支援音擎采用 3.5.0 测试服 D20904810 / R20911196。挽昼采用 3.4.12 创作者服 D/R 20941941。知更鸟、卡芙卡、卡芙卡专属音擎与薇薇安的变更资料为 3.4.12 创作者服 D/R 20888497。其余条目附各自的测试服修订。",
+  "scopeEn": "Cecilia and two Support W-Engines use beta 3.5.0 D20904810 / R20911196. Sunbringer uses creator preview 3.4.12 D/R 20941941. Robin, Kafka, Kafka’s signature W-Engine, and Vivian’s changes use creator preview 3.4.12 D/R 20888497. Other entries cite their own beta revisions.",
   "changelogUrl": "https://zzz.gachabase.net/changelog/creator?branch=creator&lang=en",
   "agents": {
     "sunbringer": {
@@ -13,17 +13,23 @@
         "provider": "Gachabase",
         "branch": "creator",
         "version": "3.4.12 CREATOR",
-        "revision": 20888497,
-        "resourceRevision": 20888497,
-        "checkedAt": "2026-11-27",
+        "revision": 20941941,
+        "resourceRevision": 20941941,
+        "checkedAt": "2026-12-02",
         "changelogUrl": "https://zzz.gachabase.net/changelog/creator?branch=creator&lang=en",
         "snapshotSha256": {
-          "zh": "dd0a7231279a69810955ca0bce0341e1a207f01942e5b9dcecd906ae0a12df73",
-          "en": "049a5a8e12217e40e1a4ed90ac8a784facdb1f7e9ceb59c0292a9e32f32fbc0c"
+          "zh": "fefb582e434be443d7d8b16b1d466d778f44164b8a4accfad7e12e049bcd6f37",
+          "en": "e3a2f5386e65acaf9a0da19a2ee90c6eb5111faf10251bdd848cf395be09992d"
         },
-        "url": "https://zzz.gachabase.net/agents/1601/sunbringer/creator/3.4.12/20888497/20888497?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/agents/1601/sunbringer/creator/3.4.12/20888497/20888497?lang=en",
-        "entityHash": ""
+        "url": "https://zzz.gachabase.net/agents/1601/sunbringer/creator/3.4.12/20941941/20941941?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/agents/1601/sunbringer/creator/3.4.12/20941941/20941941?lang=en",
+        "entityHash": "",
+        "comparison": {
+          "fromDesignRevision": 20888497,
+          "toDesignRevision": 20932181,
+          "url": "https://zzz.gachabase.net/diff/agents/1601/sunbringer?prev=creator_3.4.12_20888497&cur=creator_3.4.12_20932181&lang=zh-CN",
+          "urlEn": "https://zzz.gachabase.net/diff/agents/1601/sunbringer?prev=creator_3.4.12_20888497&cur=creator_3.4.12_20932181&lang=en"
+        }
       },
       "name": "挽昼",
       "nameEn": "Sunbringer",
@@ -1124,8 +1130,8 @@
               "id": 160100007,
               "name": "强化特殊技：焚夜·曦生（改）",
               "nameEn": "EX Special Attack: Nightburn - Dawnrise (Modified)",
-              "description": "锐能足够时，在[普通攻击：执旌]的最后一段攻击、[闪避反击：冷焰凝锋]、[支援突击：虔志如初]、[终结技：「此愿，重塑万象」]、[强化特殊技：燃灯·晦尽（改）]发动后点按 【强化特殊技】 发动：\n切换林德薇恩上场，并发动三位挽昼的全体协同攻击，造成燎源属性伤害；\n重击命中持有[残痕]的敌人，若[愿火]未达上限且挽昼仍为当前操作角色，消耗目标持有的所有[残痕]，最多消耗3层；每消耗1层[残痕]，对目标触发1次[毁伤]，额外造成范围燎源属性伤害；\n招式发动期间拥有无敌效果。",
-              "descriptionEn": "With enough Sharpness, after the final attack of Basic Attack: Flagbearer, or after Dodge Counter: Frostflame Edge, Assist Follow-Up: Unwavering Devotion, Ultimate: \"This Wish, Shall Reshape the World\", or EX Special Attack: Kindled Light - Fading Darkness (Modified), press [EX Special Attack] to activate:\nSwitch Lindverne onto the field and launch a coordinated attack involving all three Sunbringers, dealing Genesis Flare DMG.\nWhen the heavy attack hits an enemy with Gash, if [Wishfire] has not reached its maximum and Sunbringer remains the active Agent, consume all Gash stacks on the target, up to a maximum of 3 stacks. For each stack of Gash consumed, trigger 1 instance of Maim on the target, dealing additional area Genesis Flare DMG.\nCharacter is invulnerable while using this skill."
+              "description": "锐能足够时，在[普通攻击：执旌]的最后一段攻击、[闪避反击：冷焰凝锋]、[支援突击：虔志如初]、[终结技：「此愿，重塑万象」]、[连携技：「以挽昼之名」]、[强化特殊技：燃灯·晦尽（改）]发动后点按 【强化特殊技】 发动：\n切换林德薇恩上场，并发动三位挽昼的全体协同攻击，造成燎源属性伤害；\n重击命中持有[残痕]的敌人，若[愿火]未达上限且挽昼仍为当前操作角色，消耗目标持有的所有[残痕]，最多消耗3层；每消耗1层[残痕]，对目标触发1次[毁伤]，额外造成范围燎源属性伤害；\n招式发动期间拥有无敌效果。",
+              "descriptionEn": "With enough Sharpness, after the final attack of Basic Attack: Flagbearer, or after Dodge Counter: Frostflame Edge, Assist Follow-Up: Unwavering Devotion, Ultimate: \"This Wish, Shall Reshape the World\", Chain Attack: \"In the Name of Sunbringer\", or EX Special Attack: Kindled Light - Fading Darkness (Modified), press [EX Special Attack] to activate:\nSwitch Lindverne onto the field and launch a coordinated attack involving all three Sunbringers, dealing Genesis Flare DMG.\nWhen the heavy attack hits an enemy with Gash, if [Wishfire] has not reached its maximum and Sunbringer remains the active Agent, consume all Gash stacks on the target, up to a maximum of 3 stacks. For each stack of Gash consumed, trigger 1 instance of Maim on the target, dealing additional area Genesis Flare DMG.\nCharacter is invulnerable while using this skill."
             },
             {
               "id": 160100008,
@@ -1152,8 +1158,8 @@
               "id": 160100011,
               "name": "强化特殊技：燃灯·晦尽（改）",
               "nameEn": "EX Special Attack: Kindled Light - Fading Darkness (Modified)",
-              "description": "锐能足够时，在[普通攻击：斩棘]的最后一段攻击、[闪避反击：潜火渐炽]、[支援突击：不灭热忱]、[终结技：「此行，共赴前路」]、[强化特殊技：焚夜·曦生（改）]发动后点按 【强化特殊技】 发动：\n切换艾尔妲上场，并发动三位挽昼的全体协同攻击，造成燎源属性伤害；\n重击命中持有[残痕]的敌人，若[愿火]未达上限且挽昼仍为当前操作角色，消耗目标持有的所有[残痕]，最多消耗3层；每消耗1层[残痕]，对目标触发1次[毁伤]，额外造成范围燎源属性伤害；\n招式发动期间拥有无敌效果。",
-              "descriptionEn": "With enough Sharpness, after the final attack of Basic Attack: Thornbreak, or after Dodge Counter: Rising Embers, Assist Follow-Up: Unfaltering Zeal, Ultimate: \"Face the Road Ahead, Together\", or EX Special Attack: Nightburn - Dawnrise (Modified), press [EX Special Attack] to activate:\nSwitch Eldreda onto the field and launch a coordinated attack involving all three Sunbringers, dealing Genesis Flare DMG.\nWhen the heavy attack hits an enemy with Gash, if [Wishfire] has not reached its maximum and Sunbringer remains the active Agent, consume all Gash stacks on the target, up to a maximum of 3 stacks. For each stack of Gash consumed, trigger 1 instance of Maim on the target, dealing additional area Genesis Flare DMG.\nCharacter is invulnerable while using this skill."
+              "description": "锐能足够时，在[普通攻击：斩棘]的最后一段攻击、[闪避反击：潜火渐炽]、[支援突击：不灭热忱]、[终结技：「此行，共赴前路」]、[连携技：「筑万众之梦」]、[强化特殊技：焚夜·曦生（改）]发动后点按 【强化特殊技】 发动：\n切换艾尔妲上场，并发动三位挽昼的全体协同攻击，造成燎源属性伤害；\n重击命中持有[残痕]的敌人，若[愿火]未达上限且挽昼仍为当前操作角色，消耗目标持有的所有[残痕]，最多消耗3层；每消耗1层[残痕]，对目标触发1次[毁伤]，额外造成范围燎源属性伤害；\n招式发动期间拥有无敌效果。",
+              "descriptionEn": "With enough Sharpness, after the final attack of Basic Attack: Thornbreak, or after Dodge Counter: Rising Embers, Assist Follow-Up: Unfaltering Zeal, Ultimate: \"Face the Road Ahead, Together\", Chain Attack: \"A Dream for All\", or EX Special Attack: Nightburn - Dawnrise (Modified), press [EX Special Attack] to activate:\nSwitch Eldreda onto the field and launch a coordinated attack involving all three Sunbringers, dealing Genesis Flare DMG.\nWhen the heavy attack hits an enemy with Gash, if [Wishfire] has not reached its maximum and Sunbringer remains the active Agent, consume all Gash stacks on the target, up to a maximum of 3 stacks. For each stack of Gash consumed, trigger 1 instance of Maim on the target, dealing additional area Genesis Flare DMG.\nCharacter is invulnerable while using this skill."
             },
             {
               "id": 160100012,
