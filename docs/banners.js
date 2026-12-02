@@ -1,6 +1,7 @@
 import {$, el, picture, loadJSON} from './agent-picker.js?v=20261107-refresh-launch-1';
 import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261128-official-agents-launch-1';
 
+import {mountExpectation} from './banners-expectation.js?v=20261202-calendar-expectation-1';
 let calendar, catalog, region;
 const phaseName = phase => `${phase.version} ${english() && phase.halfEn || phase.half}`;
 const tzLabel = tz => `UTC${tz >= 0 ? '+' : ''}${tz}`;
@@ -227,8 +228,7 @@ function renderNext() {
   const note = el('p', 'planner-muted');
   note.append(el('span', '', en ? `Channel times · server time (${tzLabel(timezone)})` : `卡池时间按所选服务器（${tzLabel(timezone)}）显示。`));
   for (const source of upcoming.sources || (upcoming.source ? [upcoming.source] : [])) note.append(' ', sourceLink(source));
-  const link = el('a', '', '在调频分析里规划抽卡 →'); link.href = 'tuning.html?v=20261202-pages-live34-1';
-  side.append(note, link);
+  side.append(note);
   box.replaceChildren(copy, side);
   box.hidden = false;
 }
@@ -277,6 +277,7 @@ async function main() {
     updateEvents.push(mountServerEvent(training, calendar, () => region, calendar.trainingEvent));
     select.addEventListener('change', () => { region = select.value; try { localStorage.setItem(REGION_STORAGE, region); } catch { /* not saved */ } updateEvents.forEach(update => update()); render(); });
     render();
+    if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
     setInterval(() => { if (!document.hidden) render(); }, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   } catch (error) {
@@ -284,5 +285,6 @@ async function main() {
     console.error(error);
   }
 }
+mountExpectation();
 window.addEventListener('dukelanguagechange', () => { if (calendar) render(); });
 main();

@@ -1,0 +1,37 @@
+#sunbringer-pull-note {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(21rem, calc(100% - 2rem));
+  padding: 2rem 1.4rem 1.7rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+#sunbringer-pull-note::backdrop { background: rgb(12 15 29 / 56%); }
+#sunbringer-note-close {
+  position: absolute;
+  inset: .35rem .35rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: 1.5rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#sunbringer-note-close:hover { background: var(--surface-muted); }
+#sunbringer-pull-note .pull-face { display: block; margin-bottom: .6rem; font-size: 2.3rem; line-height: 1.2; }
+#sunbringer-note-title { margin: 0; font-size: 1.2rem; line-height: 1.4; }
+#sunbringer-note-title [lang="en"] { display: block; margin-top: .15rem; font-size: .9rem; font-weight: 500; }
+#sunbringer-note-count { margin: 1rem 0 0; line-height: 1.1; }
+#sunbringer-note-count strong { font: 750 3.65rem/1 system-ui, sans-serif; letter-spacing: -.06em; color: var(--teal); }
+#sunbringer-note-count span { display: inline-block; margin-inline-start: .2rem; font-weight: 600; }

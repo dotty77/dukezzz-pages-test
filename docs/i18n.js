@@ -13,7 +13,7 @@
   const normalize=s=>String(s).replace(/\s+/g,' ').trim();
   const skip='script,style,noscript,pre,code,textarea,input,[contenteditable="true"],[data-i18n-skip],.language-switch';
   const builtin={
-    '探索地图':'Explore Map','物资图鉴':'Item Atlas','调频分析':'Signal Search','代理人资料':'Agents',
+    '探索地图':'Explore Map','物资图鉴':'Item Atlas','代理人资料':'Agents',
     '资料图鉴':'Agent Guide','角色练度':'Showcase','驱动盘规划':'Drive Disc Planner','配队检查':'Team Check','养成计算':'Material Planner','卡池日历':'Banner Calendar','DUKE首页':'DUKE home',
     '主要导航':'Main navigation','代理人功能':'Agent tools','绝区零':'Zenless Zone Zero',
     '本地预览':'Local preview','本地预览 · 未发布':'Local preview · Not published','未发布':'Not published',
@@ -142,7 +142,7 @@
       return;
     }
     let u;try{u=new URL(href,location.href);}catch{return;}
-    if(u.origin!==location.origin||!/^\/(?:index|gallery|tuning|agents|showcase|disc-planner|tv-wall|oracle|banners|team|materials)?(?:\.html)?\/?$/.test(u.pathname))return;
+    if(u.origin!==location.origin||!/^\/(?:index|gallery|agents|showcase|disc-planner|tv-wall|oracle|banners|team|materials)?(?:\.html)?\/?$/.test(u.pathname))return;
     // Only concrete DOM URLs are updated; template literals in source files never pass through URL serialization.
     if(new URLSearchParams(location.search).has('lang')||language==='en'){u.searchParams.set('lang',language);const next=u.pathname+u.search+u.hash;if(next!==href)link.setAttribute('href',next);}
   }
