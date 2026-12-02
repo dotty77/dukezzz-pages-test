@@ -205,6 +205,12 @@ export function resolveTargets(config,agent,profile,equipment,data,tier='small',
   for(const raw of resolved.rows){
     const key=keyAliases[raw.key]||raw.key,group=STAT_GROUPS[key];
     if(!group||raw.purpose==='survival-reference')continue;
+    // A benchmark derived for one loadout only applies while that loadout is equipped.
+    if(raw.requiredCore!=null&&config.core<raw.requiredCore)continue;
+    if(raw.requiredFourPieceSetId){
+      const pieces=config.discs.filter(d=>!d.absent&&String(d.setId)===String(raw.requiredFourPieceSetId)).length;
+      if(!raw.applicable||pieces<4)continue;
+    }
     const divisor=(data.properties[group]?.percent||data.properties[group]?.divisor===100)?100:1;
     const target=manualTargets[key]!==undefined?manualTargets[key]:tier==='large'&&raw.max!=null&&raw.bound!=='maximum'?raw.max:raw.min;
     const includeOptional=Array.isArray(config.includeOptionalStatKeys)&&config.includeOptionalStatKeys.includes(key);

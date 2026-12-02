@@ -3,9 +3,9 @@ const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&global
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountMiyousheBrowserSync} from './mys-browser-sync.js?v=20261114-canonical-sync-1';
 import {mountHoyolabSync} from './hoyolab-sync.js?v=20261114-canonical-sync-1';
-import {officialToConfiguration} from './official-equipment.js?v=20261118-disc-context-score-launch-1';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261202-pages-live34-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-pages-live34-1';
+import {officialToConfiguration} from './official-equipment.js?v=20261202-graduation34-1';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261202-graduation34-1';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-graduation34-1';
 import {evaluateContext,assessUsable} from './disc-context.js?v=20261202-pages-live34-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
@@ -223,7 +223,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261202-pages-live34-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=20261202-graduation34-1',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -962,7 +962,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-pages-live34-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
+  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-graduation34-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);

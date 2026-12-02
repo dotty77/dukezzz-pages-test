@@ -31,7 +31,7 @@ const assets = {
   details:'agent-details.json?v=20261202-pages-live34-1',
   equipment:'agent-equipment.json?v=20261202-pages-live34-1',
   builds:'agent-builds.json?v=20261202-pages-live34-1',
-  graduation:'agent-graduation.json?v=20261202-pages-live34-1',
+  graduation:'agent-graduation.json?v=20261202-graduation34-1',
   beta:'agent-beta.json?v=20261202-pages-live34-1',
 };
 const downloads = new Map(), failures = new Set();

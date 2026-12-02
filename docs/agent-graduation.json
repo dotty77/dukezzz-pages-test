@@ -5,12 +5,9 @@
   "scope": "Published reference ranges and conditional mechanism thresholds; not independently measured for every configuration",
   "coverage": {
     "total": 65,
-    "authorRanges": 61,
+    "authorRanges": 64,
     "mechanicsOnly": [
-      "1631",
-      "1601",
-      "1661",
-      "1651"
+      "1631"
     ],
     "roles": {
       "击破": 12,
@@ -9547,21 +9544,84 @@
       "role": "锋御",
       "level": 60,
       "gameVersion": "3.4.0",
-      "status": "mechanics-only",
+      "status": "author-reference",
       "source": {
-        "title": "Gachabase 3.4 正式服 · 角色技能与配装候选",
-        "url": "https://zzz.gachabase.net/agents/1601/sunbringer/release/3.4.0/20966653/20966653?lang=zh-CN",
-        "kind": "gachabase-release-verified",
+        "title": "Prydwen · Sunbringer · Best Endgame Stats (Level 60)",
+        "url": "https://www.prydwen.gg/zenless/characters/sunbringer",
+        "kind": "original-theorycraft-guide",
+        "updatedAt": "2026-12-02",
         "retrievedAt": "2026-12-02"
       },
       "baselineConfiguration": {
         "mindscape": null,
-        "signatureRank": null
+        "signatureRank": null,
+        "note": "防御与生命为满级培养参考。暴击一项另有核心、音擎与套装条件。"
       },
-      "stats": [],
+      "stats": [
+        {
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/sunbringer",
+          "unit": "",
+          "purpose": "build-reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "requiresSignature": false,
+          "optional": false,
+          "note": "",
+          "key": "def",
+          "label": "防御力",
+          "min": 2300,
+          "max": 2600,
+          "bound": "reference",
+          "sourceHasRange": true,
+          "upperOpen": true,
+          "sourceValue": "2300-2600+"
+        },
+        {
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/sunbringer",
+          "unit": "%",
+          "purpose": "build-reference",
+          "panelContext": "signature-conditioned",
+          "contextExplicit": true,
+          "requiresSignature": true,
+          "optional": false,
+          "note": "核心 F 的极昼提供 40% 暴击率，1 阶蜃炎梦火提供 20%，集齐星之碑四件即提供 12%。含初始暴伤换算的 128% 加上这三项，战斗中可达 200%。",
+          "key": "critRate",
+          "label": "暴击率",
+          "min": 128,
+          "max": null,
+          "bound": "reference",
+          "sourceHasRange": false,
+          "upperOpen": false,
+          "assumedSignatureRank": 1,
+          "requiredFourPieceSetId": "34300",
+          "requiredCore": 6,
+          "sourceValue": "128% (with Signature)",
+          "noteImportant": true
+        },
+        {
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/sunbringer",
+          "unit": "",
+          "purpose": "survival-reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "requiresSignature": false,
+          "optional": true,
+          "note": "",
+          "key": "hp",
+          "label": "生命值",
+          "min": 8000,
+          "max": null,
+          "bound": "minimum",
+          "sourceHasRange": false,
+          "upperOpen": true,
+          "sourceValue": "8000+"
+        }
+      ],
       "sourceVariants": [],
       "notes": [
-        "防御力决定招式伤害；初始暴伤还会转为初始暴击率。星之碑四件套适配火属性锐化伤害。"
+        "招式伤害采用防御力。每 1% 初始暴伤转为 0.35% 初始暴击，已换算的面板直接使用。",
+        "战斗暴击超过 100% 后，超出部分用于第二次锐暴判定。200% 时两次都能触发，六影沿用同一上限。",
+        "换用其他音擎、四件套或暴击增益队友时，按实际生效的暴击加成调整目标。"
       ],
       "mechanicsSource": {
         "provider": "Gachabase",
@@ -9606,6 +9666,56 @@
           "sharp": true,
           "independent": false
         }
+      },
+      "weaponAdjustment": {
+        "statKey": "critRate",
+        "ranges": [
+          {
+            "refinement": 1,
+            "min": 128,
+            "max": null,
+            "unit": "%",
+            "panelContext": "initial",
+            "derived": false
+          },
+          {
+            "refinement": 2,
+            "min": 126,
+            "max": null,
+            "unit": "%",
+            "panelContext": "initial",
+            "derived": true
+          },
+          {
+            "refinement": 3,
+            "min": 124,
+            "max": null,
+            "unit": "%",
+            "panelContext": "initial",
+            "derived": true
+          },
+          {
+            "refinement": 4,
+            "min": 122,
+            "max": null,
+            "unit": "%",
+            "panelContext": "initial",
+            "derived": true
+          },
+          {
+            "refinement": 5,
+            "min": 120,
+            "max": null,
+            "unit": "%",
+            "panelContext": "initial",
+            "derived": true
+          }
+        ],
+        "conditions": [
+          "挽昼处于核心 F 的极昼状态，并装备星之碑四件",
+          "含初始暴伤换算的面板与实战 200% 暴击率之间，仅计入极昼、专武与四件套",
+          "其他叠影的面板值由对应的专武暴击加成换算"
+        ]
       }
     },
     "1661": {
@@ -9615,12 +9725,13 @@
       "role": "防护",
       "level": 60,
       "gameVersion": "3.4.0",
-      "status": "mechanics-only",
+      "status": "author-reference",
       "source": {
-        "title": "Gachabase 3.4 正式服 · 角色技能与配装候选",
-        "url": "https://zzz.gachabase.net/agents/1661/robin/release/3.4.0/20966653/20966653?lang=zh-CN",
-        "kind": "gachabase-release-verified",
-        "retrievedAt": "2026-12-02"
+        "title": "Prydwen · Robin · Best Endgame Stats (Level 60)",
+        "url": "https://www.prydwen.gg/zenless/characters/robin",
+        "updatedAt": "2026-12-02",
+        "retrievedAt": "2026-12-02",
+        "kind": "original-theorycraft-guide"
       },
       "baselineConfiguration": {
         "mindscape": null,
@@ -9633,19 +9744,95 @@
           "min": 26000,
           "max": null,
           "unit": "",
+          "upperOpen": true,
+          "sourceHasRange": false,
           "bound": "mechanic-threshold",
           "panelContext": "initial",
           "contextExplicit": true,
+          "optional": false,
           "purpose": "support-threshold",
-          "requiresAdditionalAbility": false,
           "requiresSignature": false,
-          "note": "守护咏叹防御加成上限。知更鸟处于幕后协奏状态。",
-          "sourceUrl": "https://zzz.gachabase.net/agents/1661/robin/release/3.4.0/20966653/20966653?lang=zh-CN"
+          "sourceValue": "26000+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
+          "note": "初始生命值达到 26,000 时，守护咏叹的防御加成达到上限。"
+        },
+        {
+          "key": "critRate",
+          "label": "暴击率",
+          "min": 30,
+          "max": null,
+          "unit": "%",
+          "upperOpen": true,
+          "sourceHasRange": false,
+          "bound": "minimum",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": true,
+          "purpose": "build-reference",
+          "requiresSignature": false,
+          "sourceValue": "30%+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
+          "note": ""
+        },
+        {
+          "key": "critDmg",
+          "label": "暴击伤害",
+          "min": 50,
+          "max": null,
+          "unit": "%",
+          "upperOpen": true,
+          "sourceHasRange": false,
+          "bound": "minimum",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": true,
+          "purpose": "build-reference",
+          "requiresSignature": false,
+          "sourceValue": "50%+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
+          "note": ""
+        },
+        {
+          "key": "def",
+          "label": "防御力",
+          "min": 1200,
+          "max": null,
+          "unit": "",
+          "upperOpen": true,
+          "sourceHasRange": false,
+          "bound": "minimum",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": true,
+          "purpose": "survival-reference",
+          "requiresSignature": false,
+          "sourceValue": "1,200+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
+          "note": ""
+        },
+        {
+          "key": "atk",
+          "label": "攻击力",
+          "min": 1900,
+          "max": null,
+          "unit": "",
+          "upperOpen": true,
+          "sourceHasRange": false,
+          "bound": "minimum",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": true,
+          "purpose": "build-reference",
+          "requiresSignature": false,
+          "sourceValue": "1,900+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
+          "note": ""
         }
       ],
       "sourceVariants": [],
       "notes": [
-        "初始生命值影响守护咏叹提供的防御力和和鸣护盾。雪兔梦游仙境四件套可由防护代理人触发。"
+        "初始生命值影响守护咏叹提供的防御力和和鸣护盾。雪兔梦游仙境四件套可由防护代理人触发。",
+        "先满足 26,000 初始生命值，再按需参考其他满级属性。"
       ],
       "mechanicsSource": {
         "provider": "Gachabase",
@@ -9726,12 +9913,13 @@
       "role": "异常",
       "level": 60,
       "gameVersion": "3.4.0",
-      "status": "mechanics-only",
+      "status": "author-reference",
       "source": {
-        "title": "Gachabase 3.4 正式服 · 角色技能与配装候选",
-        "url": "https://zzz.gachabase.net/agents/1651/kafka/release/3.4.0/20966653/20966653?lang=zh-CN",
-        "kind": "gachabase-release-verified",
-        "retrievedAt": "2026-12-02"
+        "title": "Wotpack · Kafka · 下期配装参考（满级）",
+        "url": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
+        "updatedAt": "2026-11-20",
+        "retrievedAt": "2026-12-02",
+        "kind": "original-theorycraft-guide"
       },
       "baselineConfiguration": {
         "mindscape": null,
@@ -9739,24 +9927,65 @@
       },
       "stats": [
         {
-          "key": "energyRegen",
-          "label": "初始能量自动回复",
-          "min": 2.88,
-          "max": null,
-          "unit": "/秒",
-          "bound": "mechanic-threshold",
-          "panelContext": "initial",
-          "contextExplicit": true,
-          "purpose": "support-threshold",
-          "requiresAdditionalAbility": true,
+          "key": "atk",
+          "label": "攻击力",
+          "min": 2400,
+          "max": 2700,
+          "unit": "",
+          "upperOpen": false,
+          "sourceHasRange": true,
+          "bound": "reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": false,
+          "purpose": "build-reference",
           "requiresSignature": false,
-          "note": "额外能力异常掌控加成上限。额外能力激活，进入接战或队友施加属性异常时。",
-          "sourceUrl": "https://zzz.gachabase.net/agents/1651/kafka/release/3.4.0/20966653/20966653?lang=zh-CN"
+          "sourceValue": "2,400–2,700",
+          "sourceUrl": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
+          "note": "三项区间采用开池前攻略。",
+          "noteImportant": true
+        },
+        {
+          "key": "anomalyProficiency",
+          "label": "异常精通",
+          "min": 350,
+          "max": 450,
+          "unit": "",
+          "upperOpen": false,
+          "sourceHasRange": true,
+          "bound": "reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": false,
+          "purpose": "build-reference",
+          "requiresSignature": false,
+          "sourceValue": "350–450",
+          "sourceUrl": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
+          "note": ""
+        },
+        {
+          "key": "energyRegen",
+          "label": "能量自动回复",
+          "min": 2.16,
+          "max": 2.88,
+          "unit": "/秒",
+          "upperOpen": false,
+          "sourceHasRange": true,
+          "bound": "reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "optional": false,
+          "purpose": "build-reference",
+          "requiresSignature": false,
+          "sourceValue": "2.16–2.88",
+          "sourceUrl": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
+          "note": "2.88/秒是额外能力换算上限。"
         }
       ],
       "sourceVariants": [],
       "notes": [
-        "异常精通参与掣电伤害，初始能量自动回复参与额外能力的异常掌控换算。自由蓝调四件套支持电异常积蓄。"
+        "异常精通参与掣电伤害，初始能量自动回复参与额外能力的异常掌控换算。自由蓝调四件套支持电异常积蓄。",
+        "下期配装参考，取自开池前发布的攻略。异常掌控的战斗加成见额外能力。"
       ],
       "mechanicsSource": {
         "provider": "Gachabase",
