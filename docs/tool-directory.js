@@ -3,7 +3,31 @@
   'use strict';
   const header = document.querySelector('.site-header');
   const actions = header?.querySelector('.site-header-actions, .header-actions');
-  if (!actions || typeof window.HTMLDialogElement?.prototype.showModal !== 'function') return;
+  if (!actions) return;
+
+  const english = () => (window.DUKE_I18N?.language || document.documentElement.lang).startsWith('en');
+  const contact = document.createElement('a');
+  contact.className = 'bilibili-contact';
+  contact.href = 'https://space.bilibili.com/35907345';
+  contact.target = '_blank';
+  contact.rel = 'noopener noreferrer';
+  contact.dataset.i18nSkip = '';
+  contact.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="m7.5 2.7 3.1 3.1m5.9-3.1-3.1 3.1"/>
+    <rect x="2.4" y="6.2" width="19.2" height="13.7" rx="3.5"/>
+    <path d="M6.2 19.9v1.3m11.6-1.3v1.3M6.9 11.8l2-.7m6.2 0 2 .7m-6.7 2.6c.5 1.2 1.3 1.3 1.6.3.5 1 1.2.9 1.7-.3"/>
+  </svg>`;
+  const contactLabel = document.createElement('span');
+  contact.append(contactLabel);
+  function setContactLanguage() {
+    contactLabel.textContent = english() ? 'Bilibili DM' : 'B站私信';
+    contact.title = english() ? 'Open the Bilibili profile and choose Message' : '打开站长的 B 站主页，点击「发消息」';
+    contact.setAttribute('aria-label', english() ? 'Message the site owner on Bilibili (opens in a new tab)' : '去 B 站私信站长（新标签页打开）');
+  }
+  setContactLanguage();
+  window.addEventListener('dukelanguagechange', setContactLanguage);
+  actions.prepend(contact);
+  if (typeof window.HTMLDialogElement?.prototype.showModal !== 'function') return;
 
   const groups = [
     {
@@ -38,7 +62,6 @@
       ]
     }
   ];
-  const english = () => (window.DUKE_I18N?.language || document.documentElement.lang).startsWith('en');
   function element(tag, className) {
     const node = document.createElement(tag);
     if (className) node.className = className;

@@ -31,6 +31,45 @@
   cursor: pointer;
 }
 .site-header .tool-directory-trigger { order: -2; min-height: 38px; padding: 0 13px; white-space: nowrap; }
+.site-header .bilibili-contact {
+  --contact-ink: #9c385c;
+  --contact-tint: #fff3f7;
+  box-sizing: border-box;
+  display: inline-flex;
+  order: -1;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 9px;
+  color: var(--contact-ink);
+  font: 650 13px/1.2 "Segoe UI","Microsoft YaHei",sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+}
+:root[data-theme="dark"] .site-header .bilibili-contact {
+  --contact-ink: #ffadc7;
+  --contact-tint: #3a2634;
+}
+.site-header .bilibili-contact:is(:hover, :focus-visible) { background: var(--contact-tint); color: var(--contact-ink); }
+.site-header .bilibili-contact:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+@media (max-width: 1660px) {
+  .site-header .bilibili-contact { width: 44px; padding: 0; }
+  .site-header .bilibili-contact span { display: none; }
+  .map-page .site-header .tool-directory-shortcut { display: none; }
+}
+@media (min-width: 961px) and (max-width: 1360px) {
+  html.has-tool-directory .site-header .tool-directory-shortcut { display: none; }
+}
+@media (min-width: 961px) and (max-width: 1440px) {
+  html.has-tool-directory .gallery-page .site-header .site-navigation { display: none; }
+}
+@media (min-width: 961px) and (max-width: 1150px) {
+  html.has-tool-directory body:not(.map-page):not([data-map]) .site-header .site-navigation { display: none; }
+}
 .site-header .tool-directory-trigger:hover,
 .tool-directory .tool-directory-close:hover { background: var(--directory-tint); border-color: var(--directory-active); }
 .tool-directory-icon {
@@ -281,9 +320,22 @@ dialog.tool-directory:not([open]) { display: none; }
 }
 @media (max-width: 460px) {
   html.has-tool-directory .site-header .site-header-actions { gap: 5px; }
+  .site-header .tool-directory-trigger { width: 40px; padding: 0; }
+  .site-header .tool-directory-trigger span:nth-child(2) { display: none; }
 }
 @media (max-width: 365px) {
   html.has-tool-directory .site-header .site-brand-copy { display: none; }
+}
+@media (max-width: 389px) {
+  body[data-map] .site-header { gap: 5px; padding-inline: 6px; }
+  body[data-map] .site-header .header-divider { display: none; }
+  body[data-map] .site-header .brand { font-size: 16px; }
+  body[data-map] .site-header .page-title { flex: 1 1 0; }
+  body[data-map] .site-header .map-selector,
+  body[data-map] .site-header #map-selector { width: 100%; min-width: 0; }
+  body[data-map] .header-actions { gap: 2px; }
+  body[data-map] .header-actions .back-link { font-size: 0; }
+  body[data-map] .header-actions .back-link::after { content: "2D"; font-size: 12px; }
 }
 @media (min-width: 961px) and (max-width: 1200px) {
   html[lang="en"].has-tool-directory .site-header .site-brand-copy small,

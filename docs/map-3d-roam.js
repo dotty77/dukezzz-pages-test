@@ -4,7 +4,9 @@ const ACTIONS=new Set(['forward','backward','left','right','up','down','fast']);
 const KEY_ACTIONS={KeyW:'forward',ArrowUp:'forward',KeyS:'backward',ArrowDown:'backward',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'up',ControlLeft:'down',ControlRight:'down',KeyC:'down',ShiftLeft:'fast',ShiftRight:'fast'};
 const clamp=THREE.MathUtils.clamp;
 const asPosition=value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite)?new THREE.Vector3(...value):value&&[value.x,value.y,value.z].every(Number.isFinite)?new THREE.Vector3(value.x,value.y,value.z):null;
-const editing=target=>Boolean(target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]'));
+const markerFilter=target=>target?.matches?.('input[type="checkbox"][data-filter]');
+const editing=target=>!markerFilter(target)&&Boolean(target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"]'));
+const togglesFilter=event=>event.code==='Space'&&markerFilter(event.target);
 
 function makeExplorer(){
   const root=new THREE.Group();root.name='DUKE placeholder explorer';root.visible=false;
@@ -249,18 +251,24 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   }
   function getState(){return {active,mode,fastFlight,position:position.toArray(),heading:yaw,pitch,grounded,avatarVisible:explorer.root.visible,navigationReady:Boolean(navigation),navigationPolygon:navLocation?.polygon??null,lastReason,input:[...new Set([...touchActions,...[...heldKeys].map(code=>KEY_ACTIONS[code])])],cameraDistance:camera.position.distanceTo(lookTarget),lastMoved,cameraGuard:guard?.getState()||null};}
   function keydown(event){
-    if(!active||event.defaultPrevented)return;if(editing(event.target)){clearInput();return;}if(event.altKey||event.metaKey)return;
+    if(!active||event.defaultPrevented)return;
+    if(editing(event.target)){clearInput();return;}
+    if(event.altKey||event.metaKey||togglesFilter(event))return;
     if(event.code==='Escape'){event.preventDefault();exit();return;}
     const action=KEY_ACTIONS[event.code];if(!action)return;
     if(action==='fast'){if(mode==='fly'){event.preventDefault();if(!event.repeat)setInput('fast',!fastFlight);}return;}
     if(mode==='run'&&(action==='up'||action==='down'))return;
     event.preventDefault();if(!heldKeys.has(event.code)){heldKeys.add(event.code);requestRender();}
   }
-  function keyup(event){if(heldKeys.delete(event.code)&&active){if(!editing(event.target))event.preventDefault();requestRender();}}
+  function keyup(event){if(heldKeys.delete(event.code)&&active){if(!editing(event.target)&&!togglesFilter(event))event.preventDefault();requestRender();}}
   function pointerdown(event){if(!active||pointerId!==null||!(event.pointerType==='touch'||event.button===0))return;event.preventDefault();pointerId=event.pointerId;lastPointerX=event.clientX;lastPointerY=event.clientY;canvas.setPointerCapture?.(pointerId);}
   function pointermove(event){if(!active||event.pointerId!==pointerId)return;event.preventDefault();rotate(event.clientX-lastPointerX,event.clientY-lastPointerY);lastPointerX=event.clientX;lastPointerY=event.clientY;}
   function pointerup(event){if(event.pointerId!==pointerId)return;try{if(canvas.hasPointerCapture?.(pointerId))canvas.releasePointerCapture(pointerId);}catch{/* Browser already released capture. */}pointerId=null;}
-  const contextmenu=event=>{if(active)event.preventDefault();},visibility=()=>{if(document.hidden)clearInput();},focus=event=>{if(editing(event.target))clearInput();};
+  function focus(event){
+    if(editing(event.target))clearInput();
+    else if(markerFilter(event.target)&&heldKeys.delete('Space'))requestRender();
+  }
+  const contextmenu=event=>{if(active)event.preventDefault();},visibility=()=>{if(document.hidden)clearInput();};
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',visibility);document.addEventListener('focusin',focus);
   canvas.addEventListener('pointerdown',pointerdown);canvas.addEventListener('pointermove',pointermove);canvas.addEventListener('pointerup',pointerup);canvas.addEventListener('pointercancel',pointerup);canvas.addEventListener('lostpointercapture',pointerup);canvas.addEventListener('contextmenu',contextmenu);
   function dispose(){if(disposed)return;exit();disposed=true;window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focus);canvas.removeEventListener('pointerdown',pointerdown);canvas.removeEventListener('pointermove',pointermove);canvas.removeEventListener('pointerup',pointerup);canvas.removeEventListener('pointercancel',pointerup);canvas.removeEventListener('lostpointercapture',pointerup);canvas.removeEventListener('contextmenu',contextmenu);scene.remove(explorer.root,explorer.shadow);explorer.dispose();}

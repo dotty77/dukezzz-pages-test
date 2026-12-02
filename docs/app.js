@@ -525,8 +525,6 @@ async function setMap(id) {
   if(darkwater)darkwaterAtlas.syncPicker();
   const title=$('map-name');
   if(darkwater)title.dataset.i18nEn='Darkwater Research Center';else title.removeAttribute('data-i18n-en');
-  const badge=document.querySelector('.map-context-actions .badge');
-  badge.textContent=darkwater?'3.4.0':'3.3.0 · 高危';
   $('map-credit-note').textContent=darkwater?'3.4 游戏地图与配置':'底图 © 游戏权利方 · 标点 @KELZERO';
   state.enemySourceTouched = false; state.enemySource = defaultEnemySource();
   state.selected = null; state.hover = null; state.floor = 'all'; if(!switchingLayer)state.query = '';
