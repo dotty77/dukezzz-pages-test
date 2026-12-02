@@ -161,7 +161,7 @@ function compileDedicatedRotation(ids, focusId, config, knowledge, B) {
     if (!when) return true;
     const build = rotationBuild(config,when.agentId);
     const potential = build.potential || 0;
-    return build.mindscape >= (when.minMindscape || 0) && build.signature >= (when.minSignature || 0)
+    return build.mindscape >= (when.minMindscape || 0) && build.mindscape <= (when.maxMindscape ?? 6) && build.signature >= (when.minSignature || 0)
       && potential >= (when.minPotential ?? 0) && potential <= (when.maxPotential ?? Infinity);
   }
   const actions = new Map();
@@ -180,7 +180,14 @@ function compileDedicatedRotation(ids, focusId, config, knowledge, B) {
         evidence:'authored-team-teaching-crosschecked-against-fixed-mechanics'
       };
       // Persistent preferences never turn a conditional Ultimate into a guaranteed input.
-      if (action.kind === 'ultimate') {
+      if (step.handoff?.kind === 'next-or-normal') {
+        const recipientIsNext = ids[(ids.indexOf(raw.actorId) + 1) % ids.length] === step.handoff.toId;
+        step.handoff.kind = recipientIsNext ? 'quick' : 'normal';
+        step.handoff.signal = recipientIsNext
+          ? B('出现下一位队友的快支提示后按支援。','Use Assist when the next teammate’s Quick Assist appears.')
+          : B('快支会交给另一位队友。等提示消失，普通切到本步指定队友。','The prompt leads to a different teammate. Let it expire, then switch normally to the requested teammate.');
+      }
+      if (action.kind === 'ultimate' && !raw.resourceUltimate) {
         step.trigger = upgradedEntry
           ? B(`升级连携窗口已实际出现且目标可命中。${step.trigger.zh}`,`The upgraded Chain prompt is actually available and the target is hittable. ${step.trigger.en}`)
           : B(`终结技已就绪且目标可命中。${step.trigger.zh}`,`Ultimate ready and target hittable. ${step.trigger.en}`);

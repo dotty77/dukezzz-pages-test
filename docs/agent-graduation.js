@@ -8,7 +8,50 @@ export function formatTarget(stat) {
   if(stat.bound === 'maximum')return `≤ ${fmt(stat.max ?? stat.min)}${unit}`;
   return `${fmt(stat.min)}${stat.max != null && stat.max !== stat.min ? `–${fmt(stat.max)}` : ''}${stat.upperOpen ? '+' : ''}${unit}`;
 }
-export function resolveGraduation(agent, profile, equipment, cinema = 0, refinement = 0) {
+function applyEquipmentTargets(rows, profile, engine, refinement, loadout) {
+  const core = loadout.core, roles = loadout.recipientRoles || [];
+  const crit = rows.find(row => row.key === 'critRate');
+  const share = profile.coreCritShare;
+  if (crit && share?.effectiveCritCaps[core]) {
+    const [ordinary, sharp] = share.effectiveCritCaps[core];
+    const sharpTeam = roles.length === 2 && roles.every(role => role === '锋御');
+    const cap = sharpTeam ? sharp : Math.max(ordinary, sharp);
+    const bonus = refinement ? share.signatureCrit[refinement - 1] : 0;
+    const target = Number((cap - bonus).toFixed(2));
+    const note = `浸染或净化后，对应属性及风属性伤害享受分享，持续 50 秒。${ordinary !== sharp ? `普通队友在 ${ordinary}%、锋御队友在 ${sharp}% 生效暴击率时封顶。` : ''}`;
+    Object.assign(crit, {min: target, max: null, upperOpen: false, bound: 'mechanic-threshold',
+      panelContext: 'initial', contextExplicit: true, evaluatedCore: core, note,
+      noteEn: `The share applies to matching and Wind damage for 50s after Contamination or Cleanse. Effective CRIT caps: ${ordinary}% for other agents, ${sharp}% for Armorers.`,
+      configurationNote: `分享封顶所需生效暴击率 ${cap}% − 专武暴击 ${bonus}% = 面板 ${target}%。`,
+      configurationNoteEn: `Effective CRIT cap ${cap}% − signature CRIT ${bonus}% = ${target}% on the equipment screen.`});
+  }
+  const combat = profile.combatCritLoadout;
+  if (crit && combat && refinement) {
+    const pieces = loadout.discs?.filter(d => !d.absent && !d.unsupported && String(d.setId) === combat.fourPiece).length;
+    if (pieces === undefined || pieces >= 4) {
+      const bonus = combat.signatureCrit[refinement - 1] + combat.setBonus;
+      const equivalent = `${crit.min - bonus}–${crit.max - bonus}%`;
+      crit.configurationNote = `${combat.setName}四件叠满 ${combat.stacks} 层时，搭配当前专武对应面板 ${equivalent}；实战目标仍按战斗中的暴击率核对。`;
+      crit.configurationNoteEn = `With ${combat.stacks} stacks of 4-piece ${combat.setNameEn} and the selected signature, the equipment equivalent is ${equivalent}. The reference applies in combat.`;
+    }
+  }
+  const coreReference = profile.coreCritReference;
+  if (crit && coreReference && Number.isFinite(coreReference.bonus[core])) {
+    const bonus = coreReference.bonus[core];
+    Object.assign(crit, {min: crit.min - bonus, max: crit.max - bonus, panelContext: 'initial',
+      contextExplicit: true, evaluatedCore: core, note: coreReference.condition, noteEn: coreReference.conditionEn,
+      configurationNote: `战斗参考扣除当前核心的 ${bonus}% 暴击，不含队友与其他暴击增益。`,
+      configurationNoteEn: `Combat reference less the current Core's ${bonus}% CRIT Rate. Other CRIT buffs are excluded.`});
+  }
+  for (const variant of profile.sourceVariants || []) {
+    const property = variant.appliesWhen?.enginePropertyId;
+    if (!property || engine?.stats?.[1]?.propertyId !== property) continue;
+    const row = rows.find(s => s.key === variant.key);
+    if (row) Object.assign(row, {min: variant.min, max: variant.max, configurationNote: variant.condition,
+      configurationNoteEn: 'The equipped W-Engine has an Anomaly Proficiency advanced stat.'});
+  }
+}
+export function resolveGraduation(agent, profile, equipment, cinema = 0, refinement = 0, loadout = {core:6}) {
   if(!Number.isInteger(cinema) || cinema < 0 || cinema > 6 || !Number.isInteger(refinement) || refinement < 0 || refinement > 5)throw new RangeError('配置超出 00～65');
   const engineId = String(equipment.agents?.[agent.id]?.signatureEngineId || agent.signatureEngineId || '');
   const engine = equipment.engines?.[engineId];
@@ -16,7 +59,21 @@ export function resolveGraduation(agent, profile, equipment, cinema = 0, refinem
   const rows = (profile.stats || []).map(stat => ({...stat, applicable:!stat.requiresSignature || refinement > 0,
     configurationNote:stat.requiresSignature && !refinement ? '此行采用专武方案；当前未装备专武，不能直接套用。' : stat.assumedSignatureRank && refinement!==stat.assumedSignatureRank ? `原参考假定 ${stat.assumedSignatureRank} 阶专武；所选叠影效果见下方。` : stat.requiresSignature && refinement > 1 ? '来源专武方案参考；高叠影增益见下方，请勿重复加算。' : ''}));
   const adjustment=profile.weaponAdjustment, range=adjustment?.ranges?.find(r=>r.refinement===refinement);
-  if(range && refinement>1){const row=rows.find(r=>r.key===adjustment.statKey);if(row)Object.assign(row,{min:range.min,max:range.max,configurationNote:'专武叠影条件换算：维持相同战斗暴击目标，扣除相比 1 阶多出的专武暴击；其他影画、队伍增益需相同。',note:adjustment.conditions.join('；')});}
+  if (range) {
+    const row = rows.find(r => r.key === adjustment.statKey);
+    if (row) {
+      Object.assign(row, {min:range.min, max:range.max, configurationNote:adjustment.conditions.join('；'),
+        configurationNoteEn:adjustment.conditionsEn});
+      if (refinement > 1) {
+        const delta = Number((adjustment.ranges[0].min - range.min).toFixed(2));
+        row.note = `较一阶多 ${delta} 个百分点专武暴击，所需面板相应降低。`;
+        row.noteEn = `${delta} pp more CRIT from the W-Engine than at R1 lowers the equipment target by that amount.`;
+        row.assumedSignatureRank = refinement;
+      }
+    }
+  }
+  const equippedId = Object.hasOwn(loadout,'weaponId') ? loadout.weaponId : refinement ? engineId : '';
+  applyEquipmentTargets(rows, profile, equipment.engines?.[equippedId], refinement, loadout);
   // Skill-derived breakpoints take precedence over an author range that assumes another cinema.
   if(agent.id === '1311') {
     const t = thresholds.find(t => t.key.startsWith('attack-share-cap'));
@@ -87,11 +144,11 @@ export function renderGraduation(agent, profile, equipment) {
         else if(stat.requiresSignature)card.append(ui('p','graduation-condition','专武方案限定','Signature build only'));
         const matchingThreshold=config.thresholds.find(t=>(t.stat===stat.label||t.stat===`初始${stat.label}`)&&Number(t.roundedUpInteger??t.value)===stat.min&&t.condition);
         if(matchingThreshold)card.append(node('p','graduation-condition',matchingThreshold.condition));
-        if((stat.noteImportant||mechanism)&&stat.note&&stat.note!==matchingThreshold?.condition)card.append(node('p','graduation-condition',stat.note));
+        if((stat.noteImportant||mechanism)&&stat.note&&stat.note!==matchingThreshold?.condition)card.append(stat.noteEn?ui('p','graduation-condition',stat.note,stat.noteEn):node('p','graduation-condition',stat.note));
         const more=disclosure('graduation-stat-details','条件与依据','Conditions & evidence');
         if(!stat.applicable)more.append(ui('p','',`原方案参考：${formatTarget(stat)}`,`Original build reference: ${formatTarget(stat)}`));
-        if(stat.configurationNote)more.append(node('p','graduation-stat-note',stat.configurationNote));
-        if(stat.note&&!stat.noteImportant&&!mechanism)more.append(node('p','graduation-stat-note',stat.note));
+        if(stat.configurationNote)more.append(stat.configurationNoteEn?ui('p','graduation-stat-note',stat.configurationNote,stat.configurationNoteEn):node('p','graduation-stat-note',stat.configurationNote));
+        if(stat.note&&!stat.noteImportant&&!mechanism)more.append(stat.noteEn?ui('p','graduation-stat-note',stat.note,stat.noteEn):node('p','graduation-stat-note',stat.note));
         if(stat.sourceValue)more.append(ui('p','graduation-original',`原文：${stat.sourceValue}`,`Source: ${stat.sourceValue}`));
         if(stat.contextExplicit===false)more.append(ui('p','','原攻略未逐项注明场内外口径；按原配装条件使用。','The guide does not specify each stat’s context. Use it with the original build assumptions.'));
         if(stat.choiceGroup)more.append(ui('p','',stat.choiceGroup==='anomaly'?'可选异常路线':'可选双暴路线',stat.choiceGroup==='anomaly'?'Optional Anomaly route':'Optional CRIT route'));

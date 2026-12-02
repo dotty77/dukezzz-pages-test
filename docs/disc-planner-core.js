@@ -1,4 +1,4 @@
-import {resolveGraduation} from './agent-graduation.js?v=20261107-refresh-launch-1';
+import {resolveGraduation} from './agent-graduation.js?v=20261202-signature-targets-1';
 export const STAT_GROUPS={hp:111,atk:121,def:131,impact:122,sheerForce:123,critRate:201,critDmg:211,penRatio:231,pen:232,energyRegen:305,energyRegenBonus:30502,anomalyProficiency:312,anomalyMastery:314};
 const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
 // Shared Gachabase UI unlock table; agrees with all 62 release cultivation records.
@@ -200,15 +200,16 @@ export function newConfiguration(id,build,equipment,data){
 }
 const keyAliases={attack:'atk',hpMax:'hp',energy:'energyRegen',energyRecovery:'energyRegen',anomaly:'anomalyProficiency',proficiency:'anomalyProficiency',mastery:'anomalyMastery'};
 export function resolveTargets(config,agent,profile,equipment,data,tier='small',manualTargets={}){
-  const signature=String(equipment.agents[config.id]?.signatureEngineId||''),rank=String(config.weaponId)===signature?config.refinement:0;
-  const resolved=resolveGraduation(agent,profile,equipment,config.cinema,rank),rows=[];
+  const signature=String(equipment.agents[config.id]?.signatureEngineId||'');
+  const rank=signature&&String(config.weaponId)===signature?config.refinement:0;
+  const resolved=resolveGraduation(agent,profile,equipment,config.cinema,rank,config),rows=[];
   for(const raw of resolved.rows){
     const key=keyAliases[raw.key]||raw.key,group=STAT_GROUPS[key];
     if(!group||raw.purpose==='survival-reference')continue;
     // A benchmark derived for one loadout only applies while that loadout is equipped.
     if(raw.requiredCore!=null&&config.core<raw.requiredCore)continue;
     if(raw.requiredFourPieceSetId){
-      const pieces=config.discs.filter(d=>!d.absent&&String(d.setId)===String(raw.requiredFourPieceSetId)).length;
+      const pieces=config.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)===String(raw.requiredFourPieceSetId)).length;
       if(!raw.applicable||pieces<4)continue;
     }
     const divisor=(data.properties[group]?.percent||data.properties[group]?.divisor===100)?100:1;
@@ -217,7 +218,8 @@ export function resolveTargets(config,agent,profile,equipment,data,tier='small',
     const route=config.route==='crit'?'critical':config.route;
     const available=raw.applicable!==false&&raw.bound!=='maximum'&&(!raw.optional||includeOptional)&&(!raw.choiceGroup||raw.choiceGroup===route);
     const scope=raw.panelContext||'unspecified';
-    rows.push({...raw,key,group,target,targetRaw:target*divisor,planning:available&&Number.isFinite(target)&&target>=0&&(tier!=='usable'||raw.bound==='mechanic-threshold'),comparable:scope==='initial'&&config.core===6,scope,custom:manualTargets[key]!==undefined});
+    const comparable=scope==='initial'&&(config.core===6||raw.evaluatedCore===config.core);
+    rows.push({...raw,key,group,target,targetRaw:target*divisor,planning:available&&Number.isFinite(target)&&target>=0&&(tier!=='usable'||raw.bound==='mechanic-threshold'),comparable,scope,custom:manualTargets[key]!==undefined});
   }
   return {...resolved,rows};
 }
@@ -490,8 +492,8 @@ function farmMainChoices(disc,build,targets,panel,planned,pinMain){
  */
 export function rankFarmSlots(config,data,rows,build,options={},allocation=null){
   const result={status:'no-targets',partial:false,deficits:[],protected:[],priority:null,tuning:null,slots:[]};
-  const targets=comparableDiscTargets(rows,options);
-  if(!targets.length||allocation?.guidanceOnly||config.level!==60||config.core!==6)return result;
+  const targets=comparableDiscTargets(rows,options).filter(row=>config.core===6||row.evaluatedCore===config.core);
+  if(!targets.length||allocation?.guidanceOnly||config.level!==60)return result;
   if(validateConfiguration(config,data).length){result.status='unknown';return result;}
   if(!config.discs.some(d=>!d.absent&&d.subs.length)){
     result.status='unknown';result.reason='empty-equipment';return result;

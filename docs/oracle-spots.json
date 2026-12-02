@@ -124,6 +124,14 @@
         "https://zzz.mihoyo.com/news/166026",
         "https://www.miyoushe.com/zzz/article/78153353"
       ]
+    },
+    {
+      "id": "upper-sanctum",
+      "name": "塔顶密室",
+      "description": "完成第三季第五章「长日终尽」后解锁。",
+      "sourceUrls": [
+        "https://www.miyoushe.com/zzz/article/79904838"
+      ]
     }
   ],
   "spots": [
@@ -675,6 +683,24 @@
       "sourceUrls": [
         "https://zzz.mihoyo.com/news/166026",
         "https://www.miyoushe.com/zzz/article/78153353"
+      ]
+    },
+    {
+      "id": "upper-sanctum-interior",
+      "cityId": "upper-sanctum",
+      "city": "塔顶密室",
+      "name": "罗斯凯利法 · 塔顶密室",
+      "landmark": "第三季第五章「长日终尽」",
+      "element": "土",
+      "orientation": "在密室内任选一处停留。",
+      "approach": [
+        "完成第三季第五章「长日终尽」后解锁。",
+        "前往罗斯凯利法的塔顶密室。"
+      ],
+      "rationale": "此签取塔顶静室的沉静之意。",
+      "sourceUrls": [
+        "https://www.miyoushe.com/zzz/article/79904838",
+        "https://www.hoyolab.com/article/47627486"
       ]
     }
   ],

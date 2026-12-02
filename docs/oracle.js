@@ -126,7 +126,7 @@ async function init(){
   if(busy)return;busy=true;ready=false;$('draw-button').disabled=true;status('正在载入签谱与排盘工具…');
   try{
     const get=async url=>{const response=await fetch(url,{cache:'no-cache',credentials:'omit'});if(!response.ok)throw Error('data');return response.json();};
-    const [module,signs,spots]=await Promise.all([import('./oracle-core.js?v=20260909-version-3-2-1'),get('oracle-signs.json'),get('oracle-spots.json?v=20261118-reviewed-ui-launch-1')]);
+    const [module,signs,spots]=await Promise.all([import('./oracle-core.js?v=20260909-version-3-2-1'),get('oracle-signs.json'),get('oracle-spots.json?v=20261202-upper-sanctum')]);
     if(signs.signs?.length!==100||new Set(signs.signs.map(s=>s.id)).size!==100||signs.signs.some(s=>!Array.isArray(s.poem)||s.poem.length!==4||!s.summary)||!spots.cities?.length||!spots.spots?.length)throw Error('catalog');
     core=module;signData=signs;spotData=spots;ready=true;loadFailed=false;updateDate();
     $('oracle-cities').innerHTML=spots.cities.map(city=>`<label><input type="checkbox" value="${escape(city.id)}" checked>${escape(city.name)}</label>`).join('');text('oracle-city-coverage',`已收录 ${spots.cities.length} 个街区 · ${spots.spots.length} 处地标`);syncCitySelection();$('oracle-cities-all').disabled=false;$('oracle-cities-none').disabled=false;journal=readJournal();renderJournal();$('catalog-open').disabled=false;status('');$('draw-button').innerHTML='<span aria-hidden="true">✦</span> 静心求一签';

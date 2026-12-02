@@ -88,3 +88,12 @@
     grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
   }
 }
+
+.season-schedule { margin: 20px 0; padding: clamp(16px, 3vw, 28px); }
+.season-heading, .season-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 1rem; flex-wrap: wrap; }
+.season-heading h2, .season-row p { margin: 0; }
+.season-schedule > small, .season-row small, .season-row p { color: var(--muted); }
+.season-group { border-top: 1px solid var(--line); margin-top: 10px; }
+.season-group summary { padding-top: 10px; cursor: pointer; font-weight: 650; }
+.season-row { margin: 10px 0; }
+.season-row p, .season-row small { font-size: .875rem; }

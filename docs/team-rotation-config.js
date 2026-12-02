@@ -2,7 +2,7 @@ export {ROTATION_EXAMPLE_IDS, rotationConfiguration, rotationPreset, rotationBui
 const ROTATION_EXAMPLE_IDS = Object.freeze(['1581','1641','1561']);
 function rotationConfiguration(raw, knowledge) {
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-  if (!object(raw) || !object(raw.characters) || Object.keys(raw.characters).length > 62) return null;
+  if (!object(raw) || !object(raw.characters) || Object.keys(raw.characters).length > Object.keys(knowledge.agents).length) return null;
   const result = {characters:{},keyBindings:{},focusAgentId:'',strategy:'auto'};
   for (const [id, item] of Object.entries(raw.characters)) {
     if (!Object.hasOwn(knowledge.agents,id) || !object(item) || !Number.isInteger(item.mindscape) || item.mindscape < 0 || item.mindscape > 6 || !Number.isInteger(item.signature) || item.signature < 0 || item.signature > 5) return null;

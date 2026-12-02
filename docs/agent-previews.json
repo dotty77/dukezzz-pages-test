@@ -3657,6 +3657,11 @@
         "path": "assets/agent-previews/bundles/severian-wallpapers-20261118.bin",
         "bytes": 24048963,
         "sha256": "f55d067498192b73e66d39297f873ab4caad7e2afabb3496dbd129ba1fbefddc"
+      },
+      {
+        "path": "assets/agent-previews/bundles/bangboo-20261202.bin",
+        "bytes": 814570,
+        "sha256": "a96ae289fea2a843d256448c85efbcff84fb52c8defbe436ced50f92711be6dd"
       }
     ],
     "assets": {
@@ -5228,6 +5233,58 @@
             "sha256": "4506c4522ed72bb9ddd008f0a71a300e48d9b499f9243b7c75541f6aaccd48ae"
           }
         ]
+      },
+      "assets/agent-previews/official-20261202/sleepwalkerboo-zh.webp": {
+        "bytes": 171326,
+        "sha256": "fc232dc9da0fe69f650d2ae86e01546caf60b87b5c7ae66cf795480a53320d0c",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/bangboo-20261202.bin",
+            "offset": 0,
+            "length": 171326,
+            "sha256": "fc232dc9da0fe69f650d2ae86e01546caf60b87b5c7ae66cf795480a53320d0c"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261202/sleepwalkerboo-en.webp": {
+        "bytes": 168062,
+        "sha256": "4e34f059f774fcade38f95eb339b394d3e5258e895c94daec35c43fbf6d4dd59",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/bangboo-20261202.bin",
+            "offset": 171326,
+            "length": 168062,
+            "sha256": "4e34f059f774fcade38f95eb339b394d3e5258e895c94daec35c43fbf6d4dd59"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261202/pom-pom-zh.webp": {
+        "bytes": 241274,
+        "sha256": "10323f8a14a0170c21618f566df4d9424c8f15b7c85319866755c064d6d4dea1",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/bangboo-20261202.bin",
+            "offset": 339388,
+            "length": 241274,
+            "sha256": "10323f8a14a0170c21618f566df4d9424c8f15b7c85319866755c064d6d4dea1"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261202/pom-pom-en.webp": {
+        "bytes": 233908,
+        "sha256": "5f92c3ac66be7e86356ab69e1949ed0eedca3996e00090a1907fe9438417e258",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/bangboo-20261202.bin",
+            "offset": 580662,
+            "length": 233908,
+            "sha256": "5f92c3ac66be7e86356ab69e1949ed0eedca3996e00090a1907fe9438417e258"
+          }
+        ]
       }
     }
   },
@@ -5373,6 +5430,14 @@
     },
     "downloads": [
       {
+        "id": "potential-34",
+        "title": "薇薇安与橘福福 · 潜能激发机制",
+        "titleEn": "Vivian and Ju Fufu · Potential Activation",
+        "date": "2026-12-01",
+        "url": "https://www.miyoushe.com/zzz/article/79888528",
+        "urlEn": "https://www.hoyolab.com/article/47620291"
+      },
+      {
         "id": "bangboo-travel-day1",
         "title": "布梦游记 DAY1 · 透卡下载",
         "titleEn": "Bangboo travel series, Day 1 · Download transparent cards (Chinese post)",
@@ -5395,6 +5460,76 @@
       }
     ],
     "galleries": [
+      {
+        "id": "sleepwalkerboo-manual",
+        "title": "梦游布 · 官方邦布说明书",
+        "titleEn": "Sleepwalkerboo · Bangboo Manual",
+        "source": {
+          "title": "官方说明书",
+          "titleEn": "Official manual",
+          "date": "2026-12-02",
+          "url": "https://www.miyoushe.com/zzz/article/79912652",
+          "urlEn": "https://www.hoyolab.com/article/47629830",
+          "relatedLinks": [
+            {
+              "title": "布后花絮 · 梦游布",
+              "titleEn": "Behind the Scenes · Sleepwalkerboo",
+              "url": "https://www.miyoushe.com/zzz/article/79913149",
+              "urlEn": "https://www.hoyolab.com/article/47630002"
+            }
+          ]
+        },
+        "pages": [
+          {
+            "id": "sleepwalkerboo",
+            "caption": "梦游布 · 查看原图",
+            "captionEn": "Sleepwalkerboo · Open original",
+            "src": "assets/agent-previews/official-20261202/sleepwalkerboo-zh.webp",
+            "originalUrl": "https://upload-bbs.mihoyo.com/upload/2026/12/02/152039148/5f637ff5409ddcc49af1b0d58994faca_7977208074065872515.png",
+            "width": 780,
+            "height": 1430,
+            "srcEn": "assets/agent-previews/official-20261202/sleepwalkerboo-en.webp",
+            "originalUrlEn": "https://upload-os-bbs.hoyolab.com/upload/2026/12/01/0/7457cba8da694811c8526a9f6eb69847_7983052723422184387.jpeg",
+            "widthEn": 780,
+            "heightEn": 1430
+          }
+        ]
+      },
+      {
+        "id": "pom-pom-manual",
+        "title": "帕姆 · 官方邦布说明书",
+        "titleEn": "Pom-Pom · Bangboo Manual",
+        "source": {
+          "title": "官方说明书",
+          "titleEn": "Official manual",
+          "date": "2026-12-02",
+          "url": "https://www.miyoushe.com/zzz/article/79911559",
+          "urlEn": "https://www.hoyolab.com/article/47629507",
+          "relatedLinks": [
+            {
+              "title": "布后花絮 · 帕姆",
+              "titleEn": "Behind the Scenes · Pom-Pom",
+              "url": "https://www.miyoushe.com/zzz/article/79912113",
+              "urlEn": "https://www.hoyolab.com/article/47629675"
+            }
+          ]
+        },
+        "pages": [
+          {
+            "id": "pom-pom",
+            "caption": "帕姆 · 查看原图",
+            "captionEn": "Pom-Pom · Open original",
+            "src": "assets/agent-previews/official-20261202/pom-pom-zh.webp",
+            "originalUrl": "https://upload-bbs.mihoyo.com/upload/2026/12/02/152039148/aecfa8a4c43d093703483134c71ec8fd_2287432771757931212.jpg",
+            "width": 780,
+            "height": 1430,
+            "srcEn": "assets/agent-previews/official-20261202/pom-pom-en.webp",
+            "originalUrlEn": "https://upload-os-bbs.hoyolab.com/upload/2026/11/30/0/dc58f09ca211d68842af18ecb40b22cb_3924605325029808707.jpeg",
+            "widthEn": 780,
+            "heightEn": 1430
+          }
+        ]
+      },
       {
         "id": "calendar-dec-2026",
         "title": "2026 年 12 月月历壁纸",

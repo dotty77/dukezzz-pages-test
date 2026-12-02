@@ -1,5 +1,5 @@
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
-import {renderGraduation} from './agent-graduation.js?v=20261107-refresh-launch-1';
+import {renderGraduation} from './agent-graduation.js?v=20261202-signature-targets-1';
 import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {betaTabsFor,previewLabel,renderBetaTab,renderSkills as renderLeveledSkills,statsTable} from './agent-beta.js?v=20261202-pages-live34-1';
 const $ = id => document.getElementById(id);
@@ -27,11 +27,11 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261202-pages-live34-1',
+  directory:'agent-previews.json?v=20261202-signature-targets-1',
   details:'agent-details.json?v=20261202-pages-live34-1',
   equipment:'agent-equipment.json?v=20261202-pages-live34-1',
   builds:'agent-builds.json?v=20261202-pages-live34-1',
-  graduation:'agent-graduation.json?v=20261202-graduation34-1',
+  graduation:'agent-graduation.json?v=20261202-signature-targets-1',
   beta:'agent-beta.json?v=20261202-pages-live34-1',
 };
 const downloads = new Map(), failures = new Set();

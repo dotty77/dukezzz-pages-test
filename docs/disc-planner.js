@@ -5,7 +5,7 @@ import {mountMiyousheBrowserSync} from './mys-browser-sync.js?v=20261114-canonic
 import {mountHoyolabSync} from './hoyolab-sync.js?v=20261114-canonical-sync-1';
 import {officialToConfiguration} from './official-equipment.js?v=20261202-graduation34-1';
 import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261202-graduation34-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-graduation34-1';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-signature-targets-1';
 import {evaluateContext,assessUsable} from './disc-context.js?v=20261202-pages-live34-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
@@ -58,7 +58,7 @@ for(const control of document.querySelectorAll('[data-disc-section]')){
 }
 const clone=x=>JSON.parse(JSON.stringify(x)),name=id=>data.properties[id]?.name||String(id),fmt=(id,v)=>formatProperty(id,v,data);
 function uiText(tag,zh,en,cls=''){const n=el(tag,cls,zh);n.dataset.i18nEn=en;return n;}
-function maximumPlanningLevels(value){return {...value,level:60,promotion:6,weaponLevel:60,weaponBreak:5,core:6};}
+function maximumPlanningLevels(value){return {...value,level:60,promotion:6,weaponLevel:60,weaponBreak:5,core:value.core??6};}
 function setPlanningTeam(value){
   const entries=Array.isArray(value)?value:[];
   team=[0,1].map(i=>{const id=String(entries[i]??'');return Object.hasOwn(details.agents,id)?id:'';});
@@ -81,7 +81,7 @@ function savedConfiguration(value){
   const result={};
   for(const key of ['id','weaponId']){result[key]=id(value[key]);if(result[key]===null)return null;}
   for(const key of ['level','promotion','core','cinema','weaponLevel','weaponBreak','refinement'])result[key]=value[key];
-  if(value.level!==60||value.promotion!==6||value.core!==6||value.weaponLevel!==60||value.weaponBreak!==5)return null;
+  if(value.level!==60||value.promotion!==6||value.weaponLevel!==60||value.weaponBreak!==5)return null;
   if(Object.hasOwn(value,'route')){if(!['','critical','anomaly','crit'].includes(value.route))return null;result.route=value.route;}
   if(value.awakenedAbility===true)result.awakenedAbility=true;
   result.discs=[];
@@ -223,7 +223,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261202-graduation34-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=20261202-signature-targets-1',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -250,6 +250,9 @@ function renderConfig(){
   const target=$('disc-config-controls');target.replaceChildren();
   target.append(selectField('代理人',Object.values(details.agents).map(a=>[a.id,`${a.name} · ${a.specialty}`]),config.id,selectPlannerAgent, 'disc-agent'),
     selectField('影画',range(6).map(([n])=>[n,`${n} 影画`]),config.cinema,v=>{config.cinema=Number(v);invalidate();renderEvidence();},'disc-cinema'));
+  const coreField=selectField('核心强化',range(6).map(([n])=>[n,n?'ABCDEF'[n-1]:'基础']),config.core,v=>{config.core=Number(v);invalidate();renderEvidence();},'disc-core');
+  coreField.querySelector('select').dataset.i18nAriaLabelEn='Core enhancement';
+  target.append(coreField);
   const engines=Object.values(equipment.engines).sort((a,b)=>Number(b.profession===details.agents[config.id].specialty)-Number(a.profession===details.agents[config.id].specialty));
   target.append(selectField('音擎',[['','无音擎'],...engines.map(w=>[w.id,`${w.name} · ${w.profession}`])],config.weaponId,v=>{config.weaponId=v;invalidate();renderAvailability();renderEvidence();},'disc-weapon'),
     selectField('音擎叠影',range(5,1),config.refinement,v=>{config.refinement=Number(v);invalidate();renderEvidence();},'disc-refinement'));
@@ -287,6 +290,7 @@ function renderTiers(){
 function targetRows(){
   const alt=mechanics.agents[config.id]?.alternatives?.find(a=>a.id===alternative),c={...config};
   if(alt){const map={11102:'hp',12102:'atk',13102:'def',20103:'critRate',21103:'critDmg',31203:'anomalyProficiency'};c.includeOptionalStatKeys=[...new Set(alt.primaryIds.map(id=>map[id]).filter(Boolean))];if(!c.route)c.route=alt.primaryIds.includes(31203)?'anomaly':alt.primaryIds.includes(20103)||alt.primaryIds.includes(21103)?'critical':'';}
+  c.recipientRoles=team.filter(Boolean).map(id=>details.agents[id]?.specialty);
   const result=resolveTargets(c,details.agents[config.id],graduation.agents[config.id],equipment,data,tier),context=currentContext();
   const scoped=applyPlanningScope({scope:planningScope,context,rows:result.rows.map(r=>({...r,contextBlocked:context.blockedTargetKeys.includes(r.key)}))});return {...result,...scoped};
 }
@@ -335,7 +339,7 @@ function targetNotes(rows){
     if(row.contextBlocked&&!row.scopeExcluded)add('配队条件尚未满足或确认。','Team requirements are unmet or unconfirmed.');
     if(row.applicable===false&&row.requiresSignature)add('当前未装备专属音擎。','Signature W-Engine is not equipped.');
     if(data.agents[config.id]?.initialCritDamageToRate&&row.key==='critRate')add('当前值已含暴伤转暴率，战斗增益另计。','Current stats include CRIT DMG conversion before combat buffs.');
-    for(const note of [row.configurationNote,row.note,row.scopeExclusionReason])add(note);
+    add(row.configurationNote,row.configurationNoteEn);add(row.note,row.noteEn);add(row.scopeExclusionReason);
   }
   for(const [text,{en,labels}] of notes){
     const line=el('p');
@@ -433,6 +437,8 @@ function updateTargets(){
     const reference=el('td');
     reference.append(uiText('span',target+unit,target+(perSecond&&unit?'/s':unit),'disc-target-value'));
     if(r.optional)reference.append(' ',uiText('small','可选','optional'));
+    if(r.applicable===false&&r.requiresSignature)reference.append(' ',uiText('small','需专武','signature only'));
+    else if(['in-combat','unspecified-combat-bonus'].includes(r.scope))reference.append(' ',uiText('small','战斗参考','combat'));
     row.append(stat,
       uiText('td',recorded+(perSecond&&Number.isFinite(value)?'/秒':''),recorded+(perSecond&&Number.isFinite(value)?'/s':'')),
       reference,gapCell);
@@ -494,7 +500,7 @@ function renderScoreGuide(){
   const profile=getDiscScoreProfile(currentBuild(),data,config),weights=el('div','disc-score-weights');
   box.replaceChildren(uiText('summary','评分依据','Scoring basis'));
   box.append(discFitMethod());
-  box.append(uiText('p','本页按角色与音擎 60 级、核心 F 的规划面板评分。展柜页采用实际等级。','The planner rates the planned Lv. 60 agent and W-Engine with Core F. The showcase uses the equipped levels.'));
+  box.append(uiText('p','按角色与音擎 60 级及所选核心等级评分。','Rated at agent and W-Engine Lv. 60 with the selected Core level.'));
   for(const [id,weight]of Object.entries(profile.weights||{}).filter(([,weight])=>weight>0).sort((a,b)=>b[1]-a[1]||Number(a[0])-Number(b[0]))){
     const chip=el('span');chip.append(el('span','',name(id)),el('b','',`×${weight}`));weights.append(chip);
   }
@@ -962,7 +968,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-graduation34-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
+  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);

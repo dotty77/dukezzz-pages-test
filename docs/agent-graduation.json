@@ -617,7 +617,8 @@
           "note": "",
           "requiresSignature": true,
           "assumedSignatureRank": 1,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetId": "33100"
         },
         {
           "key": "hp",
@@ -636,7 +637,8 @@
           "note": "",
           "requiresSignature": true,
           "assumedSignatureRank": 1,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetId": "33100"
         },
         {
           "key": "critRate",
@@ -655,7 +657,8 @@
           "note": "",
           "requiresSignature": true,
           "assumedSignatureRank": 1,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetId": "33100"
         },
         {
           "key": "critDmg",
@@ -674,7 +677,8 @@
           "note": "",
           "requiresSignature": true,
           "assumedSignatureRank": 1,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetId": "33100"
         }
       ],
       "notes": [
@@ -4887,6 +4891,19 @@
         "checkedAt": "2026-10-27",
         "url": "https://zzz.gachabase.net/agents/1321/evelyn/release/3.3.0/19815450?lang=zh-CN",
         "urlEn": "https://zzz.gachabase.net/agents/1321/evelyn/release/3.3.0/19815450?lang=en"
+      },
+      "coreCritReference": {
+        "bonus": [
+          12.5,
+          14.6,
+          16.7,
+          18.8,
+          20.8,
+          23.0,
+          25.0
+        ],
+        "condition": "进入牵缠禁制或其增益仍在持续时适用。",
+        "conditionEn": "While Binding Seal or its lingering CRIT buff is active."
       }
     },
     "1331": {
@@ -7187,6 +7204,20 @@
         "checkedAt": "2026-10-27",
         "url": "https://zzz.gachabase.net/agents/1471/banyue/release/3.3.0/19815450?lang=zh-CN",
         "urlEn": "https://zzz.gachabase.net/agents/1471/banyue/release/3.3.0/19815450?lang=en"
+      },
+      "combatCritLoadout": {
+        "fourPiece": "33100",
+        "setName": "云岿如我",
+        "setNameEn": "Yunkui Tales",
+        "stacks": 3,
+        "setBonus": 12.0,
+        "signatureCrit": [
+          20.0,
+          23.0,
+          26.0,
+          29.0,
+          32.0
+        ]
       }
     },
     "1481": {
@@ -7815,10 +7846,10 @@
           "sourceHasRange": true,
           "bound": "reference",
           "unit": "%",
-          "panelContext": "signature-conditioned",
+          "panelContext": "initial",
           "contextExplicit": true,
           "optional": false,
-          "sourceValue": "50% - 57% (with Signature W-Engine)",
+          "sourceValue": "50% - 57% (with Signature W-Engine, pre-combat)",
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/cissia",
           "note": "",
           "requiresSignature": true,
@@ -7881,6 +7912,41 @@
         "checkedAt": "2026-10-27",
         "url": "https://zzz.gachabase.net/agents/1521/cissia/release/3.3.0/19815450?lang=zh-CN",
         "urlEn": "https://zzz.gachabase.net/agents/1521/cissia/release/3.3.0/19815450?lang=en"
+      },
+      "weaponAdjustment": {
+        "statKey": "critRate",
+        "ranges": [
+          {
+            "refinement": 1,
+            "min": 50.0,
+            "max": 57.0
+          },
+          {
+            "refinement": 2,
+            "min": 46.2,
+            "max": 53.2
+          },
+          {
+            "refinement": 3,
+            "min": 42.5,
+            "max": 49.5
+          },
+          {
+            "refinement": 4,
+            "min": 38.7,
+            "max": 45.7
+          },
+          {
+            "refinement": 5,
+            "min": 35.0,
+            "max": 42.0
+          }
+        ],
+        "conditions": [
+          "以攻略对比中的一阶专武配装为基准，仅换算叠影增加的常驻暴击率。",
+          "原配装的其他暴击增益须相同。"
+        ],
+        "conditionsEn": "Equivalent CRIT Rate for the guide’s R1 loadout with all other CRIT buffs held constant."
       }
     },
     "1531": {
@@ -8037,6 +8103,20 @@
         "checkedAt": "2026-10-27",
         "url": "https://zzz.gachabase.net/agents/1531/starlight-billy/release/3.3.0/19815450?lang=zh-CN",
         "urlEn": "https://zzz.gachabase.net/agents/1531/starlight-billy/release/3.3.0/19815450?lang=en"
+      },
+      "combatCritLoadout": {
+        "fourPiece": "33100",
+        "setName": "云岿如我",
+        "setNameEn": "Yunkui Tales",
+        "stacks": 3,
+        "setBonus": 12.0,
+        "signatureCrit": [
+          20.0,
+          23.0,
+          26.0,
+          29.0,
+          32.0
+        ]
       }
     },
     "1541": {
@@ -8171,7 +8251,8 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/promeia",
           "title": "精通高级属性音擎参考",
           "appliesWhen": {
-            "engineAdvancedStat": "anomalyProficiency"
+            "engineAdvancedStat": "anomalyProficiency",
+            "enginePropertyId": 31203
           },
           "derivation": "由来源数值和明确条件进行算术换算。"
         }
@@ -9111,6 +9192,41 @@
         "checkedAt": "2026-10-27",
         "url": "https://zzz.gachabase.net/agents/1611/claret/release/3.3.0/19815450?lang=zh-CN",
         "urlEn": "https://zzz.gachabase.net/agents/1611/claret/release/3.3.0/19815450?lang=en"
+      },
+      "weaponAdjustment": {
+        "statKey": "critRate",
+        "ranges": [
+          {
+            "refinement": 1,
+            "min": 128.9,
+            "max": null
+          },
+          {
+            "refinement": 2,
+            "min": 126.4,
+            "max": null
+          },
+          {
+            "refinement": 3,
+            "min": 123.9,
+            "max": null
+          },
+          {
+            "refinement": 4,
+            "min": 121.4,
+            "max": null
+          },
+          {
+            "refinement": 5,
+            "min": 118.9,
+            "max": null
+          }
+        ],
+        "conditions": [
+          "以攻略对比中的一阶专武配装为基准，仅换算叠影增加的常驻暴击率。",
+          "原配装的其他暴击增益须相同。"
+        ],
+        "conditionsEn": "Equivalent CRIT Rate for the guide’s R1 loadout with all other CRIT buffs held constant."
       }
     },
     "1621": {
@@ -9216,9 +9332,10 @@
           "contextExplicit": false,
           "optional": false,
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/roxy",
-          "note": "",
+          "note": "个人输出参考。队伍暴伤与锐暴增益取决于洛克茜的暴击率。",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "noteEn": "Personal damage reference. Roxy’s team share scales with her CRIT Rate."
         },
         {
           "key": "energyRegen",
@@ -9322,6 +9439,47 @@
         "resourceRevision": 19329161,
         "url": "https://zzz.gachabase.net/agents/1621/roxy/release?lang=chs",
         "mechanicTextChanged": false
+      },
+      "coreCritShare": {
+        "statKey": "critRate",
+        "effectiveCritCaps": [
+          [
+            55.0,
+            50.0
+          ],
+          [
+            62.5,
+            57.5
+          ],
+          [
+            70.0,
+            65.0
+          ],
+          [
+            77.5,
+            72.5
+          ],
+          [
+            85.0,
+            80.0
+          ],
+          [
+            92.5,
+            87.5
+          ],
+          [
+            100.0,
+            100.0
+          ]
+        ],
+        "signatureCrit": [
+          24.0,
+          26.0,
+          28.0,
+          30.0,
+          32.0
+        ],
+        "sourceSkill": "核心被动：热夜初拥"
       }
     },
     "1641": {

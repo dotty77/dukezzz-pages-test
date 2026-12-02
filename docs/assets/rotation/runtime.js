@@ -1,4 +1,4 @@
-import {ROTATION_EXAMPLE_IDS, rotationConfiguration, rotationBuild} from "../../team-rotation-config.js?v=91d5e16f23261a80";
+import {ROTATION_EXAMPLE_IDS, rotationConfiguration, rotationBuild} from "../../team-rotation-config.js?v=1e96ea88b1ed0ecf";
 function rotationGold(team,config,knowledge) {
   let confirmed=0,unknown=0;
   const rows=team.map(id=>{
@@ -196,6 +196,10 @@ function attachRotationPosition(view, ids, knowledge, B, kind, notes=[]) {
   for(const phase of view.guide.phases) for(const step of phase.steps) {
     const h=step.handoff;
     if(h?.toId && h.toId!==step.actorId) {
+      const incoming=knowledge.agents[h.toId];
+      if(kind==='foundation' && incoming?.backstageSetup && ['normal','quick'].includes(h.kind)) {
+        h.signal=B(h.signal.zh+' 若知更鸟已在幕后，常规换入需要接战中达到120星耀值；未满足就让她留在后台。',h.signal.en+' If Robin is backstage, a regular entry requires 120 Starglow during combat. Leave her off field otherwise.');
+      }
       h.input=rotationHandoffInput(h,ids,step.actorId,knowledge,B);
     }
   }
@@ -501,6 +505,8 @@ add('158100007','常规路线不要求普攻：接战、浮晖120，放特殊技
       const preferred=knowledge.agents[id].actions?.[s.foundationKind]?.skillRef;
       let def=rows.findIndex(r=>r.skillRef===String(preferred));
       if(s.foundationKind==='ex'&&(def<0||!/^强化特殊技/.test(rows[def].label.zh)))def=rows.findIndex(r=>/^强化特殊技/.test(r.label.zh));
+      const opener=knowledge.agents[id].foundationEntryRefs?.[s.foundationKind];
+      if(opener && rows.some(r=>r.skillRef===opener))def=rows.findIndex(r=>r.skillRef===opener);
       if(def>0)rows.unshift(rows.splice(def,1)[0]);
       s.basicRoutes=rows;s.input=rows[0].input;s.basicCue=rows[0].basicCue;
       // A phase-specific gate can prefix this sentence: keep the actual gate,
@@ -566,7 +572,7 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
       addSource(`engine-${e.id}`,B(e.name,e.nameEn),e.source?.url);
     }
   }
-  const conditions=[B(`主要输出：${focus.name}；可在上方更改，自动建议不代表伤害排名。`,`Primary damage dealer: ${focus.nameEn}. You can change this above; the suggestion is not a damage ranking.`),
+  const conditions=[...profiles.map(p=>p.availabilityNote).filter(Boolean), B(`主要输出：${focus.name}；可在上方更改，自动建议不代表伤害排名。`,`Primary damage dealer: ${focus.nameEn}. You can change this above; the suggestion is not a damage ranking.`),
     B('核心 F；按实际能量、资源与敌人状态执行，尚未指定的驱动盘效果不计入。','Core F. Follow actual energy, resources and enemy state. Unspecified Drive Disc effects are not assumed.')];
   conditions.push(effectiveStrategy==='burst'?B('集中爆发：常态循环保留终结技，前置准备后在实际窗口按需使用。','Burst focus: reserve Ultimates during the regular loop, then optionally use them in an actual prepared window.'):B('稳妥循环：终结技已就绪且没有更近的好窗口时可按需使用，避免一直空等失衡。','Steady loop: optionally use ready Ultimates when no better window is imminent, rather than waiting indefinitely for Stun.'));
   if(ids.includes('1581'))conditions.push(B('丹的流明不能当作独立异常属性计入；转换及返场须满足实际姿态与站位条件。','Dan’s Lumiflux is not counted as an independent Anomaly Attribute. Conversion and re-entry require their actual stance and slot conditions.'));
@@ -576,6 +582,10 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
   if(profiles.filter(p=>roles.damage.has(p.role)).length>1)conditions.push(B('多名前台输出会争用窗口：本轮集中给主要输出，另一位按需要补状态，下一轮可切换主攻比较。','Several on-field damage dealers compete for the window. Concentrate this rotation on the selected primary; use the other for needed setup, or compare another focus next time.'));
   const actionNames=new Map();
   function actionStep(p,kind,slug,purpose,purposeEn,specific=null){
+    if (kind==='ex' && p.backstageSetup && !specific) {
+      const setup=actionStep(p,'special',slug,purpose,purposeEn,p.actions.special);
+      return Object.assign(setup,p.backstageSetup);
+    }
     const action=specific||p.actions[kind]||p.actions.special||p.actions.basic;
     if(!action)throw Error(`No reference action for ${p.id}`);
     const actionId=`agent-${p.id}-${action.skillRef}`;actionNames.set(actionId,{id:actionId,label:field(action,'name')});

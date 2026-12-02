@@ -149,17 +149,29 @@
    "timezone": 8,
    "url": "https://zenless.hoyoverse.com/zh-cn/news/167532",
    "urlEn": "https://zenless.hoyoverse.com/en-us/news/167532"
+  },
+  {
+   "id": "v33-combat-simulation",
+   "title": "实战模拟双倍",
+   "titleEn": "Combat Simulation · Double Rewards",
+   "text": "每天最多 5 张怪物卡奖励翻倍，04:00 重置。",
+   "textEn": "Double rewards for up to 5 enemy cards per day. Resets at 04:00.",
+   "begin": "2026-11-25 04:00:00",
+   "end": "2026-11-30 03:59:59",
+   "url": "https://zenless.hoyoverse.com/zh-cn/news/167413",
+   "urlEn": "https://zenless.hoyoverse.com/en-us/news/167413"
   }
  ],
  "trainingEvent": {
-  "title": "实战模拟双倍",
-  "titleEn": "Combat Simulation · Double Rewards",
-  "text": "每天最多 5 张怪物卡奖励翻倍，04:00 重置。",
-  "textEn": "Double rewards for up to 5 enemy cards per day. Resets at 04:00.",
-  "begin": "2026-11-25 04:00:00",
-  "end": "2026-11-30 03:59:59",
-  "url": "https://zenless.hoyoverse.com/zh-cn/news/167413",
-  "urlEn": "https://zenless.hoyoverse.com/en-us/news/167413"
+  "id": "v34-combat-simulation",
+  "title": "数据悬赏 · 实战模拟双倍",
+  "titleEn": "Data Bounty · Double Combat Simulation Rewards",
+  "text": "实战模拟室挑战奖励双倍。",
+  "textEn": "Earn double Combat Simulation challenge rewards.",
+  "end": "2027-01-12 03:59:59",
+  "begin": "2027-01-07 04:00:00",
+  "url": "https://www.taptap.cn/moment/876883340051874263",
+  "urlEn": "https://www.hoyolab.com/article/47627486"
  },
  "upcoming": {
   "version": "3.4",
@@ -1053,5 +1065,204 @@
     }
    ]
   }
- ]
+ ],
+ "seasonSchedule": {
+  "version": "3.4",
+  "end": "2027-01-13 05:59:59",
+  "timezone": 8,
+  "source": {
+   "title": "版本公告",
+   "titleEn": "Update notes",
+   "url": "https://www.taptap.cn/moment/876883340051874263",
+   "urlEn": "https://www.hoyolab.com/article/47627486"
+  },
+  "events": [
+   {
+    "id": "v34-maintenance-mail",
+    "title": "维护补偿 · 300 菲林",
+    "titleEn": "Maintenance mail · 300 Polychromes",
+    "text": "12 月 2 日 06:00（UTC+8）前达到绳网 4 级可领，留意邮件有效期。",
+    "textEn": "Available to players at Inter-Knot Lv. 4 before Dec 2 at 06:00 (UTC+8). Check the mail expiry.",
+    "end": "2027-01-13 05:59:59",
+    "afterUpdate": true,
+    "timezone": 8
+   },
+   {
+    "id": "v34-fix-mail",
+    "title": "修复补偿 · 300 菲林",
+    "titleEn": "Issue fix mail · 300 Polychromes",
+    "text": "12 月 2 日 06:00（UTC+8）前达到绳网 4 级可领。截止前登录收取，邮件有效期 30 天。",
+    "textEn": "Reach Inter-Knot Lv. 4 before Dec 2 at 06:00 (UTC+8). Log in before the deadline. The mail lasts 30 days.",
+    "end": "2027-01-01 23:59:59",
+    "afterUpdate": true,
+    "timezone": 8
+   },
+   {
+    "id": "v34-auction",
+    "title": "迷宫诡域 · 拍卖大亨",
+    "titleEn": "Enigma of the Labyrinth · Auction Tycoon",
+    "text": "绳网 40 级解锁四人竞拍；参与玩法可获得菲林和「蛇我其谁」配饰。",
+    "textEn": "At Inter-Knot Lv. 40, enter four-player auctions. Event rewards include Polychromes and the Who Else But Snake accessory.",
+    "end": "2027-01-13 05:59:59",
+    "afterUpdate": true,
+    "timezone": 8
+   },
+   {
+    "id": "v34-knight",
+    "title": "启幕编演 · 骑士初临",
+    "titleEn": "Opening Act · Enter the Knight",
+    "text": "绳网 45 级解锁。完成委托可领菲林、高保真母盘及专属头像。",
+    "textEn": "Unlock at Inter-Knot Lv. 45. Complete commissions for Polychromes, Hi-Fi Master Copies, and an exclusive avatar.",
+    "end": "2027-01-13 05:59:59",
+    "afterUpdate": true,
+    "timezone": 8
+   },
+   {
+    "id": "v34-filmgoer",
+    "title": "点映返礼",
+    "titleEn": "Filmgoer Thank-You Gift",
+    "text": "累计充值达到不同档位可领取对应奖励，音擎选项含卡芙卡专武。",
+    "textEn": "Cumulative top-up milestones offer different rewards. W-Engine options include Kafka’s signature.",
+    "end": "2027-01-13 05:59:59",
+    "afterUpdate": true,
+    "timezone": 8
+   },
+   {
+    "id": "v34-potential",
+    "title": "潜能预演 · 惊雷飞羽",
+    "titleEn": "Potential Hypothesis · Thundering Feather",
+    "text": "首次完成潜能试玩关卡可领挑战奖励。",
+    "textEn": "Clear the trial stage for the first time to claim its rewards.",
+    "end": "2027-01-13 05:59:59",
+    "afterUpdate": true,
+    "timezone": 8
+   },
+   {
+    "id": "v34-tea-party",
+    "title": "畅所欲言茶话会！",
+    "titleEn": "Speak Your Mind Tea Party!",
+    "text": "完成活动委托可领「茶话会主理人」名片、菲林和养成材料。",
+    "textEn": "Complete commissions for the Tea Party Master namecard, Polychromes, and upgrade materials.",
+    "end": "2027-01-04 03:59:59",
+    "begin": "2026-12-09 10:00:00"
+   },
+   {
+    "id": "v34-area-patrol",
+    "title": "先遣赏金 · 区域巡防",
+    "titleEn": "Advanced Bounty · Area Patrol",
+    "text": "区域巡防挑战奖励双倍。",
+    "textEn": "Earn double Area Patrol challenge rewards.",
+    "end": "2026-12-19 03:59:59",
+    "begin": "2026-12-14 04:00:00"
+   },
+   {
+    "id": "v34-heart",
+    "title": "心意不可思议！",
+    "titleEn": "Unbelievable Heart!",
+    "text": "查看心笺留言可领菲林、邦布券和养成材料。",
+    "textEn": "Read the love notes for Polychromes, Boopons, and upgrade materials.",
+    "end": "2027-01-04 03:59:59",
+    "begin": "2026-12-16 10:00:00"
+   },
+   {
+    "id": "v34-starbound",
+    "title": "星途赴约",
+    "titleEn": "Starbound Rendezvous",
+    "text": "累计登录 7 天可领 240 菲林和「帕姆」趴趴配饰。",
+    "textEn": "Log in on 7 days for 240 Polychromes and the Pom-Pom Plush accessory.",
+    "end": "2027-01-12 03:59:59",
+    "begin": "2026-12-23 10:00:00"
+   },
+   {
+    "id": "v34-boopons",
+    "title": "「嗯呢」从天降",
+    "titleEn": "“En-Nah” Into Your Lap",
+    "text": "累计登录 7 天可领 10 张邦布券。",
+    "textEn": "Log in on 7 days to claim 10 Boopons.",
+    "end": "2027-01-12 03:59:59",
+    "begin": "2026-12-23 10:00:00"
+   },
+   {
+    "id": "v34-decibels",
+    "title": "满格音浪大作战",
+    "titleEn": "Operation Maximum Decibels",
+    "text": "活动奖励含菲林、邦布券和养成材料。",
+    "textEn": "Rewards include Polychromes, Boopons, and upgrade materials.",
+    "end": "2027-01-12 03:59:59",
+    "begin": "2026-12-23 10:00:00"
+   },
+   {
+    "id": "v34-surprises",
+    "title": "惊喜派送中",
+    "titleEn": "Surprises Are on the Way",
+    "text": "累计登录 7 天可领 1,600 菲林。",
+    "textEn": "Log in on 7 days to claim 1,600 Polychromes.",
+    "end": "2027-01-12 03:59:59",
+    "begin": "2027-01-01 10:00:00"
+   },
+   {
+    "id": "v34-hot-topics",
+    "title": "咔嚓！热点追踪！",
+    "titleEn": "Snap! Tracking Hot Topics!",
+    "text": "完成活动可领调律校音器、菲林和邦布券。",
+    "textEn": "Complete the event for a Tuning Calibrator, Polychromes, and Boopons.",
+    "end": "2027-01-12 03:59:59",
+    "begin": "2027-01-01 10:00:00"
+   }
+  ],
+  "trainingEventId": "v34-combat-simulation",
+  "outfits": {
+   "url": "https://www.miyoushe.com/zzz/article/79911785",
+   "urlEn": "https://www.hoyolab.com/article/47633104",
+   "title": "挽昼时装补差",
+   "titleEn": "Sunbringer outfit reimbursement",
+   "text": "12 月 6 日 23:59 前（公告未注明时区）以 2,680 菲林底片单买「晴夜闲游」，并在 3.5 更新前以 700 菲林底片购买「星月漫步」特别补给，两项均满足才可在 3.5 更新后通过邮件领回 400 菲林底片。",
+   "textEn": "Buy Moonlit Promenade separately for 2,680 Monochromes before Dec 6 at 23:59 (no time zone specified) and the Starlit Stroll special supply for 700 before the 3.5 update. Players who meet both conditions receive 400 Monochromes by mail after that update."
+  },
+  "assault": [
+   {
+    "begin": "2026-12-02 04:00:00",
+    "trial": [
+     "新生之结·？？？",
+     "焚昼余火·法厄同",
+     "以太异体·特里薇亚"
+    ],
+    "trialEn": [
+     "Newborn Chain - ???",
+     "Phaethon of the Scorched Horizon",
+     "Etheric Other - Truvia"
+    ],
+    "adversity": "异构·库萨里库",
+    "adversityEn": "Integrated - Kusarikku"
+   },
+   {
+    "trial": [
+     "新生之结·？？？",
+     "魇缚者·叶释渊",
+     "基塔布鲁"
+    ],
+    "trialEn": [
+     "Newborn Chain - ???",
+     "Ye Shiyuan the Thrall",
+     "Girtablullu"
+    ],
+    "adversity": "异构·基塔布鲁·滞变畸兽",
+    "adversityEn": "Integrated - Girtablullu - Stagnant Aberrant"
+   },
+   {
+    "trial": [
+     "库萨里库",
+     "自律强袭单位·提丰·「破坏者型」",
+     "以太异体·特里薇亚"
+    ],
+    "trialEn": [
+     "Kusarikku",
+     "Autonomous Assault Unit - Typhon Destroyer",
+     "Etheric Other - Truvia"
+    ],
+    "adversity": "异构·基塔布鲁·滞变畸兽",
+    "adversityEn": "Integrated - Girtablullu - Stagnant Aberrant"
+   }
+  ]
+ }
 }

@@ -252,7 +252,84 @@ function renderHistory(state) {
   }) : [el('p', 'planner-empty', '暂无往期记录')]));
 }
 
+let scheduleKey;
+function renderSeasonSchedule() {
+  const season = calendar.seasonSchedule;
+  const panel = $('season-schedule');
+  const now = Date.now();
+  panel.hidden = !season || now > serverInstant(season.end, season.timezone) + 999;
+  if (panel.hidden) return;
+  const en = english();
+  const selected = calendar.regions.find(r => r.id === region);
+  const local = (instant) => new Date(instant + selected.timezone * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+  const events = [...season.events];
+  if (calendar.trainingEvent?.id === season.trainingEventId) events.push(calendar.trainingEvent);
+  const rows = events.map(event => {
+    const timezone = event.timezone ?? selected.timezone;
+    return {event, start: serverInstant(event.begin, timezone), end: serverInstant(event.end, timezone)};
+  }).filter(row => now < row.end + 1000);
+  const key = JSON.stringify([en, region, rows.map(row => [row.event.id, row.start > now])]);
+  if (scheduleKey === key) return;
+  scheduleKey = key;
+  const opened = new Set([...panel.querySelectorAll('details[open]')].map(detail => detail.id));
+  const localized = (row, field) => row[en ? field + 'En' : field];
+  const section = (id, title) => {
+    const details = el('details', 'season-group');
+    details.id = id;
+    details.open = opened.has(id);
+    details.append(el('summary', '', title));
+    return details;
+  };
+  const heading = el('div', 'season-heading');
+  heading.append(el('h2', '', en ? `Version ${season.version} events` : `${season.version} 活动日历`),
+    sourceLink(season.source, region !== 'prod_gf_cn'));
+  const live = rows.filter(row => !(row.start > now)).sort((a, b) => a.end - b.end);
+  const upcoming = rows.filter(row => row.start > now).sort((a, b) => a.start - b.start);
+  const groups = [];
+  for (const [id, members, title] of [
+    ['ongoing-events', live, en ? 'Ongoing' : '进行中'],
+    ['upcoming-events', upcoming, en ? 'Upcoming' : '即将开始'],
+  ]) {
+    if (!members.length) continue;
+    const next = members[0];
+    const label = id === 'upcoming-events' ? ` · ${local(next.start).slice(5, 10)} ${localized(next.event, 'title')}` : '';
+    const details = section(id, `${title} (${members.length})${label}`);
+    for (const {event, start, end} of members) {
+      const row = el('div', 'season-row');
+      row.dataset.event = event.id;
+      const name = el('div');
+      name.append(el('strong', '', localized(event, 'title')), el('p', '', localized(event, 'text')));
+      const begin = event.afterUpdate ? (en ? 'After update' : '版本更新后') : local(start);
+      row.append(name, el('small', '', `${begin} – ${local(end)}`));
+      details.append(row);
+    }
+    groups.push(details);
+  }
+  const assault = section('season-assault', en ? 'Deadly Assault · Phases I–III' : '危局强袭战 · 三期敌人');
+  season.assault.forEach((stage, index) => {
+    const row = el('div', 'season-row');
+    const names = el('div');
+    names.append(el('strong', '', en ? `Phase ${index + 1}` : `第${['一', '二', '三'][index]}期`),
+      el('p', '', (en ? 'Trial · ' : '试炼 · ') + localized(stage, 'trial').join(en ? ', ' : '、')),
+      el('p', '', (en ? 'Adversity · ' : '绝境 · ') + localized(stage, 'adversity')));
+    const date = stage.begin ? local(serverInstant(stage.begin, season.timezone)) : (en ? 'Start to be announced' : '开放时间待公布');
+    row.append(names, el('small', '', date));
+    assault.append(row);
+  });
+  groups.push(assault);
+  const refund = season.outfits;
+  if (refund) {
+    const details = section('outfit-refund', localized(refund, 'title'));
+    const text = el('p', '', localized(refund, 'text'));
+    text.append(' ', sourceLink({title:'官方公告', titleEn:'Official notice', url:refund.url, urlEn:refund.urlEn}, region !== 'prod_gf_cn'));
+    details.append(text);
+    groups.push(details);
+  }
+  panel.replaceChildren(heading, el('small', 'planner-muted', en ? `${selected.labelEn} server time (${tzLabel(selected.timezone)})` : `${selected.label}时间 (${tzLabel(selected.timezone)})`), ...groups);
+}
+
 function render() {
+  renderSeasonSchedule();
   renderProgram();
   renderNext();
   renderHistory(renderCurrent());
@@ -260,7 +337,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261202-pages-live34-1'), loadJSON('tuning-catalog.json?v=20261202-pages-live34-1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261202-events-34'), loadJSON('tuning-catalog.json?v=20261202-pages-live34-1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -274,7 +351,9 @@ async function main() {
       training.before(notice);
       return mountServerEvent(notice, calendar, () => region, event);
     });
-    updateEvents.push(mountServerEvent(training, calendar, () => region, calendar.trainingEvent));
+    if (calendar.trainingEvent?.id !== calendar.seasonSchedule?.trainingEventId || !calendar.seasonSchedule) {
+      updateEvents.push(mountServerEvent(training, calendar, () => region, calendar.trainingEvent));
+    }
     select.addEventListener('change', () => { region = select.value; try { localStorage.setItem(REGION_STORAGE, region); } catch { /* not saved */ } updateEvents.forEach(update => update()); render(); });
     render();
     if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
