@@ -1,4 +1,4 @@
-import {createSpritePlayer, prefetchAnimation} from './gallery-media.js?v=20260909-version-3-2-1';
+import {createSpritePlayer, prefetchAnimation} from './gallery-media.js?v=20261202-native-R20975646';
 import {renderItemSources} from './item-sources.js?v=20261202-pages-live34-1';
 
 const $ = id => document.getElementById(id);
@@ -350,7 +350,7 @@ function setCollection(version) {
 async function init() {
   state.ready=false;$('load-error').hidden=true;
   try {
-    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261202-pages-live34-1'),fetch('assets/items/manifest.json?v=20261202-pages-live34-1')]);
+    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261202-pages-live34-1'),fetch('assets/items/manifest.json?v=20261202-native-R20975646')]);
     if(!catalogResponse.ok)throw new Error('物资清单读取失败');
     if(!mediaResponse.ok)throw new Error('物资媒体索引读取失败');
     const catalog=await catalogResponse.json(),mediaData=await mediaResponse.json();

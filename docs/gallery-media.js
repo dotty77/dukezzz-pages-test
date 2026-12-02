@@ -15,34 +15,69 @@ function trimImages() {
   }
 }
 
-function loadImage(src, {signal, priority = 'high'} = {}) {
+function imageKey(part) {
+  return part.offset === undefined ? part.src : `${part.src}#${part.offset}:${part.length}`;
+}
+
+async function decodePart(image, url, part, signal) {
+  if (part.offset === undefined) {
+    image.src = url.href;
+    return image.decode();
+  }
+  const {offset, length, packBytes} = part;
+  const end = offset + length - 1;
+  if (![offset, length, packBytes, end].every(Number.isSafeInteger) || offset < 0
+      || length <= 0 || end >= packBytes || packBytes > 25 * 1024 * 1024) {
+    throw new Error('动画分段范围无效');
+  }
+  const response = await fetch(url, {headers: {Range: `bytes=${offset}-${end}`}, signal});
+  const partial = response.status === 206;
+  if (partial ? response.headers.get('Content-Range') !== `bytes ${offset}-${end}/${packBytes}` : response.status !== 200) {
+    await response.body?.cancel();
+    throw new Error('动画分段响应无效');
+  }
+  const body = await response.blob();
+  if (body.size !== (partial ? length : packBytes)) throw new Error('动画分段不完整');
+  const start = partial ? 0 : offset;
+  const blob = body.slice(start, start + length, 'image/webp');
+  signal.throwIfAborted();
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    image.src = objectUrl;
+    await image.decode();
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function loadImage(part, {signal, priority = 'high'} = {}) {
   if (signal?.aborted) return Promise.reject(abortError());
-  let entry = images.get(src);
+  const key = imageKey(part);
+  let entry = images.get(key);
   if (!entry) {
     const image = new Image();
     image.decoding = 'async'; image.fetchPriority = priority;
-    entry = {image, users: 0, settled: false, bytes: 0};
-    images.set(src, entry);
+    entry = {image, controller: new AbortController(), users: 0, settled: false, bytes: 0};
+    images.set(key, entry);
     // A failed response may be cached by an edge. A user retry gets a fresh URL.
-    const requestUrl = new URL(src, document.baseURI);
-    if (failedSources.has(src)) requestUrl.searchParams.set('animation-retry', String(Date.now()));
-    image.src = requestUrl.href;
-    entry.promise = image.decode().then(() => {
+    const requestUrl = new URL(part.src, document.baseURI);
+    if (failedSources.has(key)) requestUrl.searchParams.set('animation-retry', String(Date.now()));
+    entry.promise = decodePart(image, requestUrl, part, entry.controller.signal).then(() => {
       entry.settled = true;
       entry.bytes = image.naturalWidth * image.naturalHeight * 4;
-      failedSources.delete(src);
+      failedSources.delete(key);
       trimImages(); return image;
     }, error => {
       entry.settled = true;
-      if (images.get(src) === entry) images.delete(src);
+      if (images.get(key) === entry) images.delete(key);
       if (!entry.cancelled) {
-        failedSources.add(src);
+        failedSources.add(key);
         if (failedSources.size > 100) failedSources.delete(failedSources.values().next().value);
       }
       throw error;
     });
   } else {
-    images.delete(src); images.set(src, entry);
+    images.delete(key); images.set(key, entry);
     if (priority === 'high') entry.image.fetchPriority = 'high';
   }
   entry.users++;
@@ -52,8 +87,9 @@ function loadImage(src, {signal, priority = 'high'} = {}) {
       if (finished) return;
       finished = true; signal?.removeEventListener('abort', aborted); entry.users--;
       if (!entry.users && !entry.settled) {
-        if (images.get(src) === entry) images.delete(src);
+        if (images.get(key) === entry) images.delete(key);
         entry.cancelled = true;
+        entry.controller.abort();
         entry.image.src = '';
       }
       trimImages();
@@ -69,9 +105,9 @@ function loadImage(src, {signal, priority = 'high'} = {}) {
 export function prefetchAnimation(animation) {
   const connection = navigator.connection;
   if (!animation || document.hidden || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '') || speculativeLoad) return;
-  const src = animation.segments?.[0]?.src || animation.src;
-  if (!src || images.has(src)) return;
-  speculativeLoad = loadImage(src, {priority: 'low'}).catch(() => {}).finally(() => { speculativeLoad = null; });
+  const part = animation.segments?.[0] || animation;
+  if (!part.src || images.has(imageKey(part))) return;
+  speculativeLoad = loadImage(part, {priority: 'low'}).catch(() => {}).finally(() => { speculativeLoad = null; });
 }
 
 export async function createSpritePlayer(canvas, animation, {onFrame = () => {}, onBuffering = () => {}, onError = () => {}, signal} = {}) {
@@ -90,7 +126,7 @@ export async function createSpritePlayer(canvas, animation, {onFrame = () => {},
   signal?.addEventListener('abort', cancel, {once: true});
   if (signal?.aborted) controller.abort();
   let first;
-  try { first = await loadImage(segments[0].src, {signal: controller.signal}); }
+  try { first = await loadImage(segments[0], {signal: controller.signal}); }
   catch (error) { signal?.removeEventListener('abort', cancel); throw error; }
   if (controller.signal.aborted) { signal?.removeEventListener('abort', cancel); throw abortError(); }
   const width = Number(animation.frameWidth || first.naturalWidth / segments[0].columns);
@@ -106,7 +142,7 @@ export async function createSpritePlayer(canvas, animation, {onFrame = () => {},
   function request(index) {
     if (loaded.has(index)) return Promise.resolve(loaded.get(index));
     if (pending.has(index)) return pending.get(index);
-    const promise = loadImage(segments[index].src, {signal: controller.signal}).then(image => {
+    const promise = loadImage(segments[index], {signal: controller.signal}).then(image => {
       if (!disposed) loaded.set(index, image);
       return image;
     }).finally(() => pending.delete(index));
