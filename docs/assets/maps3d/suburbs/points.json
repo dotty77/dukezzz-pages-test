@@ -3,7 +3,7 @@
   "map": "suburbs",
   "name": "城郊幻境",
   "nameEn": "Suburbs Illusion",
-  "version": "20261111-map-author-1",
+  "version": "20261202-release34",
   "coordinateSystem": {
     "name": "three-y-up",
     "units": "game world units",
@@ -164,6 +164,12 @@
       "label": "个人标记",
       "labelEn": "Personal markers",
       "color": "#b4c6ce"
+    },
+    {
+      "id": "fissure",
+      "label": "跨区裂隙",
+      "labelEn": "Cross-Area Fissures",
+      "color": "#62d6cf"
     }
   ],
   "layers": [
@@ -201,6 +207,11 @@
       "id": "personal",
       "label": "个人标记",
       "labelEn": "Personal markers"
+    },
+    {
+      "id": "client34",
+      "label": "3.4 跨区裂隙",
+      "labelEn": "3.4 Cross-Area Fissures"
     }
   ],
   "statuses": [
@@ -22599,10 +22610,354 @@
       "configurationOnly": true,
       "runtimeValidated": false,
       "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G466-M201",
+      "map": "suburbs",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 1",
+      "nameEn": "Cross-Area Fissure · 1",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        165.95,
+        66.2,
+        -216.62
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -165.95,
+        "y": 66.2,
+        "z": -216.62
+      },
+      "sourceImagePosition": {
+        "x": 0.719428766,
+        "y": 0.149384255
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200466.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G466-M201",
+        "map": "suburbs",
+        "type": "fissure",
+        "x": 0.719428766,
+        "y": 0.149384255,
+        "worldPosition": {
+          "x": -165.95,
+          "y": 66.2,
+          "z": -216.62
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 354.12653,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 1",
+        "labelEn": "Cross-Area Fissure · 1",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171200466,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200466.json",
+          "registration": "research/suburbs-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G502-M201",
+      "map": "suburbs",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 2",
+      "nameEn": "Cross-Area Fissure · 2",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        -133.93,
+        55.59,
+        -138.47
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": 133.93,
+        "y": 55.59,
+        "z": -138.47
+      },
+      "sourceImagePosition": {
+        "x": 0.254347341,
+        "y": 0.30152936
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200502.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G502-M201",
+        "map": "suburbs",
+        "type": "fissure",
+        "x": 0.254347341,
+        "y": 0.30152936,
+        "worldPosition": {
+          "x": 133.93,
+          "y": 55.59,
+          "z": -138.47
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 354.12653,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 2",
+        "labelEn": "Cross-Area Fissure · 2",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171200502,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200502.json",
+          "registration": "research/suburbs-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G503-M201",
+      "map": "suburbs",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 3",
+      "nameEn": "Cross-Area Fissure · 3",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        263.53,
+        45.17,
+        94.35
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -263.53,
+        "y": 45.17,
+        "z": 94.35
+      },
+      "sourceImagePosition": {
+        "x": 0.87738192,
+        "y": 0.765525548
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200503.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G503-M201",
+        "map": "suburbs",
+        "type": "fissure",
+        "x": 0.87738192,
+        "y": 0.765525548,
+        "worldPosition": {
+          "x": -263.53,
+          "y": 45.17,
+          "z": 94.35
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 354.12653,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 3",
+        "labelEn": "Cross-Area Fissure · 3",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171200503,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200503.json",
+          "registration": "research/suburbs-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G504-M201",
+      "map": "suburbs",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 4",
+      "nameEn": "Cross-Area Fissure · 4",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        16.67,
+        22.41,
+        127.51
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -16.67,
+        "y": 22.41,
+        "z": 127.51
+      },
+      "sourceImagePosition": {
+        "x": 0.493915595,
+        "y": 0.82908788
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200504.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G504-M201",
+        "map": "suburbs",
+        "type": "fissure",
+        "x": 0.493915595,
+        "y": 0.82908788,
+        "worldPosition": {
+          "x": -16.67,
+          "y": 22.41,
+          "z": 127.51
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 12.619497,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 4",
+        "labelEn": "Cross-Area Fissure · 4",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171200504,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200504.json",
+          "registration": "research/suburbs-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
     }
   ],
   "summary": {
-    "total": 199,
+    "total": 203,
     "byType": {
       "electronic": 29,
       "mechanical": 14,
@@ -22620,7 +22975,8 @@
       "trial_table": 6,
       "spooky_box": 16,
       "gem_enemy": 4,
-      "withdraw_beacon": 5
+      "withdraw_beacon": 5,
+      "fissure": 4
     },
     "byLayer": {
       "source": 97,
@@ -22628,25 +22984,26 @@
       "configured": 7,
       "community": 18,
       "kelzero": 34,
-      "client33": 31
+      "client33": 31,
+      "client34": 4
     },
     "byStatus": {
       "random_source": 41,
       "fixed_source": 75,
-      "conditional": 80,
+      "conditional": 84,
       "unknown": 3
     },
     "byPositionStatus": {
       "registered-image": 141,
       "landmark-correspondence": 8,
-      "original-world": 50
+      "original-world": 54
     },
     "byHeightStatus": {
       "navmesh-estimated": 141,
       "landmark-correspondence": 8,
-      "original-world": 50
+      "original-world": 54
     },
-    "source2DStaticPointCount": 199,
+    "source2DStaticPointCount": 203,
     "missingSourceIds": [],
     "personalCount": "read from browser at runtime",
     "knownFloorPointCount": 5,
@@ -22697,6 +23054,11 @@
       "id": "extraction/navmesh-research/suburbs-navmesh.json",
       "path": "extraction/navmesh-research/suburbs-navmesh.json",
       "sha256": "829773055e580edafa8c73b72e5cd978c4dac3c7f68e3feec4014e1f05c44cd0"
+    },
+    {
+      "id": "research/map-fissures-3.4.json",
+      "path": "research/map-fissures-3.4.json",
+      "sha256": "c7d48d8212daf270a068b0b780ed8f3495d5064f15028b05b2c494d37d42b182"
     }
   ],
   "credits": [

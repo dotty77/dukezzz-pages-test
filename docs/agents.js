@@ -1,7 +1,7 @@
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
 import {renderGraduation} from './agent-graduation.js?v=20261107-refresh-launch-1';
 import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
-import {betaTabsFor,previewLabel,renderBetaTab} from './agent-beta.js?v=20261129-beta-preview-launch-1';
+import {betaTabsFor,previewLabel,renderBetaTab,renderSkills as renderLeveledSkills,statsTable} from './agent-beta.js?v=20261202-pages-live34-1';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const node = document.createElement(tag); node.className = cls; node.textContent = text; return node; };
 const tabs = [['intro','角色介绍'],['graduation','毕业面板'],['skills','技能'],['cinema','影画'],['engine','专属音擎'],['discs','驱动盘']];
@@ -27,12 +27,12 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261202-launch-info-1',
-  details:'agent-details.json?v=20261202-launch-info-1',
-  equipment:'agent-equipment.json?v=20261111-refresh-launch-1',
-  builds:'agent-builds.json?v=20261121-equipment-scope-launch-1',
-  graduation:'agent-graduation.json?v=20261027-agents-launch-1',
-  beta:'agent-beta.json?v=20261202-launch-info-1',
+  directory:'agent-previews.json?v=20261202-pages-live34-1',
+  details:'agent-details.json?v=20261202-pages-live34-1',
+  equipment:'agent-equipment.json?v=20261202-pages-live34-1',
+  builds:'agent-builds.json?v=20261202-pages-live34-1',
+  graduation:'agent-graduation.json?v=20261202-pages-live34-1',
+  beta:'agent-beta.json?v=20261202-pages-live34-1',
 };
 const downloads = new Map(), failures = new Set();
 const dialog = $('agent-dialog');
@@ -233,6 +233,7 @@ function renderGrid() {
     card.append(img,localized('h3','',agent.name,agent.nameEn),el('p','',[agent.element,agent.specialty].filter(Boolean).join(' · ') || '战斗资料待公布'),localized('p','agent-card-faction',agent.faction || '代理人档案',agent.factionEn));
     const badges = el('div','archive-card-badges');
     if(agent.officialPreview)badges.append(el('span','agent-version-badge agent-preview-badge',agent.availability?.badge || '官方预告 · 资料先览'));
+    else if(agent.introducedVersion==='3.4.0')badges.append(bilingual('span','agent-version-badge',agent.availability?.badge || '3.4 新增',agent.availability?.status==='announced' ? '3.4 · Upcoming banner' : 'Added in 3.4'));
     else if(agent.introducedVersion==='3.3.0')badges.append(el('span','agent-version-badge',agent.availability?.status==='announced' ? '3.3 下期 · 11月11日开放' : '3.3 新增'));
     else if(agent.introducedVersion==='3.2.0')badges.append(el('span','agent-version-badge',agent.availability?.status==='announced' ? '3.2 下期 · 资料先览' : '3.2 新增'));
     if(agent.beta)badges.append(bilingual('span','agent-version-badge agent-beta-badge',previewLabel(agent.beta),previewLabel(agent.beta,true)));
@@ -328,6 +329,7 @@ function openAgent(id) {
   for(const value of [rankLabel(agent),agent.element,agent.specialty].filter(Boolean))meta.append(el('span','',value));
   info.append(localized('p','agent-detail-kicker',agent.faction||'新艾利都 · 代理人档案',agent.factionEn),title,meta);
   if(agent.officialPreview){meta.append(el('span','agent-version-label agent-preview-badge','官方预告'));if(agent.beta)meta.append(bilingual('span','agent-version-label agent-beta-badge',previewLabel(agent.beta),previewLabel(agent.beta,true)));}
+  else if(agent.introducedVersion==='3.4.0')meta.append(localized('span','agent-version-label',agent.availability?.badge || '3.4 新增',agent.availability?.status==='announced' ? '3.4 · Upcoming banner' : 'Added in 3.4'));
   else if(agent.introducedVersion==='3.3.0')meta.append(el('span','agent-version-label',agent.availability?.label || '3.3 新增'));
   else if(agent.introducedVersion==='3.2.0')meta.append(el('span','agent-version-label',agent.availability?.label || '3.2 新增'));
   releasePackedPicturesIn(hero);
@@ -435,6 +437,7 @@ function renderIntro(agent) {
     if(!value)continue;const item=el('div');item.append(el('dt','',key),localized('dd','',value,valueEn));facts.append(item);
   }
   frag.append(facts);
+  if(agent.stats?.length)frag.append(statsTable(agent.stats,'60 级 · 核心 F · 未装备音擎和驱动盘','Level 60 · Core F · Before W-Engine and Drive Discs'));
   if(agent.officialPreview){
     const status=el('div','agent-preview-notice');
     status.append(el('h4','','官方已公开资料'));
@@ -537,6 +540,14 @@ function renderOfficialDossier(agent) {
     if(!box.open || built)return;
     built=true;
     const body=el('div','agent-preview-notice');
+    if(dossier.artwork)body.append(renderPreviewArtwork(dossier));
+    if(dossier.officialArt){
+      const fold=el('details','agent-official-art-fold'),figure=el('figure','agent-official-art');
+      const img=picture(officialArtPath(dossier),dossier.name+'官方角色档案图');
+      img.loading='lazy';img.dataset.officialImageZh=dossier.officialArt;
+      if(dossier.officialArtEn)img.dataset.officialImageEn=dossier.officialArtEn;
+      figure.append(img);fold.append(localized('summary','','查看官方完整档案图','Official character profile'),figure);body.append(fold);
+    }
     if(dossier.role)body.append(prose(dossier.role,dossier.roleEn));
     if(dossier.roleTags?.length){const list=el('ul','agent-role-tags');for(const [i,tag] of dossier.roleTags.entries())list.append(localized('li','',tag,dossier.roleTagsEn?.[i]));body.append(el('h5','agent-role-title','官方定位'),list);}
     if(dossier.officialTeams?.length)body.append(renderOfficialTeams(agent,dossier.officialTeams));
@@ -562,6 +573,10 @@ function renderSkills(agent) {
     }else renderGroups(cultivation);
     guide.append(groups);
     frag.append(guide);
+  }
+  if(agent.skillTables?.length){
+    frag.append(renderLeveledSkills({skills:agent.skillTables}));
+    return frag;
   }
   const skills=agent.skills || [];
   if(!skills.length){frag.append(note('这位代理人的技能资料暂未收录。'));return frag;}
@@ -809,7 +824,21 @@ async function renderDetail() {
     if(generation===detailGeneration)content.removeAttribute('aria-busy');
   }
 }
-function readHash() {const requested=new URLSearchParams(location.hash.slice(1)).get('agent');const id=({'phoenix-reffaella':'1641','severian-lowell':'1631'})[requested] || requested;if(id && roster.some(a=>a.id===id)){openAgent(id);}else if(dialog.open)closeAgent();}
+function readHash() {
+  const params=new URLSearchParams(location.hash.slice(1)), requested=params.get('agent');
+  const agent=roster.find(row=>row.id===requested || row.officialDossier?.id===requested);
+  if(!agent){if(dialog.open)closeAgent();return;}
+  if(agent.id!==requested || (!agent.beta && params.get('tab')?.startsWith('beta'))){
+    params.set('agent',agent.id);
+    if(!agent.beta && params.get('tab')?.startsWith('beta')){
+      const tab=params.get('tab').replace(/^beta-?/,'');
+      if(tabs.some(([key])=>key===tab))params.set('tab',tab);
+      else params.delete('tab');
+    }
+    history.replaceState(null,'',location.pathname+location.search+'#'+params);
+  }
+  openAgent(agent.id);
+}
 $('agent-close').onclick=closeAgent;
 dialog.addEventListener('close',()=>{if(!dialog.open){releasePreviewMedia();releasePackedPicturesIn($('agent-dialog-hero'));}});
 window.addEventListener('pagehide',()=>{detailGeneration++;releasePreviewMedia();releasePackedPicturesIn(document);packedImageCache.clear();packedImageBytes=0;});

@@ -1,0 +1,5 @@
+#dw-atlas-control {display:inline-flex;align-items:center;gap:.4rem;flex:none;font-weight:650;white-space:nowrap}
+#dw-atlas-control[hidden] {display:none}
+#dw-atlas-layer {width:auto;max-width:18rem;min-height:36px;padding:.3rem 1.5rem .3rem .65rem;font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--text);background-color:var(--surface)}
+body[data-map-id="darkwater"] :is(.legacy-map-credit,#source-route-open,#source-route-reference,#assault-route-panel,#source-route-panel,#source-route-detail-actions,[data-overview-action="route"],[data-atlas-layer="enemies"],#enemy-source-controls) {display:none!important}
+@media(max-width:760px){#dw-atlas-control>span{display:none}#dw-atlas-layer{font-size:12px;max-width:10rem;min-height:34px}}

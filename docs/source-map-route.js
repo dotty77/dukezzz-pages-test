@@ -1,4 +1,4 @@
-import {createRouteUI,routeFailureMessage,routeSummary,conditionalRouteNote} from './route-ui.js?v=20261021-map-launch-1';
+import {createRouteUI,routeFailureMessage,routeSummary,conditionalRouteNote} from './route-ui.js?v=20261202-pages-live34-1';
 import {loadSourceProjection} from './source-route-projection.js?v=20260912-map-panel-1';
 
 // Source-map route controls share the existing world route service. All state
@@ -15,7 +15,7 @@ function state(map=currentMap()){
  return states.get(map);
 }
 // Client configuration candidates remain references until field verification.
-const routeEligible=point=>point?.sourceLayer!=='client33';
+const routeEligible=point=>point?.sourceLayer!=='client33' && point?.routeEligible!==false;
 const sourcePoints=()=>(atlas()?.allPoints()||[]).filter(routeEligible);
 const mapping=(map,point)=>{
  if(!point||!routeEligible(point))return null;

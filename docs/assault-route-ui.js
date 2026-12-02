@@ -1,4 +1,4 @@
-import {createRouteUI} from './route-ui.js?v=20261021-map-launch-1';
+import {createRouteUI} from './route-ui.js?v=20261202-pages-live34-1';
 import {loadOreMonsters} from './ore-monsters.js?v=20260919-site-refresh-1';
 import {planAlongRoute} from './along-route-planner.js?v=20260919-site-refresh-1';
 import {createRegionLookup,preferredSearchOrder,planRegionalSearch} from './regional-search-route.js?v=20260919-site-refresh-1';

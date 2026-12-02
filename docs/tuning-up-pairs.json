@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "gameVersion": "3.3.0",
-  "updatedAt": "2026-10-21",
+  "gameVersion": "3.4.0",
+  "updatedAt": "2026-12-02",
   "sources": [
     {
       "id": "enka-avatar-weapon-id",
@@ -25,6 +25,21 @@
       "name": "3.3 正式客户端音擎与代理人显式绑定",
       "url": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/fd6cb326c07c75f39b0b05845d204302c451ec34/FileCfg/WeaponTemplateTb.json",
       "commit": "fd6cb326c07c75f39b0b05845d204302c451ec34"
+    },
+    {
+      "id": "release-3.4-14160",
+      "name": "蜃炎梦火 · 3.4.0 正式服资料",
+      "url": "https://zzz.gachabase.net/w-engines/14160/dragonfire-mirage/release/3.4.0/20966653?lang=zh-CN"
+    },
+    {
+      "id": "release-3.4-14165",
+      "name": "蛛蜕遗歌 · 3.4.0 正式服资料",
+      "url": "https://zzz.gachabase.net/w-engines/14165/requiem-araneae/release/3.4.0/20966653?lang=zh-CN"
+    },
+    {
+      "id": "release-3.4-14166",
+      "name": "星韵流彩 · 3.4.0 正式服资料",
+      "url": "https://zzz.gachabase.net/w-engines/14166/iridescent-starsong/release/3.4.0/20966653?lang=zh-CN"
     }
   ],
   "notes": [
@@ -571,6 +586,39 @@
       "rank": "S",
       "status": "confirmed",
       "source": "client-weapon-avatar-binding-3.3"
+    },
+    "1601": {
+      "agentId": "1601",
+      "agentName": "挽昼",
+      "weaponId": "14160",
+      "weaponName": "蜃炎梦火",
+      "agentIcon": "assets/tuning/agent-1601.webp",
+      "weaponIcon": "assets/tuning/engine-14160.webp",
+      "rank": "S",
+      "status": "confirmed",
+      "source": "release-3.4-14160"
+    },
+    "1651": {
+      "agentId": "1651",
+      "agentName": "卡芙卡",
+      "weaponId": "14165",
+      "weaponName": "蛛蜕遗歌",
+      "agentIcon": "assets/tuning/agent-1651.webp",
+      "weaponIcon": "assets/tuning/engine-14165.webp",
+      "rank": "S",
+      "status": "confirmed",
+      "source": "release-3.4-14165"
+    },
+    "1661": {
+      "agentId": "1661",
+      "agentName": "知更鸟",
+      "weaponId": "14166",
+      "weaponName": "星韵流彩",
+      "agentIcon": "assets/tuning/agent-1661.webp",
+      "weaponIcon": "assets/tuning/engine-14166.webp",
+      "rank": "S",
+      "status": "confirmed",
+      "source": "release-3.4-14166"
     }
   }
 }

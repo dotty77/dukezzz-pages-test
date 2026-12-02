@@ -1,4 +1,4 @@
-import {createRouteUI,routeFailureMessage,isDisplayRoute,routeSummary,conditionalRouteNote} from './route-ui.js?v=20261021-map-launch-1';
+import {createRouteUI,routeFailureMessage,isDisplayRoute,routeSummary,conditionalRouteNote} from './route-ui.js?v=20261202-pages-live34-1';
 
 // Endpoints and routes stay in the 2D map's per-map state.
 export function initNativeRoute2D(nativeMap){

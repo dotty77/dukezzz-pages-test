@@ -94,6 +94,11 @@ function renderMapSources(record) {
 }
 export async function renderItemSources(item, element) {
   element.dataset.item=String(item.id);
+  const section = item.detailSections?.find(section => section.titleKey === 'ZKItem_Title_Source');
+  if (section && item.lastVerifiedVersion === '3.4.0') {
+    element.innerHTML = `<div class="drop-title"><h3 data-i18n-en="How to obtain">获取途径</h3><span>3.4.0</span></div><p>${escape(item.obtainDescription || section.text)}</p>`;
+    return;
+  }
   element.innerHTML='<h3>产出来源</h3><p class="drop-note">正在读取产出地图…</p>';
   try {
     const data=await load();if(element.dataset.item!==String(item.id))return;

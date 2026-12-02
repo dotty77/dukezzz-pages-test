@@ -32,7 +32,7 @@ function link(source,label='Gachabase 原文',labelEn='Gachabase source',languag
   return a;
 }
 function paragraph(text,cls='agent-prose',textEn){return el('p',cls,text,textEn);}
-function statsTable(stats,captionText='测试服面板数据',captionEn='Beta stat panel'){
+export function statsTable(stats,captionText='测试服面板数据',captionEn='Beta stat panel'){
   const table=el('table','agent-stats-table agent-beta-stats'),body=el('tbody');
   const caption=el('caption','',captionText,captionEn);table.append(caption);
   for(const stat of stats||[]){
@@ -109,7 +109,7 @@ function multiplierTable(rows,level){
   }
   table.append(body);return table;
 }
-function renderSkills(data){
+export function renderSkills(data){
   const frag=new DocumentFragment();frag.append(el('h3','','技能与倍率','Skills and multipliers'),paragraph('13–16 级为加成预览，未必可解锁。','agent-section-note','Levels 13–16 preview bonuses and may not be unlockable.'));
   for(const [i,skill]of(data.skills||[]).entries()){
     const item=el('details','agent-skill');item.open=i===0;

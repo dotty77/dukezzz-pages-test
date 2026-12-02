@@ -1,4 +1,4 @@
-import {allocateTargets,compareMainOptions,rankFarmSlots} from './disc-planner-core.js?v=20261121-equipment-scope-launch-1';
+import {allocateTargets,compareMainOptions,rankFarmSlots} from './disc-planner-core.js?v=20261202-pages-live34-1';
 
 self.onmessage=({data:request})=>{
   try{

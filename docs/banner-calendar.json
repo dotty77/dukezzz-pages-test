@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-01",
+ "updatedAt": "2026-12-02",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -29,6 +29,10 @@
   {
    "name": "绝区零官方 3.3 版本限时频段（下期）",
    "url": "https://zenless.hoyoverse.com/zh-cn/news/167269"
+  },
+  {
+   "name": "绝区零官方 3.4 版本首发频段",
+   "url": "https://zenless.hoyoverse.com/zh-cn/news/167503"
   }
  ],
  "notes": [
@@ -951,6 +955,100 @@
      "featuredA": [
       "13135",
       "13103"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3.4-1",
+   "version": "3.4",
+   "half": "首发",
+   "halfEn": "Launch",
+   "opensAfterUpdate": true,
+   "regions": {
+    "prod_gf_cn": {
+     "begin": "2026-12-02 06:00:00",
+     "end": "2027-01-12 14:59:59",
+     "timezone": 8
+    },
+    "prod_gf_jp": {
+     "begin": "2026-12-02 06:00:00",
+     "end": "2027-01-12 14:59:59",
+     "timezone": 8
+    },
+    "prod_gf_us": {
+     "begin": "2026-12-01 17:00:00",
+     "end": "2027-01-12 14:59:59",
+     "timezone": -5
+    }
+   },
+   "banners": [
+    {
+     "id": "658a4de1f8a8d6c8204c0989e107e621c1ac0b17",
+     "pool": "2",
+     "title": "燃夜为昼",
+     "titleEn": "Burning Night Into Day",
+     "gachaType": 2001,
+     "kind": "agent",
+     "rerun": false,
+     "special": false,
+     "featuredS": [
+      "1601"
+     ],
+     "featuredA": [
+      "1151",
+      "1121"
+     ]
+    },
+    {
+     "id": "7252bd8802889ad308dcfb92c9f923f291722973",
+     "pool": "2",
+     "title": "璨光清音",
+     "titleEn": "Radiant Timbre",
+     "gachaType": 2003,
+     "kind": "agent",
+     "rerun": false,
+     "special": false,
+     "featuredS": [
+      "1661"
+     ],
+     "featuredA": [
+      "1151",
+      "1121"
+     ]
+    },
+    {
+     "id": "7791108cc914c731f514e3474a04a279e2d1c148",
+     "pool": "3",
+     "title": "蜃炎梦火",
+     "titleEn": "Dragonfire Mirage",
+     "gachaType": 3001,
+     "kind": "engine",
+     "rerun": false,
+     "special": false,
+     "featuredS": [
+      "14160"
+     ],
+     "featuredA": [
+      "13115",
+      "13112"
+     ]
+    },
+    {
+     "id": "779d37f348ff9f5733770bcb328e482930c74e24",
+     "pool": "3",
+     "title": "星韵流彩",
+     "titleEn": "Iridescent Starsong",
+     "gachaType": 3003,
+     "kind": "engine",
+     "rerun": false,
+     "special": false,
+     "featuredS": [
+      "14166"
+     ],
+     "featuredA": [
+      "13115",
+      "13112"
      ]
     }
    ]

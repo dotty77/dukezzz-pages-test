@@ -1,4 +1,4 @@
-import {analyzeAccount,POOL_META} from './tuning-core.js?v=20260914-duke-brand-1';
+import {analyzeAccount,POOL_META} from './tuning-core.js?v=20261202-pages-live34-1';
 
 const BANDS=Object.freeze([
   {grade:'SS',title:'万里挑一 · 至尊欧皇',maxRatio:0.25,description:'标准化均值不超过硬保底的 25%'},

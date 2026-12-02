@@ -1,5 +1,5 @@
 // Local-only ZZZ signal records. Text remains plain data; callers must use textContent.
-import {isRngBackup,convertRngBackup} from './tuning-rng.js?v=20260911-community-update-1';
+import {isRngBackup,convertRngBackup} from './tuning-rng.js?v=20261202-pages-live34-1';
 export const IMPORT_LIMITS = Object.freeze({bytes:20 * 1024 * 1024, records:100000});
 export const POOL_META = Object.freeze({
   '1':Object.freeze({id:'1',label:'常驻频段',hardPity:90}),
@@ -13,7 +13,10 @@ export const POOL_META = Object.freeze({
 const RAW_RANK = Object.freeze({'4':'S','3':'A','2':'B'});
 const EXPORT_RANK = Object.freeze({S:'4',A:'3',B:'2'});
 const UIGF_LANGS = new Set(['de-de','en-us','es-es','fr-fr','id-id','it-it','ja-jp','ko-kr','pt-pt','ru-ru','th-th','tr-tr','vi-vn','zh-cn','zh-tw']);
-const POOL_ALIAS = Object.freeze({'1001':'1','2001':'2','2011':'2','3001':'3','3011':'3','5001':'5'});
+const POOL_ALIAS = Object.freeze({
+  '1001':'1', '2001':'2', '2002':'2', '2003':'2', '2011':'2', '2012':'2',
+  '3001':'3', '3002':'3', '3003':'3', '3011':'3', '3012':'3', '5001':'5'
+});
 const MAX_TEXT = 1000;
 const own = (o,k) => o != null && Object.prototype.hasOwnProperty.call(o,k);
 const object = o => o !== null && typeof o === 'object' && !Array.isArray(o);

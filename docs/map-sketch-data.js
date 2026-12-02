@@ -29,8 +29,10 @@ function sketch(value){
   const rawId=field(value,'id'),match=typeof rawId==='string'?uuid.exec(rawId):null;
   if(!match)fail('id must use D-UUID format');
   const map=field(value,'map'),view=field(value,'view');
-  if(map!=='janus'&&map!=='suburbs')fail('unknown map');
+  if(map!=='janus'&&map!=='suburbs'&&map!=='darkwater')fail('unknown map');
   if(view!=='source'&&view!=='native')fail('unknown view');
+  const layer=map==='darkwater'?field(value,'layer'):null;
+  if(map==='darkwater'&&(view!=='source'||typeof layer!=='string'||!/^layer0(?:1-[1-4]|2-[1-3]|3-[12])$/.test(layer)))fail('unknown Darkwater layer');
   const coordinateSpace=field(value,'coordinateSpace');
   if(coordinateSpace!==spaces[view])fail('coordinateSpace does not match view');
   const rawColor=field(value,'color'),width=field(value,'width');
@@ -39,7 +41,7 @@ function sketch(value){
   const rawPoints=field(value,'points');
   if(!Array.isArray(rawPoints)||rawPoints.length<SKETCH_LIMITS.minPoints||rawPoints.length>SKETCH_LIMITS.maxPointsPerSketch)fail('point count must be between 2 and 1500');
   const points=[];for(const entry of rawPoints)points.push(point(entry,view));
-  return {id:`D-${match[1].toLowerCase()}`,map,view,coordinateSpace,color:rawColor.toLowerCase(),width,points,createdAt:timestamp(field(value,'createdAt'))};
+  return {id:`D-${match[1].toLowerCase()}`,map,view,...(map==='darkwater'?{layer}:{}),coordinateSpace,color:rawColor.toLowerCase(),width,points,createdAt:timestamp(field(value,'createdAt'))};
 }
 
 /**

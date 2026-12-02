@@ -1,8 +1,8 @@
 // A separate Unity X/Z map. Community-image coordinates and personal bindings
 // are never read or changed by this view.
-import {initNativeRoute2D} from './native-map-route2d.js?v=20261021-map-launch-1';
+import {initNativeRoute2D} from './native-map-route2d.js?v=20261202-pages-live34-1';
 import {createTerrainCache} from './native-terrain-cache.js?v=20260911-community-update-1';
-import {isDisplayRoute} from './route-ui.js?v=20261021-map-launch-1';
+import {isDisplayRoute} from './route-ui.js?v=20261202-pages-live34-1';
 import {pointPositionIssue} from './native-point-policy.js?v=20260910-map-counts-1';
 import './world-point-notes.js?v=20260909-version-3-2-1';
 import {loadOreMonsters,oreMonsterDetails} from './ore-monsters.js?v=20260919-site-refresh-1';
@@ -14,7 +14,7 @@ const TYPES = {
  gear:['武备箱','武','#eaf2e5','gear'], medical:['医疗站','医','#f17b85','medical'],
  container:['其他容器','箱','#c6b596','container'], container_untranslated:['未译容器','箱','#c6b596','container'], briefcase:['公文包','包','#cba166','container'], trash:['垃圾桶','桶','#78a6ed','container'],
  spawn:['固定出生位置','生','#d9f775','spawn'], door:['门体','门','#c5cfd2','door'], card_reader:['读卡器','卡','#e3d66b','door'],
- evacuation_anchor:['固定撤离位置','撤','#68eeb2','evacuation'], revive_device:['复苏装置','复','#a3c6ea','revive'], portal:['传送装置','传','#62d6cf','portal'],lift_component:['升降组件','升','#8bcec7','lift']
+ evacuation_anchor:['固定撤离位置','撤','#68eeb2','evacuation'], revive_device:['复苏装置','复','#a3c6ea','revive'], portal:['传送装置','传','#62d6cf','portal'],fissure:['跨区裂隙','隙','#62d6cf','portal'],lift_component:['升降组件','升','#8bcec7','lift']
 };
 const GROUPS = {enemy:'赭石碎片敌人（待核实）',safe:'机械 / 电子保险箱',gear:'武备箱',container:'其他可搜容器',medical:'医疗站',spawn:'固定出生位置',evacuation:'固定撤离位置',revive:'复苏装置',door:'门体 / 读卡器组件',portal:'传送装置候选',lift:'升降装置组件'};
 const DEFAULT_GROUPS = ['safe','gear','container','medical','spawn','evacuation'];
@@ -98,7 +98,7 @@ function mainHeightRange(points){
 }
 async function load(map){
  if(!cache.has(map))cache.set(map,(async()=>{
-  gameplayPromise ||= fetchJson('gameplay-points-compact.json?v=20261021-map-launch-1');
+  gameplayPromise ||= fetchJson('gameplay-points-compact.json?v=20261202-pages-live34-1');
   locationsPromise ||= fetchJson('research/spawn-exit-locations.json?v=20260909-version-3-2-1');
   const [gameplay,nav,locations,ore]=await Promise.all([gameplayPromise,fetchJson(`extraction/navmesh-research/${map}-navmesh.json`),locationsPromise,loadOreMonsters(map).then(points=>({points})).catch(error=>({points:[],error:error.message}))]);
   const gm=gameplay.maps.find(m=>m.map===map);if(!gm)throw new Error('缺少世界点位数据');

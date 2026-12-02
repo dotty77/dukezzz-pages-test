@@ -2,9 +2,14 @@ import {$, el, picture, loadJSON} from './agent-picker.js?v=20261107-refresh-lau
 import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261128-official-agents-launch-1';
 
 let calendar, catalog, region;
-const phaseName = phase => `${phase.version} ${phase.half}`;
+const phaseName = phase => `${phase.version} ${english() && phase.halfEn || phase.half}`;
 const tzLabel = tz => `UTC${tz >= 0 ? '+' : ''}${tz}`;
 const item = id => catalog[id] || {name: id};
+function itemName(id) {
+  const info = item(id), label = el('span', '', english() && info.nameEn || info.name);
+  if (info.nameEn) label.dataset.i18nEn = info.nameEn;
+  return label;
+}
 const line = (label, value, strong = false) => { const p = el('p'); p.append(el('span', '', label), el(strong ? 'strong' : 'span', '', value)); return p; };
 
 function tags(banner) {
@@ -19,12 +24,14 @@ function bannerCard(banner) {
   const card = el('article', 'banner-card'); card.dataset.kind = banner.kind;
   const main = item(banner.featuredS[0]), copy = el('div');
   const title = el('p', '', `「${banner.title}」`); if (banner.titleEn) title.dataset.i18nEn = `“${banner.titleEn}”`;
-  copy.append(el('h3', '', banner.featuredS.map(id => item(id).name).join(' / ')), title, tags(banner));
+  const name = el('h3');
+  banner.featuredS.forEach((id, index) => { if (index) name.append(' / '); name.append(itemName(id)); });
+  copy.append(name, title, tags(banner));
   if (banner.featuredA.length) {
     // Since 3.1 these are only the default A-Rank rate-ups; each player can pick their own pair in game.
     const ups = el('div', 'banner-a'), label = el('span', 'banner-a-label', '默认 A 级UP');
     label.title = '可在游戏内「A概率提升」自选替换'; ups.append(label);
-    for (const id of banner.featuredA) { const span = el('span'); span.append(picture(item(id).icon, ''), el('span', '', item(id).name)); ups.append(span); }
+    for (const id of banner.featuredA) { const span = el('span'); span.append(picture(item(id).icon, ''), itemName(id)); ups.append(span); }
     copy.append(ups);
   }
   card.append(picture(main.icon, '', 'planner-icon'), copy);
@@ -57,7 +64,8 @@ function renderCurrent() {
     countdown.append(el('b', '', String(time.days)), el('span', '', '天'), el('b', '', String(time.hours).padStart(2, '0')), el('span', '', '小时'), el('b', '', String(time.minutes).padStart(2, '0')), el('span', '', '分'));
     left.append(countdown, el('p', 'planner-muted', state.current ? '距离本期结束' : '距离开启'));
   } else left.append(el('p', 'planner-muted', '新频段资料待更新，请以游戏内公告为准。'));
-  right.append(line('开始 ', serverLabel(span.begin), true), line('结束 ', serverLabel(span.end), true), line('服务器时间 ', tzLabel(span.timezone)));
+  const startLabel = phase.opensAfterUpdate ? (english() ? 'After update maintenance' : '版本更新维护后') : serverLabel(span.begin);
+  right.append(line('开始 ', startLabel, true), line('结束 ', serverLabel(span.end), true), line('服务器时间 ', tzLabel(span.timezone)));
   const local = localEnd(span);
   if (local) right.append(line('本地时间结束于 ', local));
   head.append(left, right);
@@ -219,7 +227,7 @@ function renderNext() {
   const note = el('p', 'planner-muted');
   note.append(el('span', '', en ? `Channel times · server time (${tzLabel(timezone)})` : `卡池时间按所选服务器（${tzLabel(timezone)}）显示。`));
   for (const source of upcoming.sources || (upcoming.source ? [upcoming.source] : [])) note.append(' ', sourceLink(source));
-  const link = el('a', '', '在调频分析里规划抽卡 →'); link.href = 'tuning.html?v=20261202-launch-info-1';
+  const link = el('a', '', '在调频分析里规划抽卡 →'); link.href = 'tuning.html?v=20261202-pages-live34-1';
   side.append(note, link);
   box.replaceChildren(copy, side);
   box.hidden = false;
@@ -233,7 +241,7 @@ function renderHistory(state) {
     for (const banner of phase.banners) {
       for (const id of banner.featuredS) {
         const entry = el('span', 'history-item'); entry.dataset.kind = banner.kind;
-        entry.append(picture(item(id).icon, ''), el('span', '', item(id).name));
+        entry.append(picture(item(id).icon, ''), itemName(id));
         if (banner.special) entry.append(el('span', 'pill warn', '独家重映'));
         else if (banner.rerun) entry.append(el('span', 'pill off', '复刻'));
         list.append(entry);
@@ -252,7 +260,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261202-launch-info-1'), loadJSON('tuning-catalog.json?v=20261118-reviewed-ui-launch-1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261202-pages-live34-1'), loadJSON('tuning-catalog.json?v=20261202-pages-live34-1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');

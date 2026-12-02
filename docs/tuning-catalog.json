@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "gameVersion": "3.3.0",
-  "updatedAt": "2026-11-18",
+  "gameVersion": "3.4.0",
+  "updatedAt": "2026-12-02",
   "sources": [
     {
       "name": "绝区零已安装正式客户端 UI 原始纹理",
@@ -29,6 +29,10 @@
       "name": "3.3.0 正式客户端固定配置与文本",
       "url": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/fd6cb326c07c75f39b0b05845d204302c451ec34",
       "commit": "fd6cb326c07c75f39b0b05845d204302c451ec34"
+    },
+    {
+      "name": "3.4 正式服调频公示与首发公告",
+      "url": "https://zenless.hoyoverse.com/zh-cn/news/167503"
     }
   ],
   "items": {
@@ -232,7 +236,8 @@
       ],
       "width": 142,
       "height": 142,
-      "introducedVersion": "1.0.0"
+      "introducedVersion": "1.0.0",
+      "nameEn": "Ben"
     },
     "1131": {
       "id": "1131",
@@ -281,7 +286,8 @@
       ],
       "width": 142,
       "height": 142,
-      "introducedVersion": "1.0.0"
+      "introducedVersion": "1.0.0",
+      "nameEn": "Lucy"
     },
     "1161": {
       "id": "1161",
@@ -1849,7 +1855,8 @@
         "빅 실린더"
       ],
       "width": 400,
-      "height": 400
+      "height": 400,
+      "nameEn": "Big Cylinder"
     },
     "13113": {
       "id": "13113",
@@ -1891,7 +1898,8 @@
         "호전적인 꽝꽝이"
       ],
       "width": 400,
-      "height": 400
+      "height": 400,
+      "nameEn": "Kaboom the Cannon"
     },
     "13127": {
       "id": "13127",
@@ -3735,6 +3743,188 @@
         "width": 400,
         "height": 400,
         "pngSha256": "5e02913bf2ea0978e0372caa2f842b6c968351836ef3041c5346f81e9b2fda9b"
+      }
+    },
+    "1601": {
+      "id": "1601",
+      "name": "挽昼",
+      "nameEn": "Sunbringer",
+      "type": "agent",
+      "rank": "S",
+      "icon": "assets/tuning/agent-1601.webp",
+      "aliases": [
+        "Sunbringer"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "released",
+        "phase": "launch",
+        "label": "3.4 更新后开放",
+        "endTime": "2027-01-12 14:59",
+        "timeBasis": "server-time",
+        "sourceUrl": "https://zenless.hoyoverse.com/zh-cn/news/167503",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 256,
+      "height": 171,
+      "imageSource": {
+        "url": "https://operation-webstatic.mihoyo.com/gacha_info/nap/590d4fd7be8999b19faa15c0d398c2ad_6188506687855431027.png"
+      }
+    },
+    "1661": {
+      "id": "1661",
+      "name": "知更鸟",
+      "nameEn": "Robin",
+      "type": "agent",
+      "rank": "S",
+      "icon": "assets/tuning/agent-1661.webp",
+      "aliases": [
+        "Robin"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "released",
+        "phase": "launch",
+        "label": "3.4 更新后开放",
+        "endTime": "2027-01-12 14:59",
+        "timeBasis": "server-time",
+        "sourceUrl": "https://zenless.hoyoverse.com/zh-cn/news/167503",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 256,
+      "height": 171,
+      "imageSource": {
+        "url": "https://operation-webstatic.mihoyo.com/gacha_info/nap/0fa103236ab8ea813ae669b16e565280_2382421279752785399.png"
+      }
+    },
+    "14160": {
+      "id": "14160",
+      "name": "蜃炎梦火",
+      "nameEn": "Dragonfire Mirage",
+      "type": "engine",
+      "rank": "S",
+      "icon": "assets/tuning/engine-14160.webp",
+      "aliases": [
+        "Dragonfire Mirage"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "released",
+        "phase": "launch",
+        "label": "3.4 更新后开放",
+        "endTime": "2027-01-12 14:59",
+        "timeBasis": "server-time",
+        "sourceUrl": "https://zenless.hoyoverse.com/zh-cn/news/167503",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 256,
+      "height": 171,
+      "imageSource": {
+        "url": "https://operation-webstatic.mihoyo.com/gacha_info/nap/bef8f11517589f80dbfe2e4bc90851b4_1152979136593454407.png"
+      }
+    },
+    "14166": {
+      "id": "14166",
+      "name": "星韵流彩",
+      "nameEn": "Iridescent Starsong",
+      "type": "engine",
+      "rank": "S",
+      "icon": "assets/tuning/engine-14166.webp",
+      "aliases": [
+        "Iridescent Starsong"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "released",
+        "phase": "launch",
+        "label": "3.4 更新后开放",
+        "endTime": "2027-01-12 14:59",
+        "timeBasis": "server-time",
+        "sourceUrl": "https://zenless.hoyoverse.com/zh-cn/news/167503",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 256,
+      "height": 171,
+      "imageSource": {
+        "url": "https://operation-webstatic.mihoyo.com/gacha_info/nap/8393f6c67dee0c30a6761cbd9cea662c_6080893834882188222.png"
+      }
+    },
+    "1651": {
+      "id": "1651",
+      "name": "卡芙卡",
+      "nameEn": "Kafka",
+      "type": "agent",
+      "rank": "S",
+      "icon": "assets/tuning/agent-1651.webp",
+      "aliases": [
+        "Kafka"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "announced",
+        "phase": "collaboration",
+        "label": "1月1日开放",
+        "startTime": "2027-01-01 12:00",
+        "endTime": "2027-01-21 14:59",
+        "timeBasis": "server-time",
+        "sourceUrl": "https://www.miyoushe.com/zzz/article/79679827",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 256,
+      "height": 256,
+      "imageSource": {
+        "url": "https://cdn.gachabase.net/zzz/assets/49ae4324e2739b53b1fbed2c062bf21d.png"
+      }
+    },
+    "14165": {
+      "id": "14165",
+      "name": "蛛蜕遗歌",
+      "nameEn": "Requiem Araneae",
+      "type": "engine",
+      "rank": "S",
+      "icon": "assets/tuning/engine-14165.webp",
+      "aliases": [
+        "Requiem Araneae"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "announced",
+        "phase": "collaboration",
+        "label": "1月1日开放",
+        "startTime": "2027-01-01 12:00",
+        "endTime": "2027-01-21 14:59",
+        "timeBasis": "server-time",
+        "sourceUrl": "https://www.miyoushe.com/zzz/article/79679827",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 235,
+      "height": 256,
+      "imageSource": {
+        "url": "https://cdn.gachabase.net/zzz/assets/340ba6bc505bb475f5cdf094aa209a3e.png"
+      }
+    },
+    "54024": {
+      "id": "54024",
+      "name": "梦游布",
+      "nameEn": "Sleepwalkerboo",
+      "type": "bangboo",
+      "rank": "S",
+      "icon": "assets/tuning/bangboo-54024.webp",
+      "aliases": [
+        "Sleepwalkerboo"
+      ],
+      "introducedVersion": "3.4.0",
+      "availability": {
+        "status": "released",
+        "phase": "bangboo",
+        "label": "3.4 邦布频段",
+        "sourceUrl": "https://operation-webstatic.mihoyo.com/gacha_info/nap/prod_gf_cn/gacha/list.json",
+        "checkedAt": "2026-12-02"
+      },
+      "width": 256,
+      "height": 256,
+      "imageSource": {
+        "url": "https://cdn.gachabase.net/zzz/assets/666dfa601b19716a308611148f86900e.png"
       }
     }
   }

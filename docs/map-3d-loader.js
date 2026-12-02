@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {partitionMapBatches} from './map-3d-spatial.js';
 
 const textureSlots=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap'];
 const wrapping={repeat:THREE.RepeatWrapping,clamp:THREE.ClampToEdgeWrapping,mirror:THREE.MirroredRepeatWrapping};
@@ -109,6 +110,7 @@ export async function loadMapScene(url,{renderer,onProgress=()=>{},onRender=()=>
       const mesh=new THREE.InstancedMesh(geometry,assigned,row.count);mesh.name=`${geometry.name}:${i}`;mesh.instanceMatrix.array.set(matrices.array);mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=castsShadow;mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);
     }
   }
+  const meshCount=partitionMapBatches(group);
   onGeometry(group,manifest);await nextFrame();
   const textureJobs=new Map(),textureCache=new Map(),failedTextures=[],textureSource=texturePackSource(manifest.texturePacks,base);
   for(let materialIndex=0;materialIndex<manifest.materials.length;materialIndex++)for(const slot of textureSlots){const spec=manifest.materials[materialIndex][slot];if(!spec?.url)continue;const key=JSON.stringify(spec);if(!textureJobs.has(key))textureJobs.set(key,{spec,targets:[]});textureJobs.get(key).targets.push([materials[materialIndex],slot]);}
@@ -127,5 +129,5 @@ export async function loadMapScene(url,{renderer,onProgress=()=>{},onRender=()=>
   try{await Promise.all(Array.from({length:5},worker));}finally{textureSource.clear();}reportProgress({kind:'loadingComplete',percent:98},true);
   // Allow the UI to present the final preparation phase before GPU compilation.
   await nextFrame();onRender();
-  return {group,manifest,failedTextures,stats:{meshes:group.children.length,geometries:geometries.length,materials:materials.length,textures:textureCache.size}};
+  return {group,manifest,failedTextures,stats:{meshes:meshCount,geometries:geometries.length,materials:materials.length,textures:textureCache.size}};
 }

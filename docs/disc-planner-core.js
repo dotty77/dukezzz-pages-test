@@ -105,7 +105,7 @@ const panelGroups=[111,121,131,122,123,201,211,231,232,305,312,314,315,316,317,3
 // only when reconstructing stats from items, never to imported final totals.
 function equipmentConversions(config,data){
   if(String(config.id)==='1121')return [{input:131,group:121,percent:[40,46,52,60,66,72,80][config.core]}];
-  if(String(config.id)==='1611')return [{input:211,group:201,percent:35}];
+  if(data.agents[config.id]?.initialCritDamageToRate)return [{input:211,group:201,percent:data.agents[config.id].initialCritDamageToRate}];
   if(data.agents[config.id].ProfessionType==='Rupture')return [{input:121,group:123,percent:30},{input:111,group:123,percent:10}];
   return [];
 }

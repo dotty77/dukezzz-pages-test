@@ -1,4 +1,4 @@
-import {inspectDiscRolls,baseEquipmentProperties} from './disc-planner-core.js?v=20261118-disc-context-score-launch-1';
+import {inspectDiscRolls,baseEquipmentProperties} from './disc-planner-core.js?v=20261202-pages-live34-1';
 
 // DUKE's transparent allocation rubric, not official ratings or a damage model.
 export const SCORE_RULES=Object.freeze({
@@ -63,14 +63,14 @@ export function getDiscScoreProfile(build,data,config){
     basis.zh+=' 基础攻击资料不全时，按样本中 9 份攻击% 与 2 份固定攻击合计 9.6 份，推算固定攻击权重为 0.225。';
     basis.en+=' When base ATK is unavailable, the sample’s nine ATK% rolls and two flat ATK rolls total 9.6 ATK rolls, implying a flat ATK weight of 0.225.';
   }
-  if(!build?.customSubstats&&agentId==='1611'&&weights[20103]>0&&weights[21103]>0){
-    // Fixed Gachabase release 3.3.0 D/R19815450: initial CD -> initial CR at 0.35.
+  if(!build?.customSubstats&&data.agents?.[agentId]?.initialCritDamageToRate&&weights[20103]>0&&weights[21103]>0){
+    // The release core descriptions give the initial CD-to-CR conversion.
     // 4.8% CD per roll gives 1.68% CR, compared with 2.4% per direct CR roll.
     const critRate=Number(data.subBases[20103]),critDamage=Number(data.subBases[21103]);
     if(critRate>0&&critDamage>0){
-      weights[21103]=Math.round(critDamage*0.35/critRate*weights[20103]*1e6)/1e6;
-      adjustments.push({id:21103,weight:weights[21103],reason:'claret-crit-conversion',
-        sourceUrl:build.mechanicsSource?.url||'https://zzz.gachabase.net/agents/1611/claret/release/3.3.0/19815450?lang=zh-CN'});
+      weights[21103]=Math.round(critDamage*data.agents[agentId].initialCritDamageToRate/100/critRate*weights[20103]*1e6)/1e6;
+      adjustments.push({id:21103,weight:weights[21103],reason:'initial-crit-conversion',
+        sourceUrl:build.mechanicsSource?.url});
     }
   }
   return {agentId,weights,adjustments,basis,flatConversions,primaryIds,secondaryIds,mode:primaryIds.length?'core-substats':'supplement-only',

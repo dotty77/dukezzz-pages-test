@@ -1,5 +1,5 @@
-import {inspectRngBackup} from './tuning-rng.js?v=20260911-community-update-1';
-import {parseImport,mergeAccounts,POOL_META} from './tuning-core.js?v=20260914-duke-brand-1';
+import {inspectRngBackup} from './tuning-rng.js?v=20261202-pages-live34-1';
+import {parseImport,mergeAccounts,POOL_META} from './tuning-core.js?v=20261202-pages-live34-1';
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 const labelZone=z=>`UTC${z>=0?'+':''}${z}${z===8?'（国服 / 亚服）':z===-5?'（美服）':z===1?'（欧服）':''}`;
 export function mountRngMigration({chooseFile}){

@@ -288,6 +288,27 @@ function renderSource() {
   } else node.textContent = label;
 }
 
+function migrateReleasedPlans(data) {
+  const former = read(STORE_BETA_PLANS, []);
+  if (!Array.isArray(former) || !former.length) return;
+  const saved = read(STORE_PLANS, []);
+  if (!Array.isArray(saved)) return;
+  const ids = {sunbringer:'1601', kafka:'1651', robin:'1661'};
+  const keep = [], merged = [...saved];
+  for (const plan of former) {
+    const id = ids[plan?.agent];
+    if (!id || !data.agents[id]) { keep.push(plan); continue; }
+    if (merged.some(p => p?.agent === id)) continue;
+    const weapon = plan.weapon ? {...plan.weapon, id:String(plan.weapon.id).replace(/^beta-/, '')} : plan.weapon;
+    const upgraded = normalizePlan({...plan, agent:id, weapon}, data);
+    if (upgraded) merged.push(upgraded); else keep.push(plan);
+  }
+  try {
+    localStorage.setItem(STORE_PLANS, JSON.stringify(merged));
+    localStorage.setItem(STORE_BETA_PLANS, JSON.stringify(keep));
+  } catch { /* Retry if storage becomes available. */ }
+}
+
 function activateMode(next) {
   mode = next;
   data = next === 'beta' ? betaData : releaseData;
@@ -358,15 +379,16 @@ function renderModeError() {
 async function main() {
   try {
     const [cultivation, catalog, details] = await Promise.all([
-      loadJSON('cultivation-data.json?v=20261111-refresh-launch-1'), loadJSON('tuning-catalog.json?v=20261118-reviewed-ui-launch-1'),
-      loadJSON('team-abilities.json?v=20261111-refresh-launch-1')]);
+      loadJSON('cultivation-data.json?v=20261202-pages-live34-1'), loadJSON('tuning-catalog.json?v=20261202-pages-live34-1'),
+      loadJSON('team-abilities.json?v=20261202-pages-live34-1')]);
     releaseData = cultivation;
+    migrateReleasedPlans(releaseData);
     factions = Object.fromEntries(details.agents.map(a => [a.id, a.faction]));
     catalogAliases = Object.fromEntries(Object.entries(catalog.items).map(([id, item]) => [id, item.aliases || []]));
     // Owned amounts were dropped from the planner; clear what older visits stored.
     try { localStorage.removeItem('duke-cultivation-owned-v1'); } catch { /* nothing to clear */ }
     activateMode('release');
-    if (new URL(location.href).searchParams.get('version') === 'beta') await switchMode('beta', false);
+    if (new URL(location.href).searchParams.get('version') === 'beta') await switchMode('release');
   } catch (error) {
     $('materials-status').textContent = '资料读取失败，请刷新重试。';
     console.error(error);
@@ -382,6 +404,6 @@ window.addEventListener('dukelanguagechange', () => {
   if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
 });
 main();
-loadJSON('banner-calendar.json?v=20261202-launch-info-1')
+loadJSON('banner-calendar.json?v=20261202-pages-live34-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

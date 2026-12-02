@@ -1,5 +1,5 @@
 import {analyzeUpPairs,UP_CHANNELS} from './tuning-up-core.js?v=20261001-planner-tuning-1';
-import {classifySignal} from './tuning-summary.js?v=20261118-tuning-records-launch-1';
+import {classifySignal} from './tuning-summary.js?v=20261202-pages-live34-1';
 import {fetchTuningJSON} from './tuning-resources.js?v=20260909-tuning-win11-1';
 import {estimateTarget,EXPECTATION_RULES,EXPECTATION_METHOD,EXPECTATION_SOURCES} from './tuning-expectation.js?v=20260909-version-3-2-1';
 
@@ -108,7 +108,7 @@ export function mountUpPairs(){
 }
 
 function references(){
-  if(!referencePromise)referencePromise=Promise.all(['tuning-up-pairs.json?v=20261021-v33-launch-1','tuning-banners.json?v=20261111-refresh-launch-1'].map(file=>fetchTuningJSON(file))).then(([mapping,rules])=>({pairs:mapping.pairs,rules})).catch(error=>{referencePromise=null;throw error;});
+  if(!referencePromise)referencePromise=Promise.all(['tuning-up-pairs.json?v=20261202-pages-live34-1','tuning-banners.json?v=20261202-pages-live34-1'].map(file=>fetchTuningJSON(file))).then(([mapping,rules])=>({pairs:mapping.pairs,rules})).catch(error=>{referencePromise=null;throw error;});
   return referencePromise;
 }
 

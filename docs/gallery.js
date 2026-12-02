@@ -1,5 +1,5 @@
 import {createSpritePlayer, prefetchAnimation} from './gallery-media.js?v=20260909-version-3-2-1';
-import {renderItemSources} from './item-sources.js?v=20261121-roam-minimap-launch-1';
+import {renderItemSources} from './item-sources.js?v=20261202-pages-live34-1';
 
 const $ = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,6 +100,21 @@ function filterSeasonNotes() {
   return Boolean(state.search && !notes.hidden);
 }
 
+function renderResultCount(showSeasonMatch = filterSeasonNotes()) {
+  const count = state.filtered.length;
+  const visible = Math.min(count, state.shown);
+  const id = new URLSearchParams(location.hash.slice(1)).get('item');
+  const filtering = state.search || state.category !== 'all' || state.rarity !== 'all' || state.motion !== 'all' || state.favoritesOnly;
+  let text = localized(`找到 ${count} 件物资`, `Found ${count} ${count === 1 ? 'item' : 'items'}`);
+  if (count > visible) text += localized(` · 已展示 ${visible} 件`, ` · Showing ${visible}`);
+  if (!filtering && id && !state.items.some(item => item.id === id)) {
+    text = localized('本版本未收录此物资编号', 'This item ID is absent from this version.');
+  } else if (showSeasonMatch && !count) {
+    text = localized('找到相关赛季说明', 'Matching season notes');
+  }
+  $('result-count').textContent = text;
+}
+
 function renderGrid() {
   const visible = state.filtered.slice(0,state.shown);
   $('item-grid').innerHTML = visible.map(item => {
@@ -108,11 +123,8 @@ function renderGrid() {
     return `<button class="item-card" type="button" data-id="${escape(item.id)}" data-rarity="${escape(item.rarity)}" style="--quality:${q.color}" aria-label="查看${escape(item.name)}${motion === 'animated' ? '，含动态展示' : ''}"><div class="card-art"><span class="game-item-tile">${imageMarkup(item)}</span>${favorites.has(item.id)?'<span class="card-favorite" aria-label="已收藏">★</span>':''}${motion === 'animated'?'<span class="card-motion">▷ 动态</span>':''}</div><div class="card-copy"><span class="card-meta"><span class="card-rarity">${escape(q.name)} 级</span><span class="card-category">${escape(item.category)}</span></span><b class="card-name">${escape(item.name)}</b><span class="card-price"><span>${priceText(item)}</span><small>${item.price !== null ? '配置价值' : '未标价值'}</small></span></div></button>`;
   }).join('');
   handleImageErrors($('item-grid'));
-  $('result-count').textContent = `找到 ${state.filtered.length} 件物资${state.filtered.length > visible.length ? ` · 已展示 ${visible.length} 件` : ''}`;
   const showSeasonMatch = filterSeasonNotes();
-  if (showSeasonMatch && !state.filtered.length) {
-    $('result-count').textContent = localized('找到相关赛季说明', 'Matching season notes');
-  }
+  renderResultCount(showSeasonMatch);
   $('empty-state').hidden = state.filtered.length > 0 || showSeasonMatch;
   $('load-more').hidden = visible.length >= state.filtered.length;
   $('load-more').textContent = `继续浏览 · 还有 ${state.filtered.length - visible.length} 件 ↓`;
@@ -142,6 +154,10 @@ function renderItemRules(item) {
   const rules=item.tutorialRules;element.hidden=!rules;element.open=false;
   element.innerHTML=rules?`<summary>${escape(rules.title)}</summary>${rules.paragraphs.map(text=>`<p class="drop-note">${escape(text)}</p>`).join('')}<p class="drop-footnote"><a href="${escape(rules.sourceUrl)}" target="_blank" rel="noreferrer">${escape(rules.sourceLabel)} ↗</a></p>`:'';
 }
+function showsAcquisition(item) {
+  if (betaMode()) return false;
+  return item.originalCategory === '门禁卡' || item.originalCategory === '贵重物品' || [13012, 13013, 14701].includes(item.categoryId) || item.id === '4311022';
+}
 function renderFacts(item) {
   if (betaMode()) {
     $('item-facts').innerHTML = fact('等级', item.level) + fact('物资编号', item.id);
@@ -152,7 +168,7 @@ function renderFacts(item) {
   if(item.level != null)fields.push(fact('等级',item.level));
   if(item.size)fields.push(fact('占用空间',typeof item.size === 'object' ? `${item.size.width} × ${item.size.height}` : item.size));
   if(item.useDescription)fields.push(fact('用途',plain(item.useDescription)));
-  if(item.obtainDescription)fields.push(fact('获取说明',plain(item.obtainDescription)));
+  if(item.obtainDescription && !showsAcquisition(item))fields.push(fact('获取说明',plain(item.obtainDescription)));
   if(item.introducedVersion)fields.push(fact('新增版本',item.introducedVersion));
   if(item.availabilityLabel)fields.push(fact('收录状态',item.availabilityLabel));
   fields.push(fact('物资编号',item.id));
@@ -161,12 +177,12 @@ function renderFacts(item) {
 function sourceMarkup(item) {
   if (betaMode()) return betaCitation(item);
   const m=media(item), a=animation(item), lines = [];
-  lines.push(`客户端版本：${state.metadata.version || '版本待核对'}。物资数值与资源名来自本地配置，中文按配置键与公开文本缓存对应。配置价值不等同于交易报价。`);
+  lines.push(`客户端版本：${state.metadata.version || '版本待核对'}。物资数值与文本按正式配置编号关联。`);
   if (item.source)lines.push(typeof item.source === 'string' ? item.source : JSON.stringify(item.source));
   if (m.evidence)lines.push(typeof m.evidence === 'string' ? m.evidence : JSON.stringify(m.evidence));
   if (a)lines.push(`动画：${a.frameCount || a.frames?.length || (a.columns || 8) * (a.rows || 8)} 帧。${a.fpsVerified ? `原配置播放速度 ${a.fps} 帧/秒。` : `网页浏览速度 ${a.fps || 24} 帧/秒；原作播放速度尚待核对。`}序列帧来自客户端原始图集。起始方向和循环方式采用网页浏览设置，尚未恢复原作参数。`);
   if (item.evidence)lines.push(`配置记录：物品 ${item.evidence.globalItem?.rowId || item.id}；模式表 ${item.evidence.modeItem?.table || '见原始资料'}。`);
-  return lines.map(line=>`<p>${escape(line)}</p>`).join('');
+  return lines.map(line=>`<p>${escape(line)}</p>`).join('') + `<a href="${escape(item.evidence.sourceUrl)}/FileCfg/ZKItemTemplateTb.json" target="_blank" rel="noreferrer" data-i18n-en="Release item configuration ↗">正式物资配置 ↗</a>`;
 }
 function saveFavorites() { try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));return true; } catch { storageAvailable=false;return false; } }
 function renderFavorite() { const selected = favorites.has(state.selected?.id);$('favorite-item').textContent=selected?'★ 已收藏':'☆ 收藏物资';$('favorite-item').setAttribute('aria-pressed',String(selected)); }
@@ -186,7 +202,7 @@ function showItem(id, {updateURL=true} = {}) {
   const descriptions=[description,localized(item.sourceNote, item.sourceNoteEn || item.sourceNote),item.detailDescription,item.researchDescription].filter(Boolean);
   if(!descriptions.length)descriptions.push('当前配置未提供物资说明。');
   $('item-description').replaceChildren(...descriptions.flatMap((text,index)=>{const part=document.createElement('span');part.textContent=text;return index?['\n\n',part]:[part];}));
-  let sources=$('item-drop-sources');if(!sources){sources=document.createElement('section');sources.id='item-drop-sources';sources.className='item-drop-sources';sources.setAttribute('aria-label','物资产出来源');$('item-description').after(sources);}sources.hidden=betaMode()||!(item.originalCategory==='门禁卡'||item.originalCategory==='贵重物品'||[13012,14701].includes(item.categoryId)||item.id==='4311022');if(!sources.hidden)renderItemSources(item,sources);else{sources.dataset.item='';sources.replaceChildren();}
+  let sources=$('item-drop-sources');if(!sources){sources=document.createElement('section');sources.id='item-drop-sources';sources.className='item-drop-sources';sources.setAttribute('aria-label','物资产出来源');$('item-description').after(sources);}sources.hidden=!showsAcquisition(item);if(!sources.hidden)renderItemSources(item,sources);else{sources.dataset.item='';sources.replaceChildren();}
   renderVersionComparison(item);
   renderItemRules(item);renderFacts(item);renderFavorite();renderTvLink(item);$('item-action-status').textContent='';$('item-evidence').innerHTML=sourceMarkup(item);
   $('item-evidence').parentElement.open=false;
@@ -298,7 +314,7 @@ function renderAbout() {
   }
   const meta=state.metadata, animated=state.items.filter(i=>animation(i)).length, missing=state.items.filter(i=>!icon(i)).length;
   const notes=meta.notes || meta.coverageNotes || [];
-  $('about-content').innerHTML=`<dl>${fact('客户端版本',meta.version || '3.1.0')}${fact('收录物资',`${state.items.length} 件`)}${fact('可播放原始动画',`${animated} 件`)}${fact('图像暂缺',`${missing} 件`)}</dl><h3>收录依据</h3><p>${escape(meta.scope || '以当前正式客户端的迷宫诡域物品配置为依据。不同品质、等级及任务变体保留独立条目。')}</p>${(Array.isArray(notes)?notes:[notes]).map(n=>`<p>${escape(n)}</p>`).join('')}<h3>动态展示</h3><p>标有「动态」的物资使用客户端原始序列帧，点击物资后按需加载。未核实的播放速度会在详情中注明。开启系统「减少动态效果」时，动画由你手动播放。</p><h3>收藏与价值</h3><p>收藏仅保存在当前浏览器。物资数值是客户端的配置价值，实际出售或换取数量以游戏为准。</p><p><a href="research/item-public-sources.md?v=20261021-v33-launch-1" target="_blank" rel="noreferrer">查看公开资料核验 ↗</a> · <a href="research/item-catalog.json?v=20261021-v33-launch-1" target="_blank" rel="noreferrer">查看物资配置记录 ↗</a></p>`;
+  $('about-content').innerHTML=`<dl>${fact('客户端版本',meta.version || '3.1.0')}${fact('收录物资',`${state.items.length} 件`)}${fact('可播放原始动画',`${animated} 件`)}${fact('图像暂缺',`${missing} 件`)}</dl><h3>收录依据</h3><p>${escape(meta.scope || '以当前正式客户端的迷宫诡域物品配置为依据。不同品质、等级及任务变体保留独立条目。')}</p>${(Array.isArray(notes)?notes:[notes]).map(n=>`<p>${escape(n)}</p>`).join('')}<h3>动态展示</h3><p>标有「动态」的物资使用客户端原始序列帧，点击物资后按需加载。未核实的播放速度会在详情中注明。开启系统「减少动态效果」时，动画由你手动播放。</p><h3>收藏与价值</h3><p>收藏仅保存在当前浏览器。物资数值是客户端的配置价值，实际出售或换取数量以游戏为准。</p><p><a href="research/item-public-sources.md?v=20261021-v33-launch-1" target="_blank" rel="noreferrer">查看公开资料核验 ↗</a> · <a href="research/item-catalog.json?v=20261202-pages-live34-1" target="_blank" rel="noreferrer">查看物资配置记录 ↗</a></p>`;
 }
 function setCollection(version) {
   const next = collections[version];
@@ -312,8 +328,8 @@ function setCollection(version) {
     button.setAttribute('aria-pressed', String(button.dataset.version === version));
   }
   const beta = betaMode();
-  const versionLabel = beta ? `${next.metadata.version} · ${next.metadata.branch === 'creator' ? '创作者预览' : '测试服'}` : `${next.metadata.version || '版本待核对'} · 古怪试炼`;
-  $('version').dataset.i18nEn = beta ? `${next.metadata.version} · ${next.metadata.branch === 'creator' ? 'Creator Preview' : 'Beta'}` : `${next.metadata.version} · Spooky Trial`;
+  const versionLabel = beta ? `${next.metadata.version} · ${next.metadata.branch === 'creator' ? '创作者预览' : '测试服'}` : `${next.metadata.version || '版本待核对'} · ${next.metadata.season}`;
+  $('version').dataset.i18nEn = beta ? `${next.metadata.version} · ${next.metadata.branch === 'creator' ? 'Creator Preview' : 'Beta'}` : `${next.metadata.version} · ${next.metadata.seasonEn}`;
   $('version').textContent = versionLabel;
   $('total-count').textContent = String(next.items.length);
   const animated = next.items.filter(animation).length;
@@ -334,7 +350,7 @@ function setCollection(version) {
 async function init() {
   state.ready=false;$('load-error').hidden=true;
   try {
-    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261129-beta-preview-launch-1'),fetch('assets/items/manifest.json?v=20261117-team-lazy-beta-launch-1')]);
+    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261202-pages-live34-1'),fetch('assets/items/manifest.json?v=20261202-pages-live34-1')]);
     if(!catalogResponse.ok)throw new Error('物资清单读取失败');
     if(!mediaResponse.ok)throw new Error('物资媒体索引读取失败');
     const catalog=await catalogResponse.json(),mediaData=await mediaResponse.json();
@@ -347,7 +363,7 @@ async function init() {
       if (button.hidden) continue;
       collections[version] = {
         items: source.items.map(normalize), metadata: source.metadata,
-        icons: {...catalog.beta?.icons, ...source.icons},
+        icons: source.icons || {},
         comparisons: source.comparisons || [], removedIds: source.removedIds || []
       };
     }
@@ -408,7 +424,7 @@ $('clear-filters').addEventListener('click',resetFilters);$('reset-empty').addEv
 $('load-more').addEventListener('click',()=>{state.shown+=72;renderGrid();});
 $('favorite-item').addEventListener('click',()=>{const id=state.selected?.id;if(!id)return;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
 $('copy-item-link').addEventListener('click',async()=>{const url=new URL(location.href);url.hash=`item=${encodeURIComponent(state.selected.id)}`;try{await navigator.clipboard.writeText(url.href);$('item-action-status').textContent='已复制这件物资的链接。';}catch{$('item-action-status').textContent=`可以复制地址栏链接：${url.href}`;}});
-$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261202-launch-info-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
+$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261202-pages-live34-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
 $('previous-item').addEventListener('click',()=>stepItem(-1));$('next-item').addEventListener('click',()=>stepItem(1));
 $('close-item').addEventListener('click',()=>$('item-dialog').close());
 $('item-dialog').addEventListener('close', () => {
@@ -442,6 +458,10 @@ function syncItemFromURL() {
   const url = new URL(location.href);
   const id = new URLSearchParams(url.hash.slice(1)).get('item');
   const requested = url.searchParams.get('version');
+  if (requested === 'beta') {
+    url.searchParams.delete('version');
+    history.replaceState(history.state, '', url);
+  }
   let version = Object.hasOwn(collections, requested) ? requested : 'release';
   if (id && version !== 'beta35' && !collections[version].items.some(item => item.id === id)) {
     const match = Object.keys(collections).find(key => collections[key].items.some(item => item.id === id));
@@ -455,7 +475,10 @@ function syncItemFromURL() {
   setCollection(version);
   if (id && state.items.some(item => item.id === id)) {
     if (versionChanged || !$('item-dialog').open || state.selected?.id !== id) showItem(id, {updateURL:false});
-  } else if ($('item-dialog').open) $('item-dialog').close();
+  } else {
+    if ($('item-dialog').open) $('item-dialog').close();
+    if (!versionChanged) renderResultCount();
+  }
 }
 window.addEventListener('popstate', syncItemFromURL);
 window.addEventListener('hashchange', syncItemFromURL);

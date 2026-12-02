@@ -1,16 +1,16 @@
-import {normalizeSketches,simplifySketchPoints,SKETCH_LIMITS} from './map-sketch-data.js?v=20260919-site-refresh-1';
+import {normalizeSketches,simplifySketchPoints,SKETCH_LIMITS} from './map-sketch-data.js?v=20261202-pages-live34-1';
 
 // Personal sketches describe drawing positions, never traversable game paths.
 const atlas=window.atlas,$=id=>document.getElementById(id),workspace=document.querySelector('.workspace');
 const tr=(zh,en)=>window.DUKE_I18N?.language==='en'?en:zh;
-const view=()=>atlas.state.source2d,map=()=>atlas.state.map,key=()=>`${map()}:${view()}`;
+const view=()=>atlas.state.source2d,map=()=>atlas.state.map,key=()=>`${map()}:${view()}:${map()==='darkwater'?atlas.state.darkwaterLayer:''}`;
 const adapter=()=>window.mapToolAdapters?.[view()];
 const colors=[['#a397ff','紫色','Purple'],['#ffc470','金色','Gold'],['#61d9ed','蓝色','Cyan'],['#ff8198','粉色','Pink']];
 let active=false,shown=true,color=colors[0][0],draft=null,pendingFrame=false,status='';
 const histories=new Map();
 atlas.personal.sketches=normalizeSketches(atlas.personal.sketches);
 const strokes=()=>atlas.personal.sketches||[];
-const inScope=(s,m=map(),v=view())=>s.map===m&&s.view===v;
+const inScope=(s,m=map(),v=view())=>s.map===m&&s.view===v&&(m!=='darkwater'||s.layer===atlas.state.darkwaterLayer);
 const own=()=>strokes().filter(s=>inScope(s));
 const history=()=>{if(!histories.has(key()))histories.set(key(),{undo:[],redo:[]});return histories.get(key());};
 
@@ -33,7 +33,7 @@ function sync(){
  $('map-sketch-done').textContent=tr('完成','Done');$('map-sketch-visible').checked=shown;
  panel.querySelector('.sketch-visibility span').textContent=tr('显示路线','Show drawings');
  $('map-sketch-hint').textContent=tr('按住拖动画线 · Esc 退出 · 自动保存到本机','Drag to draw · Esc to exit · Saved on this device');
- const scope=tr(map()==='janus'?'雅努斯':'城郊',map()==='janus'?'Janus':'Suburbs')+' · '+tr(view()==='source'?'资料图':'坐标图',view()==='source'?'Source map':'World map');
+ const scope=tr(map()==='darkwater'?'黑水基地':map()==='janus'?'雅努斯':'城郊',map()==='darkwater'?'Darkwater':map()==='janus'?'Janus':'Suburbs')+' · '+tr(view()==='source'?'资料图':'坐标图',view()==='source'?'Source map':'World map');
  // Keep the caption stable during a stroke so mobile wrapping cannot resize
  // the canvas and change its projection underneath the pointer.
  $('map-sketch-status').textContent=status==='failed'?tr('未能保存，请先导出备份后重试','Could not save. Export a backup and try again.'):status==='limit'?tr('绘制数量已达上限，请先备份并清理','Drawing limit reached. Back up and clear drawings first.'):`${scope} · ${count} ${tr('笔','strokes')}`;
@@ -88,7 +88,7 @@ function begin(event){
  if(draft||event.isPrimary===false||!a.ready())return;
  const screen=screenPoint(event,a.canvas),p=mapPoint(screen,a,view());if(!p)return;
  shown=true;const u=a.unproject(screen.x+1,screen.y),axis=view()==='source'?'y':'z',unit=Math.hypot(u.x-p.x,u[axis]-p[axis]);
- draft={canvas:a.canvas,pointerId:event.pointerId,view:view(),map:map(),adapter:a,projection:projectionStamp(a,view()),points:[p],lastScreen:screen,pixels:0,tolerance:unit*.75,color};
+ draft={canvas:a.canvas,pointerId:event.pointerId,view:view(),map:map(),layer:atlas.state.darkwaterLayer,adapter:a,projection:projectionStamp(a,view()),points:[p],lastScreen:screen,pixels:0,tolerance:unit*.75,color};
  a.canvas.setPointerCapture(event.pointerId);status='drawing';$('tooltip').hidden=true;sync();redraw();
 }
 function addSample(event,force=false){
@@ -111,9 +111,9 @@ function move(event){
 }
 function finishDraft(){
  const d=releaseDraft();if(!d)return;status='';
- if(d.map!==map()||d.view!==view()||d.points.length<2||d.pixels<4){sync();redraw();return;}
+ if(!inScope(d)||d.points.length<2||d.pixels<4){sync();redraw();return;}
  const points=simplifySketchPoints(d.points,d.tolerance,{view:d.view});
- const stroke={id:'D-'+crypto.randomUUID(),map:d.map,view:d.view,coordinateSpace:d.view==='source'?'source-image-normalized':'source-world-planar',color:d.color,width:4,points,createdAt:new Date().toISOString()};
+ const stroke={id:'D-'+crypto.randomUUID(),map:d.map,view:d.view,...(d.map==='darkwater'?{layer:d.layer}:{}),coordinateSpace:d.view==='source'?'source-image-normalized':'source-world-planar',color:d.color,width:4,points,createdAt:new Date().toISOString()};
  commit([...strokes(),stroke],{kind:'add',stroke});sync();redraw();
 }
 function end(event){if(!active||event.target!==adapter()?.canvas)return;intercept(event);if(!draft||draft.pointerId!==event.pointerId)return;addSample(event,true);finishDraft();}
@@ -134,7 +134,7 @@ document.addEventListener('keydown',event=>{
 function draw(ctx,project,v,{exporting=false}={}){
  if(!exporting&&draft?.view===v&&draft.projection!==projectionStamp(draft.adapter,v))cancelDraft();
  if(!shown)return false;const items=strokes().filter(s=>inScope(s,map(),v));
- if(!exporting&&draft&&draft.map===map()&&draft.view===v)items.push({...draft,width:4});
+ if(!exporting&&draft&&inScope(draft,map(),v))items.push({...draft,width:4});
  let painted=false;ctx.save();ctx.setLineDash([]);ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowBlur=0;ctx.globalAlpha=1;
  for(const s of items){
   if(s.points.length<2)continue;const points=s.points.map(project);if(points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)))continue;

@@ -34,7 +34,7 @@ export function createRouteUI(){
     const exits=(locationMap(id)?.candidates||[]).filter(p=>p.type==='evacuation_anchor').map(p=>({...p,label:exitLabel(p)}));
     // One endpoint per fixed exit location, including the NPC chosen by its high-risk suite.
     // Raw evacuation gadgets include difficulty variants and an unlocated return rift.
-    return [...(m.configuredHighRiskEntryCandidates||[]),...exits,...(m.objects||[]).filter(p=>p.type!=='evacuation_device'),...(orePoints.get(id)||[]),...transitEndpoints(id)].filter(p=>validPoint(p)&&!pointPositionIssue(id,p));
+    return [...(m.configuredHighRiskEntryCandidates||[]),...exits,...(m.objects||[]).filter(p=>p.type!=='evacuation_device' && p.routeEligible!==false),...(orePoints.get(id)||[]),...transitEndpoints(id)].filter(p=>validPoint(p)&&!pointPositionIssue(id,p));
   };
   function resolve(id,selection){
     const keys=typeof selection==='object'&&selection!==null?[selection.id,selection.sourceId]:[selection];
@@ -42,7 +42,7 @@ export function createRouteUI(){
     const chosen=match(choices(id));if(chosen)return chosen;
     // Saved endpoints and personal notes may still refer to an original entity ID.
     // Keep its original coordinates instead of silently snapping it to another variant.
-    const original=match(sourceMap(id)?.objects||[]);if(validPoint(original)&&!pointPositionIssue(id,original))return original;
+    const original=match(sourceMap(id)?.objects||[]);if(original?.routeEligible!==false&&validPoint(original)&&!pointPositionIssue(id,original))return original;
     for(const location of locationMap(id)?.candidates||[]){
       const variant=match(location.variants||[]);
       if(validPoint(variant))return {...location,...variant,label:exitLabel(location),locationId:location.id};
@@ -129,7 +129,7 @@ export function createRouteUI(){
     }catch{transitError='裂隙资料暂时读取失败，请刷新页面重试；现有步行路线仍可使用。';}
     finally{clearTimeout(timeout);}
   })();
-  api.ready=Promise.all([load('./gameplay-points-compact.json?v=20261021-map-launch-1'),load('./research/spawn-exit-locations.json?v=20260909-version-3-2-1'),optionalOre,optionalTransit]).then(([data,research])=>{gameplay=data;locations=research;onMapChanged(window.atlas?.state.map||mapId);return data;});
+  api.ready=Promise.all([load('./gameplay-points-compact.json?v=20261202-pages-live34-1'),load('./research/spawn-exit-locations.json?v=20260909-version-3-2-1'),optionalOre,optionalTransit]).then(([data,research])=>{gameplay=data;locations=research;onMapChanged(window.atlas?.state.map||mapId);return data;});
   api.ready.catch(()=>{});
   return api;
 }

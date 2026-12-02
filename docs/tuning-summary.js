@@ -1,5 +1,5 @@
 import {rateLuck} from './tuning-rating.js?v=20260914-duke-brand-1';
-import {analyzeAccount} from './tuning-core.js?v=20260914-duke-brand-1';
+import {analyzeAccount} from './tuning-core.js?v=20261202-pages-live34-1';
 import {compareSignalRecords,classifyBannerSignal,analyzeGuaranteeHistory} from './tuning-guarantee-core.js?v=20261001-planner-tuning-1';
 import {analyzeUpPairs} from './tuning-up-core.js?v=20261001-planner-tuning-1';
 import {fetchTuningJSON} from './tuning-resources.js?v=20260909-tuning-win11-1';
@@ -7,7 +7,7 @@ import {fetchTuningJSON} from './tuning-resources.js?v=20260909-tuning-win11-1';
 let bannerData={windows:[]};
 const manualGuarantees=new Map();
 export async function loadBannerData(){
-  const data=await fetchTuningJSON('tuning-banners.json?v=20261111-refresh-launch-1');
+  const data=await fetchTuningJSON('tuning-banners.json?v=20261202-pages-live34-1');
   if(!data||!Array.isArray(data.windows))throw new Error('卡池资料格式异常，请刷新重试。');
   bannerData=data;
   return bannerData;

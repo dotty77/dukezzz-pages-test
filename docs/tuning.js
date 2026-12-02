@@ -1,20 +1,20 @@
 // reviewed:tuning.js
-import { POOL_META as POOL_META2, IMPORT_LIMITS, parseImport, mergeAccounts, analyzeAccount as analyzeAccount2, exportBackup, exportUIGF, exportCSV } from "./tuning-core.js?v=20260914-duke-brand-1";
+import { POOL_META as POOL_META2, IMPORT_LIMITS, parseImport, mergeAccounts, analyzeAccount as analyzeAccount2, exportBackup, exportUIGF, exportCSV } from "./tuning-core.js?v=20261202-pages-live34-1";
 import { openStorage, readImportState, updateAccounts, persistent } from "./tuning-storage.js?v=20261118-tuning-records-launch-1";
 import { rateLuck } from "./tuning-rating.js?v=20260914-duke-brand-1";
 import { setupLinkImport } from "./tuning-link.js?v=20261118-reviewed-ui-launch-1";
-import { renderGuarantee, loadBannerData } from "./tuning-summary.js?v=20261118-tuning-records-launch-1";
-import { mountExpectation, mountUpPairs, renderUpPairs } from "./tuning-targets.js?v=20261124-ui-interactions-launch-1";
+import { renderGuarantee, loadBannerData } from "./tuning-summary.js?v=20261202-pages-live34-1";
+import { mountExpectation, mountUpPairs, renderUpPairs } from "./tuning-targets.js?v=20261202-pages-live34-1";
 import { cloneData } from "./tuning-compat.js?v=20260909-tuning-win11-1";
 import { fetchTuningJSON } from "./tuning-resources.js?v=20260909-tuning-win11-1";
-import { isRngBackup } from "./tuning-rng.js?v=20260911-community-update-1";
+import { isRngBackup } from "./tuning-rng.js?v=20261202-pages-live34-1";
 import { mountRngMigration, reviewRngMigration } from "./tuning-rng-ui.js?v=20260914-duke-brand-1";
 import { mountTuningWorkspace } from "./tuning-simple.js?v=20261118-reviewed-ui-launch-1";
 
 // reviewed:tuning-records-core.js
-import { analyzeAccount, POOL_META } from "./tuning-core.js?v=20260914-duke-brand-1";
+import { analyzeAccount, POOL_META } from "./tuning-core.js?v=20261202-pages-live34-1";
 import { serverInstant, timeline } from "./banner-core.js?v=20261128-official-agents-launch-1";
-import { guaranteeState, signalOutcomes } from "./tuning-summary.js?v=20261118-tuning-records-launch-1";
+import { guaranteeState, signalOutcomes } from "./tuning-summary.js?v=20261202-pages-live34-1";
 var channelOrder = ["2", "3", "102", "103", "1", "5"];
 var specialLabels = { "102": "独家重映", "103": "音擎回响" };
 var limitedChannels = /* @__PURE__ */ new Set(["2", "3", "102", "103"]);
@@ -1158,7 +1158,8 @@ var versionStarts = [
   { version: "3.0", startAt: Date.parse("2026-06-16T22:00+00:00") },
   { version: "3.1", startAt: Date.parse("2026-07-28T22:00+00:00") },
   { version: "3.2", startAt: Date.parse("2026-09-08T22:00+00:00") },
-  { version: "3.3", startAt: Date.parse("2026-10-20T22:00+00:00") }
+  { version: "3.3", startAt: Date.parse("2026-10-20T22:00+00:00") },
+  { version: "3.4", startAt: Date.parse("2026-12-01T22:00+00:00") }
 ];
 
 // reviewed:tuning.js
@@ -1714,7 +1715,7 @@ function setup() {
 async function initialize() {
   try {
     announce("正在加载调频工具…");
-    const results = await Promise.allSettled([openStorage({ includeSync: true }), fetchTuningJSON("tuning-catalog.json?v=20261118-reviewed-ui-launch-1"), loadBannerData()]);
+    const results = await Promise.allSettled([openStorage({ includeSync: true }), fetchTuningJSON("tuning-catalog.json?v=20261202-pages-live34-1"), loadBannerData()]);
     if (results[0].status === "fulfilled") setArchive(results[0].value);
     if (results[1].status === "fulfilled") {
       catalog = results[1].value.items || {};
@@ -1748,7 +1749,7 @@ async function initialize() {
     recordView = mountTuningRecords($("tuning-signal-stats"));
     recordWalletView = mountRecordWallet($("tuning-records-wallet"));
     render();
-    void fetchTuningJSON("banner-calendar.json?v=20261202-launch-info-1").then((value) => {
+    void fetchTuningJSON("banner-calendar.json?v=20261202-pages-live34-1").then((value) => {
       calendar = value;
       updateRecordView();
     }).catch(() => {

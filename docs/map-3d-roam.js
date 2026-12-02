@@ -36,6 +36,32 @@ function makeExplorer(){
   return {root,body,arms,legs,shadow,dispose(){for(const geometry of geometries)geometry.dispose();for(const material of materials)material.dispose();}};
 }
 
+// Exported geometry is static. Adjacent index ranges tend to belong to the
+// same piece of scenery, even in a large mesh combined by material.
+function cameraRayGroups(geometry) {
+  const view=new THREE.BufferGeometry(), blocks=[], point=new THREE.Vector3();
+  // Reuse the renderer's buffers and filter only the index ranges of the CPU ray query.
+  const indicesPerBlock=96*3;
+  view.attributes=geometry.attributes;
+  view.index=geometry.index;
+  view.boundingSphere=geometry.boundingSphere;
+  view.boundingBox=geometry.boundingBox;
+  view.drawRange=geometry.drawRange;
+  const position=geometry.getAttribute('position');
+  for(const group of geometry.groups){
+    const end=Math.min(geometry.index.count,group.start+group.count);
+    for(let start=group.start;start<end;start+=indicesPerBlock){
+      const stop=Math.min(end,start+indicesPerBlock),bounds=new THREE.Box3();
+      for(let i=start;i<stop;i++){
+        point.fromBufferAttribute(position,geometry.index.getX(i));
+        bounds.expandByPoint(point);
+      }
+      blocks.push({start,count:stop-start,materialIndex:group.materialIndex,bounds});
+    }
+  }
+  return {view,blocks};
+}
+
 // This is a local camera guard, not a replacement for the game's collision data.
 // Instances get small spatial entries; large merged meshes remain broad-phase
 // candidates. A strict triangle budget keeps dense scenery out of the frame loop.
@@ -61,6 +87,7 @@ function makeCameraGuard(meshes){
     else insert(mesh,mesh.matrixWorld);
   }
   const offset=new THREE.Vector3(),direction=new THREE.Vector3(),hits=[];
+  const groupedGeometry=new WeakMap(),inverse=new THREE.Matrix4(),localRay=new THREE.Ray();
   let lastStats={candidates:0,raycastMeshes:0,triangles:0,skipped:0};
   function distance(origin,destination){
     direction.copy(destination).sub(origin);const length=direction.length();if(length<.01)return length;direction.multiplyScalar(1/length);
@@ -69,15 +96,32 @@ function makeCameraGuard(meshes){
     function consider(entry){if(seen.has(entry.id))return;seen.add(entry.id);offset.copy(entry.sphere.center).sub(origin);const along=offset.dot(direction),radius=entry.sphere.radius+.25;const nearest=clamp(along,0,length);if(offset.lengthSq()+nearest*nearest-2*nearest*along>radius*radius)return;const perpendicular=Math.max(0,offset.lengthSq()-along*along);candidates.push({entry,near:Math.max(0,along-Math.sqrt(Math.max(0,radius*radius-perpendicular)))});}
     for(const entry of large)consider(entry);
     for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++)for(const entry of cells.get(key(x,z))||[])consider(entry);
-    candidates.sort((a,b)=>a.near-b.near);let closest=length,triangles=0,count=0,skipped=0;
+    candidates.sort((a,b)=>a.near-b.near);let closest=length,triangles=0,testedTriangles=0,count=0,skipped=0;
     raycaster.set(origin,direction);raycaster.near=.06;
     for(const {entry,near} of candidates){
       if(near>closest)break;
       if(count>=24||triangles+entry.triangles>140000){skipped++;continue;}
-      triangles+=entry.triangles;count++;proxy.geometry=entry.geometry;proxy.material=entry.material;proxy.matrixWorld.copy(entry.matrix);raycaster.far=closest;hits.length=0;proxy.raycast(raycaster,hits);
+      triangles+=entry.triangles;count++;
+      const geometry=entry.geometry;
+      proxy.geometry=geometry;proxy.material=entry.material;proxy.matrixWorld.copy(entry.matrix);
+      if(entry.triangles>=512&&geometry.index&&Array.isArray(entry.material)&&geometry.groups.length){
+        inverse.copy(entry.matrix).invert();
+        localRay.copy(raycaster.ray).applyMatrix4(inverse);
+        if(geometry.boundingBox&&!localRay.intersectsBox(geometry.boundingBox))continue;
+        let grouped=groupedGeometry.get(geometry);
+        if(!grouped){grouped=cameraRayGroups(geometry);groupedGeometry.set(geometry,grouped);}
+        const groups=grouped.view.groups;
+        groups.length=0;
+        for(const block of grouped.blocks){
+          if(localRay.intersectsBox(block.bounds)){groups.push(block);testedTriangles+=block.count/3;}
+        }
+        if(!groups.length)continue;
+        proxy.geometry=grouped.view;
+      }else testedTriangles+=entry.triangles;
+      raycaster.far=closest;hits.length=0;proxy.raycast(raycaster,hits);
       for(const hit of hits)if(hit.distance<closest)closest=hit.distance;
     }
-    lastStats={candidates:candidates.length,raycastMeshes:count,triangles,skipped};return Math.max(.45,closest<length?closest-.28:length);
+    lastStats={candidates:candidates.length,raycastMeshes:count,triangles,testedTriangles,skipped};return Math.max(.45,closest<length?closest-.28:length);
   }
   return {distance,getState:()=>({...lastStats,entries:entries.length})};
 }
@@ -90,6 +134,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   const forward=new THREE.Vector3(),right=new THREE.Vector3(),safeCamera=new THREE.Vector3();
   let active=false,fastFlight=false,mode='run',snapshot=null,navLocation=null,yaw=0,pitch=.24,facing=0,gait=0,limbAmount=0,elapsed=0,guardAt=-Infinity,navCameraAt=-Infinity,guardDistance=9,navCameraDistance=9;
   let pointerId=null,lastPointerX=0,lastPointerY=0,disposed=false,guard=null,grounded=false,lastReason=null,lastMoved=0;
+  let poseRevision=0,guardRevision=-1,navCameraRevision=-1;
   const followDistance=9,runSpeed=16,flySpeed=7,fastFlySpeed=16,eyeHeight=1.43;
   const navOptions={radius:.15,maxStep:.75};
   const notify=()=>onChange(getState());
@@ -97,11 +142,11 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   function clearInput(){heldKeys.clear();touchActions.clear();if(pointerId!==null){try{if(canvas.hasPointerCapture?.(pointerId))canvas.releasePointerCapture(pointerId);}catch{/* Capture may already be released. */}pointerId=null;}if(active)requestRender();}
   function pressed(action){if(touchActions.has(action))return true;for(const code of heldKeys)if(KEY_ACTIONS[code]===action)return true;return false;}
   function setInput(action,down){if(action==='boost')action='fast';if(!ACTIONS.has(action)||!active)return false;if(action==='fast'){if(mode!=='fly')return false;fastFlight=Boolean(down);notify();requestRender();return true;}down?touchActions.add(action):touchActions.delete(action);requestRender();return true;}
-  function rotate(dx,dy){if(!active||!Number.isFinite(dx)||!Number.isFinite(dy))return;yaw-=dx*.004;pitch=clamp(pitch+dy*.004,-.3,1.08);requestRender();}
+  function rotate(dx,dy){if(!active||!Number.isFinite(dx)||!Number.isFinite(dy)||(!dx&&!dy))return;yaw-=dx*.004;pitch=clamp(pitch+dy*.004,-.3,1.08);poseRevision++;requestRender();}
   function setAvatarPosition(){
     explorer.root.position.copy(position);explorer.root.position.y+=.025;
-    explorer.root.rotation.y=facing;explorer.root.updateMatrixWorld(true);
-    onPoseChange(position.x,position.z,yaw);
+    explorer.root.rotation.y=facing;
+    onPoseChange(position.x,position.z,yaw,position.y);
   }
   function capture(){return {position:camera.position.clone(),quaternion:camera.quaternion.clone(),up:camera.up.clone(),fov:camera.fov,near:camera.near,far:camera.far,zoom:camera.zoom,target:controls.target.clone(),enabled:controls.enabled,enableDamping:controls.enableDamping};}
   function restore(){
@@ -119,7 +164,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     const start=navigation?.getSpawn?.({x:preferred.x,y:preferred.y,z:preferred.z})||null;
     if(requested==='run'&&!start){lastReason='navigation-unavailable';return result(false,lastReason);}
     snapshot=capture();controls.enabled=false;clearInput();fastFlight=false;
-    const direction=snapshot.position.clone().sub(snapshot.target);yaw=Math.atan2(direction.x,direction.z);pitch=.24;facing=yaw;mode=requested;navLocation=start;
+    const direction=snapshot.position.clone().sub(snapshot.target);yaw=Number.isFinite(options.heading)?options.heading:Math.atan2(direction.x,direction.z);pitch=.24;facing=yaw;mode=requested;navLocation=start;
     if(start)position.copy(asPosition(start.position));else position.copy(preferred);
     if(mode==='fly')position.y+=1.5;
     grounded=mode==='run';lastReason=null;active=true;gait=0;limbAmount=0;elapsed=0;guardAt=-Infinity;navCameraAt=-Infinity;guardDistance=followDistance;navCameraDistance=followDistance;
@@ -137,7 +182,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
       if(!ground){lastReason=navigation?'no-ground':'navigation-unavailable';onError(lastReason);notify();return result(false,lastReason);}
       navLocation=ground;position.copy(asPosition(ground.position));grounded=true;
     }else{grounded=false;navLocation=null;}
-    mode=next;clearInput();lastReason=null;guardAt=-Infinity;navCameraAt=-Infinity;setAvatarPosition();notify();requestRender();return result(true);
+    mode=next;clearInput();lastReason=null;poseRevision++;guardAt=-Infinity;navCameraAt=-Infinity;setAvatarPosition();notify();requestRender();return result(true);
   }
   function teleport(value){
     const target=asPosition(value);if(!active||!target||!target.toArray().every(Number.isFinite))return result(false,'invalid-position');
@@ -149,8 +194,8 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     lookTarget.copy(position);lookTarget.y+=eyeHeight;
     cameraOffset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
     desiredCamera.copy(lookTarget).addScaledVector(cameraOffset,followDistance);
-    if(instant||elapsed-navCameraAt>=.2){
-      navCameraAt=elapsed;navCameraDistance=followDistance;
+    if(instant||(navCameraRevision!==poseRevision&&elapsed-navCameraAt>=.2)){
+      navCameraRevision=poseRevision;navCameraAt=elapsed;navCameraDistance=followDistance;
       if(mode==='run'&&navLocation&&navigation?.move){
         // The source navigation mesh has walls/edges but no ceiling volumes.
         // Trace only 4 m to stay cheap; farther camera obstruction uses rays.
@@ -158,7 +203,9 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
         if(horizontal>.01){const trace=navigation.move(navLocation,{x:cameraOffset.x/horizontal*traceLength,z:cameraOffset.z/horizontal*traceLength},{radius:.05,maxStep:.75,slide:false});if(trace?.blocked)navCameraDistance=Math.max(.7,Math.max(0,trace.movedDistance-.18)/horizontal);}
       }
     }
-    if(instant||elapsed-guardAt>=.1){guardAt=elapsed;guardDistance=guard?.distance(lookTarget,desiredCamera)??followDistance;}
+    if(instant||(guardRevision!==poseRevision&&elapsed-guardAt>=.1)){
+      guardRevision=poseRevision;guardAt=elapsed;guardDistance=guard?.distance(lookTarget,desiredCamera)??followDistance;
+    }
     const distance=Math.min(followDistance,guardDistance,mode==='run'?navCameraDistance:followDistance);
     safeCamera.copy(lookTarget).addScaledVector(cameraOffset,distance);
     // Pull in immediately at a nearby obstacle; easing only the outward motion
@@ -167,7 +214,8 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     else camera.position.lerp(safeCamera,1-Math.exp(-dt*14));
     camera.lookAt(lookTarget);camera.updateMatrixWorld(true);controls.target.copy(lookTarget);
     explorer.root.visible=active&&distance>.75;
-    return camera.position.distanceToSquared(safeCamera)>.0001;
+    // After a short turn, finish the last pending probe even if easing has settled.
+    return camera.position.distanceToSquared(safeCamera)>.0001||guardRevision!==poseRevision||(mode==='run'&&navCameraRevision!==poseRevision);
   }
   function update(dt=1/60){
     if(!active||disposed)return false;dt=Number.isFinite(dt)?clamp(dt,0,.05):0;elapsed+=dt;
@@ -189,6 +237,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
       if(floor&&before.y>=floor.position.y-.02&&floor.position.y>position.y)position.y=floor.position.y;
       lastMoved=position.distanceTo(before);grounded=false;
     }
+    if(lastMoved>0)poseRevision++;
     if(inputMoving&&Math.hypot(movement.x,movement.z)>.00001){const desired=Math.atan2(-movement.x,-movement.z);facing+=Math.atan2(Math.sin(desired-facing),Math.cos(desired-facing))*(1-Math.exp(-dt*14));}
     const targetAmount=mode==='run'&&lastMoved>.001?1:0;limbAmount+=(targetAmount-limbAmount)*(1-Math.exp(-dt*15));gait+=lastMoved*2.8;
     const swing=Math.sin(gait)*.55*limbAmount;
@@ -216,172 +265,4 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   canvas.addEventListener('pointerdown',pointerdown);canvas.addEventListener('pointermove',pointermove);canvas.addEventListener('pointerup',pointerup);canvas.addEventListener('pointercancel',pointerup);canvas.addEventListener('lostpointercapture',pointerup);canvas.addEventListener('contextmenu',contextmenu);
   function dispose(){if(disposed)return;exit();disposed=true;window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('focusin',focus);canvas.removeEventListener('pointerdown',pointerdown);canvas.removeEventListener('pointermove',pointermove);canvas.removeEventListener('pointerup',pointerup);canvas.removeEventListener('pointercancel',pointerup);canvas.removeEventListener('lostpointercapture',pointerup);canvas.removeEventListener('contextmenu',contextmenu);scene.remove(explorer.root,explorer.shadow);explorer.dispose();}
   return {get active(){return active;},enter,exit,setMode,update,getState,setInput,rotate,teleport,clearInput,dispose};
-}
-
-// Invert the marker layer's registration from normalized image coordinates to Three.js X/Z.
-function createMinimapProjection(coordinates) {
-  const matrix = coordinates?.sourceImageToThreeXZ;
-  const image = coordinates?.sourceImage;
-  const dimensions = coordinates?.sourceImageDimensions;
-  if (typeof image !== 'string' || !image || !Array.isArray(dimensions) || dimensions.length !== 2 ||
-      !dimensions.every(value => Number.isFinite(value) && value > 0) ||
-      !Array.isArray(matrix) || matrix.length !== 3 ||
-      !matrix.every(row => Array.isArray(row) && row.length === 2 && row.every(Number.isFinite))) return null;
-
-  const [width, height] = dimensions;
-  const [[a, b], [c, d], [originX, originZ]] = matrix;
-  const determinant = a * d - b * c;
-  if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-10) return null;
-
-  const uX = width * d / determinant, uZ = -width * c / determinant;
-  const vX = -height * b / determinant, vZ = height * a / determinant;
-  return {
-    image, width, height,
-    project(x, z) {
-      const dx = x - originX, dz = z - originZ;
-      return {x: uX * dx + uZ * dz, y: vX * dx + vZ * dz};
-    },
-    bearing(headingRadians) {
-      // The roam controller looks along -Z at zero yaw. Image Y increases downwards.
-      const dx = -Math.sin(headingRadians), dz = -Math.cos(headingRadians);
-      return Math.atan2(uX * dx + uZ * dz, -(vX * dx + vZ * dz)) * 180 / Math.PI;
-    }
-  };
-}
-
-
-const zoomLevels = [1, 1.5, 2, 3, 4, 6, 8];
-const zoomKey = 'duke.map3d.minimapZoom';
-
-function initialZoom() {
-  try {
-    const saved = Number(localStorage.getItem(zoomKey));
-    if (zoomLevels.includes(saved)) return zoomLevels.indexOf(saved);
-  } catch { /* Storage can be unavailable in private browsing. */ }
-  return zoomLevels.indexOf(4);
-}
-
-function cropStart(position, size, span) {
-  // Keep the arrow in view at the edges. Center axes that fit in their entirety.
-  const margin = span * .1;
-  if (size <= span - 2 * margin) return (size - span) / 2;
-  return Math.max(-margin, Math.min(position - span / 2, size - span + margin));
-}
-
-export function createRoamMinimap(stage, coordinateSystem) {
-  const projection = createMinimapProjection(coordinateSystem);
-  if (!projection) return null;
-
-  const frame = document.createElement('div');
-  frame.id = 'roam-minimap';
-  frame.className = 'roam-minimap';
-  frame.hidden = true;
-  frame.setAttribute('role', 'group');
-  const viewport = document.createElement('div');
-  viewport.className = 'roam-minimap-viewport';
-  viewport.setAttribute('role', 'img');
-
-  const map = document.createElement('img');
-  map.className = 'roam-minimap-map';
-  map.alt = '';
-  map.draggable = false;
-  const player = document.createElement('span');
-  player.className = 'roam-minimap-player';
-  const arrow = document.createElement('span');
-  arrow.className = 'roam-minimap-arrow';
-  player.append(arrow);
-  const notice = document.createElement('span');
-  notice.className = 'roam-minimap-notice';
-  viewport.append(map, player, notice);
-  const controls = document.createElement('div');
-  controls.className = 'roam-minimap-zoom';
-  const zoomOut = createZoomButton('out', '−', -1);
-  const zoomIn = createZoomButton('in', '+', 1);
-  controls.append(zoomOut, zoomIn);
-  // Let the focused button handle activation even when Space also means ascend in flight.
-  for (const type of ['keydown', 'keyup']) controls.addEventListener(type, event => {
-    if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
-  });
-  frame.append(viewport, controls);
-  stage.append(frame);
-
-  const {width, height} = projection;
-  let zoom = initialZoom(), lastZoom;
-  let lastX, lastZ, lastHeading, lastLanguage, imageFailed = false;
-
-  function createZoomButton(direction, symbol, step) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.minimapZoom = direction;
-    button.textContent = symbol;
-    button.addEventListener('click', event => {
-      zoom += step;
-      try { localStorage.setItem(zoomKey, String(zoomLevels[zoom])); } catch { /* Use this session's zoom. */ }
-      update(lastX, lastZ, lastHeading);
-      if (event.detail) button.blur();
-    });
-    return button;
-  }
-
-  function updateButtons(state) {
-    zoomOut.disabled = state !== 'inside' || zoom === 0;
-    zoomIn.disabled = state !== 'inside' || zoom === zoomLevels.length - 1;
-  }
-
-  function setStatus(state, language) {
-    const en = language === 'en';
-    const status = state === 'outside' ? (en ? 'Outside mapped area' : '已离开底图范围')
-      : state === 'unavailable' ? (en ? 'Map unavailable' : '底图暂未加载') : '';
-    frame.dataset.state = state;
-    frame.setAttribute('aria-label', en ? 'Minimap' : '小地图');
-    viewport.setAttribute('aria-label', status || (en ? 'Your position and heading' : '当前位置和朝向'));
-    zoomOut.title = en ? 'Zoom out minimap' : '缩小小地图';
-    zoomIn.title = en ? 'Zoom in minimap' : '放大小地图';
-    zoomOut.setAttribute('aria-label', zoomOut.title);
-    zoomIn.setAttribute('aria-label', zoomIn.title);
-    notice.textContent = status;
-    notice.hidden = !status;
-    player.hidden = Boolean(status);
-  }
-  map.addEventListener('error', () => {
-    imageFailed = true;
-    setStatus('unavailable', document.documentElement.lang);
-    updateButtons('unavailable');
-  });
-
-  function update(x, z, heading) {
-    const language = document.documentElement.lang;
-    if (!frame.hidden && x === lastX && z === lastZ && heading === lastHeading && language === lastLanguage && zoom === lastZoom) return;
-    frame.hidden = false;
-    if (!map.hasAttribute('src')) map.src = projection.image;
-    const position = projection.project(x, z);
-    const inside = position.x >= 0 && position.x <= width && position.y >= 0 && position.y <= height;
-    const state = imageFailed ? 'unavailable' : inside ? 'inside' : 'outside';
-    const wasInside = frame.dataset.state === 'inside';
-    if (state !== frame.dataset.state || zoom !== lastZoom) updateButtons(state);
-    if (state !== frame.dataset.state || language !== lastLanguage) setStatus(state, language);
-    if (inside && !imageFailed) {
-      if (x !== lastX || z !== lastZ || zoom !== lastZoom || !wasInside) {
-        const span = zoom === 0 ? Math.max(width, height) / .8 : Math.min(width, height) / zoomLevels[zoom];
-        if (zoom !== lastZoom || !wasInside) {
-          map.style.setProperty('--region-width', `${width / span * 100}%`);
-          map.style.setProperty('--region-height', `${height / span * 100}%`);
-        }
-        const left = cropStart(position.x, width, span);
-        const top = cropStart(position.y, height, span);
-        map.style.setProperty('--region-offset', `translate(${-left / width * 100}%, ${-top / height * 100}%)`);
-        player.style.left = `${(position.x - left) / span * 100}%`;
-        player.style.top = `${(position.y - top) / span * 100}%`;
-      }
-      if (heading !== lastHeading || !wasInside)
-        arrow.style.transform = `rotate(${projection.bearing(heading)}deg)`;
-    }
-    lastX = x;
-    lastZ = z;
-    lastHeading = heading;
-    lastLanguage = language;
-    lastZoom = zoom;
-  }
-
-  return {update, hide() { frame.hidden = true; }};
 }

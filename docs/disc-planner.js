@@ -4,9 +4,9 @@ const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountMiyousheBrowserSync} from './mys-browser-sync.js?v=20261114-canonical-sync-1';
 import {mountHoyolabSync} from './hoyolab-sync.js?v=20261114-canonical-sync-1';
 import {officialToConfiguration} from './official-equipment.js?v=20261118-disc-context-score-launch-1';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261118-disc-context-score-launch-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261121-equipment-scope-launch-1';
-import {evaluateContext,assessUsable} from './disc-context.js?v=20261121-equipment-scope-launch-1';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261202-pages-live34-1';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-pages-live34-1';
+import {evaluateContext,assessUsable} from './disc-context.js?v=20261202-pages-live34-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
@@ -223,7 +223,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261121-equipment-scope-launch-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=20261202-pages-live34-1',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -334,7 +334,7 @@ function targetNotes(rows){
     else add('攻略未注明比较条件。','The guide does not specify comparison conditions.');
     if(row.contextBlocked&&!row.scopeExcluded)add('配队条件尚未满足或确认。','Team requirements are unmet or unconfirmed.');
     if(row.applicable===false&&row.requiresSignature)add('当前未装备专属音擎。','Signature W-Engine is not equipped.');
-    if(String(config.id)==='1611'&&row.key==='critRate')add('当前值已含暴伤转暴率，战斗增益另计。','Current stats include CRIT DMG conversion before combat buffs.');
+    if(data.agents[config.id]?.initialCritDamageToRate&&row.key==='critRate')add('当前值已含暴伤转暴率，战斗增益另计。','Current stats include CRIT DMG conversion before combat buffs.');
     for(const note of [row.configurationNote,row.note,row.scopeExclusionReason])add(note);
   }
   for(const [text,{en,labels}] of notes){
@@ -505,9 +505,9 @@ function renderScoreGuide(){
   box.append(uiText('p','副词条分按已录入的加权份数，除以同主属性、初始四词条满级 S 盘的最佳加权份数，再乘 100。','The separate substat score divides recorded weighted rolls by the best legal weighted rolls on a max-level four-start S-Rank disc with the same main stat, then multiplies by 100.'));
   const grades=el('p','disc-score-thresholds');grades.append(uiText('span','评级阈值：','Grade thresholds: '),document.createTextNode(SCORE_RULES.grades.map(item=>`${item.grade} ≥ ${item.min}`).join(' · ')));box.append(grades);
   for(const adjustment of profile.adjustments||[]){
-    const reason=adjustment.reason==='claret-crit-conversion'?[
-      '克拉蕾的初始暴击伤害以 0.35 倍转为初始暴击率；每份 4.8% 暴伤折为 1.68% 暴率，所以相对每份 2.4% 暴率按 0.7 权重计入。',
-      'Claret converts initial CRIT DMG to initial CRIT Rate at 0.35×. Each 4.8% CRIT DMG roll gives 1.68% CRIT Rate, so it has weight 0.7 against a direct 2.4% CRIT Rate roll.'
+    const reason=adjustment.reason==='initial-crit-conversion'?[
+      '初始暴击伤害以 0.35 倍转为初始暴击率；每份 4.8% 暴伤折为 1.68% 暴率，所以相对每份 2.4% 暴率按 0.7 权重计入。',
+      'The Core Passive converts initial CRIT DMG to initial CRIT Rate at 0.35×. Each 4.8% CRIT DMG roll gives 1.68% CRIT Rate, so it has weight 0.7 against a direct 2.4% CRIT Rate roll.'
     ]:[adjustment.reason,adjustment.reasonEn||`This agent uses weight ${adjustment.weight} for this substat based on its skill conversion.`];
     const line=el('p');line.append(uiText('span',...reason));
     if(adjustment.sourceUrl){const source=link(adjustment.sourceUrl,'机制来源 ↗');source.dataset.i18nEn='Skill source ↗';line.append(document.createTextNode(' '),source);}
@@ -962,9 +962,9 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=20261121-equipment-scope-launch-1','agent-builds.json?v=20261121-equipment-scope-launch-1','agent-equipment.json?v=20261111-refresh-launch-1','agent-details.json?v=20261202-launch-info-1','agent-graduation.json?v=20261027-agents-launch-1','disc-planner-mechanics.json?v=20261121-equipment-scope-launch-1'];
+  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-pages-live34-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
-  const abilities=read('team-abilities.json?v=20261121-equipment-scope-launch-1').catch(()=>null);
+  const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);
   const requested=new URL(location.href).searchParams.get('agent'),remembered=readSavedPlan();
   const restore=remembered&&(!Object.hasOwn(data.agents,requested)||requested===remembered.config.id);

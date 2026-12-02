@@ -1,5 +1,11 @@
 # 代理人资料来源
 
+## 3.4 正式服 · D/R 20966653
+
+65 位代理人的中英文档案、技能、潜能、核心与影画采用同一正式服修订。挽昼、知更鸟、卡芙卡的图鉴提供逐级技能倍率。每位角色的开放时间单独列在角色介绍中。[正式代理人](https://zzz.gachabase.net/agents/release/3.4.0/20966653/20966653?lang=zh-CN) · [3.4 官方更新公告](https://zenless.hoyoverse.com/en-us/news/167503)
+
+106 件音擎的五阶效果、32 套驱动盘的二件套与四件套效果已同步。塞西莉亚另列于 3.5 测试资料。[正式音擎](https://zzz.gachabase.net/w-engines/release/3.4.0/20966653/20966653?lang=zh-CN) · [正式驱动盘](https://zzz.gachabase.net/drive-discs/release/3.4.0/20966653/20966653?lang=zh-CN)
+
 ## 2026-11-27 创作者服 D/R 20888497
 
 - 挽昼「执旌·聚锋」的中英文简述均写明长按普攻消耗愿火。支援突击消耗残痕须由挽昼在场操作且愿火未满。核心和二影的英文已写明造成毁伤伤害可积攒烬痕。[挽昼中文](https://zzz.gachabase.net/agents/1601/sunbringer/creator/3.4.12/20888497/20888497?lang=zh-CN) · [英文](https://zzz.gachabase.net/agents/1601/sunbringer/creator/3.4.12/20888497/20888497?lang=en)

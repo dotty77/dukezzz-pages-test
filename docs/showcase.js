@@ -2,9 +2,9 @@
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {scoreAgent} from './showcase-analysis.js?v=20261114-showcase-review-1';
-import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=20261118-disc-context-score-launch-1';
-import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=20261121-equipment-scope-launch-1';
-import {assessUsable,evaluateContext} from './disc-context.js?v=20261121-equipment-scope-launch-1';
+import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=20261202-pages-live34-1';
+import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=20261202-pages-live34-1';
+import {assessUsable,evaluateContext} from './disc-context.js?v=20261202-pages-live34-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {SUBSTAT_OPTIONS,CORE_OPTIONS,MAX_CORE_ATTRIBUTES,substatName,referenceSelection,setSelection,selectionBuild,countOccurrences} from './showcase-preferences.js?v=20261117-disc-farm-matching-launch-1';
@@ -221,7 +221,7 @@ function attributePanel(agent,reference,selection,config){
   if(profile.available)panel.append(discWeightDetails(profile));
   const reasons=reference?.reasons||[];if(reasons.length)panel.append(el('p','showcase-reference-reason',reasons[0]));
   const source=el('p','showcase-reference-source');
-  const link=el('a','','查看角色依据 ↗');link.href=`agents.html?v=20261202-launch-info-1#agent=${agent.id}`;source.append(link);panel.append(source);if(custom)panel.append(localized('p','刷新后恢复角色建议。','Reloading restores the agent defaults.','showcase-reference-note'));
+  const link=el('a','','查看角色依据 ↗');link.href=`agents.html?v=20261202-pages-live34-1#agent=${agent.id}`;source.append(link);panel.append(source);if(custom)panel.append(localized('p','刷新后恢复角色建议。','Reloading restores the agent defaults.','showcase-reference-note'));
   const status=el('p','showcase-preference-status',preferenceMessages.get(agent.id)||'');status.id='showcase-preference-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
   return panel;
 }
@@ -235,7 +235,7 @@ function discWeightDetails(profile){
   }
   fold.append(weights,localized('p','未列出的副词条权重为 0。副词条分用加权份数除以同主属性满级 S 盘可达到的最高加权份数，再乘 100。自选属性只用于本页的核心、补充份数统计。','Unlisted substats have weight 0. The substat score divides its weighted rolls by the best legal weighted roll total for a max-level S-Rank disc with the same main stat, then multiplies by 100. Custom choices only change the core and supplemental roll counts on this page.'));
   if(profile.basis?.zh)fold.append(localized('p',profile.basis.zh,profile.basis.en));
-  if(profile.adjustments?.some(a=>a.reason==='claret-crit-conversion'))fold.append(localized('p','克拉蕾核心被动将每份 4.8% 暴击伤害折为 1.68% 暴击率，相当于一份 2.4% 暴击率的 0.7 倍。','Claret’s Core Passive converts each 4.8% CRIT DMG roll into 1.68% CRIT Rate, or 0.7 of a direct 2.4% CRIT Rate roll.'));
+  if(profile.adjustments?.some(a=>a.reason==='initial-crit-conversion'))fold.append(localized('p','核心被动将每份 4.8% 暴击伤害折为 1.68% 暴击率，相当于一份 2.4% 暴击率的 0.7 倍。','The Core Passive converts each 4.8% CRIT DMG roll into 1.68% CRIT Rate, or 0.7 of a direct 2.4% CRIT Rate roll.'));
   if(/^https:\/\//.test(profile.basis?.sourceUrl||'')){
     const link=localized('a','角色或流派依据 ↗','Agent or build reference ↗');link.href=profile.basis.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';fold.append(link);
   }
@@ -271,7 +271,7 @@ function renderResult(){
   const info=el('div');info.append(el('p','',guide.faction||'代理人'),el('h2','',agent.name));
   const meta=el('div','showcase-hero-meta');for(const value of [`${agent.rank} 级`,`Lv. ${agent.level}`,guide.element,guide.specialty].filter(Boolean))meta.append(el('span','',value));
   const cinema=el('div','showcase-mindscape');cinema.setAttribute('aria-label',`已解锁 ${agent.mindscape} 层影画`);for(let i=1;i<=6;i++)cinema.append(el('span',i<=agent.mindscape?'active':'',i));
-  info.append(meta,cinema);const link=el('a','showcase-guide-link','查看角色资料与配装 ↗');link.href=`agents.html?v=20261202-launch-info-1#agent=${agent.id}`;hero.append(img(agent.icon),info,link);
+  info.append(meta,cinema);const link=el('a','showcase-guide-link','查看角色资料与配装 ↗');link.href=`agents.html?v=20261202-pages-live34-1#agent=${agent.id}`;hero.append(img(agent.icon),info,link);
   if(portraits[agent.id]?.src)hero.append(img(portraits[agent.id].src,'showcase-hero-art'));
   const planner=el('button','primary-button','带入当前配装，规划驱动盘 ↗');planner.type='button';planner.onclick=()=>{try{sessionStorage.setItem('bagel-disc-planner-handoff',JSON.stringify({...agent,planningTier:graduationTier}));location.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}&v=20260916-english-2`;}catch{planner.textContent='浏览器存储受限，请在驱动盘规划页重新读取展柜';}};hero.append(planner);
   const config=normalizedToConfiguration(agent,panelData);
@@ -292,7 +292,7 @@ function renderResult(){
   const core=el('div');core.append(el('strong','',agent.coreSkillEnhancement?'ABCDEF'[agent.coreSkillEnhancement-1]:'基础'),el('span','','核心强化'));skillGrid.append(core);skills.append(skillGrid);
   const training=section('养成检查');
   const trainingTips=[];
-  if(String(agent.id)==='1611'&&reference?.mechanicFlags?.allowsOvercapCrit)trainingTips.push('克拉蕾的初始暴击率超过 100% 后仍参与额外锐暴判定，不按普通暴击溢出处理。上方面板已计入核心被动的初始暴伤转暴击；是否压低暴击率仍需结合驱动盘、队伍增益和实际输出目标判断。');
+  if(reference?.mechanicFlags?.critDamageConvertsToCrit&&reference?.mechanicFlags?.allowsOvercapCrit)trainingTips.push('初始暴击率超过 100% 后仍参与额外锐暴判定，不按普通暴击溢出处理。上方面板已计入核心被动的初始暴伤转暴击；是否压低暴击率仍需结合驱动盘、队伍增益和实际输出目标判断。');
   if(agent.level<60)trainingTips.push(`代理人当前 ${agent.level} 级；提升等级与突破能增加基础属性，请按养成资源安排。`);
   if(agent.weapon?.level<60)trainingTips.push(`音擎当前 ${agent.weapon.level} 级，仍有等级与改装提升空间。`);
   if(agent.coreSkillEnhancement<6)trainingTips.push(`核心强化当前为${agent.coreSkillEnhancement?'ABCDEF'[agent.coreSkillEnhancement-1]:'基础'}，可查看角色技能页确认后续强化收益。`);
@@ -392,7 +392,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261121-equipment-scope-launch-1','agent-equipment.json?v=20261111-refresh-launch-1','agent-details.json?v=20261202-launch-info-1','agent-portraits.json?v=20261021-v33-launch-1','disc-planner-data.json?v=20261121-equipment-scope-launch-1','agent-graduation.json?v=20261027-gachabase-all-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-pages-live34-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

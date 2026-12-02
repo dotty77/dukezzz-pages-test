@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-02",
   "scope": "官方已公开的角色档案与预告；开放时间和正式效果以游戏内公告为准。",
   "agents": [
     {
@@ -1021,7 +1021,8 @@
           "robin",
           "1361"
         ]
-      ]
+      ],
+      "supersededBy": "1601"
     },
     {
       "id": "robin",
@@ -1238,7 +1239,8 @@
             }
           ]
         }
-      ]
+      ],
+      "supersededBy": "1661"
     },
     {
       "id": "kafka",
@@ -1347,7 +1349,8 @@
         "specialtyEn": "Anomaly"
       },
       "previewNoteEn": "During Hunter’s Overture, Kafka can use slashes for direct damage or gunfire for faster Anomaly Buildup. Slashing a target affected by an Attribute Anomaly triggers Lightning Surge, dealing extra Disorder damage to nearby enemies.",
-      "rank": "S"
+      "rank": "S",
+      "supersededBy": "1651"
     },
     {
       "id": "norma-hollowell",
@@ -1503,8 +1506,8 @@
   ],
   "directory": {
     "version": 1,
-    "gameVersion": "3.3.0",
-    "detailsBytes": 3367932,
+    "gameVersion": "3.4.0",
+    "detailsBytes": 4179477,
     "agents": [
       {
         "name": "安比",
@@ -1528,11 +1531,11 @@
           "엔비"
         ],
         "detailRange": [
-          1070,
-          25648,
-          19815450,
-          19815450,
-          "7b4458100bb856f4b1074f63f90ba7616a9416171a511bc5dca27c15263145e0"
+          366,
+          25426,
+          20966653,
+          20966653,
+          "c0ff285dbefc878b80f3ebd380c0568fde3a0cee0ef503b7702755c47c9fe7c3"
         ],
         "portrait": "assets/agent-portraits/agent-1011.webp"
       },
@@ -1558,11 +1561,11 @@
           "네코마타"
         ],
         "detailRange": [
-          26726,
-          61167,
-          19815450,
-          19815450,
-          "440276ef7fed5b9a37a491ef3147b7e67bc974f1fac20a3ec3a1d428100d8a8b"
+          25800,
+          60949,
+          20966653,
+          20966653,
+          "db1103ff6125c73d3a8b085567c9443dfef8669608cb3a0023d63c39cf27ac36"
         ],
         "portrait": "assets/agent-portraits/agent-1021.webp"
       },
@@ -1588,11 +1591,11 @@
           "니콜"
         ],
         "detailRange": [
-          87901,
-          29765,
-          19815450,
-          19815450,
-          "825118c198e356582a06b191396df4638f5934b5ad85d42fd51ba4b8ede7a5b8"
+          86757,
+          29543,
+          20966653,
+          20966653,
+          "4a610fa2d491150ef7334e47a48a9aa32a3bfcfe3416352acd3b7ce070e7aa6e"
         ],
         "portrait": "assets/agent-portraits/agent-1031.webp"
       },
@@ -1624,11 +1627,11 @@
           "「11호」"
         ],
         "detailRange": [
-          117674,
-          41766,
-          19815450,
-          19815450,
-          "4b452473941f44d4076d54f4f0bed7f25b8b73e52b4660ed72734e0312de3ddb"
+          116308,
+          41548,
+          20966653,
+          20966653,
+          "a388878ac5606476ed4fe6427a50ee7c8b73bbe47dbbd7d67ad8b227d4a1dfe0"
         ],
         "portrait": "assets/agent-portraits/agent-1041.webp"
       },
@@ -1654,11 +1657,11 @@
           "이드하리"
         ],
         "detailRange": [
-          159448,
-          50505,
-          19815450,
-          19815450,
-          "edcb29d07410c095fd9b0b64cdeac7309da4d746fbca1e0904974f460ae05dc1"
+          157864,
+          50287,
+          20966653,
+          20966653,
+          "21c4bdb856818ccbe69bd097651dd4230b882c1b6e43078b6003a4605d759df0"
         ],
         "portrait": "assets/agent-portraits/agent-1051.webp"
       },
@@ -1684,11 +1687,11 @@
           "코린"
         ],
         "detailRange": [
-          209961,
-          25771,
-          19815450,
-          19815450,
-          "1f56711212f7810ad921844d8b733f6acaca0fe37a564f5c1fb389cd8fd10879"
+          208159,
+          25553,
+          20966653,
+          20966653,
+          "1999b3dd270d6ddd057e7b60408796b1cc1b3615d50491977acb6ee3e4cfe307"
         ],
         "portrait": "assets/agent-portraits/agent-1061.webp"
       },
@@ -1716,11 +1719,11 @@
           "카이사르"
         ],
         "detailRange": [
-          235740,
-          53963,
-          19815450,
-          19815450,
-          "65b244542694fbf74a48c38f26a9c0c8539e238d3f712c73188e149604ff95fa"
+          233720,
+          54790,
+          20966653,
+          20966653,
+          "48ceb6e6b1d77b15236c000c9ac36139241351c4c1ade790ec22377ba739424f"
         ],
         "portrait": "assets/agent-portraits/agent-1071.webp"
       },
@@ -1746,11 +1749,11 @@
           "빌리"
         ],
         "detailRange": [
-          289711,
-          25627,
-          19815450,
-          19815450,
-          "3ff044bedf27d1ebe3db281b4b4b9b5723507e820f2c203adc342ed7a7be59fa"
+          288518,
+          25405,
+          20966653,
+          20966653,
+          "3074215391fe13a8c9996b6c13d937db4e7fa50cbf82a3d10a38130c4167fba2"
         ],
         "portrait": "assets/agent-portraits/agent-1081.webp"
       },
@@ -1776,11 +1779,11 @@
           "미야비"
         ],
         "detailRange": [
-          315346,
-          44271,
-          19815450,
-          19815450,
-          "7306651828fdad5d7103a43eaacde5483bceafc3987a1d535cb91440a9f9716f"
+          313931,
+          44053,
+          20966653,
+          20966653,
+          "112519133bee644eeb0422903fc906ea147eb73d558ecbf55101f7cf090ae06d"
         ],
         "portrait": "assets/agent-portraits/agent-1091.webp"
       },
@@ -1806,11 +1809,11 @@
           "콜레다"
         ],
         "detailRange": [
-          359625,
-          52034,
-          19815450,
-          19815450,
-          "2d44f4ae3d91ae2bf444633f7db94edaf9e8c014f2ad1ecbaf290efec1c5c5a4"
+          357992,
+          51812,
+          20966653,
+          20966653,
+          "89dd599a76d1607e867cb344328b60839599226d78fe07f555996206585c6884"
         ],
         "portrait": "assets/agent-portraits/agent-1101.webp"
       },
@@ -1838,11 +1841,11 @@
           "앤톤"
         ],
         "detailRange": [
-          411667,
-          29884,
-          19815450,
-          19815450,
-          "a2860fe012e50aed934251fd1dc467d7de05b7f20e23ffa38cc126dc5610275b"
+          409812,
+          29662,
+          20966653,
+          20966653,
+          "0baf45350b6ccf61a4308012b2ce3fd5eae0797e48872dcb48f367d9bf4a3313"
         ],
         "portrait": "assets/agent-portraits/agent-1111.webp"
       },
@@ -1868,11 +1871,11 @@
           "벤"
         ],
         "detailRange": [
-          441559,
-          28456,
-          19815450,
-          19815450,
-          "7bfe34560ce1bc2404a1a46b97f52ea72d1f91ee4482823dfe7f5a9db6997fa4"
+          439482,
+          28234,
+          20966653,
+          20966653,
+          "f22edebc012e72d2232fb962772ff1d34756ae5f9e37e355a20d8aa1fb3befef"
         ],
         "portrait": "assets/agent-portraits/agent-1121.webp"
       },
@@ -1898,11 +1901,11 @@
           "소우카쿠"
         ],
         "detailRange": [
-          470023,
-          34014,
-          19815450,
-          19815450,
-          "a86574bb94c6b2ee4ad60e251bf20d8a7b4187cf025d82c5153d78ad4545778e"
+          467724,
+          33796,
+          20966653,
+          20966653,
+          "00c8bb00c0c69658f17d5136e1615a86520681d864b1a6202b336956b24cd5b5"
         ],
         "portrait": "assets/agent-portraits/agent-1131.webp"
       },
@@ -1929,11 +1932,11 @@
           "리카온"
         ],
         "detailRange": [
-          504045,
-          74007,
-          19815450,
-          19815450,
-          "030abd11bf1812c9b3786b4ec0fe8b4061cd0ee0d226257c344eb56b4f60a454"
+          501528,
+          73817,
+          20966653,
+          20966653,
+          "9494a6f6c04a48b5e38f932c96f4d50c22fd55c61d332cfa9d74cc24ed867104"
         ],
         "portrait": "assets/agent-portraits/agent-1141.webp"
       },
@@ -1959,11 +1962,11 @@
           "루시"
         ],
         "detailRange": [
-          578060,
-          44326,
-          19815450,
-          19815450,
-          "51844ca4519fe4c21a5fb668f85d9027388549e1e0da6db676be1152e1665cdb"
+          575353,
+          44104,
+          20966653,
+          20966653,
+          "85b07260b0f035f7ce82faf92d41a0a94e4eb852e41aeeb155461dc72e7a9db4"
         ],
         "portrait": "assets/agent-portraits/agent-1151.webp"
       },
@@ -1990,11 +1993,11 @@
           "라이터"
         ],
         "detailRange": [
-          622394,
-          52402,
-          19815450,
-          19815450,
-          "14605a962de82fb39698d86ac107c1d550feb93e1ebc00863dca8959c380b4de"
+          619465,
+          52252,
+          20966653,
+          20966653,
+          "f0f1a88e6a3d9df0fcd61729b4c9ad32a7d1fee2f9134a1f16839b74255c6a79"
         ],
         "portrait": "assets/agent-portraits/agent-1161.webp"
       },
@@ -2021,11 +2024,11 @@
           "버니스"
         ],
         "detailRange": [
-          674804,
-          64489,
-          19815450,
-          19815450,
-          "c6d268464740d5cb9a16b6c9f9a488c3b85e7373f09819c3815e2e772bc501e4"
+          671725,
+          64271,
+          20966653,
+          20966653,
+          "6919e29cbe79b76393a40dc85c719d136c61ba5e74826d5ea36971739cf3d680"
         ],
         "portrait": "assets/agent-portraits/agent-1171.webp"
       },
@@ -2052,11 +2055,11 @@
           "그레이스"
         ],
         "detailRange": [
-          739301,
-          51674,
-          19815450,
-          19815450,
-          "cf6e3561d35acea10d7ccab68216f80c05996e71b21dfc471db6c80d508e3e48"
+          736004,
+          51456,
+          20966653,
+          20966653,
+          "8e5f2cd0ee56ffd6597f47d0b3017d59fe500162bbac0d1a108717af71cad466"
         ],
         "portrait": "assets/agent-portraits/agent-1181.webp"
       },
@@ -2083,11 +2086,11 @@
           "엘렌"
         ],
         "detailRange": [
-          790983,
-          52261,
-          19815450,
-          19815450,
-          "f4e6d2ad89f13178c123d6fa61df4b326b29d8af1624fcc929355f716bed72bc"
+          787468,
+          52079,
+          20966653,
+          20966653,
+          "d933ff8f38402807aec4eea5fd9ce468117e156bd3101f0e3a435114843f41f5"
         ],
         "portrait": "assets/agent-portraits/agent-1191.webp"
       },
@@ -2113,11 +2116,11 @@
           "하루마사"
         ],
         "detailRange": [
-          843252,
-          61293,
-          19815450,
-          19815450,
-          "200afc8324257cb6a4bab1dad8c4a137d48d3b04b535c78f164fc63b4c55f51f"
+          839555,
+          61115,
+          20966653,
+          20966653,
+          "0245c02cb25f34203aa0bc1adc6689cf1ceee282446962cd71ae609f06922c92"
         ],
         "portrait": "assets/agent-portraits/agent-1201.webp"
       },
@@ -2144,11 +2147,11 @@
           "리나"
         ],
         "detailRange": [
-          904553,
-          39843,
-          19815450,
-          19815450,
-          "16030c9a3a08e46c7c04ca8cf5499977545ac8a446dbe861f1eb1fd9fea8bc58"
+          900678,
+          39621,
+          20966653,
+          20966653,
+          "d04f533f3d816bd9a150d90d019e55db31a832a1dd0b9c37fc4e90310448369c"
         ],
         "portrait": "assets/agent-portraits/agent-1211.webp"
       },
@@ -2174,11 +2177,11 @@
           "야나기"
         ],
         "detailRange": [
-          944404,
-          69630,
-          19815450,
-          19815450,
-          "bc0b23fc257445c346a0fa9ed8cf0944ca14f452b3fe77e2f549eacb6cf458b9"
+          940307,
+          69408,
+          20966653,
+          20966653,
+          "3081aa9b0dcaefc56163435d8ac9cb08d0b8024762827b9cd71520abd843724a"
         ],
         "portrait": "assets/agent-portraits/agent-1221.webp"
       },
@@ -2204,11 +2207,11 @@
           "주연"
         ],
         "detailRange": [
-          1014042,
-          32204,
-          19815450,
-          19815450,
-          "a259af875001c191a60a06b07430dd23212a12e33eb880989edcd5c280ece3a5"
+          1009723,
+          31986,
+          20966653,
+          20966653,
+          "186c1c5b7ce67011da0f11b8bb1ef7a52afac8de4b05fe0ba04b735bda9972ff"
         ],
         "portrait": "assets/agent-portraits/agent-1241.webp"
       },
@@ -2233,11 +2236,11 @@
           "청의"
         ],
         "detailRange": [
-          1046254,
-          39690,
-          19815450,
-          19815450,
-          "6b67597140cd80fa2fa9b8c063e8dc70b6cdee451bb9571c21480655fd430bb4"
+          1041717,
+          39468,
+          20966653,
+          20966653,
+          "b12c70b92e12d0c590148da99a350a689a97bf20b913177ade7c1c3dd5d4ca26"
         ],
         "portrait": "assets/agent-portraits/agent-1251.webp"
       },
@@ -2264,11 +2267,11 @@
           "제인"
         ],
         "detailRange": [
-          1085952,
-          47525,
-          19815450,
-          19815450,
-          "3dd6675a450f97cd1153b64ed8d8e4f68d806cdd25f2ba2752d5b9c8e8cf2f4f"
+          1081193,
+          47303,
+          20966653,
+          20966653,
+          "702ef07a34aae378930ede2839d83d713a5f6b6c082de1b773afe740c52e5ad3"
         ],
         "portrait": "assets/agent-portraits/agent-1261.webp"
       },
@@ -2295,11 +2298,11 @@
           "세스"
         ],
         "detailRange": [
-          1133485,
-          36982,
-          19815450,
-          19815450,
-          "776741a3a242e8ae7d815ef94a7d8528f1c92850b3cc7d584588085eff49de1c"
+          1128504,
+          37817,
+          20966653,
+          20966653,
+          "d33e3470e58f2e678a058fc3081f0d95871d3f2327c6af03036c9a50c760a09a"
         ],
         "portrait": "assets/agent-portraits/agent-1271.webp"
       },
@@ -2325,11 +2328,11 @@
           "파이퍼"
         ],
         "detailRange": [
-          1170475,
-          30829,
-          19815450,
-          19815450,
-          "3715f589c7e84f17c47861a3615acc61bbc864548e285ddbc9dfe56d256bf78a"
+          1166329,
+          30607,
+          20966653,
+          20966653,
+          "7b419007b736d3c0ba35eea5bbd24bead5e09e22a05ac72e87eec076146308de"
         ],
         "portrait": "assets/agent-portraits/agent-1281.webp"
       },
@@ -2355,11 +2358,11 @@
           "휴고"
         ],
         "detailRange": [
-          1201312,
-          53220,
-          19815450,
-          19815450,
-          "e208cd9e2e3ca9aa9dfdd5b644e2668d2b76b54025cce9265fde57e0605a858a"
+          1196944,
+          53002,
+          20966653,
+          20966653,
+          "12bc7ad03c0981fee39ab4ab2726f312b061859aab0faabe6bc5491f4cf5648c"
         ],
         "portrait": "assets/agent-portraits/agent-1291.webp"
       },
@@ -2391,11 +2394,11 @@
           "오피&「도깨비불」"
         ],
         "detailRange": [
-          1254540,
-          54076,
-          19815450,
-          19815450,
-          "046d09508f1a7be60228029da9c590495b1575b9c2d4b932b8bf6c2492a61fe4"
+          1249954,
+          53858,
+          20966653,
+          20966653,
+          "96836bbc6d67411bc6f2d084d784d102ff7386406241f05c09ff6da014fd6173"
         ],
         "portrait": "assets/agent-portraits/agent-1301.webp"
       },
@@ -2421,11 +2424,11 @@
           "아스트라"
         ],
         "detailRange": [
-          1308624,
-          77248,
-          19815450,
-          19815450,
-          "7aec84dc8e9e59364ccd46b70282fcd8a468e46d05e8e3771a30c8ddb0d5e198"
+          1303820,
+          77030,
+          20966653,
+          20966653,
+          "c0053531786d1c33e565eb9c51c17a123ba5f43d58910e8f5c02b769443db257"
         ],
         "portrait": "assets/agent-portraits/agent-1311.webp"
       },
@@ -2452,11 +2455,11 @@
           "이블린"
         ],
         "detailRange": [
-          1385880,
-          39036,
-          19815450,
-          19815450,
-          "36415c71e91decfa2950f51afe0a245e68f4d016ddbd08d7a893d5dda736bb67"
+          1380858,
+          38814,
+          20966653,
+          20966653,
+          "41522b973fbfc8055befad7f6a78f56988853b39e0e624c20175d06938071ba0"
         ],
         "portrait": "assets/agent-portraits/agent-1321.webp"
       },
@@ -2483,11 +2486,11 @@
           "비비안"
         ],
         "detailRange": [
-          1424924,
-          44537,
-          19815450,
-          19815450,
-          "b36a8f844d539af8ad3cf06129dcd27ea980a2a858862a72061ccd9f86b55a9c"
+          1419680,
+          85411,
+          20966653,
+          20966653,
+          "04294bc6698c61d957b9072712b6793975fdfa86f3f53079f608455ecb2bac74"
         ],
         "portrait": "assets/agent-portraits/agent-1331.webp"
       },
@@ -2512,11 +2515,11 @@
           "자오"
         ],
         "detailRange": [
-          1469469,
-          101300,
-          19815450,
-          19815450,
-          "0e5b6dfde96903a95339140b589742de201b30457b86a615d748f51d5b5b1604"
+          1505099,
+          101082,
+          20966653,
+          20966653,
+          "f5fe1b1ba6faaeda1ee7ab62d3fa3000413f2525f5d8cd18c51ee2d99db566d8"
         ],
         "portrait": "assets/agent-portraits/agent-1341.webp"
       },
@@ -2542,11 +2545,11 @@
           "펄크라"
         ],
         "detailRange": [
-          1570777,
-          34894,
-          19815450,
-          19815450,
-          "34a21b836dd9b741a09f4d487f85e6b2e6c1c0cabca15e88ac0245547a074330"
+          1606189,
+          34672,
+          20966653,
+          20966653,
+          "1c5ebadb14b5758a875a03d80be5d2757c4d301005d163cfce3759bf0846e1d5"
         ],
         "portrait": "assets/agent-portraits/agent-1351.webp"
       },
@@ -2576,11 +2579,11 @@
           "「트리거」"
         ],
         "detailRange": [
-          1605679,
-          38494,
-          19815450,
-          19815450,
-          "ba7aa2747ac387637ff2e00ebed524e9f1a8efd61650249d57d4663288b215e9"
+          1640869,
+          38272,
+          20966653,
+          20966653,
+          "61deb1e4a9c6b00f1af9b6193db03429e1a4af111786e024bd5365344856f8bd"
         ],
         "portrait": "assets/agent-portraits/agent-1361.webp"
       },
@@ -2606,11 +2609,11 @@
           "의현"
         ],
         "detailRange": [
-          1644181,
-          57574,
-          19815450,
-          19815450,
-          "1164ef11ca7cb1d47f75f3a966b3c7c4899b2f5d0323d65815787587d4cd2074"
+          1679149,
+          57356,
+          20966653,
+          20966653,
+          "d9162695b334e8bd88f8c6427b6efe52e38d635016cdbb2607eb487d1cd80c62"
         ],
         "portrait": "assets/agent-portraits/agent-1371.webp"
       },
@@ -2642,11 +2645,11 @@
           "零號·安比"
         ],
         "detailRange": [
-          1701763,
-          53509,
-          19815450,
-          19815450,
-          "afd98706ed376da94b5340ec8e12b52e734574d3db108190955efe8b6cd98689"
+          1736513,
+          53291,
+          20966653,
+          20966653,
+          "b21f6912f29a35c12bd66ea5da48ca9091eb4be03fc8f39148794cfd02defc1b"
         ],
         "portrait": "assets/agent-portraits/agent-1381.webp"
       },
@@ -2671,11 +2674,11 @@
           "귤복복"
         ],
         "detailRange": [
-          1755280,
-          43749,
-          19815450,
-          19815450,
-          "90990a5cd52cc1f4ff99e4c50fe2f0ec4b85d4579328f7e49aa4244067f6dae9"
+          1789812,
+          75477,
+          20966653,
+          20966653,
+          "029e861e36460e5ac61e9075d20abb8d7d9d46d52ca14e9e170bb7d8a1ae604e"
         ],
         "portrait": "assets/agent-portraits/agent-1391.webp"
       },
@@ -2702,11 +2705,11 @@
           "앨리스"
         ],
         "detailRange": [
-          1799037,
-          46192,
-          19815450,
-          19815450,
-          "279279146ef317ec65f1142efad0a72468ab306fea7f34df7be5349b18227213"
+          1865297,
+          45974,
+          20966653,
+          20966653,
+          "b5ae970a8c9dd3018887ae74421b213c9150dde3dc07346e10fa01a320675018"
         ],
         "portrait": "assets/agent-portraits/agent-1401.webp"
       },
@@ -2733,11 +2736,11 @@
           "유즈하"
         ],
         "detailRange": [
-          1845237,
-          101764,
-          19815450,
-          19815450,
-          "b4e6714b78d807ff1e165926e1eb757b41a13513504df46d5e1c072ac779455b"
+          1911279,
+          101546,
+          20966653,
+          20966653,
+          "ff4fd5bc3744c2e73c2e3d71ee48290e6ce1498160840494ef354b9305a4b640"
         ],
         "portrait": "assets/agent-portraits/agent-1411.webp"
       },
@@ -2763,11 +2766,11 @@
           "반인호"
         ],
         "detailRange": [
-          1947009,
-          44084,
-          19815450,
-          19815450,
-          "f90bf2f9fd7f334dbc2f7d09a047419acd7cda1fb451fb07d3d95ea950618318"
+          2012833,
+          43862,
+          20966653,
+          20966653,
+          "0e0d8881743e5b1bae00badd2ff181cd6148cd469771333c55432f914d6adf16"
         ],
         "portrait": "assets/agent-portraits/agent-1421.webp"
       },
@@ -2793,11 +2796,11 @@
           "엽빛나"
         ],
         "detailRange": [
-          1991101,
-          66040,
-          19815450,
-          19815450,
-          "d100ddb5006a391f2efba352e972a7532583bf0d7f18b14758aeaab21da58e5f"
+          2056703,
+          65818,
+          20966653,
+          20966653,
+          "55f474ef7225d67e401a4bac9c7743ee82d5fd7e9cc7517f44fb01f15b884dfc"
         ],
         "portrait": "assets/agent-portraits/agent-1431.webp"
       },
@@ -2823,11 +2826,11 @@
           "마나토"
         ],
         "detailRange": [
-          2057149,
-          46890,
-          19815450,
-          19815450,
-          "bc80be6e3c4ac2907cb54824171b9ae1720c1dcca0c7bdae673d6269eb6d5b59"
+          2122529,
+          46674,
+          20966653,
+          20966653,
+          "5e6be2b012a7279b74e8af6e17160d304bb469ff2b8b45c8a54f6ef3656898f1"
         ],
         "portrait": "assets/agent-portraits/agent-1441.webp"
       },
@@ -2856,11 +2859,11 @@
           "루시아"
         ],
         "detailRange": [
-          2104047,
-          112720,
-          19815450,
-          19815450,
-          "bb79d93fe74f897fc0f0dc37b1b595de7e8f77a44ba44a50a0e761a1bac51a58"
+          2169211,
+          112502,
+          20966653,
+          20966653,
+          "329227c81e2c52b615ad15382e3a8870141528d7d63ca4d9c7d39deb59f0d100"
         ],
         "portrait": "assets/agent-portraits/agent-1451.webp"
       },
@@ -2888,11 +2891,11 @@
           "「시드」"
         ],
         "detailRange": [
-          2216775,
-          56512,
-          19815450,
-          19815450,
-          "cfcd7019fef7ebd5ecd6bcaa10877c3c65cc23f199f0abafdcebeea682564167"
+          2281721,
+          56294,
+          20966653,
+          20966653,
+          "48c076fe28dc320beb7331159613662dde140ee1139629293b9d602e4c606ee3"
         ],
         "portrait": "assets/agent-portraits/agent-1461.webp"
       },
@@ -2918,11 +2921,11 @@
           "반악"
         ],
         "detailRange": [
-          2273295,
-          73571,
-          19815450,
-          19815450,
-          "64238fdf06c5638db1db47b6dc93ec5c3428177be05a10efed851d78e0de5d3a"
+          2338023,
+          73353,
+          20966653,
+          20966653,
+          "4c52c710bbff4aacf4497013da6b40ac8fe6d2f071f6ab3c9fb6cc767af3db4c"
         ],
         "portrait": "assets/agent-portraits/agent-1471.webp"
       },
@@ -2948,11 +2951,11 @@
           "다이아린"
         ],
         "detailRange": [
-          2346874,
-          62516,
-          19815450,
-          19815450,
-          "42c359913db41d5b1b72f0bffc86e6101de41dbb207d73aece2d1df0d2a28d99"
+          2411384,
+          62298,
+          20966653,
+          20966653,
+          "28f8308739663123bf93943c03798727a253dbb3421ebbd0cd1365e4e480354d"
         ],
         "portrait": "assets/agent-portraits/agent-1481.webp"
       },
@@ -2978,11 +2981,11 @@
           "수나"
         ],
         "detailRange": [
-          2409398,
-          68738,
-          19815450,
-          19815450,
-          "db7feeb7a387f7bc3cb9a6d4dfce6cb3a1a0aefbeb7d505b0f4c272d0044d0d5"
+          2473690,
+          68516,
+          20966653,
+          20966653,
+          "9ca793f379be16b9c82af7ab26a1449e26887fd6baae406c740dce56b9821b3d"
         ],
         "portrait": "assets/agent-portraits/agent-1491.webp"
       },
@@ -3009,11 +3012,11 @@
           "아리아"
         ],
         "detailRange": [
-          2478144,
-          41282,
-          19815450,
-          19815450,
-          "1b040377ce9be2f6960249a8b9623f9ef8d59616485984a7899e722e5ff91f35"
+          2542214,
+          41060,
+          20966653,
+          20966653,
+          "377ef766b5d1d6ce3e84a22f0ad65dfe400a718ec6fbb6d029d70826f651d795"
         ],
         "portrait": "assets/agent-portraits/agent-1501.webp"
       },
@@ -3039,11 +3042,11 @@
           "남궁우"
         ],
         "detailRange": [
-          2519434,
-          62794,
-          19815450,
-          19815450,
-          "c401f607e3594d70c7391605a449548bcac428fd333d334e05890948939a4ffb"
+          2583282,
+          62576,
+          20966653,
+          20966653,
+          "f160b07e57c504f03a266b87f9ee9aae60f03b96bc12d63286368c44d34946af"
         ],
         "portrait": "assets/agent-portraits/agent-1511.webp"
       },
@@ -3070,11 +3073,11 @@
           "시시아"
         ],
         "detailRange": [
-          2582236,
-          43688,
-          19815450,
-          19815450,
-          "33abee86175892914a2578ac27f6bade85f90d5099aba5f3621392fc65844133"
+          2645866,
+          43474,
+          20966653,
+          20966653,
+          "1c3dacfcf9e2415e4cafaaeebc467d1c32359727171d9bde2e93e4ba74e3968f"
         ],
         "portrait": "assets/agent-portraits/agent-1521.webp"
       },
@@ -3104,11 +3107,11 @@
           "스타라이트·빌리"
         ],
         "detailRange": [
-          2625932,
-          57048,
-          19815450,
-          19815450,
-          "bcf042838f3f41f77e2bb03da1d1360137e62495ffeed423ca6f63ffe97c85e9"
+          2689348,
+          56830,
+          20966653,
+          20966653,
+          "0307b8b6daf71569826ff580849a3c97d53f8bd5538f50d8ad65649621417ee5"
         ],
         "portrait": "assets/agent-portraits/agent-1531.webp"
       },
@@ -3135,11 +3138,11 @@
           "프로미아"
         ],
         "detailRange": [
-          2682988,
-          60882,
-          19815450,
-          19815450,
-          "ca40fd8fb1cb4ea290015d95cba53e3f663e005fdc0c532f11c7df0c10e1a557"
+          2746186,
+          60664,
+          20966653,
+          20966653,
+          "b6de9f7ae1f9456ce92cd129558ee573ee2df9399d5bca3ee8c3410e43ed3140"
         ],
         "portrait": "assets/agent-portraits/agent-1541.webp"
       },
@@ -3166,11 +3169,11 @@
           "피로이스"
         ],
         "detailRange": [
-          2743878,
-          48753,
-          19815450,
-          19815450,
-          "b10e849d9824dea7bdfc37cca9bf1deb6a121910246cc23b4270f154a7589e0e"
+          2806858,
+          50606,
+          20966653,
+          20966653,
+          "5e2ba066d35c9d2ce13e981e79c2a35cf0196b3096425290fab29eab13ff7aae"
         ],
         "portrait": "assets/agent-portraits/agent-1551.webp"
       },
@@ -3198,11 +3201,11 @@
           "벨리나"
         ],
         "detailRange": [
-          2792639,
-          59483,
-          19815450,
-          19815450,
-          "83cca7f3dc9d8ea8ef09ccd327f6af81098f06f5cff5d3353ea5524e0932f6be"
+          2857472,
+          59269,
+          20966653,
+          20966653,
+          "b30d688803b452567d219d78f7ff397d4bfdea3ab622f6af4b7baf2ffcee3866"
         ],
         "portrait": "assets/agent-portraits/agent-1561.webp"
       },
@@ -3229,11 +3232,11 @@
           "노르마"
         ],
         "detailRange": [
-          2852130,
-          46167,
-          19815450,
-          19815450,
-          "aaa8d010d66ce7660a93910daa6aa0c4a3c2f79dc6f20ccf24161afe35081b7f"
+          2916749,
+          45949,
+          20966653,
+          20966653,
+          "21f2f6d9e3d18204544908bdfc8f8c1f9e7398c0ca2fcccb21f6bc57135d6181"
         ],
         "portrait": "assets/agent-portraits/agent-1571.webp"
       },
@@ -3261,11 +3264,11 @@
           "레미엘"
         ],
         "detailRange": [
-          2898305,
-          135224,
-          19815450,
-          19815450,
-          "6ec8f0ff1c9c6f36aeb34e9effc9df052391c252f69e051dc8efea1edc3daa69"
+          2962706,
+          135006,
+          20966653,
+          20966653,
+          "49c9a2fcfe5a9fc05a4ee56721f3881f320bac460280927d2257a6145bc94c23"
         ],
         "portrait": "assets/agent-portraits/agent-1581.webp"
       },
@@ -3291,11 +3294,11 @@
           "시그리드"
         ],
         "detailRange": [
-          3033537,
-          54249,
-          19815450,
-          19815450,
-          "f4ba06285ffa94ae7ffb47aef417ab8fb5ad71b4456e4933cdceaf45453d85da"
+          3097720,
+          54027,
+          20966653,
+          20966653,
+          "fbd1748322a8b6610efaea8d917a88e57138b4c5eba88ed351a4a8962f08cfd3"
         ],
         "portrait": "assets/agent-portraits/agent-1591.webp"
       },
@@ -3326,11 +3329,11 @@
           "label": "3.2 上期"
         },
         "detailRange": [
-          3087794,
-          60098,
-          19815450,
-          19815450,
-          "0b7a5cd12629d5665dde61b6c95b6ae93664ff08791d85ffbb8c3a3eb93aa95b"
+          3151755,
+          59880,
+          20966653,
+          20966653,
+          "2175f0873b4378ef238b70f5d0d99f49b3e52a6cab57c9b24f451cd3080868d7"
         ],
         "portrait": "assets/agent-portraits/agent-1611.webp"
       },
@@ -3362,11 +3365,11 @@
           "label": "3.2 下期 · 9 月 30 日开放"
         },
         "detailRange": [
-          3147900,
-          53231,
-          19815450,
-          19815450,
-          "d500583926037e7f6ea39be7a2bf1eb0e38a5f0876c9f3f2ec6567af37c49c75"
+          3211643,
+          53017,
+          20966653,
+          20966653,
+          "93fb1b4fa638f28fedae21a9cff0156f3a714fd257549548f98eac3552c28b5a"
         ],
         "portrait": "assets/agent-portraits/agent-1621.webp"
       },
@@ -3400,11 +3403,11 @@
           "label": "3.3 上期 · 10 月 21 日开放"
         },
         "detailRange": [
-          3262918,
-          105012,
-          19815450,
-          19815450,
-          "96b0bc556a7e475947c244336cb9dde634798867086654d53defc5b226a59dd7"
+          3325810,
+          104795,
+          20966653,
+          20966653,
+          "a8d307b5ce06d8d4e667bdc8a647dd0960c1975839a9f191330e21af04d0837c"
         ],
         "portrait": "assets/agent-portraits/agent-1641.webp"
       },
@@ -3438,93 +3441,130 @@
           "label": "3.3 下半 · 已开放"
         },
         "detailRange": [
-          3201139,
-          61771,
-          20245314,
-          20245314,
-          "f1d32edd21fd2b47515eedf8f33810db355ed17dad377a1033ffed9a83ee7585"
+          3264668,
+          61134,
+          20966653,
+          20966653,
+          "162fc2d422cccbf0b7e3b08df1b1d5215d7f344734b0eab56c2a0d1ad0f30ee5"
         ],
         "portrait": "assets/agent-portraits/agent-1631.webp"
+      },
+      {
+        "id": "1601",
+        "icon": "assets/tuning/agent-1601.webp",
+        "portrait": "assets/agent-previews/sunbringer/sunbringer-poster.png",
+        "aliases": [
+          "挽晝",
+          "Sunbringer",
+          "艾尔妲·挽昼",
+          "Eldreda",
+          "Eldreda Sunbringer",
+          "林德薇恩·挽昼",
+          "Lindverne",
+          "Lindverne Sunbringer",
+          "德蕾琪娜·挽昼",
+          "Dracaene",
+          "Dracaene Sunbringer"
+        ],
+        "name": "挽昼",
+        "nameEn": "Sunbringer",
+        "fullName": "挽昼",
+        "fullNameEn": "Sunbringer",
+        "rank": "S",
+        "element": "燎源",
+        "elementEn": "Genesis Flare",
+        "faction": "罗斯凯利法",
+        "factionEn": "Roscaelifer",
+        "specialty": "锋御",
+        "specialtyEn": "Armorer",
+        "introducedVersion": "3.4.0",
+        "availability": {
+          "status": "scheduled",
+          "badge": "3.4 新增",
+          "label": "12月2日更新后至2027年1月12日 14:59（服务器时间）。",
+          "labelEn": "After the December 2 update through January 12, 2027 at 14:59 (server time).",
+          "sourceUrl": "https://zenless.hoyoverse.com/en-us/news/167503"
+        },
+        "detailRange": [
+          3430613,
+          236663,
+          20966653,
+          20966653,
+          "090c245cd6ac5a62a27c655d49e871758f8584f4f87409f1d7d568a63f71e3f8"
+        ]
+      },
+      {
+        "id": "1661",
+        "icon": "assets/tuning/agent-1661.webp",
+        "portrait": "assets/agent-previews/robin/robin-poster.png",
+        "aliases": [
+          "知更鳥",
+          "Robin"
+        ],
+        "name": "知更鸟",
+        "nameEn": "Robin",
+        "fullName": "知更鸟",
+        "fullNameEn": "Robin",
+        "rank": "S",
+        "element": "以太",
+        "elementEn": "Ether",
+        "faction": "未明界域",
+        "factionEn": "Unknown Realm",
+        "specialty": "防护",
+        "specialtyEn": "Defense",
+        "introducedVersion": "3.4.0",
+        "availability": {
+          "status": "scheduled",
+          "badge": "3.4 新增",
+          "label": "12月2日更新后至2027年1月12日 14:59（服务器时间）。活动期间登录还可免费领取知更鸟、升至40级的养成材料，以及一整套推荐主属性驱动盘。",
+          "labelEn": "After the December 2 update through January 12, 2027 at 14:59 (server time). Log in during the event to claim Robin, materials to raise her to Level 40, and a full set of Drive Discs with recommended Main Stats.",
+          "sourceUrl": "https://zenless.hoyoverse.com/en-us/news/167503"
+        },
+        "detailRange": [
+          3667284,
+          271563,
+          20966653,
+          20966653,
+          "75e3630e9256f2542ae9b3678b3a893a4609f3955c1c85621b1cb4b56004451f"
+        ]
+      },
+      {
+        "id": "1651",
+        "icon": "assets/tuning/agent-1651.webp",
+        "portrait": "assets/agent-previews/kafka/kafka-poster.png",
+        "aliases": [
+          "Kafka",
+          "カフカ"
+        ],
+        "name": "卡芙卡",
+        "nameEn": "Kafka",
+        "fullName": "卡芙卡",
+        "fullNameEn": "Kafka",
+        "rank": "S",
+        "element": "电属性",
+        "elementEn": "Electric",
+        "faction": "未明界域",
+        "factionEn": "Unknown Realm",
+        "specialty": "异常",
+        "specialtyEn": "Anomaly",
+        "introducedVersion": "3.4.0",
+        "availability": {
+          "status": "announced",
+          "badge": "3.4 下期",
+          "label": "2027年1月1日 12:00 至1月21日 14:59（服务器时间）。",
+          "labelEn": "January 1, 2027 at 12:00 through January 21 at 14:59 (server time).",
+          "sourceUrl": "https://zenless.hoyoverse.com/en-us/news/167503"
+        },
+        "detailRange": [
+          3938855,
+          240620,
+          20966653,
+          20966653,
+          "93efe3f52326cdba23cff930358b15d397ea445573a1f6a378753b5032a48a42"
+        ]
       }
     ],
     "beta": {
-      "sunbringer": {
-        "rank": "S",
-        "kind": "full",
-        "source": {
-          "version": "3.4.12 CREATOR"
-        }
-      },
-      "robin": {
-        "rank": "S",
-        "kind": "full",
-        "source": {
-          "version": "3.4.12 CREATOR"
-        }
-      },
-      "kafka": {
-        "rank": "S",
-        "kind": "full",
-        "source": {
-          "version": "3.4.12 CREATOR"
-        }
-      },
-      "1071": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
-      "1241": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
-      "1271": {
-        "rank": "A",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
-      "1331": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.12 CREATOR"
-        }
-      },
-      "1391": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
-      "1411": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
-      "1551": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
-      "1631": {
-        "rank": "S",
-        "kind": "changes",
-        "source": {
-          "version": "3.4.5 BETA"
-        }
-      },
       "cecilia": {
         "rank": "S",
         "kind": "full",

@@ -140,7 +140,11 @@ function renderResults() {
     head.append(picture(agent.icon, '', 'planner-icon'), copy, el('span', `pill ${STATUS[status][0]}`, STATUS[status][1]));
     card.append(head);
     if (agent.status === 'beta') card.append(el('p', 'team-why', '3.3 测试服资料，条件按测试服摘要整理。'));
-    else card.append(el('p', 'team-condition', agent.ability.condition));
+    else {
+      const condition=el('p','team-condition',agent.ability.condition);
+      if(agent.ability.conditionEn)condition.dataset.i18nEn=agent.ability.conditionEn;
+      card.append(condition);
+    }
     const why = el('p', 'team-why');
     if (status === 'active') {
       const [open, close, comma] = english() ? [' (', ')', ', '] : ['（', '）', '、'];
@@ -173,8 +177,8 @@ function render() {
 
 async function main() {
   try {
-    const data = await loadJSON('team-abilities.json?v=20261111-refresh-launch-1');
-    const order = {released: 0, beta: 1};
+    const data = await loadJSON('team-abilities.json?v=20261202-pages-live34-1');
+    const order = {released: 0, announced: 0, beta: 1};
     roster = [...data.agents].sort((a, b) => (order[b.status] - order[a.status]) || Number(b.id) - Number(a.id));
     byId = Object.fromEntries(roster.map(agent => [agent.id, agent]));
     const aliases = TEAM_SEARCH_ALIASES;

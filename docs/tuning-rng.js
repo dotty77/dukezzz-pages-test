@@ -1,5 +1,8 @@
 // Read only the signal-history store in a rng.moe backup. Never import its other stores.
-const CHANNELS=Object.freeze({'1001':'1','2001':'2','3001':'3','5001':'5','12001':'102','13001':'103'});
+const CHANNELS=Object.freeze({
+  '1001':'1','2001':'2','2002':'2','2003':'2','2011':'2','2012':'2',
+  '3001':'3','3002':'3','3003':'3','3011':'3','3012':'3','5001':'5','12001':'102','13001':'103'
+});
 const own=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const fail=message=>{throw new Error(message);};

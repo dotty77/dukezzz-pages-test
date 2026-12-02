@@ -8,7 +8,7 @@
  const source=()=>atlas.state.source2d,adapter=()=>window.mapToolAdapters?.[source()];
  const custom=()=>atlas.personal.custom;
  const isWorld=p=>p.coordinateSpace==='source-world';
- const ownPoints=view=>custom().filter(p=>p.map===atlas.state.map&&(view==='native')===isWorld(p));
+ const ownPoints=view=>custom().filter(p=>p.map===atlas.state.map&&(p.map!=='darkwater'||p.layer===atlas.state.darkwaterLayer)&&(view==='native')===isWorld(p));
  const toast=atlas.toast;
  const bar=document.createElement('div');bar.id='map-tools';bar.setAttribute('aria-label','地图工具');
  bar.innerHTML=`<button id="map-add-marker" class="map-add-marker" type="button" aria-pressed="false">＋ 添加标记</button><button id="map-personal-list" type="button">我的标记 <span id="map-personal-count">0</span></button><button id="map-clean" type="button" aria-pressed="false">纯净底图</button><label class="map-personal-toggle"><input id="map-show-personal" type="checkbox" checked>个人标记</label><div class="map-rotation-tools" role="group" aria-label="旋转地图"><button id="map-rotate-left" type="button" aria-label="逆时针旋转45度">↶</button><button id="map-bearing" type="button" title="恢复默认朝向" aria-label="恢复默认朝向"><span id="map-compass">↑</span> <span id="map-degrees">0°</span></button><button id="map-rotate-right" type="button" aria-label="顺时针旋转45度">↷</button></div><button id="map-fullscreen" type="button" aria-pressed="false">⛶ 全屏</button><button id="map-export-image" type="button">导出图片</button><details class="map-backup-tools"><summary>备份</summary><div><button id="map-export-personal" type="button">导出个人记录</button><button id="map-import-personal" type="button">恢复个人记录</button></div></details>`;
@@ -88,7 +88,7 @@
  function freshPoint(view,map,position){
   const base={id:`U-${crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}`,map,type:'custom',label:'',color:'#ffb65e',personal:true,status:'unknown',floors:[],floorEvidence:'unlabelled',note:''};
   if(view==='native')return {...base,coordinateSpace:'source-world',worldPosition:position};
-  return {...base,coordinateSpace:'source-image-normalized',x:position.x,y:position.y};
+  return {...base,...(map==='darkwater'?{layer:atlas.state.darkwaterLayer}:{}),coordinateSpace:'source-image-normalized',x:position.x,y:position.y};
  }
  $('map-marker-form').onsubmit=e=>{
   e.preventDefault();if(!editing)return;const label=$('map-marker-name').value.trim();if(!label)return;
@@ -98,10 +98,10 @@
   atlas.personal.notes[editing.id]=editing.note;options.showPersonal=true;if(persist(previous)){dialog.close();toast('个人标记已保存');}
  };
  $('map-marker-cancel').onclick=()=>dialog.close();
- $('map-marker-delete').onclick=()=>{const previous=structuredClone(atlas.personal),id=editing.id;atlas.personal.custom=custom().filter(p=>p.id!==id);delete atlas.personal.notes[id];delete atlas.personal.observations[id];for(const map of ['janus','suburbs'])atlas.personal.routes[map]=(atlas.personal.routes[map]||[]).filter(p=>p!==id);if(persist(previous)){dialog.close();toast('已删除此个人标记');}};
+ $('map-marker-delete').onclick=()=>{const previous=structuredClone(atlas.personal),id=editing.id;atlas.personal.custom=custom().filter(p=>p.id!==id);delete atlas.personal.notes[id];delete atlas.personal.observations[id];for(const map of ['janus','suburbs','darkwater'])atlas.personal.routes[map]=(atlas.personal.routes[map]||[]).filter(p=>p!==id);if(persist(previous)){dialog.close();toast('已删除此个人标记');}};
  $('map-marker-move').onclick=()=>{editing.label=$('map-marker-name').value.trim()||editing.label;editing.note=$('map-marker-note').value.trim();editing.color=$('map-marker-color').value;editing.type=$('map-marker-kind').value;if(isWorld(editing)&&Number.isFinite(Number($('map-marker-height').value)))editing.worldPosition.y=Number($('map-marker-height').value);dialog.close();beginPlacement(editing);};
  function showList(){
-  const points=ownPoints('source'),mapName=atlas.state.map==='janus'?'雅努斯幻境':'城郊幻境',mapNameEn=atlas.state.map==='janus'?'Janus Illusion':'Suburbs Illusion';listDialog.innerHTML=`<div class="dialog-head"><h2 data-i18n-en="My markers · Reference map">我的标记 · 资料图</h2><button id="map-list-close" type="button">关闭</button></div><p class="small muted" data-i18n-en="${mapNameEn} · ${points.length} ${points.length===1?'marker':'markers'} · Saved on this device">${mapName} · ${points.length} 处 · 个人标记保存在本机</p><div class="map-own-list">${points.length?points.map(p=>`<div><span style="color:${/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e'}">●</span><b data-i18n-skip>${escape(p.label)}</b><button data-locate="${escape(p.id)}">定位</button><button data-edit="${escape(p.id)}">编辑</button></div>`).join(''):'还没有个人标记，点击地图上方“＋ 添加标记”开始。'}</div>`;
+  const points=ownPoints('source'),mapName=atlas.state.map==='darkwater'?'黑水基地':atlas.state.map==='janus'?'雅努斯幻境':'城郊幻境',mapNameEn=atlas.state.map==='darkwater'?'Darkwater Research Center':atlas.state.map==='janus'?'Janus Illusion':'Suburbs Illusion';listDialog.innerHTML=`<div class="dialog-head"><h2 data-i18n-en="My markers · Reference map">我的标记 · 资料图</h2><button id="map-list-close" type="button">关闭</button></div><p class="small muted" data-i18n-en="${mapNameEn} · ${points.length} ${points.length===1?'marker':'markers'} · Saved on this device">${mapName} · ${points.length} 处 · 个人标记保存在本机</p><div class="map-own-list">${points.length?points.map(p=>`<div><span style="color:${/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e'}">●</span><b data-i18n-skip>${escape(p.label)}</b><button data-locate="${escape(p.id)}">定位</button><button data-edit="${escape(p.id)}">编辑</button></div>`).join(''):'还没有个人标记，点击地图上方“＋ 添加标记”开始。'}</div>`;
   $('map-list-close').onclick=()=>listDialog.close();listDialog.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{listDialog.close();edit(points.find(p=>p.id===b.dataset.edit));});
   listDialog.querySelectorAll('[data-locate]').forEach(b=>b.onclick=()=>{const p=points.find(p=>p.id===b.dataset.locate);options.showPersonal=true;if(isWorld(p)){const s=adapter().state;if(p.worldPosition.y<s.minY||p.worldPosition.y>s.maxY){s.minY=p.worldPosition.y-5;s.maxY=p.worldPosition.y+5;$('native-height-min').value=s.minY;$('native-height-max').value=s.maxY;$('native-height-preset').value='custom';}}adapter().focus(isWorld(p)?p.worldPosition:p);listDialog.close();sync();});
   listDialog.showModal();
@@ -120,7 +120,7 @@
   try{
    await new Promise(requestAnimationFrame);result=atlas.renderFullMapImage();
    const blob=await new Promise((resolve,reject)=>result.canvas.toBlob(value=>value?resolve(value):reject(Error('PNG encoding failed')),'image/png'));
-   const name=window.DUKE_I18N.language==='en'?(result.map==='janus'?'Janus-Illusion':'Suburbs-Illusion'):result.name;
+   const name=window.DUKE_I18N.language==='en'?(result.map==='darkwater'?'Darkwater-Research-Center':result.map==='janus'?'Janus-Illusion':'Suburbs-Illusion'):result.name;
    download(blob,`${name}-${tr('高清全图','Full-map')}-${result.canvas.width}x${result.canvas.height}.png`);
    toast(tr('高清全图已导出','High-resolution full map exported'));
   }catch(error){console.error('Full map export failed',error);toast(tr('图片导出失败，请重试','Image export failed. Please try again'));}
@@ -130,17 +130,18 @@
   if(!data||typeof data!=='object'||!data.personal||typeof data.personal!=='object'||!Array.isArray(data.personal.custom))throw Error('请选择本站导出的个人记录 JSON');
   if(data.personal.custom.length>10000)throw Error('单个文件最多恢复 10000 个个人标记');
   const seen=new Set(),points=data.personal.custom.map(p=>{
-   if(!p||!['janus','suburbs'].includes(p.map)||typeof p.id!=='string'||!/^U-[\w-]{1,100}$/.test(p.id)||seen.has(p.id)||typeof p.label!=='string'||p.label.length>80)throw Error('文件包含无效或重复的个人标记');seen.add(p.id);
+   if(!p||!['janus','suburbs','darkwater'].includes(p.map)||typeof p.id!=='string'||!/^U-[\w-]{1,100}$/.test(p.id)||seen.has(p.id)||typeof p.label!=='string'||p.label.length>80)throw Error('文件包含无效或重复的个人标记');seen.add(p.id);
+   if(p.map==='darkwater'&&(isWorld(p)||!darkwaterAtlas.valid(p.layer)))throw Error('黑水基地标记分层无效');
    if(p.coordinateSpace&&!['source-world','source-image-normalized'].includes(p.coordinateSpace))throw Error('文件中的坐标格式暂不支持');
    if(isWorld(p)){if(!p.worldPosition||!['x','y','z'].every(k=>Number.isFinite(p.worldPosition[k])&&Math.abs(p.worldPosition[k])<=100000))throw Error('游戏坐标无效');}
    else if(!['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=1))throw Error('资料图位置无效');
-   const point={id:p.id,map:p.map,label:p.label,type:['spawn','exit','electronic','mechanical','gear','medical','briefcase','trash','enemy','keyroom','portal','custom'].includes(p.type)?p.type:'custom',personal:true,status:'unknown',note:String(p.note||'').slice(0,2000),color:/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e',floors:Array.isArray(p.floors)?p.floors.filter(f=>Number.isInteger(f)&&Math.abs(f)<100):[],floorEvidence:'user',coordinateSpace:isWorld(p)?'source-world':'source-image-normalized'};
+   const point={id:p.id,map:p.map,...(p.map==='darkwater'?{layer:p.layer}:{}),label:p.label,type:['spawn','exit','electronic','mechanical','gear','medical','briefcase','trash','enemy','keyroom','portal','custom'].includes(p.type)?p.type:'custom',personal:true,status:'unknown',note:String(p.note||'').slice(0,2000),color:/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e',floors:Array.isArray(p.floors)?p.floors.filter(f=>Number.isInteger(f)&&Math.abs(f)<100):[],floorEvidence:'user',coordinateSpace:isWorld(p)?'source-world':'source-image-normalized'};
    return isWorld(p)?{...point,worldPosition:{x:p.worldPosition.x,y:p.worldPosition.y,z:p.worldPosition.z}}:{...point,x:p.x,y:p.y};
   });
   const safeKey=k=>k.length<160&&!['__proto__','constructor','prototype'].includes(k),notes={},observations={},routes={};
   for(const [k,v] of Object.entries(data.personal.notes||{}))if(safeKey(k)&&typeof v==='string')notes[k]=v.slice(0,2000);
   for(const [k,v] of Object.entries(data.personal.observations||{}))if(safeKey(k)&&v&&Number.isSafeInteger(v.present)&&v.present>=0&&Number.isSafeInteger(v.absent)&&v.absent>=0)observations[k]={present:v.present,absent:v.absent,history:Array.isArray(v.history)?v.history.filter(h=>['present','absent'].includes(h)).slice(-10000):[]};
-  for(const map of ['janus','suburbs'])routes[map]=Array.isArray(data.personal.routes?.[map])?data.personal.routes[map].filter(id=>typeof id==='string'&&safeKey(id)).slice(0,10000):[];
+  for(const map of ['janus','suburbs','darkwater'])routes[map]=Array.isArray(data.personal.routes?.[map])?data.personal.routes[map].filter(id=>typeof id==='string'&&safeKey(id)).slice(0,10000):[];
   const hasSketches=Object.prototype.hasOwnProperty.call(data.personal,'sketches');
   if(hasSketches&&typeof window.mapSketch?.normalizeSketches!=='function')throw Error(tr('手绘工具尚未加载完成，请稍后恢复；本次没有导入任何数据','The drawing tool is still loading. Retry the restore shortly; nothing has been imported.'));
   let sketches=[];
@@ -158,7 +159,7 @@
    sketches=normalize?normalize([...existing,...addedSketches],{strict:true}):[];
   }catch{throw Error(tr('合并后的手绘路线无效或超过保存上限，原记录未改动','The merged drawings are invalid or exceed the storage limit. Existing records are unchanged.'));}
   next.custom.push(...markers);next.notes={...records.notes,...previous.notes};next.observations={...records.observations,...previous.observations};
-  for(const map of ['janus','suburbs'])next.routes[map]=[...new Set([...(previous.routes[map]||[]),...records.routes[map]])];
+  for(const map of ['janus','suburbs','darkwater'])next.routes[map]=[...new Set([...(previous.routes[map]||[]),...records.routes[map]])];
   next.sketches=sketches;return {next,markerCount:markers.length,sketchCount:addedSketches.length};
  }
  async function readBackup(){try{

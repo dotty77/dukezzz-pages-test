@@ -3,7 +3,7 @@
   "map": "janus",
   "name": "雅努斯幻境",
   "nameEn": "Janus Illusion",
-  "version": "20261106-refresh-1",
+  "version": "20261202-release34",
   "coordinateSystem": {
     "name": "three-y-up",
     "units": "game world units",
@@ -159,6 +159,12 @@
       "label": "个人标记",
       "labelEn": "Personal markers",
       "color": "#b4c6ce"
+    },
+    {
+      "id": "fissure",
+      "label": "跨区裂隙",
+      "labelEn": "Cross-Area Fissures",
+      "color": "#62d6cf"
     }
   ],
   "layers": [
@@ -196,6 +202,11 @@
       "id": "personal",
       "label": "个人标记",
       "labelEn": "Personal markers"
+    },
+    {
+      "id": "client34",
+      "label": "3.4 跨区裂隙",
+      "labelEn": "3.4 Cross-Area Fissures"
     }
   ],
   "statuses": [
@@ -25113,11 +25124,269 @@
         "routeEligible": false,
         "canLabelGuaranteedSpawn": false
       }
+    },
+    {
+      "id": "C34-J-G467-M201",
+      "map": "janus",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 1",
+      "nameEn": "Cross-Area Fissure · 1",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        217.55,
+        8.29,
+        -121.57
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -217.55,
+        "y": 8.29,
+        "z": -121.57
+      },
+      "sourceImagePosition": {
+        "x": 0.898966109,
+        "y": 0.16412748
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300467.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-J-G467-M201",
+        "map": "janus",
+        "type": "fissure",
+        "x": 0.898966109,
+        "y": 0.16412748,
+        "worldPosition": {
+          "x": -217.55,
+          "y": 8.29,
+          "z": -121.57
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 1",
+        "labelEn": "Cross-Area Fissure · 1",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171300467,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300467.json",
+          "registration": "research/janus-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-J-G475-M201",
+      "map": "janus",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 2",
+      "nameEn": "Cross-Area Fissure · 2",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        -120.44,
+        28.67,
+        63.06
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": 120.44,
+        "y": 28.67,
+        "z": 63.06
+      },
+      "sourceImagePosition": {
+        "x": 0.418937108,
+        "y": 0.425123951
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300475.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-J-G475-M201",
+        "map": "janus",
+        "type": "fissure",
+        "x": 0.418937108,
+        "y": 0.425123951,
+        "worldPosition": {
+          "x": 120.44,
+          "y": 28.67,
+          "z": 63.06
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 89.389465,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 2",
+        "labelEn": "Cross-Area Fissure · 2",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171300475,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300475.json",
+          "registration": "research/janus-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-J-G476-M201",
+      "map": "janus",
+      "type": "fissure",
+      "originalType": "fissure",
+      "sourceType": "fissure",
+      "name": "跨区裂隙 · 3",
+      "nameEn": "Cross-Area Fissure · 3",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        20.54,
+        65.65,
+        402.6
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -20.54,
+        "y": 65.65,
+        "z": 402.6
+      },
+      "sourceImagePosition": {
+        "x": 0.612249252,
+        "y": 0.90211839
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+      "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+      "conditions": [],
+      "sourceId": "research/map-fissures-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300476.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/map-fissures-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-J-G476-M201",
+        "map": "janus",
+        "type": "fissure",
+        "x": 0.612249252,
+        "y": 0.90211839,
+        "worldPosition": {
+          "x": -20.54,
+          "y": 65.65,
+          "z": 402.6
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 88.022995,
+          "z": 0
+        },
+        "label": "跨区裂隙 · 3",
+        "labelEn": "Cross-Area Fissure · 3",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "note": "3.4 正式版配置；裂隙是否开启取决于本局。",
+        "noteEn": "Version 3.4 configuration. Fissure availability depends on the current run.",
+        "evidence": {
+          "groupId": 171300476,
+          "configId": 201,
+          "viewObjectId": 2001697,
+          "nameKey": "Zenkov_Marathon_name01",
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300476.json",
+          "registration": "research/janus-source-registration.json"
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
     }
   ],
   "summary": {
-    "total": 233,
-    "placedCount": 229,
+    "total": 236,
+    "placedCount": 232,
     "unplacedCount": 4,
     "byType": {
       "electronic": 48,
@@ -25135,34 +25404,36 @@
       "trial_table": 4,
       "withdraw_beacon": 4,
       "spooky_box": 15,
-      "gem_enemy": 3
+      "gem_enemy": 3,
+      "fissure": 3
     },
     "byLayer": {
       "source": 130,
       "locations": 12,
       "community": 21,
       "kelzero": 44,
-      "client33": 26
+      "client33": 26,
+      "client34": 3
     },
     "byStatus": {
       "random_source": 51,
       "fixed_source": 100,
       "unknown": 6,
-      "conditional": 76
+      "conditional": 79
     },
     "byPositionStatus": {
       "registered-image": 159,
       "landmark-correspondence": 32,
-      "original-world": 38,
+      "original-world": 41,
       "unplaced-reference": 4
     },
     "byHeightStatus": {
       "navmesh-estimated": 159,
       "landmark-correspondence": 32,
-      "original-world": 38,
+      "original-world": 41,
       "unplaced-reference": 4
     },
-    "source2DStaticPointCount": 229,
+    "source2DStaticPointCount": 232,
     "missingSourceIds": [],
     "personalCount": "read from browser at runtime",
     "knownFloorPointCount": 50,
@@ -25213,6 +25484,11 @@
       "id": "extraction/navmesh-research/janus-navmesh.json",
       "path": "extraction/navmesh-research/janus-navmesh.json",
       "sha256": "ee26f31f190d86d44c8579b5e4ae2e21f0b26ee9b1f1df9ed4e446987707224a"
+    },
+    {
+      "id": "research/map-fissures-3.4.json",
+      "path": "research/map-fissures-3.4.json",
+      "sha256": "c7d48d8212daf270a068b0b780ed8f3495d5064f15028b05b2c494d37d42b182"
     }
   ],
   "credits": [
