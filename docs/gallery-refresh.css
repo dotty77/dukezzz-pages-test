@@ -315,6 +315,48 @@
   background: var(--panel);
 }
 .gallery-page #item-version-comparison a { color: var(--accent); text-decoration: underline; }
+.gallery-page #collection-links { flex-wrap: wrap; }
+.gallery-page #collection-links a {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 15px; border-radius: 7px; font-weight: 650; color: var(--text);
+}
+.gallery-page #collection-links a:hover { background: var(--panel); }
+.gallery-page #collection-links a[aria-current] { background: #4459b4; color: #fff; }
+.gallery-page #gallery-versions:not([hidden]) { margin: 12px 0 0; }
+.gallery-page[data-gallery-version="auction"] :is(.featured,.catalog-extras,#season34-materials,#media-static,.source-details,.select-field:has(#motion-filter)) { display: none; }
+.gallery-page[data-gallery-version="auction"] .intro { grid-template-columns: 1fr; }
+.gallery-page[data-gallery-version="auction"] .collection { margin-top: 16px; }
+.gallery-page .auction-card .card-copy { display: block; }
+.gallery-page .auction-footprint {
+  position: absolute;
+  inset-block-end: 6px;
+  inset-inline-start: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-page[data-gallery-version="auction"] .auction-card .card-art > img { width: 88%; height: 88%; object-fit: contain; }
+.gallery-page[data-gallery-version="auction"] .auction-card .card-name { min-height: 0; }
+.gallery-page[data-gallery-version="auction"] .exhibit-stage {
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: none;
+}
+.gallery-page[data-gallery-version="auction"] .exhibit-stage::before { content: none; }
+.gallery-page[data-gallery-version="auction"] .exhibit-stage img { object-fit: contain; }
+.gallery-page #item-dialog :is(#auction-original,#auction-download,#bagel-counterpart) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px;
+  color: var(--accent); font-weight: 600; font-size: 13px;
+}
+.gallery-page #item-dialog #auction-download { background: #4459b4; color: white; }
+.gallery-page[data-catalog-loading] :is(.catalog-extras,#season34-materials,#gallery-versions,.featured,.search,.category-tabs,.filter-bar,.result-bar,#item-grid,#empty-state,#load-more,.collection-heading) { display: none; }
+@media (max-width: 600px) {
+  .gallery-page #collection-links a { min-height: 38px; padding-inline: 10px; }
+}
 
 /* The flight is a top-layer image so the native modal can keep focus and its own backdrop. */
 .gallery-art-flight:popover-open {

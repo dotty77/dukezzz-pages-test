@@ -17,9 +17,37 @@ let intentTimer = 0;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const collections = {};
-const betaMode = () => Boolean(state.metadata.branch);
+const betaMode = () => state.version === 'beta35';
+const auctionMode = () => state.version === 'auction';
+const rememberedFilters = new Map();
+const filterDefaults = {category:'all', rarity:'all', motion:'all', search:'', sort:'quality', favoritesOnly:false, shown:72};
+const favoriteKey = id => auctionMode() ? 'auction:' + id : id;
 const localized = (zh, en) => window.DUKE_I18N?.language === 'en' ? en : zh;
-const itemName = item => betaMode() ? localized(item.name, item.nameEn || item.name) : window.DUKE_I18N.t(item.name);
+const itemName = item => (betaMode() || auctionMode()) ? localized(item.name, item.nameEn || item.name) : window.DUKE_I18N.t(item.name);
+
+function auctionCategory(item) {
+  return localized(item.category, item.categoryEn || item.category);
+}
+function auctionName(item) {
+  const variant = localized(item.variantLabel, item.variantLabelEn || item.variantLabel);
+  return variant ? itemName(item) + ' · ' + variant : itemName(item);
+}
+function auctionFootprint(item) {
+  const dimensions = /^([1-9]\d*)×([1-9]\d*)$/.exec(item.size);
+  if (!dimensions) return '';
+  const cells = Number(dimensions[1]) * Number(dimensions[2]);
+  return localized(`占 ${cells} 格`, `${cells} ${cells === 1 ? 'cell' : 'cells'}`);
+}
+function auctionCard(item) {
+  const name = auctionName(item);
+  const footprint = auctionFootprint(item);
+  const badge = footprint ? `<span class="auction-footprint">${escape(footprint)}</span>` : '';
+  const rank = quality(item);
+  const artwork = imageMarkup(item);
+  const heart = favorites.has(favoriteKey(item.id)) ? '<span class="card-favorite" aria-hidden="true">★</span>' : '';
+  return `<button class="item-card auction-card" type="button" data-id="${escape(item.id)}" data-rarity="${escape(item.rarity ?? '')}" style="--quality:${rank.color}" aria-label="${escape([name, footprint].filter(Boolean).join(', '))}">
+    <span class="card-art">${artwork}${badge}${heart}</span><span class="card-copy"><span class="card-meta"><span class="card-rarity">${escape(rank.name)}</span><span class="card-category">${escape(auctionCategory(item))}</span></span><b class="card-name">${escape(name)}</b>${item.price == null ? '' : `<span class="card-price"><span>${priceText(item)}</span><small>${localized('拍卖估值','Appraisal')}</small></span>`}</span></button>`;
+}
 
 function betaCard(item) {
   const name = itemName(item);
@@ -48,17 +76,17 @@ function betaCitation(item) {
   return `<p><a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a></p>${note}`;
 }
 
-function quality(item) { return qualities[item.rarity] || {name:item.rarityLabel || '—',color:'#aebaa7'}; }
-function media(item) { if (betaMode()) return {}; return state.media[item.id] || item.media || {}; }
+function quality(item) { if (auctionMode() && item.rarityLabel) return {name: localized(item.rarityLabel, item.rarityLabelEn || item.rarityLabel), color: qualities[item.rarity]?.color || '#aebaa7'}; return qualities[item.rarity] || {name:item.rarityLabel || '—',color:'#aebaa7'}; }
+function media(item) { if (betaMode() || auctionMode()) return {}; return state.media[item.id] || item.media || {}; }
 function animation(item) { const a = media(item).animation; return a?.src && a.status !== 'pending' ? a : null; }
 function motionStatus(item) { return animation(item) ? 'animated' : media(item).animation?.status === 'pending' || item.hasAnimation || item.displayResource ? 'pending' : 'static'; }
-function icon(item) { if (betaMode()) return collections[state.version].icons[item.iconKey] || state.media[item.id]?.icon || null; const m = media(item); return m.icon || m.thumbnail || item.icon || null; }
+function icon(item) { if (auctionMode()) return item.icon || item.original; if (betaMode()) return collections[state.version].icons[item.iconKey] || state.media[item.id]?.icon || null; const m = media(item); return m.icon || m.thumbnail || item.icon || null; }
 function normalize(item) {
   const originalCategory=plain(item.category || item.categoryName || '其他物资');
   return {...item, id:String(item.id), name:plain(item.name || `物资 ${item.id}`), description:plain(item.description || item.desc), originalCategory, category:categoryOverrides[String(item.id)] || originalCategory, rarity:Number(item.rarity), price:item.price ?? item.value ?? null};
 }
-function imageMarkup(item, eager = false) {
-  return icon(item) ? `<img src="${escape(icon(item))}" alt="${escape(item.name)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="160" height="160">` : '<span class="missing-art">图像暂缺</span>';
+function imageMarkup(item, eager = false, src = icon(item)) {
+  return src ? `<img src="${escape(src)}" alt="${escape(auctionMode() ? auctionName(item) : item.name)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="160" height="160">` : '<span class="missing-art">图像暂缺</span>';
 }
 function handleImageErrors(container) {
   container.querySelectorAll('img').forEach(img => img.addEventListener('error', () => { const fallback = document.createElement('span'); fallback.className='missing-art';fallback.textContent='图像读取失败';img.replaceWith(fallback); }, {once:true}));
@@ -67,15 +95,15 @@ function priceText(item) { return item.price !== null ? number(item.price) : '�
 function categories() { const order=['贵重物品','门禁卡','战术棱镜','抗蚀器','背包','异体刃','骸影','战术道具','材料','蓝图','迷宫造物','活动物品','任务道具','货币','特殊物品'];return [...new Set(state.items.map(i=>i.category))].sort((a,b)=>order.indexOf(a)-order.indexOf(b)); }
 function categoryMatches(item,category) { return category==='all'||category===item.category; }
 function renderCategories() {
-  $('category-tabs').innerHTML = ['all',...categories()].map(category => `<button type="button" data-category="${escape(category)}" aria-pressed="${state.category === category}">${escape(category === 'all' ? '全部物资' : category)}<span>${state.items.filter(i=>categoryMatches(i,category)).length}</span></button>`).join('');
+  $('category-tabs').innerHTML = ['all',...categories()].map(category => `<button type="button" data-category="${escape(category)}" aria-pressed="${state.category === category}">${escape(category === 'all' ? (auctionMode() ? localized('全部藏品','All collectibles') : '全部物资') : auctionMode() ? auctionCategory(state.items.find(i=>i.category === category)) : category)}<span>${state.items.filter(i=>categoryMatches(i,category)).length}</span></button>`).join('');
 }
 function updateFilters() {
   state.filtered = state.items.filter(item =>
     categoryMatches(item,state.category) &&
     (state.rarity === 'all' || String(item.rarity) === state.rarity) &&
     (state.motion === 'all' || motionStatus(item) === state.motion) &&
-    (!state.favoritesOnly || favorites.has(item.id)) &&
-    (!state.search || window.DUKE_I18N.matches([item.name,item.nameEn,item.description,item.descriptionEn,item.id,item.category,item.categoryEn,...(item.tags||[])],state.search))
+    (!state.favoritesOnly || favorites.has(favoriteKey(item.id))) &&
+    (!state.search || window.DUKE_I18N.matches([item.name,item.nameEn,item.description,item.descriptionEn,item.id,item.category,item.categoryEn,item.variantLabel,item.variantLabelEn,...(item.tags||[])],state.search))
   );
   const byName = (a,b) => itemName(a).localeCompare(itemName(b),window.DUKE_I18N.language) || a.id.localeCompare(b.id);
   state.filtered.sort(state.sort === 'name' ? byName : state.sort === 'price-desc' ? (a,b) => (b.price ?? -1) - (a.price ?? -1) || byName(a,b) : state.sort === 'price-asc' ? (a,b) => (a.price ?? Infinity) - (b.price ?? Infinity) || byName(a,b) : (a,b) => b.rarity - a.rarity || (b.price ?? -1) - (a.price ?? -1) || byName(a,b));
@@ -89,7 +117,7 @@ function filterSeasonNotes() {
     row.hidden = !hit;
     if (hit) matches++;
   }
-  notes.hidden = state.version === 'beta35' || !matches;
+  notes.hidden = betaMode() || auctionMode() || !matches;
   if (state.search && !notes.hidden) {
     if (!notes.hasAttribute('data-search-open')) notes.dataset.searchOpen = String(notes.open);
     notes.open = true;
@@ -106,6 +134,7 @@ function renderResultCount(showSeasonMatch = filterSeasonNotes()) {
   const id = new URLSearchParams(location.hash.slice(1)).get('item');
   const filtering = state.search || state.category !== 'all' || state.rarity !== 'all' || state.motion !== 'all' || state.favoritesOnly;
   let text = localized(`找到 ${count} 件物资`, `Found ${count} ${count === 1 ? 'item' : 'items'}`);
+  if (auctionMode()) text = localized(`找到 ${count} 件藏品`, `Found ${count} collectible${count === 1 ? '' : 's'}`);
   if (count > visible) text += localized(` · 已展示 ${visible} 件`, ` · Showing ${visible}`);
   if (!filtering && id && !state.items.some(item => item.id === id)) {
     text = localized('本版本未收录此物资编号', 'This item ID is absent from this version.');
@@ -118,6 +147,7 @@ function renderResultCount(showSeasonMatch = filterSeasonNotes()) {
 function renderGrid() {
   const visible = state.filtered.slice(0,state.shown);
   $('item-grid').innerHTML = visible.map(item => {
+    if (auctionMode()) return auctionCard(item);
     if (betaMode()) return betaCard(item);
     const q = quality(item), motion = motionStatus(item);
     return `<button class="item-card" type="button" data-id="${escape(item.id)}" data-rarity="${escape(item.rarity)}" style="--quality:${q.color}" aria-label="查看${escape(item.name)}${motion === 'animated' ? '，含动态展示' : ''}"><div class="card-art"><span class="game-item-tile">${imageMarkup(item)}</span>${favorites.has(item.id)?'<span class="card-favorite" aria-label="已收藏">★</span>':''}${motion === 'animated'?'<span class="card-motion">▷ 动态</span>':''}</div><div class="card-copy"><span class="card-meta"><span class="card-rarity">${escape(q.name)} 级</span><span class="card-category">${escape(item.category)}</span></span><b class="card-name">${escape(item.name)}</b><span class="card-price"><span>${priceText(item)}</span><small>${item.price !== null ? '配置价值' : '未标价值'}</small></span></div></button>`;
@@ -130,7 +160,13 @@ function renderGrid() {
   $('load-more').textContent = `继续浏览 · 还有 ${state.filtered.length - visible.length} 件 ↓`;
   $('clear-filters').hidden = state.category === 'all' && state.rarity === 'all' && state.motion === 'all' && !state.search && !state.favoritesOnly;
   $('favorites-only').setAttribute('aria-pressed', String(state.favoritesOnly));
-  $('favorites-only').textContent = `${state.favoritesOnly ? '★' : '☆'} 收藏${state.favoritesOnly ? ` ${state.items.filter(item => favorites.has(item.id)).length}` : ''}`;
+  $('favorites-only').textContent = `${state.favoritesOnly ? '★' : '☆'} 收藏${state.favoritesOnly ? ` ${state.items.filter(item => favorites.has(favoriteKey(item.id))).length}` : ''}`;
+}
+function syncAuctionCategoryURL() {
+  if (!auctionMode()) return;
+  const url = new URL(location.href);
+  if (state.category === 'all') url.searchParams.delete('category'); else url.searchParams.set('category', state.category);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 function resetFilters() {
   Object.assign(state, {category:'all',rarity:'all',motion:'all',search:'',favoritesOnly:false,shown:72});
@@ -155,10 +191,16 @@ function renderItemRules(item) {
   element.innerHTML=rules?`<summary>${escape(rules.title)}</summary>${rules.paragraphs.map(text=>`<p class="drop-note">${escape(text)}</p>`).join('')}<p class="drop-footnote"><a href="${escape(rules.sourceUrl)}" target="_blank" rel="noreferrer">${escape(rules.sourceLabel)} ↗</a></p>`:'';
 }
 function showsAcquisition(item) {
-  if (betaMode()) return false;
+  if (betaMode() || auctionMode()) return false;
   return item.originalCategory === '门禁卡' || item.originalCategory === '贵重物品' || [13012, 13013, 14701].includes(item.categoryId) || item.id === '4311022';
 }
 function renderFacts(item) {
+  if (auctionMode()) {
+    $('item-facts').innerHTML = fact(localized('拍卖估值','Appraisal'), item.price == null ? null : number(item.price), 'fact-price')
+      + fact(localized('占用空间','Size'), [auctionFootprint(item), item.size].filter(Boolean).join(' · '))
+      + fact(localized('藏品编号','Collectible ID'), item.id);
+    return;
+  }
   if (betaMode()) {
     $('item-facts').innerHTML = fact('等级', item.level) + fact('物资编号', item.id);
     return;
@@ -175,6 +217,7 @@ function renderFacts(item) {
   $('item-facts').innerHTML=fields.join('');
 }
 function sourceMarkup(item) {
+  if (auctionMode()) return '';
   if (betaMode()) return betaCitation(item);
   const m=media(item), a=animation(item), lines = [];
   lines.push(`客户端版本：${state.metadata.version || '版本待核对'}。物资数值与文本按正式配置编号关联。`);
@@ -185,7 +228,7 @@ function sourceMarkup(item) {
   return lines.map(line=>`<p>${escape(line)}</p>`).join('') + `<a href="${escape(item.evidence.sourceUrl)}/FileCfg/ZKItemTemplateTb.json" target="_blank" rel="noreferrer" data-i18n-en="Release item configuration ↗">正式物资配置 ↗</a>`;
 }
 function saveFavorites() { try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));return true; } catch { storageAvailable=false;return false; } }
-function renderFavorite() { const selected = favorites.has(state.selected?.id);$('favorite-item').textContent=selected?'★ 已收藏':'☆ 收藏物资';$('favorite-item').setAttribute('aria-pressed',String(selected)); }
+function renderFavorite() { const selected = favorites.has(favoriteKey(state.selected?.id));$('favorite-item').textContent=selected?'★ 已收藏':'☆ 收藏物资';$('favorite-item').setAttribute('aria-pressed',String(selected)); }
 function showItem(id, {updateURL=true} = {}) {
   const item=state.items.find(item=>item.id===String(id));if(!item)return;
   if (updateURL) {
@@ -197,8 +240,35 @@ function showItem(id, {updateURL=true} = {}) {
   state.selected=item;$('item-dialog').style.setProperty('--quality',quality(item).color);
   $('item-dialog').dataset.rarity=String(item.rarity);
   $('item-number').textContent=`物资档案 / ${item.id}`;$('item-title').textContent=betaMode() ? itemName(item) : item.name;$('item-rarity').textContent=`${quality(item).name} 级`;$('item-category').textContent=betaMode() ? localized(item.category, item.categoryEn || item.category) : item.category;
-  if (betaMode()) $('item-number').textContent = previewEdition(state.metadata) + ' / ' + item.id;
-  const description = betaMode() ? localized(item.description, item.descriptionEn || item.description) : item.description;
+  const auction = auctionMode();
+  if (auction) {
+    $('item-title').textContent = auctionName(item);
+    $('item-rarity').textContent = quality(item).name;
+    $('item-category').textContent = auctionCategory(item);
+    $('item-number').textContent = localized('拍卖藏品','Auction collectible') + ' / ' + item.id;
+  } else if (betaMode()) $('item-number').textContent = previewEdition(state.metadata) + ' / ' + item.id;
+  const original = $('auction-original');
+  const art = auction && (item.original || item.icon);
+  original.hidden = !art;
+  const download = $('auction-download');
+  download.hidden = !art;
+  if (art) {
+    original.href = download.href = art;
+    const suffix = new URL(art, document.baseURI).pathname.match(/\.(png|webp|jpe?g)$/i)?.[1] || 'png';
+    download.download = auctionName(item).replace(/[<>:"/\\|?*]/g, '_') + '-' + item.id + '.' + suffix;
+  } else {
+    original.removeAttribute('href');
+    download.removeAttribute('href');
+  }
+  const counterpart = $('bagel-counterpart');
+  counterpart.hidden = !(auction && item.linkedItemId);
+  if (!counterpart.hidden) {
+    const url = new URL(location.href);
+    for (const param of ['collection','category','version','show']) url.searchParams.delete(param);
+    url.hash = 'item=' + encodeURIComponent(item.linkedItemId);
+    counterpart.href = url.href;
+  } else counterpart.removeAttribute('href');
+  const description = (auction || betaMode()) ? localized(item.description, item.descriptionEn || item.description) : item.description;
   const descriptions=[description,localized(item.sourceNote, item.sourceNoteEn || item.sourceNote),item.detailDescription,item.researchDescription].filter(Boolean);
   if(!descriptions.length)descriptions.push('当前配置未提供物资说明。');
   $('item-description').replaceChildren(...descriptions.flatMap((text,index)=>{const part=document.createElement('span');part.textContent=text;return index?['\n\n',part]:[part];}));
@@ -233,7 +303,7 @@ function tvChannelMap() {
 }
 function renderTvLink(item) {
   const button=$('item-tv-link');button.hidden=true;
-  if(item.originalCategory!=='贵重物品')return;
+  if(auctionMode() || item.originalCategory!=='贵重物品')return;
   tvChannelMap().then(channels=>{if(state.selected?.id===item.id)button.hidden=!channels.has(item.id);});
 }
 function selectedList() { if(state.filtered.some(i=>i.id===state.selected?.id))return state.filtered;return state.favoritesOnly ? [state.selected,...state.filtered].filter(Boolean) : state.items; }
@@ -245,7 +315,7 @@ async function setMedia(kind) {
   disposeMedia();const generation=mediaGeneration,item=state.selected;if(!item)return;
   currentMedia=kind;$('media-static').setAttribute('aria-pressed',String(kind==='static'));$('media-dynamic').setAttribute('aria-pressed',String(kind==='dynamic'));
   const stage=$('exhibit-stage'), a=animation(item);
-  if(kind==='static'||!a){stage.innerHTML=imageMarkup(item,true);handleImageErrors(stage);$('media-note').textContent=motionStatus(item)==='pending'?'该物资配置了展示资源，动态尚待接入核实。':'客户端原始物资图标';return;}
+  if(kind==='static'||!a){stage.innerHTML=imageMarkup(item,true,auctionMode() ? item.original || icon(item) : icon(item));handleImageErrors(stage);$('media-note').textContent=motionStatus(item)==='pending'?'该物资配置了展示资源，动态尚待接入核实。':'客户端原始物资图标';return;}
   $('media-note').textContent='正在加载原始动画…';
   stage.innerHTML=imageMarkup(item,true);handleImageErrors(stage);
   const canvas=document.createElement('canvas');canvas.hidden=true;canvas.setAttribute('aria-label',`${item.name}的原始序列帧动画`);stage.append(canvas);
@@ -305,6 +375,13 @@ function renderVersionComparison(item) {
 }
 
 function renderAbout() {
+  if (auctionMode()) {
+    const meta = state.metadata;
+    $('about-content').innerHTML = '<dl>' + fact(localized('客户端版本','Game version'), meta.version)
+      + fact(localized('拍卖大亨藏品','Auction collectibles'), number(state.items.length))
+      + fact(localized('亦收录于贝果图鉴','Also in Operation Bagel'), meta.linkedCount) + '</dl>';
+    return;
+  }
   if (betaMode()) {
     const meta = state.metadata;
     $('about-content').innerHTML = '<dl>' + fact(previewEdition(meta),meta.version) +
@@ -316,9 +393,35 @@ function renderAbout() {
   const notes=meta.notes || meta.coverageNotes || [];
   $('about-content').innerHTML=`<dl>${fact('客户端版本',meta.version || '3.1.0')}${fact('收录物资',`${state.items.length} 件`)}${fact('可播放原始动画',`${animated} 件`)}${fact('图像暂缺',`${missing} 件`)}</dl><h3>收录依据</h3><p>${escape(meta.scope || '以当前正式客户端的迷宫诡域物品配置为依据。不同品质、等级及任务变体保留独立条目。')}</p>${(Array.isArray(notes)?notes:[notes]).map(n=>`<p>${escape(n)}</p>`).join('')}<h3>动态展示</h3><p>标有「动态」的物资使用客户端原始序列帧，点击物资后按需加载。未核实的播放速度会在详情中注明。开启系统「减少动态效果」时，动画由你手动播放。</p><h3>收藏与价值</h3><p>收藏仅保存在当前浏览器。物资数值是客户端的配置价值，实际出售或换取数量以游戏为准。</p><p><a href="research/item-public-sources.md?v=20261021-v33-launch-1" target="_blank" rel="noreferrer">查看公开资料核验 ↗</a> · <a href="research/item-catalog.json?v=20261202-pages-live34-1" target="_blank" rel="noreferrer">查看物资配置记录 ↗</a></p>`;
 }
+function renderCatalogHeading() {
+  const count = state.items.length, meta = state.metadata;
+  const label = (id, zh, en) => {
+    const el = $(id);
+    el.dataset.i18nEn = en;
+    el.textContent = localized(zh, en);
+  };
+  const auction = auctionMode();
+  const search = $('item-search');
+  search.placeholder = auction ? localized('搜索藏品名称、说明或编号','Search collectible names, descriptions, or IDs') : localized('搜索物资名称、说明或编号', 'Search item names, descriptions, or IDs');
+  search.setAttribute('aria-label', auction ? localized('搜索拍卖藏品','Search auction collectibles') : localized('搜索物资','Search items'));
+  $('total-count').textContent = String(count);
+  if (auction) {
+    label('version', '拍卖大亨', 'Auction Tycoon');
+    label('coverage', `拍卖藏品 ${count} 件`, `${count} auction collectibles`);
+  } else if (betaMode()) {
+    label('version', `${meta.version} · ${meta.branch === 'creator' ? '创作者预览' : '测试服'}`, `${meta.version} · ${meta.branch === 'creator' ? 'Creator Preview' : 'Beta'}`);
+    label('coverage', `预览物资 ${count} 件 · 可能调整`, `${count} preview items · Subject to change`);
+  } else {
+    const animated = state.items.filter(animation).length;
+    label('version', `${meta.version} · ${meta.season}`, `${meta.version} · ${meta.seasonEn}`);
+    label('coverage', `${count} 件物资 · ${animated} 件动画`, `${count} items · ${animated} animations`);
+  }
+}
+
 function setCollection(version) {
   const next = collections[version];
   if (!next || state.version === version) return;
+  if (state.version) rememberedFilters.set(state.version, Object.fromEntries(Object.keys(filterDefaults).map(key => [key, state[key]])));
   state.version = version;
   state.items = next.items;
   state.metadata = next.metadata;
@@ -327,29 +430,30 @@ function setCollection(version) {
   for (const button of $('gallery-versions').querySelectorAll('[data-version]')) {
     button.setAttribute('aria-pressed', String(button.dataset.version === version));
   }
-  const beta = betaMode();
-  const versionLabel = beta ? `${next.metadata.version} · ${next.metadata.branch === 'creator' ? '创作者预览' : '测试服'}` : `${next.metadata.version || '版本待核对'} · ${next.metadata.season}`;
-  $('version').dataset.i18nEn = beta ? `${next.metadata.version} · ${next.metadata.branch === 'creator' ? 'Creator Preview' : 'Beta'}` : `${next.metadata.version} · ${next.metadata.seasonEn}`;
-  $('version').textContent = versionLabel;
-  $('total-count').textContent = String(next.items.length);
-  const animated = next.items.filter(animation).length;
-  const coverage = $('coverage');
-  coverage.dataset.i18nEn = beta ? `${next.items.length} preview items · Subject to change` : `${next.items.length} items · ${animated} animations`;
-  coverage.textContent = beta ? `预览物资 ${next.items.length} 件 · 可能调整` : `${next.items.length} 件物资 · ${animated} 件动画`;
+  const beta = betaMode(), auction = auctionMode();
+  const selector = $('gallery-versions');
+  selector.hidden = auction || !collections.beta35;
+  renderCatalogHeading();
   $('rarity-filter').innerHTML = '<option value="all">全部品质</option>' +
-    [...new Set(next.items.map(i => i.rarity))].sort((a,b) => b-a).map(r => `<option value="${r}">${escape(quality({rarity:r}).name)} 级</option>`).join('');
+    [...new Set(next.items.map(i => i.rarity).filter(r => Number.isFinite(r)))].sort((a,b) => b-a).map(r => `<option value="${r}">${escape(quality(next.items.find(i => i.rarity === r)).name)} 级</option>`).join('');
   for (const option of $('sort-order').options) {
     if (option.value.startsWith('price-')) option.hidden = option.disabled = beta;
   }
-  if (beta && state.sort.startsWith('price-')) state.sort = $('sort-order').value = 'quality';
-  resetFilters();
-  if (!beta) renderFeatured();
+  Object.assign(state, filterDefaults, rememberedFilters.get(version));
+  if (beta && state.sort.startsWith('price-')) state.sort = 'quality';
+  if (auction) state.category = new URL(location.href).searchParams.get('category') || 'all';
+  if (!state.items.some(item => item.category === state.category)) state.category = 'all';
+  $('item-search').value = state.search;
+  $('sort-order').value = state.sort;
+  $('rarity-filter').value = state.rarity;
+  $('motion-filter').value = state.motion;
+  renderCategories();
+  updateFilters();
+  if (!beta && !auction) renderFeatured();
   renderAbout();
 }
 
-async function init() {
-  state.ready=false;$('load-error').hidden=true;
-  try {
+async function loadBagel() {
     const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261202-pages-live34-1'),fetch('assets/items/manifest.json?v=20261202-native-R20975646')]);
     if(!catalogResponse.ok)throw new Error('物资清单读取失败');
     if(!mediaResponse.ok)throw new Error('物资媒体索引读取失败');
@@ -367,13 +471,41 @@ async function init() {
         comparisons: source.comparisons || [], removedIds: source.removedIds || []
       };
     }
-    $('gallery-versions').hidden = Object.keys(collections).length === 1;
     state.media=mediaData.items || mediaData;
     if(Array.isArray(state.media))state.media=Object.fromEntries(state.media.map(i=>[String(i.id),i]));
-    state.version=null;state.ready=true;
-    syncItemFromURL();
-  } catch(error) { $('load-error').hidden=false;$('load-error-message').textContent=error.message;$('coverage').textContent='物资档案暂未载入';$('result-count').textContent='读取失败'; }
 }
+
+async function loadAuction() {
+  const response = await fetch('auction-catalog.json?v=20261203-auction-1');
+  if (!response.ok) throw new Error(localized('拍卖藏品清单读取失败', 'Could not load the auction catalog'));
+  const catalog = await response.json();
+  collections.auction = {metadata: catalog.metadata || {}, items: catalog.items.map(item=>({...item, id:String(item.id), originalCategory:item.category, price:item.price ?? null}))};
+}
+
+const pendingLoads = new Map(), lastCatalogURL = new Map();
+let navigation = 0;
+const sourceFromURL = url => url.searchParams.get('collection') === 'auction' ? 'auction' : 'bagel';
+function setSourceLinks(url) {
+  for (const link of $('collection-links').querySelectorAll('[data-collection]')) {
+    const active = link.dataset.collection === sourceFromURL(url);
+    if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    const saved = lastCatalogURL.get(link.dataset.collection);
+    const target = saved ? new URL(saved) : new URL(link.getAttribute('href'), location.href);
+    if (url.searchParams.has('lang')) target.searchParams.set('lang', url.searchParams.get('lang'));
+    target.hash = '';
+    link.href = target.href;
+  }
+}
+$('collection-links').addEventListener('click',event => {
+  const link = event.target.closest('[data-collection]');
+  if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const current = new URL(location.href);
+  if (sourceFromURL(current) === link.dataset.collection) return;
+  lastCatalogURL.set(sourceFromURL(current), current.href);
+  history.pushState(null, '', link.href);
+  syncItemFromURL();
+});
 
 $('gallery-versions').addEventListener('click', event => {
   const button = event.target.closest('[data-version]');
@@ -391,6 +523,7 @@ $('category-tabs').addEventListener('click', event => {
   $('category-tabs').querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
   button.setAttribute('aria-pressed', 'true');
   state.category = button.dataset.category;
+  syncAuctionCategoryURL();
   state.shown = 72;
   updateFilters();
 });
@@ -420,9 +553,9 @@ for(const [id,delta] of [['previous-item',-1],['next-item',1]]) {
 $('item-search').addEventListener('input',()=>{state.search=$('item-search').value.trim();state.shown=72;updateFilters();});
 for(const [id,key] of [['rarity-filter','rarity'],['motion-filter','motion'],['sort-order','sort']])$(id).addEventListener('change',()=>{state[key]=$(id).value;state.shown=72;updateFilters();});
 $('favorites-only').addEventListener('click',()=>{state.favoritesOnly=!state.favoritesOnly;state.shown=72;updateFilters();});
-$('clear-filters').addEventListener('click',resetFilters);$('reset-empty').addEventListener('click',resetFilters);
+for(const id of ['clear-filters','reset-empty']) $(id).addEventListener('click',()=>{resetFilters();syncAuctionCategoryURL();});
 $('load-more').addEventListener('click',()=>{state.shown+=72;renderGrid();});
-$('favorite-item').addEventListener('click',()=>{const id=state.selected?.id;if(!id)return;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
+$('favorite-item').addEventListener('click',()=>{if(!state.selected)return;const id=favoriteKey(state.selected.id);if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
 $('copy-item-link').addEventListener('click',async()=>{const url=new URL(location.href);url.hash=`item=${encodeURIComponent(state.selected.id)}`;try{await navigator.clipboard.writeText(url.href);$('item-action-status').textContent='已复制这件物资的链接。';}catch{$('item-action-status').textContent=`可以复制地址栏链接：${url.href}`;}});
 $('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261202-pages-live34-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
 $('previous-item').addEventListener('click',()=>stepItem(-1));$('next-item').addEventListener('click',()=>stepItem(1));
@@ -448,23 +581,46 @@ $('about-open').addEventListener('click',()=>$('about-dialog').showModal());$('a
 for(const id of ['item-dialog','about-dialog'])$(id).addEventListener('click',event=>{if(event.target!==$(id))return;const r=$(id).getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$(id).close();});
 reducedMotion.addEventListener('change',()=>{if(reducedMotion.matches){player?.pause();playbackControls();}});
 window.addEventListener('pagehide',disposeMedia);
-window.addEventListener('dukelanguagechange',()=>{if(state.ready){updateFilters();updatePreviousNext();if(betaMode()){
-    renderAbout();
-    if(state.selected && $('item-dialog').open) showItem(state.selected.id,{updateURL:false});
-  }}});
+window.addEventListener('dukelanguagechange',()=>{if(state.ready){renderCategories();updateFilters();updatePreviousNext();
+    renderCatalogHeading();
+    if (auctionMode() || betaMode()) renderAbout();
+    if(state.selected && $('item-dialog').open) showItem(state.selected.id,{updateURL:false});}});
 window.addEventListener('pageshow',event=>{if(event.persisted&&!betaMode()&&$('item-dialog').open&&state.selected)setMedia(currentMedia);});
-function syncItemFromURL() {
-  if (!state.ready) return;
+async function syncItemFromURL() {
+  const ticket = ++navigation;
   const url = new URL(location.href);
+  const source = sourceFromURL(url), auction = source === 'auction';
+  setSourceLinks(url);
+  $('load-error').hidden = true;
+  if (!collections[auction ? 'auction' : 'release']) {
+    state.ready = false;
+    document.body.dataset.catalogLoading = '';
+    $('coverage').removeAttribute('data-i18n-en');
+    $('coverage').textContent = localized('正在读取图鉴…','Loading catalog…');
+    if (!pendingLoads.has(source)) pendingLoads.set(source, (auction ? loadAuction() : loadBagel()).finally(()=>pendingLoads.delete(source)));
+    try {
+      await pendingLoads.get(source);
+    } catch (error) {
+      if (ticket !== navigation) return;
+      $('load-error').hidden = false;
+      $('load-error-message').textContent = error.message;
+      $('coverage').textContent = localized('图鉴暂未载入','Catalog unavailable');
+      return;
+    }
+    if (ticket !== navigation) return;
+  }
+  if (document.body.hasAttribute('data-catalog-loading') && state.version === (auction ? 'auction' : 'release')) state.version = null;
+  delete document.body.dataset.catalogLoading;
+  state.ready = true;
   const id = new URLSearchParams(url.hash.slice(1)).get('item');
   const requested = url.searchParams.get('version');
   if (requested === 'beta') {
     url.searchParams.delete('version');
     history.replaceState(history.state, '', url);
   }
-  let version = Object.hasOwn(collections, requested) ? requested : 'release';
-  if (id && version !== 'beta35' && !collections[version].items.some(item => item.id === id)) {
-    const match = Object.keys(collections).find(key => collections[key].items.some(item => item.id === id));
+  let version = auction ? 'auction' : requested === 'beta35' && collections.beta35 ? 'beta35' : 'release';
+  if (id && !auction && version !== 'beta35' && !collections[version].items.some(item => item.id === id)) {
+    const match = Object.keys(collections).find(key => key !== 'auction' && collections[key].items.some(item => item.id === id));
     if (match) {
       version = match;
       url.searchParams.set('version', version);
@@ -473,6 +629,14 @@ function syncItemFromURL() {
   }
   const versionChanged = version !== state.version;
   setCollection(version);
+  if (auction && !versionChanged) {
+    let category = url.searchParams.get('category') || 'all';
+    if (!state.items.some(item => item.category === category)) category = 'all';
+    if (state.category !== category) {
+      state.category = category; state.shown = 72;
+      renderCategories(); updateFilters();
+    }
+  }
   if (id && state.items.some(item => item.id === id)) {
     if (versionChanged || !$('item-dialog').open || state.selected?.id !== id) showItem(id, {updateURL:false});
   } else {
@@ -482,9 +646,9 @@ function syncItemFromURL() {
 }
 window.addEventListener('popstate', syncItemFromURL);
 window.addEventListener('hashchange', syncItemFromURL);
-$('retry-load').addEventListener('click',init);
+$('retry-load').addEventListener('click',syncItemFromURL);
 window.itemGallery={state,showItem,getPlayback:()=>player?{playing:player.playing,frame:player.frame,count:player.count,fps:player.fps}:null};
-init();
+syncItemFromURL();
 
 (() => {
   const dialog = document.getElementById('item-dialog');
