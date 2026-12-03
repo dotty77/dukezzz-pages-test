@@ -566,6 +566,7 @@ function syncMapDrawer(){
  filterButton.setAttribute('aria-expanded',String(open));
  $('mobile-detail').setAttribute('aria-expanded',String(!$('mobile-detail').hidden&&!document.body.classList.contains('detail-collapsed')));
  drawerShade.hidden=!open;
+ mapSidebar.inert=drawerMedia.matches&&!open;
  document.querySelector('.workspace').inert=open;
  document.querySelector('.right-panel').inert=open;
  if(opening&&!mapSidebar.contains(document.activeElement))$('close-filters').focus({preventScroll:true});
@@ -574,6 +575,7 @@ function syncMapDrawer(){
 filterButton.onclick=()=>{showSide('points');document.body.classList.add('filters-open');};
 $('close-filters').onclick=drawerShade.onclick=closeMapDrawer;
 drawerMedia.addEventListener('change',()=>{document.body.classList.remove('filters-open');syncMapDrawer();});
+syncMapDrawer();
 const mapPanelState=new MutationObserver(syncMapDrawer);
 mapPanelState.observe(document.body,{attributes:true,attributeFilter:['class']});
 mapPanelState.observe($('mobile-detail'),{attributes:true,attributeFilter:['hidden']});

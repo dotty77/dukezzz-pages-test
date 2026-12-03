@@ -233,6 +233,22 @@ function openFocus(record) {
   if (!state.paused) playFocus();
   writeHash(record);
 }
+function holdChannelFrame() {
+  const screen=$('wall-focus-screen');
+  screen.querySelector('.channel-still')?.remove();
+  if(reduceMotion.matches || document.fullscreenElement===focusVideo || focusVideo.readyState<2 || !focusVideo.videoWidth)return;
+  const frame=document.createElement('canvas');
+  frame.width=Math.min(640,focusVideo.videoWidth);
+  frame.height=Math.max(1,Math.round(frame.width*focusVideo.videoHeight/focusVideo.videoWidth));
+  const context=frame.getContext('2d');
+  if(!context)return;
+  try { context.drawImage(focusVideo,0,0,frame.width,frame.height); } catch { return; }
+  frame.className='channel-still';
+  frame.setAttribute('aria-hidden','true');
+  screen.append(frame);
+  const fade=frame.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out'});
+  fade.onfinish=fade.oncancel=()=>frame.remove();
+}
 // Previous/next follow the wall's current order, search and value filter included, and wrap around.
 function stepFocus(delta) {
   const list=state.visible.length ? state.visible : state.records;
@@ -240,6 +256,7 @@ function stepFocus(delta) {
   // A channel opened by link may sit outside the filter; step into the list from its nearest end.
   const next=index<0 ? list[delta>0 ? 0 : list.length-1] : list[(index+delta+list.length)%list.length];
   if (!next || next===state.active) return;
+  holdChannelFrame();
   openFocus(next);
   if (reduceMotion.matches) return;
   const channel = $('wall-dialog-channel');

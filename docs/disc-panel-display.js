@@ -84,20 +84,26 @@ export function discFitMethod() {
     'Build fit allows up to 60 points for substats, 20 for the main stat, 10 for set fit and 10 for the target gaps this disc closes. Fixed main stats and criteria without a reliable reference are omitted. Points are scaled to 100 using the remaining criteria.');
 }
 
+// A complete individual disc can be evaluated before all six slots are known.
+export function standaloneSubstatScore(result) {
+  return result.status==='rated' && result.score==null && Number.isFinite(result.substatScore) ? result.substatScore : null;
+}
+
 export function renderDiscFitScore(result, contribution, className, {showDetails=true}={}) {
   const box=document.createElement('div'), grade=result.grade||result.estimatedGrade;
   const hasScore=Number.isFinite(result.score), estimated=Boolean(result.estimatedGrade);
   const hasSubstats=Boolean(result.lines?.length)&&Number.isFinite(result.substatScore);
+  const standalone=standaloneSubstatScore(result);
   box.className=className+' disc-fit-score';
   Object.assign(box.dataset,{status:result.status,mainStatus:result.mainStatus,score:hasScore?result.score:'',
     grade:grade||'',gradeType:grade?(estimated?'estimated':'final'):'none',
     substatScore:hasSubstats?result.substatScore:'',contextStatus:result.contextStatus});
-  const label=bilingual('span',estimated?'配装评分 · 估算':'配装评分',estimated?'Build fit score · estimate':'Build fit score');
+  const label=standalone!==null?bilingual('span','副词条分','Substat score'):bilingual('span',estimated?'配装评分 · 估算':'配装评分',estimated?'Build fit score · estimate':'Build fit score');
   label.className='disc-card-score-label';
   const row=document.createElement('div'),value=document.createElement('div'),number=document.createElement('strong');
   row.className='disc-card-score-line';value.className='disc-card-score-number';
-  number.textContent=hasScore?result.score:'—';value.append(number);
-  if(hasScore){const scale=document.createElement('small');scale.textContent='/100';value.append(scale);}
+  number.textContent=result.score??standalone??'—';value.append(number);
+  if(hasScore||standalone!==null){const scale=document.createElement('small');scale.textContent='/100';value.append(scale);}
   row.append(value);
   if(grade){
     const badge=document.createElement('div'),letter=document.createElement('strong');

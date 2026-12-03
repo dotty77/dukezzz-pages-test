@@ -7289,5 +7289,11 @@
   "[委托]特化异体刃·破障": "[Commission] Specialized Blade of the Other: Break",
   "[委托]中层7号样本收押区": "[Commission] Mid-Level Sample Containment Area 7",
   "迷宫诡域：暗狱求生": "Enigma of the Labyrinth: Dark Dungeon Survival",
-  "收录 3.4.0 正式客户端配置的迷宫诡域物资，各等级、品质及委托变体保留独立编号。": "Labyrinth items from the 3.4.0 release, including separate IDs for item levels, rarities and commission variants."
+  "收录 3.4.0 正式客户端配置的迷宫诡域物资，各等级、品质及委托变体保留独立编号。": "Labyrinth items from the 3.4.0 release, including separate IDs for item levels, rarities and commission variants.",
+  "星之碑": "Monument of the Star",
+  "罗斯凯利法孩童们的摇篮曲，一如所有古老童谣，其作者早已不可考。据一位知名收藏家所言，他曾听过这首歌的母带，是邦布们的合唱；另有一则流言，称此曲乃作者为纪念母亲而作。\n然而罗斯凯利法人多不愿深究，只说，这是在纪念一颗星星的诞生。": "A lullaby sung to the children of Roscaelifer. Like all ancient nursery rhymes, its author has long since been lost to history. According to a renowned collector, he once heard the original recording of the song, which featured a chorus of Bangboo. Another rumor claims that the composer wrote it in memory of their mother.\nThe people of Roscaelifer, however, seldom seek the truth behind these stories. To them, the song simply celebrates the birth of a star.",
+  "装备者的暴击率提升12%，装备者造成火属性锐化伤害时，无视敌人20%防御力。": "The equipper's CRIT Rate increases by 12%. When the equipper deals Fire Sharp DMG, they ignore 20% of the enemy's DEF.",
+  "赤翼夜曲": "Bloodwing Nocturne",
+  "创作自维尔乌姆、却又不知为何被传唱于新艾利都的歌谣，似乎经由某人之手，对弗林特血脉的传说做了诸多个性化而大胆的改编。当传说的神秘感被解构，或许人们才会对它有更深的理解。": "A song originating from Vyrium that somehow became popular in New Eridu. It seems someone has taken considerable creative liberties with the legends surrounding the Flint bloodline, introducing numerous bold, personal interpretations. Perhaps only by stripping away the mystery surrounding these legends can people come to understand them more deeply.",
+  "装备者暴击伤害提升30%，攻击造成的失衡值提升5%。装备者为[击破]角色时，发动[强化特殊技]或[连携技]时若自身暴击率大于等于50%，会使全队角色造成的锐化伤害提升8%，持续25秒，重复触发时刷新持续时间，该效果全队唯一。": "The equipper's CRIT DMG increases by 30%, and Daze dealt by attacks increases by 5%. If the equipper is a Stun character, using an EX Special Attack or Chain Attack while their CRIT Rate is greater than or equal to 50% increases all squad members' Sharp DMG dealt by 8% for 25s. Repeated triggers reset the duration. Only one instance of this effect can exist in the same squad."
 }

@@ -27,9 +27,9 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261202-signature-targets-1',
+  directory:'agent-previews.json?v=20261202-catalog-parity-1',
   details:'agent-details.json?v=20261202-pages-live34-1',
-  equipment:'agent-equipment.json?v=20261202-pages-live34-1',
+  equipment:'agent-equipment.json?v=20261202-catalog-parity-1',
   builds:'agent-builds.json?v=20261202-pages-live34-1',
   graduation:'agent-graduation.json?v=20261202-signature-targets-1',
   beta:'agent-beta.json?v=20261202-pages-live34-1',
@@ -192,7 +192,8 @@ function picture(path, name = '', cls = '') {
   return image;
 }
 function portrait(agent, cls) {
-  const card=cls==='agent-card-portrait',square=portraitAssets.agents[agent.id];
+  const card=cls==='agent-card-portrait';
+  const square=agent.cardPortrait ?? portraitAssets.agents[agent.id] ?? portraitAssets.agents[agent.officialDossier?.id] ?? agent.officialDossier?.cardPortrait;
   const frame=el('span',`${cls} agent-portrait-frame${square ? '' : ' agent-portrait-fallback'}`);
   const img=picture(square || agent.icon);img.loading=card ? 'lazy' : 'eager';
   img.width=512;img.height=512;

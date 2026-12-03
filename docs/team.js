@@ -406,7 +406,42 @@ if (data.loading || data.loadError) {
     section.append(element('p', '', pending ? text('配置更新后从第一段重新开始。', 'Start from the first phase after the build updates.') : data.unavailableReason || text('使用页面中的代理人选择器组队，方案会在这里显示。', 'Use the agent picker to form your team. Its plan will appear here.')));
     return section;
   }
-  function moveStep(next) { index = Math.max(0, Math.min(steps().length - 1, next)); revealStep = true; render(); }
+  const reducedMotion = win.matchMedia?.('(prefers-reduced-motion: reduce)');
+  function moveStep(next) {
+    const previous = index;
+    index = Math.max(0, Math.min(steps().length - 1, next));
+    revealStep = true;
+    const oldFill = root.querySelector('.rotation-step-fill');
+    const fromWidth = oldFill?.getBoundingClientRect().width || 0;
+    render();
+    if (index === previous || reducedMotion?.matches) return;
+    const card = root.querySelector('.rotation-current');
+    const fill = card?.querySelector('.rotation-step-fill');
+    if (fill && fill.parentElement.clientWidth) {
+      fill.animate?.([
+        {transform: `scaleX(${fromWidth / fill.parentElement.clientWidth})`},
+        {transform: fill.style.transform}
+      ], {id:'rotation-step-progress', duration:180, easing:'ease-out'});
+    }
+    card?.querySelector('.rotation-action')?.animate?.([
+      {transform:`translateX(${Math.sign(index - previous) * 8}px)`, opacity:.78},
+      {transform:'translateX(0)', opacity:1}
+    ], {id:'rotation-step-input', duration:160, easing:'ease-out'});
+  }
+  function choosePhase(id) {
+    const oldMarker = root.querySelector('.rotation-phase-marker');
+    const origin = !reducedMotion?.matches && oldMarker?.getBoundingClientRect();
+    const changed = phaseId !== id;
+    phaseId = id; index = 0; started = false; paused = true; revealStep = true;
+    render();
+    const marker = root.querySelector('.rotation-phase-marker');
+    if (!changed || !origin || !marker) return;
+    const end = marker.getBoundingClientRect();
+    marker.animate?.([
+      {transform: `translate(${origin.left - end.left}px, ${origin.top - end.top}px)`},
+      {transform:'translate(0, 0)'}
+    ], {id:'rotation-phase-slide', duration:190, easing:'cubic-bezier(.2,0,0,1)'});
+  }
   function handoffKind(kind) {
     const names = {switch: ['普通切换', 'Switch'],normal: ['普通切换', 'Switch'],quick: ['快速支援', 'Quick Assist'],quickAssist: ['快速支援', 'Quick Assist'],'quick-prompt': ['快速支援提示', 'Quick Assist prompt'],assist: ['支援', 'Assist'],chain: ['连携', 'Chain Attack'],parry: ['招架支援', 'Defensive Assist'],'entry-prompt': ['支援／连携提示', 'Assist / Chain prompt'],'resource-entry': ['条件登场', 'Resource-gated entry']};
     return names[kind] ? text(...names[kind]) : value(kind);
@@ -485,7 +520,12 @@ if (data.loading || data.loadError) {
     const route=routes.find(r=>r.skillRef===chosenRef) || routes[0];
     const card = element('article', 'rotation-current'); card.setAttribute('aria-live', 'polite');
     const meta = element('div', 'rotation-step-meta'); meta.append(element('span', '', `${value(activePhase.label)} · ${text(`第 ${index + 1}/${activeSteps.length} 步`, `Step ${index + 1}/${activeSteps.length}`)}`), element('span', '', agentName(step.actorId)));
-    card.append(meta, element('h4', '', actionTitle(step)));
+    const progress = element('div', 'rotation-step-track');
+    progress.setAttribute('aria-hidden', 'true');
+    const fill = element('span', 'rotation-step-fill');
+    fill.style.transform = `scaleX(${(index + 1) / activeSteps.length})`;
+    progress.append(fill);
+    card.append(meta, progress, element('h4', '', actionTitle(step)));
     const incoming=activeSteps[index-1]?.handoff;
     if (String(incoming?.toId)===String(step.actorId) && ['quick','quickAssist','chain','resource-entry','entry-prompt','parry'].includes(incoming?.kind)) {
       card.append(element('p','rotation-next-hint',text('承接上一步：若'+agentName(step.actorId)+'已登场，不必重复切入，接着做本步剩余动作。','Continue the previous handoff: if '+agentName(step.actorId)+' has already entered, skip the entry input and continue this step.')));
@@ -567,14 +607,13 @@ if (data.loading || data.loadError) {
     }
     if (step.reason) { const why = details(`why-${step.id}`, text('为什么这样安排', 'Why this order'), 'rotation-why'); why.append(element('p', '', step.reason)); card.append(why); }
     card.append(element('p', 'rotation-next-hint', activeSteps[index + 1] ? `${text('下一步：', 'Next: ')}${agentName(activeSteps[index + 1].actorId)} · ${value(actionTitle(activeSteps[index + 1]))}` : plain(activePhase.repeat) || text('本段结束；按实际状态选下一段。', 'Phase complete. Choose the next phase based on the actual state.')));
-    block.append(card);
     const controls = element('div', 'rotation-controls');
     const previous = button(text('上一步', 'Previous'), () => moveStep(index - 1), 'previous'); previous.disabled = index === 0;
     const next = button(index === activeSteps.length - 1 ? text('本段结束', 'Phase complete') : text('下一步', 'Next'), () => moveStep(index + 1), 'next', 'rotation-button-primary'); next.disabled = index === activeSteps.length - 1;
     const toggle = button(!started ? text('开始跟练', 'Start practice') : paused ? text('继续', 'Resume') : text('暂停', 'Pause'), () => { started = true; paused = !paused; render(); }, 'practice-toggle');
     const restart = button(text('重练本段', 'Restart phase'), () => { index = 0; started = true; paused = false; revealStep = true; render(); }, 'restart');
     const status = element('span', 'rotation-practice-state', !started ? text('按游戏状态手动推进', 'Advance manually by game state') : paused ? text('已暂停，当前步骤保留', 'Paused; current step preserved') : text('跟练中 · 手动点下一步', 'Practicing · advance manually'));
-    status.setAttribute('role', 'status'); controls.append(previous, next, toggle, restart, status); block.append(controls);
+    status.setAttribute('role', 'status'); controls.append(previous, next, toggle, restart, status); block.append(controls, card);
     return block;
   }
   function renderKeys(activeGuide) {
@@ -638,9 +677,15 @@ if (data.loading || data.loadError) {
     const phases = element('nav', 'rotation-phases'); phases.setAttribute('aria-label', text('选择操作段', 'Choose a phase'));
     const activePhase = phase();
     for (const [at, item] of activeGuide.phases.entries()) {
-      const control = button('', () => { phaseId = item.id; index = 0; started = false; paused = true; revealStep = true; render(); }, `phase-${item.id}`, 'rotation-phase');
+      const control = button('', () => choosePhase(item.id), `phase-${item.id}`, 'rotation-phase');
       control.setAttribute('aria-current', activePhase?.id === item.id ? 'step' : 'false');
-      control.append(element('span', 'rotation-phase-number', String(at + 1)), element('span', '', item.label)); phases.append(control);
+      control.append(element('span', 'rotation-phase-number', String(at + 1)), element('span', '', item.label));
+      if (activePhase?.id === item.id) {
+        const marker = element('span', 'rotation-phase-marker');
+        marker.setAttribute('aria-hidden', 'true');
+        control.append(marker);
+      }
+      phases.append(control);
     }
     section.append(phases);
     if (!activePhase?.steps?.length) { section.append(renderUnavailable()); return section; }
@@ -683,7 +728,11 @@ if (data.loading || data.loadError) {
     }
     revealStep = false;
     if (focus) {
-      const next = [...root.querySelectorAll('[data-rotation-control]')].find(item => item.dataset.rotationControl === focus);
+      let next = [...root.querySelectorAll('[data-rotation-control]')].find(item => item.dataset.rotationControl === focus);
+      if (next?.disabled && (focus === 'next' || focus === 'previous')) {
+        const opposite = focus === 'next' ? 'previous' : 'next';
+        next = root.querySelector(`[data-rotation-control="${opposite}"]:enabled`) || root.querySelector('[data-rotation-control="restart"]');
+      }
       if (next) { next.focus({preventScroll: true}); if (selection && next.tagName === 'INPUT') next.setSelectionRange(...selection); }
     }
   }

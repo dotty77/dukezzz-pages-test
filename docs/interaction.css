@@ -327,3 +327,117 @@ label:has(> input:is([type="radio"], [type="checkbox"]):enabled):active > span:f
 @media (prefers-reduced-motion: reduce) {
   #marker-layer .map-marker { transition: none; }
 }
+/* Section tabs share a baseline; the header keeps a separate selection marker. */
+:root {
+  --nav-current: #4454aa;
+  --nav-wash: #eceffa;
+  --nav-guide: #888fa833;
+}
+:root[data-theme="dark"], .tv-wall-page {
+  --nav-current: #bac4ff;
+  --nav-wash: #292f4b;
+  --nav-guide: #a4afd22b;
+}
+
+.site-header .site-navigation a {
+  position: relative;
+  isolation: isolate;
+}
+.site-header .site-navigation a[aria-current="page"] {
+  color: var(--nav-current);
+  background: transparent;
+}
+.site-header .site-navigation a[aria-current="page"]::after { content: none; }
+.site-header .site-navigation a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - 18px) 0;
+  border-radius: 8px;
+  background: var(--nav-wash);
+}
+.site-navigation .duke-nav-mark {
+  position: absolute;
+  pointer-events: none;
+  bottom: calc(50% - 18px);
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--nav-current);
+}
+
+body :is(.agent-page-switch, .oracle-subnav) {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--nav-guide);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body :is(.agent-page-switch, .oracle-subnav) > a {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  color: var(--muted, var(--o-muted, #68738b));
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+body :is(.agent-page-switch, .oracle-subnav) > a[aria-current="page"] {
+  color: var(--nav-current);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 700;
+}
+:is(.agent-page-switch, .oracle-subnav) .duke-nav-mark {
+  position: absolute;
+  pointer-events: none;
+  inset: auto 10px 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--nav-current);
+}
+body :is(.agent-page-switch, .oracle-subnav) > a:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  body :is(.agent-page-switch, .oracle-subnav) > a:not([aria-current]):hover {
+    background: var(--nav-wash);
+    color: var(--nav-current);
+  }
+}
+@media (forced-colors: active) {
+  .duke-nav-mark { forced-color-adjust: none; background: Highlight !important; }
+}
+
+/* Native multi-page navigation moves only the marker between related views.
+   Text, maps, and video stay live. Links still work with no transition support. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  :root { view-transition-name: none; }
+  .site-navigation .duke-nav-mark { view-transition-name: duke-primary-mark; }
+  .agent-page-switch .duke-nav-mark { view-transition-name: duke-agent-mark; }
+  :is(.banners-page .agent-page-switch, .oracle-subnav) .duke-nav-mark {
+    view-transition-name: duke-signal-mark;
+  }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(duke-primary-mark),
+  ::view-transition-group(duke-agent-mark),
+  ::view-transition-group(duke-signal-mark) {
+    animation-duration: 190ms;
+    animation-timing-function: cubic-bezier(.2,.75,.2,1);
+  }
+}

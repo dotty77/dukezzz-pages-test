@@ -94,6 +94,9 @@
 }
 .tool-directory-open { overflow: hidden; }
 dialog.tool-directory {
+  --directory-tucked: translateY(-12px) scale(.96);
+  --directory-duration: 180ms;
+  --directory-start-opacity: .3;
   box-sizing: border-box;
   position: fixed;
   inset: min(12dvh, 100px) 0 auto;
@@ -114,6 +117,36 @@ dialog.tool-directory {
 }
 dialog.tool-directory:not([open]) { display: none; }
 .tool-directory::backdrop { background: rgb(8 12 31 / 56%); }
+.tool-directory-grip { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root dialog.tool-directory {
+    opacity: 0;
+    transform: var(--directory-tucked);
+    transform-origin: clamp(16px, calc(50% + var(--directory-trigger-x, 80vw) - 50vw), calc(100% - 16px)) top;
+    transition: opacity var(--directory-duration) ease-out, transform var(--directory-duration) cubic-bezier(.2,.8,.2,1);
+  }
+  dialog.tool-directory[open] { opacity: 1; transform: translateY(var(--directory-drag-y, 0px)); }
+  dialog.tool-directory::backdrop { background-color: transparent; transition: background-color var(--directory-duration, 180ms) ease-out; }
+  dialog.tool-directory[open]::backdrop { background-color: rgb(8 12 31 / 56%); }
+  @supports (transition-behavior: allow-discrete) {
+    :root dialog.tool-directory {
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: var(--directory-duration);
+      transition-behavior: allow-discrete;
+    }
+    dialog.tool-directory::backdrop {
+      transition-property: background-color, display, overlay;
+      transition-duration: var(--directory-duration, 180ms);
+      transition-behavior: allow-discrete;
+    }
+    dialog.tool-directory:not([open]), dialog.tool-directory:not([open])::backdrop { pointer-events: none; }
+  }
+  @starting-style {
+    dialog.tool-directory[open] { opacity: var(--directory-start-opacity); transform: var(--directory-tucked); }
+    dialog.tool-directory[open]::backdrop { background-color: transparent; }
+  }
+  dialog.tool-directory[data-dragging] { transition: none; }
+}
 .tool-directory-bar {
   position: sticky;
   top: 0;
@@ -279,6 +312,9 @@ dialog.tool-directory:not([open]) { display: none; }
 }
 @media (max-width: 650px) {
   dialog.tool-directory {
+    --directory-tucked: translateY(100%);
+    --directory-duration: 230ms;
+    --directory-start-opacity: 1;
     inset: auto 0 0;
     width: 100%;
     height: min(656px, 90dvh);
@@ -287,7 +323,20 @@ dialog.tool-directory:not([open]) { display: none; }
     border-radius: 18px 18px 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .tool-directory-bar { padding: 10px 16px 12px; gap: 6px; }
+  .tool-directory-bar { padding: 0 16px 12px; gap: 6px; }
+  .tool-directory-grip {
+    display: grid;
+    grid-column: 1 / -1;
+    place-items: center;
+    justify-self: center;
+    width: 96px;
+    height: 24px;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .tool-directory-grip::after { content: ""; width: 36px; height: 4px; border-radius: 2px; background: var(--directory-muted); opacity: .55; }
+  .tool-directory-grip:active { cursor: grabbing; }
   .tool-directory-bar h2 { font-size: 20px; }
   .tool-directory-groups { grid-template-columns: 1fr; gap: 12px; padding: 12px 16px 18px; }
   .tool-directory-group h3 { min-height: 34px; padding: 8px 48px 8px 10px; margin-bottom: 3px; border-radius: 6px; font-size: 14px; align-items: center; }
@@ -675,4 +724,274 @@ label:has(> input:is([type="radio"], [type="checkbox"]):enabled):active > span:f
 }
 @media (prefers-reduced-motion: reduce) {
   #marker-layer .map-marker { transition: none; }
+}
+
+/* Section tabs share a baseline; the header keeps a separate selection marker. */
+:root {
+  --nav-current: #4454aa;
+  --nav-wash: #eceffa;
+  --nav-guide: #888fa833;
+}
+:root[data-theme="dark"], .tv-wall-page {
+  --nav-current: #bac4ff;
+  --nav-wash: #292f4b;
+  --nav-guide: #a4afd22b;
+}
+
+.site-header .site-navigation a {
+  position: relative;
+  isolation: isolate;
+}
+.site-header .site-navigation a[aria-current="page"] {
+  color: var(--nav-current);
+  background: transparent;
+}
+.site-header .site-navigation a[aria-current="page"]::after { content: none; }
+.site-header .site-navigation a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(50% - 18px) 0;
+  border-radius: 8px;
+  background: var(--nav-wash);
+}
+.site-navigation .duke-nav-mark {
+  position: absolute;
+  pointer-events: none;
+  bottom: calc(50% - 18px);
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--nav-current);
+}
+
+body :is(.agent-page-switch, .oracle-subnav) {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--nav-guide);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body :is(.agent-page-switch, .oracle-subnav) > a {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  color: var(--muted, var(--o-muted, #68738b));
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+body :is(.agent-page-switch, .oracle-subnav) > a[aria-current="page"] {
+  color: var(--nav-current);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 700;
+}
+:is(.agent-page-switch, .oracle-subnav) .duke-nav-mark {
+  position: absolute;
+  pointer-events: none;
+  inset: auto 10px 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--nav-current);
+}
+body :is(.agent-page-switch, .oracle-subnav) > a:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  body :is(.agent-page-switch, .oracle-subnav) > a:not([aria-current]):hover {
+    background: var(--nav-wash);
+    color: var(--nav-current);
+  }
+}
+@media (forced-colors: active) {
+  .duke-nav-mark { forced-color-adjust: none; background: Highlight !important; }
+}
+
+/* Native multi-page navigation moves only the marker between related views.
+   Text, maps, and video stay live. Links still work with no transition support. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  :root { view-transition-name: none; }
+  .site-navigation .duke-nav-mark { view-transition-name: duke-primary-mark; }
+  .agent-page-switch .duke-nav-mark { view-transition-name: duke-agent-mark; }
+  :is(.banners-page .agent-page-switch, .oracle-subnav) .duke-nav-mark {
+    view-transition-name: duke-signal-mark;
+  }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(duke-primary-mark),
+  ::view-transition-group(duke-agent-mark),
+  ::view-transition-group(duke-signal-mark) {
+    animation-duration: 190ms;
+    animation-timing-function: cubic-bezier(.2,.75,.2,1);
+  }
+}
+
+/* Paired views share one selection surface, including when the direction reverses. */
+.disc-profile-switch, .oracle-mode {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+.disc-profile-switch { --switch-pad: 3px; --switch-fill: #4d5376; }
+.oracle-mode { --switch-pad: 4px; --switch-fill: var(--o-panel); }
+.disc-profile-switch::before, .oracle-mode::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-block: var(--switch-pad);
+  inset-inline-start: var(--switch-pad);
+  width: calc(50% - var(--switch-pad));
+  border-radius: 6px;
+  background: var(--switch-fill);
+  box-shadow: 0 1px 4px #17182c25;
+}
+.disc-profile-switch:has(#disc-view-stats:checked)::before,
+.oracle-mode:has([value="birth"]:checked)::before { transform: translateX(100%); }
+.disc-profile-switch > label, .oracle-mode > label { z-index: 1; text-align: center; }
+.disc-profile-switch :checked + span, .oracle-mode input:checked + span {
+  background: transparent;
+  box-shadow: none;
+}
+.disc-profile-switch > label > span { white-space: nowrap; }
+.disc-planner-main #disc-profile-stats dd { letter-spacing: -.025em; }
+.disc-planner-main #disc-stats-pane { border-radius: 16px; }
+
+/* Keep the result and its two contributing channels in one visual group. */
+#target-expectation {
+  --channel-agent: var(--accent);
+  --channel-weapon: #37796f;
+}
+html[data-theme="dark"] #target-expectation { --channel-weapon: #86cebc; }
+#target-expectation .expectation-results {
+  margin-block-end: 0;
+  padding: 12px 14px 4px;
+  border-radius: 10px 10px 0 0;
+}
+#target-expectation .expectation-results strong {
+  font-size: clamp(23px, 2.1vw, 32px);
+  line-height: 1.13;
+}
+#target-expectation .expectation-results > :last-child strong { font-size: clamp(20px, 1.7vw, 27px); }
+.expectation-allocation {
+  margin-block-end: 8px;
+  padding: 9px 14px 11px;
+  background: var(--theme-accent-bg);
+  border-radius: 0 0 10px 10px;
+}
+.expectation-track {
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--channel-weapon);
+}
+.expectation-track::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--channel-agent);
+  transform-origin: left;
+  transform: scaleX(var(--agent-share, 1));
+}
+#target-expectation #expectation-detail {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0;
+  margin: 5px 0 0;
+}
+#expectation-detail > span::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-inline-end: 4px;
+  vertical-align: .08em;
+  background: var(--channel-agent);
+}
+#expectation-detail > :last-child::before { background: var(--channel-weapon); }
+#expectation-detail b { font-weight: 650; }
+.expectation-table tr[data-selected="true"] > th { box-shadow: inset 3px 0 var(--channel-agent); }
+.banners-page .banner-countdown b { font-size: clamp(30px, 3.1vw, 45px); letter-spacing: -.055em; }
+.banners-page .banner-times { border-inline-start: 2px solid var(--line); padding-inline-start: 12px; }
+
+/* Material counts stay aligned while a target level or skill changes. */
+.materials-total .material-group h3 {
+  margin-block: 14px 2px;
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 5px;
+  color: var(--text);
+}
+.materials-total .material-need {
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.materials-total .material-head > :last-child { padding-inline-end: 5px; }
+
+/* Keep the agent's place in the roster when the detail below changes. */
+.showcase-agent-tabs button[aria-pressed="true"] img {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+}
+.showcase-page .showcase-hero h2 { letter-spacing: -.025em; }
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  #target-expectation .expectation-controls { grid-row: 2 / 4; align-self: center; }
+  #target-expectation .expectation-results { grid-column: 2; grid-row: 2; }
+  #target-expectation .expectation-allocation { grid-column: 2; grid-row: 3; margin-block: -8px 0; }
+}
+@media (max-width: 700px) {
+  .banners-page .banner-times { border: 0; padding: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disc-profile-switch::before, .oracle-mode::before, .expectation-track::before {
+    transition: transform 230ms cubic-bezier(.22,.82,.22,1);
+  }
+  .disc-profile-switch label span, .oracle-mode label span { transition: color 150ms ease; }
+  .material-updated { animation: material-quantity-change 780ms ease-out; }
+  @keyframes material-quantity-change {
+    0%, 22% { color: var(--teal); background-color: var(--theme-accent-bg); }
+    to { color: var(--text); background-color: transparent; }
+  }
+  .showcase-agent-changed > :is(img, div), #birth-fields:not([hidden]) {
+    animation: tool-view-enter 190ms cubic-bezier(.2,.75,.2,1);
+  }
+  @keyframes tool-view-enter { from { opacity: .52; transform: translateY(4px); } }
+
+  /* Only the arriving content moves; keyboard focus remains on the selected tab. */
+  #disc-profile-gear, #disc-stats-pane { transition: opacity 180ms ease, translate 180ms ease; }
+  @starting-style {
+    .disc-profile-card:has(#disc-view-gear:checked) #disc-profile-gear { opacity: .6; translate: -4px 0; }
+    .disc-profile-card:has(#disc-view-stats:checked) #disc-stats-pane { opacity: .6; translate: 4px 0; }
+  }
+}
+@media (forced-colors: active) {
+  .disc-profile-switch :checked + span, .oracle-mode input:checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .expectation-track { display: none; }
 }

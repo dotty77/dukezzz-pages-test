@@ -1443,7 +1443,8 @@
           "srcEn": "assets/agent-previews/official-clips-20261129/cecilia-en.mp4",
           "posterEn": "assets/agent-previews/official-clips-20261129/cecilia-en.webp"
         }
-      ]
+      ],
+      "cardPortrait": "assets/agent-previews/official-portraits/cecilia.webp"
     },
     {
       "id": "hugie",
@@ -1501,7 +1502,8 @@
           "srcEn": "assets/agent-previews/official-clips-20261129/hugie-en.mp4",
           "posterEn": "assets/agent-previews/official-clips-20261129/hugie-en.webp"
         }
-      ]
+      ],
+      "cardPortrait": "assets/agent-previews/official-portraits/hugie.webp"
     }
   ],
   "directory": {
@@ -3491,7 +3493,8 @@
           20966653,
           20966653,
           "090c245cd6ac5a62a27c655d49e871758f8584f4f87409f1d7d568a63f71e3f8"
-        ]
+        ],
+        "cardPortrait": "assets/agent-previews/square-release/agent-1601.webp"
       },
       {
         "id": "1661",
@@ -3662,6 +3665,11 @@
         "path": "assets/agent-previews/bundles/bangboo-20261202.bin",
         "bytes": 814570,
         "sha256": "a96ae289fea2a843d256448c85efbcff84fb52c8defbe436ced50f92711be6dd"
+      },
+      {
+        "path": "assets/agent-previews/bundles/catalog-portraits-20261202-a4f1b1029accfb98.bin",
+        "bytes": 215162,
+        "sha256": "a4f1b1029accfb9805a8876388d821d47f8e0183c826c30c0692c883389e68eb"
       }
     ],
     "assets": {
@@ -5283,6 +5291,45 @@
             "offset": 580662,
             "length": 233908,
             "sha256": "5f92c3ac66be7e86356ab69e1949ed0eedca3996e00090a1907fe9438417e258"
+          }
+        ]
+      },
+      "assets/agent-previews/square-release/agent-1601.webp": {
+        "bytes": 21234,
+        "sha256": "27e01aa2f489d797f9dd4f3a7af5b8ba76c51bcc707b6ee49d35268566953b1a",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/catalog-portraits-20261202-a4f1b1029accfb98.bin",
+            "offset": 0,
+            "length": 21234,
+            "sha256": "27e01aa2f489d797f9dd4f3a7af5b8ba76c51bcc707b6ee49d35268566953b1a"
+          }
+        ]
+      },
+      "assets/agent-previews/official-portraits/cecilia.webp": {
+        "bytes": 105120,
+        "sha256": "1a20c4cb381330728e6893771a4888882f68aa17a9725b35d073026113b6060f",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/catalog-portraits-20261202-a4f1b1029accfb98.bin",
+            "offset": 21234,
+            "length": 105120,
+            "sha256": "1a20c4cb381330728e6893771a4888882f68aa17a9725b35d073026113b6060f"
+          }
+        ]
+      },
+      "assets/agent-previews/official-portraits/hugie.webp": {
+        "bytes": 88808,
+        "sha256": "350612c6a0371fa26552d6239a9a3b4d64a5338a545b9e8087d451cba4d87bff",
+        "mimeType": "image/webp",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/catalog-portraits-20261202-a4f1b1029accfb98.bin",
+            "offset": 126354,
+            "length": 88808,
+            "sha256": "350612c6a0371fa26552d6239a9a3b4d64a5338a545b9e8087d451cba4d87bff"
           }
         ]
       }

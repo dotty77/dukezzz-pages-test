@@ -315,3 +315,22 @@
   background: var(--panel);
 }
 .gallery-page #item-version-comparison a { color: var(--accent); text-decoration: underline; }
+
+/* The flight is a top-layer image so the native modal can keep focus and its own backdrop. */
+.gallery-art-flight:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  object-fit: contain;
+  pointer-events: none;
+  transform-origin: top left;
+}
+
+.gallery-art-flight::backdrop { background: transparent; pointer-events: none; }
+.gallery-page img.gallery-moving-art,
+.gallery-page #exhibit-stage.gallery-moving-art > :is(img, video, canvas) { opacity: 0; }

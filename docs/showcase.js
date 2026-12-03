@@ -6,12 +6,12 @@ import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './dis
 import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=20261202-signature-targets-1';
 import {assessUsable,evaluateContext} from './disc-context.js?v=20261202-pages-live34-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
-import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
+import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {SUBSTAT_OPTIONS,CORE_OPTIONS,MAX_CORE_ATTRIBUTES,substatName,referenceSelection,setSelection,selectionBuild,countOccurrences} from './showcase-preferences.js?v=20261117-disc-farm-matching-launch-1';
 import {ARTICLE_REFERENCE,evaluateArticleRules} from './showcase-article-rules.js?v=20261121-equipment-scope-launch-1';
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;};
-let result=null,selectedId='',builds={},equipment={},details={},portraits={},isDemo=false,busy=false,controller=null;
+let result=null,renderedRoster=null,selectedId='',builds={},equipment={},details={},portraits={},isDemo=false,busy=false,controller=null;
 let panelData=null,graduation=null,graduationTier='small',cacheDeadline=0,cacheTimer=null,previousData=false;
 const attributeChoices=new Map(),supplementPanels=new Set(),preferenceMessages=new Map();
 const tones={物理:'#b39b6e',火:'#d47b67',冰:'#6cabb7',电:'#9174b4',以太:'#c777a0',烈霜:'#6eadd0',风:'#67ad91',流明:'#c5a56a',玄墨:'#8266b3'};
@@ -245,7 +245,7 @@ function countCard(title,total,first,additional,cls='',emptyNote='先勾选至�
   const card=el('div',`showcase-count-card ${cls}`),value=el('strong','showcase-count-value',total==null?'—':total);value.append(el('small','','份'));
   card.append(el('span','showcase-count-label',title),value,el('p','',total==null?emptyNote:`首次出现 ${first} 份 + 后续追加 ${additional} 份`));return card;
 }
-function renderResult(){
+function renderResult({agentChanged=false}={}){
   $('showcase-result').hidden=!result;$('showcase-empty').hidden=!!result;
   if(!result)return;
   $('showcase-demo-banner').hidden=!isDemo;
@@ -255,9 +255,21 @@ function renderResult(){
   renderRefresh();
   const available=result.agents || [];
   if(!available.some(a=>a.id===selectedId))selectedId=available[0]?.id||'';
-  $('showcase-agents').replaceChildren(...available.map(agent=>{
-    const button=el('button');button.type='button';button.setAttribute('aria-pressed',String(agent.id===selectedId));button.append(img(agent.icon),el('span','',agent.name));button.onclick=()=>{selectedId=agent.id;renderResult();};return button;
-  }));
+  const roster=$('showcase-agents');
+  if(renderedRoster!==available){
+    renderedRoster=available;
+    roster.replaceChildren(...available.map(agent=>{
+      const button=el('button');button.type='button';button.dataset.agent=agent.id;
+      button.append(img(agent.icon),el('span','',agent.name));
+      button.onclick=()=>{
+        if(selectedId===agent.id)return;
+        selectedId=agent.id;
+        renderResult({agentChanged:true});
+      };
+      return button;
+    }));
+  }
+  for(const button of roster.children)button.setAttribute('aria-pressed',String(button.dataset.agent===String(selectedId)));
   const agent=available.find(a=>a.id===selectedId);
   if(!agent){
     const empty=section('没有可读取的展示角色','请在游戏个人主页放入展示角色，并开启“显示角色详情”，然后稍后重新查询。');
@@ -364,6 +376,7 @@ function renderResult(){
   countNotes.querySelector('ul').prepend(localized('li','满级 S 盘初始 3 条共 8 份，初始 4 条共 9 份。','Max-level S-rank discs have 8 rolls with 3 starting substats, or 9 rolls with 4.'));
   discs.append(countNotes);
   // Main-stat checks are displayed before the substat selector.
+  if(agentChanged)hero.classList.add('showcase-agent-changed');
   $('showcase-agent-detail').replaceChildren(hero,overview,columns,skills,training,discs);
 }
 function setBusy(value){busy=value;for(const id of ['showcase-query','showcase-demo','showcase-uid'])$(id).disabled=value;$('showcase-query').textContent=value?'读取中…':'查询练度';renderRefresh();}
@@ -392,7 +405,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-catalog-parity-1','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

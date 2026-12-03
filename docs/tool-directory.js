@@ -90,6 +90,8 @@
   dialog.id = 'duke-tool-directory';
   dialog.setAttribute('aria-labelledby', 'tool-directory-title');
   const bar = element('div', 'tool-directory-bar');
+  const grip = element('span', 'tool-directory-grip');
+  grip.setAttribute('aria-hidden', 'true');
   const title = element('h2');
   title.id = 'tool-directory-title';
   const close = element('button', 'tool-directory-close');
@@ -105,7 +107,7 @@
   search.spellcheck = false;
   search.enterKeyHint = 'go';
   filter.append(searchIcon, search);
-  bar.append(title, close, filter);
+  bar.append(grip, title, close, filter);
   const status = element('p', 'tool-directory-status');
   status.setAttribute('role', 'status');
   const nav = element('nav', 'tool-directory-groups');
@@ -175,14 +177,16 @@
 
   setLanguage();
   document.documentElement.classList.add('has-tool-directory');
+  const switcher = document.querySelector('.agent-page-switch');
   function revealCurrentTab() {
-    const switcher = document.querySelector('.agent-page-switch');
-    const active = switcher?.querySelector('[aria-current="page"]');
+    const active = switcher?.contains(document.activeElement)
+      ? document.activeElement.closest('a[href]') : switcher?.querySelector('[aria-current="page"]');
     if (!active || switcher.scrollWidth <= switcher.clientWidth) return;
     const item = active.getBoundingClientRect(), strip = switcher.getBoundingClientRect();
     if (item.right > strip.right) switcher.scrollLeft += item.right - strip.right + 4;
     else if (item.left < strip.left) switcher.scrollLeft += item.left - strip.left - 4;
   }
+  switcher?.addEventListener('focusin', revealCurrentTab);
   requestAnimationFrame(revealCurrentTab);
   let focusAfterClose = trigger;
   function openDirectory(focusSearch, opener = trigger) {
@@ -190,7 +194,10 @@
       focusAfterClose = opener;
       search.value = '';
       populate();
+      const buttonRect = trigger.getBoundingClientRect();
+      dialog.style.setProperty('--directory-trigger-x', (buttonRect.left + buttonRect.width / 2) + 'px');
       dialog.showModal();
+      dialog.scrollTop = 0;
       document.documentElement.classList.add('tool-directory-open');
       trigger.setAttribute('aria-expanded', 'true');
     }
@@ -207,6 +214,35 @@
   });
   search.addEventListener('input', populate);
   close.addEventListener('click', () => dialog.close());
+  let gripDrag = null;
+  function clearGripDrag() {
+    gripDrag = null;
+    dialog.removeAttribute('data-dragging');
+    dialog.style.removeProperty('--directory-drag-y');
+  }
+  grip.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    gripDrag = {id:event.pointerId, startY:event.clientY};
+    grip.setPointerCapture(event.pointerId);
+    dialog.setAttribute('data-dragging', '');
+  });
+  grip.addEventListener('pointermove', event => {
+    if (gripDrag?.id !== event.pointerId) return;
+    const distance = Math.max(0, event.clientY - gripDrag.startY);
+    dialog.style.setProperty('--directory-drag-y', distance + 'px');
+  });
+  grip.addEventListener('pointerup', event => {
+    if (gripDrag?.id !== event.pointerId) return;
+    if (event.clientY - gripDrag.startY >= 64) {
+      dialog.removeAttribute('data-dragging');
+      // Start the native exit transition at the position where the finger lifted.
+      void getComputedStyle(dialog).transform;
+      dialog.close();
+    }
+    clearGripDrag();
+  });
+  grip.addEventListener('lostpointercapture', clearGripDrag);
   // Some touch browsers wait until release to apply :active to a scrolling link.
   let touchLink = null;
   function clearTouchLink() {
@@ -277,6 +313,8 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    if (dialog.open) return; // A new invocation can precede the previous close event.
+    clearGripDrag();
     clearTouchLink();
     document.documentElement.classList.remove('tool-directory-open');
     trigger.setAttribute('aria-expanded', 'false');

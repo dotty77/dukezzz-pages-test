@@ -163,7 +163,7 @@ function buildCard(plan) {
     next.core[1] = Math.max(next.core[0], next.core[1]);
     if (next.weapon) next.weapon.to = Math.max(next.weapon.from, next.weapon.to);
     plans[index] = normalizePlan(next, data);
-    savePlans(); sync(); renderTotals();
+    savePlans(); sync(); renderTotals(true);
   };
   for (const node of [levelFrom, levelTo, levelPromoted.box, coreFrom, coreTo, weapon, weaponFrom, weaponTo, weaponPromoted.box, ...skillSelects.flat()])
     node.addEventListener('change', update);
@@ -177,6 +177,7 @@ function buildCard(plan) {
 // users: [{agent, count}] in plan order; shown only when more than one agent is planned.
 function itemRow(id, need, users) {
   const item = data.items[id], row = el('div', 'material-row'), name = el('div', 'material-name');
+  row.dataset.material = id;
   const label = el('div', 'material-label'); label.append(itemName(id));
   if (plans.length > 1 && users.length) {
     const who = el('small', 'material-users');
@@ -195,13 +196,17 @@ function itemRow(id, need, users) {
 // EXP is shown as the largest EXP item it converts to, with the raw total underneath.
 function expRow(kind, needed) {
   const id = data.expItems[kind][0], row = el('div', 'material-row'), name = el('div', 'material-name'), label = el('div', 'material-label');
+  row.dataset.material = id;
   label.append(itemName(id), el('small', 'material-users', `共 ${fmt(needed)} 经验`));
   name.append(itemIcon(id), label);
   row.append(name, el('span', 'material-need', fmt(Math.ceil(needed / data.items[id].exp))));
   return row;
 }
 
-function renderTotals() {
+function renderTotals(showChanges = false) {
+  const totals = $('materials-groups');
+  const previous = showChanges ? new Map(Array.from(totals.querySelectorAll('[data-material]'),
+    row => [row.dataset.material, row.querySelector('.material-need').textContent])) : null;
   const total = totalCost(plans, data);
   // Which plans need each item, so rows can be grouped per agent instead of interleaving elements.
   const users = new Map();
@@ -231,7 +236,13 @@ function renderTotals() {
   }
   const head = el('div', 'material-head');
   head.append(el('span', '', '材料'), el('span', '', '需要'));
-  $('materials-groups').replaceChildren(...(groups.length ? [head, ...groups] : []));
+  totals.replaceChildren(...(groups.length ? [head, ...groups] : []));
+  if (previous) {
+    for (const row of totals.querySelectorAll('[data-material]')) {
+      const value = row.querySelector('.material-need');
+      if (previous.get(row.dataset.material) !== value.textContent) value.classList.add('material-updated');
+    }
+  }
   $('materials-notes').replaceChildren(...(data.notes || []).map((text, i) => { const node = el('span', '', `${text} `); if (data.notesEn?.[i]) node.dataset.i18nEn = `${data.notesEn[i]} `; return node; }));
   if (total.agentExp === null || total.weaponExp === null) $('materials-notes').append(el('span', '', bilingual('已计算突破、技能与核心技；经验材料暂未核对。', 'Promotion, skill and Core Skill costs are included; EXP materials are unverified.')));
   renderSource();
@@ -256,10 +267,12 @@ function addAgent(agent) {
   toast(`已添加：${agent.name}`);
 }
 
-function togglePicker(open) {
+function togglePicker(open, moveFocus = false) {
   $('materials-picker-panel').hidden = !open;
   $('materials-add').setAttribute('aria-expanded', String(open));
+  if (!moveFocus) return;
   if (open) $('materials-picker').querySelector('input')?.focus();
+  else $('materials-add').focus({preventScroll:true});
 }
 
 function renderModeControls(loading = modeLoading) {
@@ -395,8 +408,8 @@ async function main() {
   }
 }
 
-$('materials-add').addEventListener('click', () => togglePicker($('materials-picker-panel').hidden));
-$('materials-picker-close').addEventListener('click', () => togglePicker(false));
+$('materials-add').addEventListener('click', () => togglePicker($('materials-picker-panel').hidden, true));
+$('materials-picker-close').addEventListener('click', () => togglePicker(false, true));
 $('materials-release').addEventListener('click', () => switchMode('release'));
 $('materials-beta').addEventListener('click', () => switchMode('beta'));
 $('materials-retry').addEventListener('click', () => switchMode('beta'));

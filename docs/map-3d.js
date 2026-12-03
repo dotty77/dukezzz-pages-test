@@ -189,7 +189,26 @@ function showDetail(p) {
   content.append(sourceNotes);if(validPosition(p.position)){const focus=node('button','focus-point',t('focus'));focus.type='button';focus.addEventListener('click',()=>{focusPoint(p);setFiltersOpen(false);});content.append(focus);}else content.append(node('p','detail-caveat',t('notPositioned')));
   $('point-detail').hidden=false;
 }
-function setFiltersOpen(open) {document.querySelector('.map-layout').classList.toggle('filters-open',open);$('sidebar-shade').hidden=!open;$('open-filters').setAttribute('aria-expanded',String(open));}
+const narrowFilters=matchMedia('(max-width:720px)');
+function setFiltersOpen(open) {
+  const panel=$('filter-panel'), trigger=$('open-filters'), shade=$('sidebar-shade');
+  const wasOpen=!shade.hidden;
+  open=open&&narrowFilters.matches;
+  document.querySelector('.map-layout').classList.toggle('filters-open',open);
+  shade.hidden=!open;
+  panel.inert=narrowFilters.matches&&!open;
+  document.querySelector('.workspace').inert=open;
+  trigger.setAttribute('aria-expanded',String(open));
+  if(open&&!wasOpen)$('close-filters').focus({preventScroll:true});
+  if(!open&&wasOpen&&narrowFilters.matches)trigger.focus({preventScroll:true});
+}
+narrowFilters.addEventListener('change',()=>setFiltersOpen(false));
+setFiltersOpen(false);
+$('filter-panel').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!$('sidebar-shade').hidden){
+    event.preventDefault();event.stopPropagation();setFiltersOpen(false);
+  }
+});
 
 let renderer, scene, camera, controls, model, manifest, resizeObserver;
 let viewChosen = false;

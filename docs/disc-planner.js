@@ -7,7 +7,7 @@ import {officialToConfiguration} from './official-equipment.js?v=20261202-gradua
 import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261202-graduation34-1';
 import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-signature-targets-1';
 import {evaluateContext,assessUsable} from './disc-context.js?v=20261202-pages-live34-1';
-import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
+import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
 let data,builds,equipment,details,graduation,mechanics,abilityCatalog,config,alternative='',planIndex=0,team=['',''],tier='small',busy=false,controller,cacheUntil=0,cacheUid='';
@@ -787,7 +787,11 @@ function renderOrbitSlot(disc,score){
   const scoreText=Number.isFinite(score.score)?String(score.score):'—';
   const value=score.estimatedGrade?uiText('span','约 '+scoreText,'Est. '+scoreText,'disc-orbit-score'):el('span','disc-orbit-score',scoreText);
   const gradeLabel=el('span','disc-orbit-grade',grade||'—');
-  if(!grade){
+  const standalone=standaloneSubstatScore(score);
+  if(standalone!==null){
+    gradeLabel.textContent=String(standalone);
+    value.replaceChildren(uiText('span','副词条分','Substats'));
+  }else if(!grade){
     const reason={absent:['空缺号位','Empty slot'],empty:['待填副词条','Needs substats'],unsupported:['资料待核对','Unverified data'],invalid:['词条有误','Invalid stats']}[score.status]||['暂未评分','Unrated'];
     value.replaceChildren(uiText('span',...reason));
   }
@@ -871,11 +875,10 @@ function skillText(s,context=config){
 function renderAll(){renderConfig();renderPlans();renderTiers();renderRollGuide();renderSlots();updateTargets();renderEvidence();saveCurrentPlan();queueFarmRefresh();}
 function setBusy(value){busy=value;$('disc-fetch').disabled=value;$('disc-demo').disabled=value;$('disc-cancel').hidden=!value;}
 // Only this page retains the latest source. Selecting a role starts from a copy of its imported equipment.
-function selectPlannerAgent(id){
+function selectPlannerAgent(id,plan=activeImport?.plan){
   const imported=activeImport?.configs.get(id);
   setAgent(id,imported?clone(imported):null);
   if(imported){
-    const plan=activeImport.plan;
     if(plan){
       setPlanningTeam(plan.team);alternative=plan.alternative;tier=plan.tier;planIndex=plan.planIndex;renderAll();
     }
@@ -889,7 +892,22 @@ function loadSingleAgent(imported,notice,plan=null){
   activeImport={configs:new Map([[String(imported.id),clone(imported)]]),notice,plan};
   selectPlannerAgent(String(imported.id));
 }
-function consumeShowcase(result,isDemo){
+function equipmentKey(value){
+  const leveled=maximumPlanningLevels(value);
+  return JSON.stringify(savedConfiguration(leveled)||leveled);
+}
+// An explicit refresh can repair a saved showcase when only untouched empty slots differ.
+function fillsSavedShowcase(agent,incoming,currentKey){
+  const missing=new Set(config.discs.filter(d=>d.absent).map(d=>d.slot));
+  if(!missing.size||missing.size===config.discs.length)return false;
+  const recovered=incoming.discs.filter(d=>missing.has(d.slot));
+  if(recovered.some(d=>!d.setId||!inspectDiscRolls(d,data).complete))return false;
+  const oldDiscs=agent.discs.filter(d=>!missing.has(Number(d?.slot)));
+  const original=normalizedToConfiguration({...agent,discs:oldDiscs},data);
+  return equipmentKey(original)===currentKey;
+}
+function planningInputsKey(){return JSON.stringify([config,team,alternative,tier,planIndex]);}
+function consumeShowcase(result,isDemo,uid,planAtStart){
   if(!Array.isArray(result?.agents))throw Error('展柜资料不完整');
   const agents=result.agents.filter(a=>a&&Object.hasOwn(data.agents,String(a.id)));
   if(!agents.length)throw Error('展柜没有可规划的正式服角色');
@@ -902,9 +920,24 @@ function consumeShowcase(result,isDemo){
   });
   const notice=isDemo?['已载入示例配装。','Example build loaded.']:
     ['已载入公开配装。','Public build loaded.'];
-  activeImport={configs,notice};$('disc-showcase-agents').replaceChildren(...buttons);
   const first=isDemo?agents.reduce((best,a)=>(a.discs?.length||0)>(best.discs?.length||0)?a:best):agents[0];
-  selectPlannerAgent(!isDemo&&configs.has(preferredAgentId)?preferredAgentId:String(first.id));
+  const selected=!isDemo&&configs.has(preferredAgentId)?preferredAgentId:String(first.id);
+  const sameAgent=selected===String(config.id),current=equipmentKey(config);
+  const previous=activeImport?.uid===uid&&activeImport.configs.get(selected);
+  const unchangedSource=sameAgent&&previous&&current===equipmentKey(previous);
+  const hasLocalPlan=activeImport||current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))||
+    team.some(Boolean)||alternative||planIndex||tier!=='small';
+  const sameEquipment=sameAgent&&current===equipmentKey(configs.get(selected));
+  const fillsMissing=!isDemo&&(!activeImport?.uid||activeImport.uid===uid)&&sameAgent&&
+    fillsSavedShowcase(agents.find(a=>String(a.id)===selected),configs.get(selected),current);
+  const preserve=!isDemo&&(planAtStart!==planningInputsKey()||hasLocalPlan&&!unchangedSource&&!sameEquipment&&!fillsMissing);
+  const settings=!isDemo&&sameAgent?{team:[...team],alternative,tier,planIndex}:null;
+  activeImport={configs,notice,uid:isDemo?'':uid};$('disc-showcase-agents').replaceChildren(...buttons);
+  if(preserve){
+    setImportStatus('当前方案已保留。点击下方角色可载入展柜配装。','Current plan kept. Select an agent below to load their showcase gear.');
+  }else{
+    selectPlannerAgent(selected,settings);
+  }
 }
 function beginImport(){
   controller?.abort();controller=new AbortController();setBusy(true);return controller;
@@ -922,7 +955,7 @@ async function readShowcase(isDemo){
     if(!/^[1-9][0-9]{5,9}$/.test(uid))return;
     if(uid===cacheUid&&Date.now()<cacheUntil){$('disc-import-status').textContent=`上游缓存尚余 ${Math.ceil((cacheUntil-Date.now())/1000)} 秒，稍后再试。`;return;}
   }
-  const request=beginImport(),timer=setTimeout(()=>request.abort(),35000);
+  const planAtStart=planningInputsKey(),request=beginImport(),timer=setTimeout(()=>request.abort(),35000);
   if(!isDemo)$('disc-import-status').textContent='正在读取公开展柜…';
   try{
     const r=isDemo?await fetch(demoUrl,{signal:request.signal}):await fetch(API_ROOT+'/api/showcase',{
@@ -935,7 +968,7 @@ async function readShowcase(isDemo){
     request.signal.throwIfAborted();
     if(!r.ok)throw Error(result.message||result.error?.message||'展柜读取失败');
     if(!isDemo&&String(result.uid)!==uid)throw Error('展柜UID与请求不一致');
-    consumeShowcase(result,isDemo);
+    consumeShowcase(result,isDemo,uid,planAtStart);
     cacheUid=isDemo?'':uid;cacheUntil=isDemo?0:Date.now()+Math.max(0,Number(result.ttl)||0)*1000;
   }catch(error){
     if(controller===request)$('disc-import-status').textContent=error.name==='AbortError'?'读取已取消或超时，原方案保留。':`${error.message}，原方案保留。`;
@@ -968,7 +1001,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-pages-live34-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
+  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-catalog-parity-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);

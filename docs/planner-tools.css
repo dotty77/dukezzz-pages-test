@@ -397,6 +397,21 @@ html[data-theme="dark"] .planner-page{--ok:#7fd2ad;--ok-bg:#1d3329;--warn:#efc07
 }
 .team-roster .planner-empty { grid-column: 1 / -1; }
 .team-page .rotation-workflow, .team-page #team-rotation { scroll-margin-top: 100px; }
+.rotation-phase { position: relative; }
+.rotation-phase-marker {
+  position: absolute; z-index: 1; pointer-events: none;
+  bottom: -1px; left: calc(50% - 14px); width: 28px; height: 3px;
+  border-radius: 3px; background: var(--accent);
+}
+.rotation-practice > .rotation-controls { margin: 0 0 10px; }
+.rotation-step-track {
+  margin-top: 10px; height: 3px; border-radius: 3px;
+  overflow: hidden; background: var(--line);
+}
+.rotation-step-fill {
+  display: block; height: 100%; transform-origin: left;
+  border-radius: inherit; background: var(--accent);
+}
 
 @media (max-width: 760px) {
   .team-workspace:has(.team-roster[open]) { grid-template-columns: minmax(0,1fr); }

@@ -82,3 +82,6 @@ html[data-theme="light"] .wall-footer{color:#676c80}html[data-theme="light"] .wa
 @media(max-width:700px){html[lang=en] .tv-wall-page .site-header{row-gap:0}}
 /* Dark theme: the COLLECTION label and separator in the intro meta were too faint to read. */
 .wall-intro-meta i{color:#9aa3c0}.wall-intro-meta em{color:#5d6482}
+
+.focus-screen .channel-still { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#050608; pointer-events:none; }
+@media (prefers-reduced-motion:reduce) { .focus-screen .channel-still { display:none; } }

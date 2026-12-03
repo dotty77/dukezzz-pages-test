@@ -16,6 +16,10 @@ export function mountExpectation(){
       <div><dt data-i18n-en="Average">平均期望</dt><dd><strong id="expectation-total"></strong> <small data-i18n-en="pulls">抽</small></dd></div>
       <div><dt data-i18n-en="Maximum">保底上限</dt><dd><strong id="expectation-max"></strong> <small data-i18n-en="pulls">抽</small></dd></div>
     </dl>
+    <div class="expectation-allocation">
+      <div class="expectation-track" aria-hidden="true"></div>
+      <p id="expectation-detail"><span><span data-i18n-en="Agent">角色</span> <b id="expectation-agent"></b></span><span><span data-i18n-en="W-Engine">音擎</span> <b id="expectation-weapon"></b></span></p>
+    </div>
     <p class="expectation-scope" data-i18n-en="Regular featured channels, starting with no copies, pity or guarantee.">普通限定池，按未持有、零垫抽、小保底估算。</p>
     <details class="expectation-reference">
       <summary id="expectation-reference-title" data-i18n-en="Compare builds &amp; see calculation">各档对照与计算依据</summary>
@@ -24,7 +28,6 @@ export function mountExpectation(){
           <th scope="col" data-i18n-en="Build">目标</th><th scope="col" data-i18n-en="Average">期望</th>
           <th scope="col" data-i18n-en="Increase">较上档</th><th scope="col" data-i18n-en="Max">上限</th>
         </tr></thead><tbody id="expectation-route-body"></tbody></table>
-        <p id="expectation-detail"></p>
         <details class="target-basis"><summary data-i18n-en="Calculation rules">计算规则</summary><div id="expectation-basis"></div></details>
       </div>
     </details>`;
@@ -72,7 +75,9 @@ export function mountExpectation(){
       }
       field.textContent = formatted;
     }
-    $('expectation-detail').textContent=`角色约 ${number(result.characterExpected)} 抽 ＋ 专武约 ${number(result.weaponExpected)} 抽`;
+    $('expectation-agent').textContent=number(result.characterExpected);
+    $('expectation-weapon').textContent=number(result.weaponExpected);
+    host.style.setProperty('--agent-share',result.characterExpected/result.totalExpected);
     for(const row of tableBody.rows){
       row.dataset.selected=String(row.dataset.target===result.label);
       row.querySelector('button').setAttribute('aria-pressed',row.dataset.selected);

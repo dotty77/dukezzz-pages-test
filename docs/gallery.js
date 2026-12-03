@@ -485,3 +485,122 @@ window.addEventListener('hashchange', syncItemFromURL);
 $('retry-load').addEventListener('click',init);
 window.itemGallery={state,showItem,getPlayback:()=>player?{playing:player.playing,frame:player.frame,count:player.count,fps:player.fps}:null};
 init();
+
+(() => {
+  const dialog = document.getElementById('item-dialog');
+  if (!dialog) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const canAnimate = 'showPopover' in HTMLElement.prototype && 'animate' in Element.prototype;
+  let opener = null;
+  let opening = null;
+  let closing = null;
+  let flight = null;
+
+  const itemId = () => /\d+$/.exec(document.getElementById('item-number').textContent.trim())?.[0];
+  const cardArt = card => card?.querySelector('img');
+  function visibleRect(node) {
+    const r = node?.getBoundingClientRect();
+    return r?.width && r.height && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth ? r : null;
+  }
+
+  function cardFor(id) {
+    if (!id) return null;
+    if (opener?.isConnected && opener.dataset.id === id) return opener;
+    return document.querySelector(`#item-grid .item-card[data-id="${CSS.escape(id)}"]`) ||
+      document.querySelector(`#featured[data-id="${CSS.escape(id)}"]`);
+  }
+
+  function exhibit() {
+    const beta = document.getElementById('beta-detail-icon');
+    if (beta) return {mask: beta, rect: visibleRect(beta)};
+    const stage = document.getElementById('exhibit-stage');
+    const media = Array.from(stage.children).find(el => el.matches('img, video, canvas') && !el.hidden);
+    return {mask: stage, rect: visibleRect(media)};
+  }
+
+  function stop() {
+    if (!flight) return;
+    const {node, animation, card, mask} = flight;
+    flight = null;
+    animation.cancel();
+    node.remove();
+    card.classList.remove('gallery-moving-art');
+    mask.classList.remove('gallery-moving-art');
+  }
+
+  function move(id, art, mask, from, to, entering) {
+    stop();
+    if (reduced.matches || !canAnimate || !from || !to || !art?.complete || !art.naturalWidth) return;
+    const node = document.createElement('img');
+    node.className = 'gallery-art-flight';
+    node.setAttribute('popover', 'manual');
+    node.setAttribute('aria-hidden', 'true');
+    node.alt = '';
+    node.src = art.currentSrc || art.src;
+    Object.assign(node.style, {left: to.left+'px', top: to.top+'px', width: to.width+'px', height: to.height+'px'});
+    document.body.append(node);
+    node.showPopover();
+    art.classList.add('gallery-moving-art');
+    mask.classList.add('gallery-moving-art');
+    const transform = `translate(${from.left-to.left}px, ${from.top-to.top}px) scale(${from.width/to.width}, ${from.height/to.height})`;
+    const animation = node.animate([{transform}, {transform:'none'}],
+      {duration: entering ? 250 : 205, easing:'cubic-bezier(.22,.76,.22,1)', fill:'both'});
+    flight = {id, node, animation, card: art, mask};
+    animation.onfinish = () => { if (flight?.node === node) stop(); };
+  }
+
+  document.addEventListener('click', event => {
+    const card = event.target.closest?.('#item-grid .item-card, #featured');
+    if (!card || dialog.open) return;
+    const art = cardArt(card);
+    const from = flight?.id === card.dataset.id ? visibleRect(flight.node) : visibleRect(art);
+    stop();
+    opener = card;
+    opening = {id: card.dataset.id, art, from};
+  }, true);
+
+  dialog.addEventListener('beforetoggle', event => {
+    if (event.newState !== 'closed') return;
+    const id = itemId();
+    const {rect, mask} = exhibit();
+    const from = flight?.id === id ? visibleRect(flight.node) : rect;
+    stop();
+    closing = {id, from, mask};
+  });
+  new MutationObserver(() => {
+    if (dialog.open) {
+      closing = null;
+      if (!opening) return;
+      const {id, art, from} = opening;
+      opening = null;
+      if (id !== itemId()) return;
+      const {mask, rect} = exhibit();
+      move(id, art, mask, from, rect, true);
+    } else {
+      const back = closing;
+      closing = opening = null;
+      const destination = opener && back ? cardFor(back.id) : null;
+      if (destination) {
+        const art = cardArt(destination);
+        move(back.id, art, back.mask, back.from, visibleRect(art), false);
+      } else stop();
+      // The grid can be re-rendered by favourites or the user can step to another item.
+      const active = document.activeElement;
+      if (opener && (active === opener || active === document.body || dialog.contains(active))) {
+        const replacement = visibleRect(destination) ? destination : cardFor(opener.dataset.id) || document.getElementById('favorites-only');
+        if (replacement !== active) replacement?.focus({preventScroll:true});
+      }
+      opener = null;
+    }
+  }).observe(dialog, {attributes:true, attributeFilter:['open']});
+
+  // Navigating to another item replaces its media in the already-open dialog.
+  new MutationObserver(() => { if (dialog.open && flight && flight.id !== itemId()) stop(); })
+    .observe(document.getElementById('item-number'), {childList:true, characterData:true, subtree:true});
+  reduced.addEventListener('change', stop);
+  window.addEventListener('resize', stop);
+  document.addEventListener('wheel', stop, {passive:true});
+  document.addEventListener('touchmove', stop, {passive:true});
+  window.addEventListener('pagehide', stop);
+})();

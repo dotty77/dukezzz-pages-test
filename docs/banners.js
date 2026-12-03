@@ -1,7 +1,7 @@
 import {$, el, picture, loadJSON} from './agent-picker.js?v=20261107-refresh-launch-1';
 import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261128-official-agents-launch-1';
 
-import {mountExpectation} from './banners-expectation.js?v=20261202-calendar-expectation-1';
+import {mountExpectation} from './banners-expectation.js?v=20261202-site-motion-1';
 let calendar, catalog, region;
 const phaseName = phase => `${phase.version} ${english() && phase.halfEn || phase.half}`;
 const tzLabel = tz => `UTC${tz >= 0 ? '+' : ''}${tz}`;
