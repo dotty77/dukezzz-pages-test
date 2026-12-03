@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
   <title>黑水基地 · 3D 地图 — DUKE</title>
-  <script src="resource-cache.js?v=pages-617a4d279293839d" data-cache-build="617a4d279293839dd0592989539a03750546ec878b65af6eeef1d08918154f08"></script>
+  <script src="resource-cache.js?v=pages-8ddba63cbe3a1bd5" data-cache-build="8ddba63cbe3a1bd53c5f11a658b856338d5331a9c14a75effe6ce78a864578a3"></script>
   <script src="theme.js"></script>
   <script src="i18n.js?v=20261202-calendar-expectation-1" defer></script>
   <link rel="stylesheet" href="map-3d.css?v=20261202-map-layers">
-  <link rel="stylesheet" href="map-3d-roam.css?v=20261121-minimap-zoom-1">
+  <link rel="stylesheet" href="map-3d-roam.css?v=20261202-darkwater-zones-1"><link rel="stylesheet" href="darkwater-layers.css?v=20261202-darkwater-zones-1">
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="tool-directory.css?v=20261202-contact-1"><script defer src="tool-directory.js?v=20261202-contact-1"></script>
 <link rel="stylesheet" href="interaction.css?v=20261124-field-feedback-1">
@@ -52,6 +52,7 @@
         <aside id="point-detail" class="point-detail" aria-label="点位详情" hidden><button id="close-detail" class="detail-close icon-button" type="button" aria-label="关闭详情">×</button><div id="detail-content"></div></aside>
         <div class="compass" aria-hidden="true"><span id="compass-arrow">↑</span><small data-ui="mapUp">2D 上方</small></div>
         <section id="roam-panel" class="roam-panel" role="group" aria-label="漫游控制" data-ui-aria="roamControls" hidden>
+          <div class="roam-room"><span data-ui="currentRoom">当前房间</span><strong id="roam-room" role="status" aria-live="polite" aria-atomic="true">…</strong></div>
           <div class="roam-actions"><button id="roam-mode-run" type="button" aria-pressed="true" data-ui="roamRun">跑步</button><button id="roam-mode-fly" type="button" aria-pressed="false" data-ui="roamFly">飞行</button><button id="roam-flight-fast" type="button" aria-pressed="false" data-ui="roamFast" hidden>加速</button><button id="roam-exit" class="roam-exit" type="button" data-ui="roamExit">退出</button></div>
           <div class="roam-panel-foot"><span id="roam-status" role="status" aria-live="polite">第三人称 · 跑步</span><details id="roam-help" class="roam-help"><summary data-ui="roamHelp">操作说明</summary><div class="roam-help-content"><p class="roam-desktop-help" data-ui="roamDesktopHelp">WASD 移动 · 左键拖动环视</p><p class="roam-desktop-help" data-ui="roamFlyHelp">Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。</p><p class="roam-touch-help" data-ui="roamTouchHelp">方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速</p></div></details></div>
         </section>
@@ -72,7 +73,7 @@
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
   <noscript><div class="no-script">此地图需要启用 JavaScript / JavaScript is required.</div></noscript>
-  <script src="darkwater-layers.js?v=20261202-map-layers"></script>
-  <script type="module" src="map-3d.js?v=20261202-roam-filter-keys"></script>
+  <script src="darkwater-regions.js?v=20261202-darkwater-zones-1"></script><script src="darkwater-layers.js?v=20261202-darkwater-zones-1"></script>
+  <script type="module" src="map-3d.js?v=20261202-darkwater-zones-1"></script>
 </body>
 </html>

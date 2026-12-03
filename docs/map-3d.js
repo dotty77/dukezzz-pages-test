@@ -22,6 +22,9 @@ const $ = id => document.getElementById(id);
 const UI = {
   roamEnter:["漫游", "Roam"],
   roamControls:["漫游控制", "Roam controls"],
+  currentRoom:["当前房间","Current room"],
+  unnamedArea:["未命名区域","Unnamed area"],
+  roomsUnavailable:["房间数据暂不可用","Room data unavailable"],
   roamRun:["跑步", "Run"],
   roamFly:["飞行", "Fly"],
   roamExit:["退出", "Exit"],
@@ -53,6 +56,8 @@ const CANDIDATE_TYPES = new Set(['gem_enemy','trial_table','spooky_box','withdra
 const state = { data:null, points:[], filtered:[], filteredMarkers:[], filteredPlaced:0, markerRevision:0, markers:new Map(), types:new Set(), statuses:new Set(), layers:new Set(), query:'', floor:'all', labels:false, quality:null, selected:null, language:'zh-CN', sceneReady:false, ready:false, modelStats:null, textureFailures:[], top:false, onScreen:0, renderRequested:false, pointPositions:new Map(), loading:{kind:'loadingData'}, error:null };
 let roam=null,roamBusy=false,roamGeneration=0,lastFrameTime=0;
 let minimap=null;
+const roomLabel = $('roam-room');
+let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
 try { savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch { /* Invalid saved filters use defaults. */ }
 state.quality=['clear','fast'].includes(savedFilters?.quality)?savedFilters.quality:'fast';
@@ -413,6 +418,7 @@ function sampleNavigationHeight(nav,x,z,layer) {
 }
 async function start() {
   applyLanguage();
+  if (roomLabel) void loadRoomRegions();
   try {
     if(state.language==='en'&&window.DUKE_I18N)await window.DUKE_I18N.load();
     setupRenderer();
@@ -463,10 +469,37 @@ async function start() {
   } catch(error) {showError(error);}
 }
 
+async function loadRoomRegions() {
+  try {
+    await window.darkwaterRegions.load();
+    roomsReady = true;
+  } catch {
+    roomsFailed = true;
+  }
+  if (roam?.active) renderRoamUi();
+}
+
+function updateRoamPose(x, z, heading, y) {
+  minimap?.update(x, z, heading, y);
+  if (!roomLabel) return;
+  if (roomsReady && (!lastRoomPose || x !== lastRoomPose.x || y !== lastRoomPose.y || z !== lastRoomPose.z)) {
+    // Sample the avatar's torso in Unity space so a small floor seam cannot hide the room.
+    currentRoom = window.darkwaterRegions.roomAt(-x, y + .7, z, layerId);
+    if (!lastRoomPose) lastRoomPose = {};
+    lastRoomPose.x = x;
+    lastRoomPose.y = y;
+    lastRoomPose.z = z;
+  }
+  let name = '…';
+  if (roomsFailed) name = t('roomsUnavailable');
+  if (roomsReady) name = currentRoom?.[state.language === 'en' ? 'en' : 'zh'] || t('unnamedArea');
+  if (roomLabel.textContent !== name) roomLabel.textContent = name;
+}
+
 function renderRoamUi() {
   const current=roam?.getState(),active=Boolean(current?.active),flying=current?.mode==='fly';
   updateViewDistance(active,flying);
-  if(active)minimap?.update(current.position[0],current.position[2],current.heading,current.position[1]);
+  if(active)updateRoamPose(current.position[0],current.position[2],current.heading,current.position[1]);
   else minimap?.hide();
   const setText=(element,text)=>{if(element.textContent!==text)element.textContent=text;};
   const setPressed=(id,pressed)=>{const element=$(id),value=String(pressed);if(element.getAttribute('aria-pressed')!==value)element.setAttribute('aria-pressed',value);};
@@ -494,7 +527,7 @@ async function beginRoam(initialHeading) {
       minimap=createRoamMinimap($('map-stage'),state.data.coordinateSystem);
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
-        requestRender,onChange:renderRoamUi,onPoseChange:(x,z,heading,y)=>minimap?.update(x,z,heading,y),
+        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }

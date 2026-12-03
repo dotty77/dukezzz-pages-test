@@ -9,6 +9,54 @@
   };
   const bitmaps=new Map();
   let loading, all=[], selected=floorPicker.fromSearch(location.search);
+  const zoneStyles = {
+    burn: {fill:'rgba(244,106,45,.18)', stroke:'#b74318', width:3, dash:[]},
+    alert: {fill:'rgba(100,74,204,.15)', stroke:'#5637af', width:2, dash:[6,4]}
+  };
+  const enabledZones = new Set();
+  const zoneStorageKey = 'duke.darkwater.hazard-layers.v1';
+  try {
+    const saved = JSON.parse(localStorage.getItem(zoneStorageKey));
+    if (Array.isArray(saved)) {
+      for (const kind of saved) if (Object.hasOwn(zoneStyles,kind)) enabledZones.add(kind);
+    }
+  } catch { /* Storage is optional. */ }
+  let zonesReady = false;
+  const zoneControls = document.getElementById('dw-zone-controls');
+  const retryZones = document.getElementById('dw-zone-retry');
+  function showZoneCounts() {
+    for (const input of zoneControls.querySelectorAll('input')) {
+      const count = zonesReady ? window.darkwaterRegions.zonesForLayer(input.value,selected).length : null;
+      input.disabled = !zonesReady;
+      input.checked = enabledZones.has(input.value);
+      zoneControls.querySelector('[data-zone-count="'+input.value+'"]').textContent = count ?? '…';
+    }
+  }
+  async function syncZones() {
+    zoneControls.hidden = document.body.dataset.mapId !== 'darkwater';
+    if (zoneControls.hidden) return;
+    retryZones.hidden = true;
+    showZoneCounts();
+    if (zonesReady) return;
+    try {
+      await window.darkwaterRegions.load();
+      zonesReady = true;
+      showZoneCounts();
+      if (!zoneControls.hidden) window.atlas.draw();
+    } catch {
+      for (const count of zoneControls.querySelectorAll('[data-zone-count]')) count.textContent = '—';
+      retryZones.hidden = false;
+    }
+  }
+  zoneControls?.addEventListener('change',event => {
+    const input = event.target;
+    if (input.checked) enabledZones.add(input.value);
+    else enabledZones.delete(input.value);
+    try { localStorage.setItem(zoneStorageKey,JSON.stringify([...enabledZones])); } catch { /* Keep in-memory preferences. */ }
+    window.atlas.draw();
+  });
+  retryZones?.addEventListener('click',syncZones);
+  if (zoneControls) window.addEventListener('atlasmapchange',syncZones);
   async function read(path) {
     const response=await fetch(path);
     if(!response.ok) throw Error('黑水基地地图读取失败');
@@ -22,6 +70,45 @@
     if(world.y<l.minY || world.y>l.maxY)return false;
     const {x,y}=project(world,l);
     return x>=0 && x<=1 && y>=0 && y<=1;
+  }
+  function traceRing(ctx,points,screen) {
+    for (let i=0;i<points.length;i++) {
+      const {x,y} = screen(points[i]);
+      if (i === 0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+  }
+  function drawZones(ctx,layerId,toScreen) {
+    if (!zonesReady || !enabledZones.size) return false;
+    const layer = all.find(l => l.id === layerId);
+    if (!layer) return false;
+    const worldToScreen = ([x,z]) => toScreen(project({x,z},layer));
+    ctx.save();
+    ctx.beginPath();
+    traceRing(ctx,[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}],toScreen);
+    ctx.clip();
+    ctx.lineJoin = 'round';
+    let hasZones = false;
+    for (const [kind,style] of Object.entries(zoneStyles)) {
+      if (!enabledZones.has(kind)) continue;
+      ctx.fillStyle = style.fill;
+      ctx.strokeStyle = style.stroke;
+      ctx.lineWidth = style.width;
+      ctx.setLineDash(style.dash);
+      for (const zone of window.darkwaterRegions.zonesForLayer(kind,layerId)) {
+        for (const ring of zone.polygons) {
+          ctx.beginPath();
+          traceRing(ctx,ring,worldToScreen);
+          for (const hole of zone.holes) traceRing(ctx,hole,worldToScreen);
+          ctx.fill('evenodd');
+          ctx.stroke();
+        }
+        hasZones = true;
+      }
+    }
+    ctx.restore();
+    return hasZones;
   }
   function data() {
     if(!loading)loading=Promise.all([read('research/darkwater-3.4.json'),read('research/darkwater-minimap-3.4.json')])
@@ -98,7 +185,7 @@
     floorPicker.fillSelect(document.getElementById('dw-atlas-layer'),selected,window.DUKE_I18N.language);
   }
   for(const event of ['dukelanguagechange','dukelanguageready'])window.addEventListener(event,()=>{if(all.length)syncPicker();});
-  window.darkwaterAtlas={layers,data,view,syncPicker,get selected(){return selected;},
+  window.darkwaterAtlas={layers,data,view,syncPicker,drawZones,get selected(){return selected;},
     select(id){if(all.some(l=>l.id===id))selected=id;},
     valid:floorPicker.valid,
     cursor(p,id){const l=all.find(l=>l.id===id);if(!l)return 'X / Z';const x=l.centerX+(p.x-.5)*l.width/l.scale,z=l.centerZ-(p.y-.5)*l.height/l.scale;return 'X '+x.toFixed(1)+' · Z '+z.toFixed(1);},

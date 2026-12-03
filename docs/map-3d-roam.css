@@ -11,6 +11,18 @@
   --minimap-button: 32px;
   --minimap-gap: 5px;
 }
+.roam-room {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .7em;
+  align-items: baseline;
+  margin: 0 0 8px;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.roam-room > span { font-size: 11px; color: var(--muted); }
+.roam-room > strong { text-align: end; color: var(--ink); overflow-wrap: anywhere; }
 .roam-minimap {
   position: absolute;
   top: var(--minimap-inset);

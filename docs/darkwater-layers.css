@@ -1,0 +1,35 @@
+.darkwater-guide {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: .55rem;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: .35rem clamp(.6rem, 1.4vw, 1.25rem);
+  border-block-end: 1px solid var(--line);
+  color: var(--text, var(--ink));
+  background: var(--panel, var(--surface));
+  font-size: .83rem;
+  text-decoration: none;
+}
+.darkwater-guide[hidden] { display: none; }
+.darkwater-guide i {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: none;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--accent-soft, #7487ee24);
+  font: normal .64rem/1 system-ui;
+}
+.darkwater-guide small, .darkwater-guide em { color: var(--muted); font: inherit; font-size: .77rem; }
+.darkwater-guide em { margin-inline-start: auto; white-space: nowrap; }
+.darkwater-guide b { color: var(--accent); }
+.darkwater-guide:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .18em; }
+.darkwater-guide:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 680px) {
+  .darkwater-guide { min-height: 44px; }
+  .darkwater-guide small { display: none; }
+}

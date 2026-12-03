@@ -297,26 +297,27 @@ function drawNavigationPins(render){
  ctx.restore();
 }
 function renderMap(ctx,state,project,{exporting=false}={}){const img=state.images[MAPS[state.map].base],scale=state.baseScale*state.zoom;ctx.save();ctx.globalAlpha=.94;ctx.translate(state.w/2+state.tx,state.h/2+state.ty);ctx.rotate(state.rotation);ctx.drawImage(img,-img.width*scale/2,-img.height*scale/2,img.width*scale,img.height*scale);ctx.restore();
+ const hasZones=state.map==='darkwater'&&!window.mapTools?.clean&&darkwaterAtlas.drawZones(ctx,state.darkwaterLayer,project);
  if(state.routeVisible&&!window.mapTools?.clean){const route=routePoints();ctx.strokeStyle='#b9fd72';ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.beginPath();route.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.stroke();ctx.setLineDash([]);route.forEach((p,i)=>{const q=project(p);ctx.beginPath();ctx.arc(q.x+12,q.y-13,10,0,Math.PI*2);ctx.fillStyle='#23301b';ctx.fill();ctx.fillStyle='#e7ffb9';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(i+1,q.x+12,q.y-9)})}
  if(!window.mapTools?.clean)drawNavigationPath({ctx,state,project});
  const hasSketch=window.mapSketch?.draw(ctx,project,'source',{exporting});
  state.hit=[];const points=visible().sort((a,b)=>(a.id===state.selected?1:0)-(b.id===state.selected?1:0));
  window.DUKEMapSymbols.draw(ctx,points,{project,state,literal:window.DUKE_I18N.canvasLiteral});
  if(!window.mapTools?.clean)drawNavigationPins({ctx,state,project});else state.routeHits=[];
- return {points,hasSketch};
+ return {points,hasSketch,hasZones};
 }
 let selectionRing;
 function placeSelectionRing(ring,q) {
  ring.style.left=q.x+'px';
  ring.style.top=q.y+'px';
 }
-function draw(){syncSourceCounts();renderSearchResults();if(!state.images[MAPS[state.map].base])return;ctx.clearRect(0,0,state.w,state.h);const {points,hasSketch}=renderMap(ctx,state,project);
+function draw(){syncSourceCounts();renderSearchResults();if(!state.images[MAPS[state.map].base])return;ctx.clearRect(0,0,state.w,state.h);const {points,hasSketch,hasZones}=renderMap(ctx,state,project);
  if(selectionRing){
   const hit=state.selected===selectionRing.dataset.pointId&&state.hit.find(entry=>entry.p.id===state.selected);
   if(hit)placeSelectionRing(selectionRing,hit.q);else{selectionRing.remove();selectionRing=null;}
  }
  $('empty-message').textContent=state.map==='darkwater'&&!sourceDisplayPoints().length?(window.DUKE_I18N.language==='en'?'No recorded markers on this map.':'本图暂无已收录点位。'):(window.DUKE_I18N.language==='en'?'No matching markers. Adjust your filters.':'没有匹配点位，请调整筛选条件。');
- $('visible-count').textContent=`显示 ${points.length} / ${sourceDisplayPoints().length} 个点位`;$('empty-message').hidden=!!window.mapTools?.clean||points.length>0||!!hasSketch||['complete','conditional'].includes(sourceNavigation()?.route?.status);
+ $('visible-count').textContent=`显示 ${points.length} / ${sourceDisplayPoints().length} 个点位`;$('empty-message').hidden=!!window.mapTools?.clean||points.length>0||!!hasSketch||hasZones||['complete','conditional'].includes(sourceNavigation()?.route?.status);
 }
 function renderFullMapImage(){
  const img=state.images[MAPS[state.map].base];if(!img)throw Error('地图尚未加载完成');
