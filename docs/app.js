@@ -498,6 +498,12 @@ function mapLoadStatus(id, failed) {
 async function setMap(id) {
   if (!Object.hasOwn(MAPS,id)) return false;
   const request = ++mapRequest;
+  if (id === 'darkwater') {
+    const destination = new URL('darkwater-tactical.html',document.baseURI);
+    destination.searchParams.set('lang',window.DUKE_I18N.language);
+    location.assign(destination);
+    return false;
+  }
   if (!state.images[MAPS[id].base]) mapLoadStatus(id,false);
   let image;
   try {
@@ -510,28 +516,19 @@ async function setMap(id) {
   const firstView = !state.ready;
   state.images[MAPS[id].base] = image;
   $('map-error').hidden = true;
-  const switchingLayer=state.ready && state.map===id && id==='darkwater';
   state.map = id;
-  if(id==='darkwater')state.darkwaterLayer=darkwaterAtlas.selected;
   document.body.dataset.mapId=id;
   const address=new URL(location.href);
-  const darkwater=id==='darkwater';
   address.searchParams.set('map',id);
-  if(darkwater)address.searchParams.set('layer',state.darkwaterLayer);
-  else address.searchParams.delete('layer');
+  address.searchParams.delete('layer');
   if(address.href!==location.href)history.replaceState(history.state,'',address);
-  $('cursor-position').textContent=darkwater?'X / Z':'图像坐标 · 非世界坐标';
-  const layerControl=$('dw-atlas-control');
-  layerControl.hidden=!darkwater;
-  if(darkwater)darkwaterAtlas.syncPicker();
-  const title=$('map-name');
-  if(darkwater)title.dataset.i18nEn='Darkwater Research Center';else title.removeAttribute('data-i18n-en');
-  $('map-credit-note').textContent=darkwater?'3.4 游戏地图与配置':'底图 © 游戏权利方 · 标点 @KELZERO';
+  $('cursor-position').textContent='图像坐标 · 非世界坐标';
+  $('map-credit-note').textContent='底图 © 游戏权利方 · 标点 @KELZERO';
   state.enemySourceTouched = false; state.enemySource = defaultEnemySource();
-  state.selected = null; state.hover = null; state.floor = 'all'; if(!switchingLayer)state.query = '';
-  if(!switchingLayer)applyRegularTypes(darkwater?darkwaterAtlas.layers.overview:DEFAULT_TYPES);
-  if (!darkwater && state.enemySource === 'source') state.types.add('enemy');
-  if(!switchingLayer)state.statuses = new Set(DEFAULT_STATUSES);
+  state.selected = null; state.hover = null; state.floor = 'all'; state.query = '';
+  applyRegularTypes(DEFAULT_TYPES);
+  if (state.enemySource === 'source') state.types.add('enemy');
+  state.statuses = new Set(DEFAULT_STATUSES);
   state.zoom = 1; state.tx = 0; state.ty = 0;
   state.routeVisible = false; state.sourceRouteFit = false; state.adding = false;
   canvas.classList.remove('adding'); $('search').value = state.query; $('floor').value = 'all';
@@ -681,9 +678,17 @@ function init() {
     loadLayer(loadCommunityBoss(), error => {state.communityBossError=error.message;})
   ]);
 }
-const pageUrl=new URL(location.href);if(pageUrl.searchParams.get('view')==='exploration'){pageUrl.searchParams.delete('view');history.replaceState(null,'',pageUrl.pathname+pageUrl.search+pageUrl.hash)}
-const requestedMap=pageUrl.searchParams.get('map');if(Object.hasOwn(MAPS,requestedMap))state.map=requestedMap;
-loadLocationCounts();init();
+const pageUrl=new URL(location.href);
+const requestedMap=pageUrl.searchParams.get('map');
+if (requestedMap !== 'darkwater') {
+  if (pageUrl.searchParams.get('view')==='exploration') {
+    pageUrl.searchParams.delete('view');
+    history.replaceState(null,'',pageUrl.pathname+pageUrl.search+pageUrl.hash);
+  }
+  if (Object.hasOwn(MAPS,requestedMap)) state.map=requestedMap;
+  loadLocationCounts();
+  init();
+}
 
 window.mapToolAdapters ||= {};window.mapToolAdapters.source={canvas,state,map:()=>state.map,project,unproject,resize,draw,rotation:()=>state.rotation,setRotation,focus:focusPoint,reset:resetView,ready:()=>!!state.images[MAPS[state.map].base],hit:(x,y)=>[...state.hit].reverse().find(h=>h.p.personal&&Math.hypot(h.q.x-x,h.q.y-y)<h.r+4)?.p};
 

@@ -1,0 +1,32 @@
+.tactical-notes { border-top:1px solid var(--overlay-line); margin-top:8px; padding-top:8px; }
+.tactical-notes summary { cursor:pointer; font-weight:650; }
+.tactical-personal-shortcuts { display:flex; flex-wrap:wrap; align-items:center; gap:5px; max-width:100%; }
+.tactical-personal-shortcuts button { display:inline-flex; align-items:center; gap:5px; min-height:39px; padding:0 10px; white-space:nowrap; border:1px solid #d39b53; border-radius:9px; background:#ffce86; color:#392510; font:inherit; font-weight:700; cursor:pointer; box-shadow:0 2px 7px #26223220; }
+.tactical-personal-shortcuts [data-tool="draw"] { border-color:#ada8d9; background:#f0edff; color:#413761; }
+.tactical-personal-shortcuts [data-tool="marker"]::before { content:"＋" / ""; }
+.tactical-personal-shortcuts [data-tool="draw"]::before { content:"✎" / ""; }
+.tactical-personal-shortcuts :is([data-tool="undo"],[data-tool="clear"]) { background:var(--overlay-panel); border-color:var(--overlay-line); color:var(--overlay-ink); }
+.tactical-personal-shortcuts [data-tool="undo"]::before { content:"↶" / ""; }
+.tactical-personal-shortcuts button:disabled { cursor:default; color:#65666c; background:#e5e5e4; box-shadow:none; }
+.tactical-personal-shortcuts button:hover:enabled { filter:brightness(.96); }
+.tactical-personal-shortcuts button[aria-pressed=true] { color:white; background:#292b37; border-color:white; }
+.tactical-personal-shortcuts button[aria-pressed=true]::before { content:"×" / ""; }
+.tactical-personal-shortcuts button:focus-visible { outline:2px solid #4a578a; outline-offset:-2px; }
+@media (pointer:coarse) { .tactical-personal-shortcuts button { min-height:44px; } }
+@media (max-width:389px) { .tactical-personal-shortcuts button { gap:3px; padding-inline:6px; font-size:.76rem; } }
+.tactical-note-actions,.tactical-note-list { display:flex; flex-wrap:wrap; gap:6px; margin-block:8px 0; }
+.tactical-note-actions button,.tactical-note-list button,.tactical-note-message button { padding:5px 9px; border:1px solid var(--overlay-line,#bbc1ca); border-radius:7px; color:inherit; background:transparent; cursor:pointer; }
+.tactical-note-list { overflow:auto; max-height:10rem; }
+.tactical-note-canvas,.tactical-note-pins { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.tactical-note-pins { z-index:1; }
+.tactical-note-canvas.editing { pointer-events:auto; touch-action:none; z-index:3; cursor:crosshair; }
+.tactical-note-pins:empty,.tactical-note-list:empty { display:none; }
+.personal-map-pin { position:absolute; max-width:14ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transform:translate(-50%,-100%); padding:2px 6px; border:1px solid var(--pin-color); border-radius:5px; background:#272933; color:white; pointer-events:auto; cursor:pointer; }
+.personal-map-pin::before { content:''; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:var(--pin-color); }
+.tactical-note-message { position:absolute; z-index:9; top:15%; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; max-width:88%; padding:8px 12px; border-radius:8px; background:var(--overlay-panel,white); color:var(--overlay-ink,#252836); box-shadow:0 2px 12px #25283633; }
+.tactical-note-dialog { width:min(320px,90vw); padding:18px; border:1px solid #848995; border-radius:12px; background:var(--overlay-panel,white); color:var(--overlay-ink,#252836); }
+.tactical-note-dialog::backdrop { background:#14162090; }
+.tactical-note-dialog h2 { font-size:1.1rem; margin:0 0 10px; }
+.tactical-note-dialog label { display:grid; gap:4px; margin-bottom:8px; }
+.tactical-note-dialog :is(input,select,textarea) { width:100%; max-width:100%; box-sizing:border-box; border:1px solid #9296a4; border-radius:5px; padding:4px; color:#20232e; background:#fff; }
+.tactical-note-dialog input[type=color] { max-width:64px; }

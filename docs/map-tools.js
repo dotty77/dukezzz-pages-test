@@ -126,42 +126,9 @@
   }catch(error){console.error('Full map export failed',error);toast(tr('图片导出失败，请重试','Image export failed. Please try again'));}
   finally{if(result){result.canvas.width=0;result.canvas.height=0;}exportingImage=false;syncExportButton();}
  }
- function validateBackup(data){
-  if(!data||typeof data!=='object'||!data.personal||typeof data.personal!=='object'||!Array.isArray(data.personal.custom))throw Error('请选择本站导出的个人记录 JSON');
-  if(data.personal.custom.length>10000)throw Error('单个文件最多恢复 10000 个个人标记');
-  const seen=new Set(),points=data.personal.custom.map(p=>{
-   if(!p||!['janus','suburbs','darkwater'].includes(p.map)||typeof p.id!=='string'||!/^U-[\w-]{1,100}$/.test(p.id)||seen.has(p.id)||typeof p.label!=='string'||p.label.length>80)throw Error('文件包含无效或重复的个人标记');seen.add(p.id);
-   if(p.map==='darkwater'&&(isWorld(p)||!darkwaterAtlas.valid(p.layer)))throw Error('黑水基地标记分层无效');
-   if(p.coordinateSpace&&!['source-world','source-image-normalized'].includes(p.coordinateSpace))throw Error('文件中的坐标格式暂不支持');
-   if(isWorld(p)){if(!p.worldPosition||!['x','y','z'].every(k=>Number.isFinite(p.worldPosition[k])&&Math.abs(p.worldPosition[k])<=100000))throw Error('游戏坐标无效');}
-   else if(!['x','y'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=1))throw Error('资料图位置无效');
-   const point={id:p.id,map:p.map,...(p.map==='darkwater'?{layer:p.layer}:{}),label:p.label,type:['spawn','exit','electronic','mechanical','gear','medical','briefcase','trash','enemy','keyroom','portal','custom'].includes(p.type)?p.type:'custom',personal:true,status:'unknown',note:String(p.note||'').slice(0,2000),color:/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e',floors:Array.isArray(p.floors)?p.floors.filter(f=>Number.isInteger(f)&&Math.abs(f)<100):[],floorEvidence:'user',coordinateSpace:isWorld(p)?'source-world':'source-image-normalized'};
-   return isWorld(p)?{...point,worldPosition:{x:p.worldPosition.x,y:p.worldPosition.y,z:p.worldPosition.z}}:{...point,x:p.x,y:p.y};
-  });
-  const safeKey=k=>k.length<160&&!['__proto__','constructor','prototype'].includes(k),notes={},observations={},routes={};
-  for(const [k,v] of Object.entries(data.personal.notes||{}))if(safeKey(k)&&typeof v==='string')notes[k]=v.slice(0,2000);
-  for(const [k,v] of Object.entries(data.personal.observations||{}))if(safeKey(k)&&v&&Number.isSafeInteger(v.present)&&v.present>=0&&Number.isSafeInteger(v.absent)&&v.absent>=0)observations[k]={present:v.present,absent:v.absent,history:Array.isArray(v.history)?v.history.filter(h=>['present','absent'].includes(h)).slice(-10000):[]};
-  for(const map of ['janus','suburbs','darkwater'])routes[map]=Array.isArray(data.personal.routes?.[map])?data.personal.routes[map].filter(id=>typeof id==='string'&&safeKey(id)).slice(0,10000):[];
-  const hasSketches=Object.prototype.hasOwnProperty.call(data.personal,'sketches');
-  if(hasSketches&&typeof window.mapSketch?.normalizeSketches!=='function')throw Error(tr('手绘工具尚未加载完成，请稍后恢复；本次没有导入任何数据','The drawing tool is still loading. Retry the restore shortly; nothing has been imported.'));
-  let sketches=[];
-  if(window.mapSketch?.normalizeSketches)try{sketches=window.mapSketch.normalizeSketches(data.personal.sketches,{strict:true});}catch{throw Error(tr('手绘路线格式无效或超过保存上限，请检查备份','Drawing data is invalid or exceeds the storage limit. Check the backup.'));}
-  return {custom:points,notes,observations,routes,sketches};
- }
- function mergedBackup(records){
-  const previous=atlas.personal,next=structuredClone(previous),ids=new Set(previous.custom.map(p=>p.id)),markers=records.custom.filter(p=>!ids.has(p.id));
-  const normalize=window.mapSketch?.normalizeSketches;
-  if(typeof normalize!=='function'&&((previous.sketches?.length||0)||records.sketches.length))throw Error(tr('手绘工具尚未加载完成，请稍后恢复；本次没有导入任何数据','The drawing tool is still loading. Retry the restore shortly; nothing has been imported.'));
-  let sketches=[],addedSketches=[];
-  try{
-   const existing=normalize?normalize(previous.sketches,{strict:true}):[],sketchIds=new Set(existing.map(p=>p.id));
-   addedSketches=records.sketches.filter(p=>!sketchIds.has(p.id));
-   sketches=normalize?normalize([...existing,...addedSketches],{strict:true}):[];
-  }catch{throw Error(tr('合并后的手绘路线无效或超过保存上限，原记录未改动','The merged drawings are invalid or exceed the storage limit. Existing records are unchanged.'));}
-  next.custom.push(...markers);next.notes={...records.notes,...previous.notes};next.observations={...records.observations,...previous.observations};
-  for(const map of ['janus','suburbs','darkwater'])next.routes[map]=[...new Set([...(previous.routes[map]||[]),...records.routes[map]])];
-  next.sketches=sketches;return {next,markerCount:markers.length,sketchCount:addedSketches.length};
- }
+ function backupOptions(){return {normalize:window.mapSketch?.normalizeSketches,validLayer:darkwaterAtlas.valid,tr};}
+ function validateBackup(data){return window.DUKE_MAP_BACKUP.validate(data,backupOptions());}
+ function mergedBackup(records){return window.DUKE_MAP_BACKUP.merge(atlas.personal,records,backupOptions());}
  async function readBackup(){try{
   const f=file.files[0];if(!f)return;if(f.size>25*1024*1024)throw Error('文件超过 25 MB，请选择个人记录备份');imported=validateBackup(JSON.parse(await f.text()));
   const preview=mergedBackup(imported),count=preview.markerCount,sketchCount=preview.sketchCount;

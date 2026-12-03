@@ -1,4 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>黑水基地 · DUKE</title>
-<script>const atlas=new URL('./', location.href);atlas.search=location.search;atlas.searchParams.set('map','darkwater');atlas.hash=location.hash;location.replace(atlas);</script>
-</head><body><a href="./?map=darkwater">黑水基地地图</a></body></html>
+<script>
+  const destination = new URL('darkwater-tactical.html',location.href);
+  destination.search = location.search;
+  destination.searchParams.delete('map');
+  destination.hash = location.hash;
+  location.replace(destination);
+</script>
+</head><body><a href="darkwater-tactical.html">黑水基地地图</a></body></html>

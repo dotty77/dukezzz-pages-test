@@ -6,6 +6,18 @@
   ];
   const byLayer = new Map(sections.flatMap(section => section.layers.map(id => [id,section])));
   const valid = id => byLayer.has(id);
+  const tacticalEntry = document.getElementById('dw-tactical-entry');
+  function syncTactical(layer, language) {
+    if (!tacticalEntry) return;
+    tacticalEntry.hidden = !valid(layer);
+    if (tacticalEntry.hidden) return;
+    const floor = sections.indexOf(byLayer.get(layer)) + 1;
+    const url = new URL('darkwater-tactical.html', document.baseURI);
+    url.searchParams.set('floor', floor);
+    url.searchParams.set('layer', layer);
+    url.searchParams.set('lang', language === 'en' ? 'en' : 'zh-CN');
+    tacticalEntry.href = url.href;
+  }
   let guide;
   function syncGuide(layer, language) {
     const topFloor = sections[2].layers.includes(layer);
@@ -30,7 +42,10 @@
     guide.hidden = false;
   }
   window.addEventListener('atlasmapchange', event => {
-    if (event.detail.map !== 'darkwater') syncGuide(null);
+    if (event.detail.map !== 'darkwater') {
+      syncGuide(null);
+      syncTactical(null);
+    }
   });
   function fromSearch(search) {
     const id = new URLSearchParams(search).get('layer');
@@ -53,7 +68,9 @@
       picker.dataset.language = language;
     }
     picker.value = selected;
-    syncGuide(picker.closest('[hidden]') ? null : selected, language);
+    const visibleLayer = picker.closest('[hidden]') ? null : selected;
+    syncGuide(visibleLayer, language);
+    syncTactical(visibleLayer, language);
   }
   const picker = document.getElementById('roam-map-layer');
   function sync3D(language) {

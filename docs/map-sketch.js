@@ -1,4 +1,4 @@
-import {normalizeSketches,simplifySketchPoints,SKETCH_LIMITS} from './map-sketch-data.js?v=20261202-pages-live34-1';
+import {normalizeSketches,simplifySketchPoints,SKETCH_LIMITS} from './map-sketch-data.js?v=20261202-continuous-ink';
 
 // Personal sketches describe drawing positions, never traversable game paths.
 const atlas=window.atlas,$=id=>document.getElementById(id),workspace=document.querySelector('.workspace');

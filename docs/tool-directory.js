@@ -57,6 +57,8 @@
         ['index.html', '探索地图', 'Exploration map', '搜打撤 贝果计划 2D 地图 operation bagel'],
         ['janus-3d.html', '雅努斯 3D 地图', 'Janus 3D map', '漫游 搜打撤 roam'],
         ['suburbs-3d.html', '城郊 3D 地图', 'Suburbs 3D map', '漫游 搜打撤 roam'],
+        ['darkwater-tactical.html', '黑水基地地图', 'Darkwater Research Center map', '黑水 分层 立体 能源层 实验层 阿塔庄园 darkwater floor map'],
+        ['darkwater-3d.html', '黑水基地漫游', 'Darkwater Research Center roam', '黑水 漫游 3D darkwater roam'],
         ['gallery.html', '物资图鉴', 'Item collection', '搜打撤 武备 蓝图 蓝图图鉴 loot gear'],
         ['tv-wall.html', '电视墙', 'TV wall', '壁纸 影像 wallpaper']
       ]

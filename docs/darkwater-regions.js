@@ -4,6 +4,7 @@
   let loading;
   let roomShapes = [];
   let zones = new Map();
+  let zoneData;
   const empty = Object.freeze([]);
 
   function indexPrism(shape) {
@@ -68,6 +69,7 @@
     }
     roomShapes = indexedShapes;
     zones = indexedZones;
+    zoneData = {alert:data.alert,burn:data.burn};
   }
 
   function load() {
@@ -91,5 +93,9 @@
     return fallback ?? null;
   }
 
-  window.darkwaterRegions = {load, zonesForLayer, roomAt};
+  function zoneShapes(kind, floor) {
+    return zoneData?.[kind]?.filter(zone => zone.group === floor) || empty;
+  }
+
+  window.darkwaterRegions = {load, zonesForLayer, zoneShapes, roomAt};
 })();

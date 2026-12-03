@@ -1,0 +1,363 @@
+import * as THREE from 'three';
+
+const groups = {
+  spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
+  portal:['传送','Portals'], door:['门禁','Doors'], container:['容器','Containers'],
+  alert:['警戒区','Alert zones'], burn:['燃烧区','Burn zones']
+};
+const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
+const boxTypes = {
+  electronic:['电子保险箱','Electronic strongboxes'], mechanical:['机械保险箱','Mechanical strongboxes'],
+  briefcase:['公文包','Briefcases'], gear:['武备箱','Gear crates'],
+  dw_spooky:['古怪卜卜箱','Spooky boxes'], container:['其他容器','Other containers']
+};
+const zoneColors = {alert:0x8055da,burn:0xeb742d};
+const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v1';
+const choose = (zh,en) => window.DUKE_I18N.language === 'en' ? en : zh;
+function preference(key,fallback,allowed) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(list)) return new Set(list.filter(name => allowed.includes(name)));
+  } catch { /* Local storage is optional. */ }
+  return new Set(fallback);
+}
+function store(key,set) {
+  try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
+}
+async function read(name) {
+  const response = await fetch('research/' + name + '-3.4.json');
+  if (!response.ok) throw Error(name + ' ' + response.status);
+  return response.json();
+}
+async function loadPoints() {
+  const [config,atlas] = await Promise.all([read('darkwater'),read('darkwater-minimap')]);
+  return config.points.map(point => {
+    const {x,y,z} = point.world;
+    const layer = atlas.layers.find(l => y >= l.minY && y <= l.maxY &&
+      Math.abs(x-l.centerX)*2*l.scale <= l.width && Math.abs(z-l.centerZ)*2*l.scale <= l.height);
+    if (!layer) throw Error('Unregistered Darkwater point ' + point.id);
+    const type = point.kind === 'container' ? (containerIcons[point.name] || 'container') : point.kind;
+    return {...point,layer:layer.id,floor:layer.group,type};
+  });
+}
+let pointRequest;
+export function readPoints() {
+  pointRequest ??= loadPoints().catch(error=>{pointRequest=null; throw error;});
+  return pointRequest;
+}
+export async function resolvePointFloor(id) {
+  if (!id) return null;
+  return (await readPoints()).find(point=>point.id===id)?.floor ?? null;
+}
+function makeZone(shapes,kind,yOffset) {
+  const triangles = [], edges = [];
+  for (const shape of shapes) {
+    const loop = shape.ring.map(([x,z]) => new THREE.Vector2(-x,z));
+    const bottom = shape.base*1.5 + yOffset, top = shape.top*1.5 + yOffset;
+    const corner = (i,y) => [loop[i].x,y,loop[i].y];
+    for (const face of THREE.ShapeUtils.triangulateShape(loop,[])) {
+      for (const i of face) triangles.push(...corner(i,top));
+    }
+    for (let i=0;i<loop.length;i++) {
+      const j=(i+1)%loop.length;
+      triangles.push(...corner(i,bottom),...corner(i,top),...corner(j,top),
+        ...corner(i,bottom),...corner(j,top),...corner(j,bottom));
+      edges.push(...corner(i,top),...corner(j,top),...corner(i,bottom),...corner(i,top));
+    }
+  }
+  const fill = new THREE.BufferGeometry(), lines = new THREE.BufferGeometry();
+  fill.setAttribute('position',new THREE.Float32BufferAttribute(triangles,3));
+  lines.setAttribute('position',new THREE.Float32BufferAttribute(edges,3));
+  const group = new THREE.Group();
+  group.add(new THREE.Mesh(fill,new THREE.MeshBasicMaterial({
+    color:zoneColors[kind],side:THREE.DoubleSide,transparent:true,opacity:.19,depthWrite:false
+  })),new THREE.LineSegments(lines,new THREE.LineBasicMaterial({
+    color:zoneColors[kind],transparent:true,opacity:.9,depthWrite:false
+  })));
+  return group;
+}
+
+function pointJournal(host) {
+  const key = 'bagel-atlas-local-v1';
+  const panel = document.createElement('details');
+  panel.className='poi-journal';
+  panel.innerHTML='<summary></summary><textarea rows="2"></textarea><button data-action="save"></button><div><button data-action="present"></button><button data-action="absent"></button><button data-action="undo"></button></div><span role="status"></span>';
+  host.append(panel);
+  const note=panel.querySelector('textarea'), feedback=panel.querySelector('[role=status]');
+  const action=name=>panel.querySelector('[data-action="'+name+'"]');
+  let id='', obs={};
+  function readStore() {
+    const value=JSON.parse(localStorage.getItem(key)||'{}');
+    if (!value || typeof value!=='object' || Array.isArray(value)) throw Error('Invalid personal records');
+    return value;
+  }
+  function paint() {
+    panel.querySelector('summary').textContent=choose('个人记录','Personal records');
+    note.ariaLabel=note.placeholder=choose('点位备注','Marker note');
+    action('save').textContent=choose('保存备注','Save note');
+    action('present').textContent=choose('见到','Seen')+' '+(obs.present||0)+' +';
+    action('absent').textContent=choose('未见','Absent')+' '+(obs.absent||0)+' +';
+    action('undo').textContent=choose('撤销','Undo'); action('undo').disabled=!obs.history?.length;
+  }
+  panel.addEventListener('click',event=>{
+    const kind=event.target.closest('button')?.dataset.action;
+    if (!kind || !id) return;
+    try {
+      const data=readStore();
+      if (kind==='save') {
+        (data.notes??={})[id]=note.value;
+      } else {
+        const current=(data.observations??={})[id]??={present:0,absent:0,history:[]};
+        const history=current.history??=[];
+        if (kind==='undo') {
+          const previous=history.pop();
+          if (previous==='present'||previous==='absent') current[previous]=Math.max(0,(current[previous]||0)-1);
+        } else {current[kind]=(current[kind]||0)+1; history.push(kind);}
+      }
+      localStorage.setItem(key,JSON.stringify(data));
+      obs=data.observations?.[id] || {};
+      feedback.textContent=choose('已保存','Saved'); paint();
+    } catch {feedback.textContent=choose('保存失败','Could not save');}
+  });
+  return (pointId,refresh=false)=>{
+    if (id!==pointId || refresh) {
+      id=pointId; panel.open=false; feedback.textContent=''; note.value=''; obs={};
+      try {const data=readStore(); obs=data.observations?.[id] || {}; note.value=data.notes?.[id] || '';}
+      catch {feedback.textContent=choose('无法读取记录','Could not load records');}
+    }
+    paint();
+  };
+}
+
+export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorOffset}) {
+  const tools = document.getElementById('tactical-tools');
+  const filters = document.createElement('details');
+  filters.id = 'tactical-filters';
+  filters.open = true;
+  filters.innerHTML = '<summary class="map-button"></summary><div class="poi-filter-panel"><input type="search" class="poi-search"><div class="poi-results"></div><div class="poi-options"></div><details class="poi-container-types"><summary></summary><div class="poi-options"></div></details><div class="poi-load-state" role="status" hidden></div><div id="tactical-personal-tools"></div></div>';
+  tools.append(filters);
+  const summary = filters.querySelector('summary'), search = filters.querySelector('input[type=search]');
+  const results = filters.querySelector('.poi-results'), options = filters.querySelector('.poi-options');
+  const loadState = filters.querySelector('.poi-load-state');
+  const pins = document.createElement('div'), detail = document.createElement('section');
+  pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
+  detail.id='tactical-poi-detail'; detail.hidden=true;
+  detail.innerHTML='<strong></strong><button type="button">×</button><span class="poi-room"></span><small class="poi-coords"></small><div id="tactical-native-details-extra"></div>';
+  stage.append(detail);
+  const journal=pointJournal(detail.querySelector('#tactical-native-details-extra'));
+  window.addEventListener('atlaspersonalrestore',()=>{if(selected) journal(selected.id,true);});
+  const pointTypes = Object.keys(groups).filter(key=>!(key in zoneColors));
+  const enabled = preference(pointKey,['spawn','exit','power','portal'],pointTypes);
+  const enabledZones = preference(zoneKey,[],Object.keys(zoneColors));
+  const boxKey='duke.darkwater.tactical-containers.v1';
+  const boxes=preference(boxKey,Object.keys(boxTypes),Object.keys(boxTypes));
+  const checks = {}, boxChecks={}, markers = [], volumes = new Map();
+  const visibleFloors = new Map();
+  let floor = null, offset = 0, data, pending, selected = null, lastFocus = null, epoch = 0;
+  const vector = new THREE.Vector3();
+  const pointName = p => getLanguage()==='en' ? p.nameEn : p.name;
+  const urlPoint = () => {
+    const params = new URLSearchParams(location.search);
+    return params.get('point') || params.get('marker') || '';
+  };
+  function writePoint(id) {
+    const url = new URL(location.href);
+    url.searchParams.delete('marker');
+    if (id) url.searchParams.set('point',id); else url.searchParams.delete('point');
+    history.replaceState(history.state,'',url);
+  }
+  function closeDetails() {
+    if (selected) writePoint(null);
+    selected = null; lastFocus = null; detail.hidden=true;
+    updateMarkers();
+  }
+  detail.querySelector('button').onclick=closeDetails;
+  function showDetail() {
+    if (!selected) { detail.hidden=true; return; }
+    const p=selected, {x,y,z}=p.world;
+    detail.querySelector('strong').textContent = pointName(p);
+    const room=window.darkwaterRegions.roomAt(x,y+.5,z,p.layer);
+    detail.querySelector('.poi-room').textContent = room?.[getLanguage()==='en'?'en':'zh'] || '';
+    detail.querySelector('.poi-coords').textContent = 'X '+x.toFixed(1)+' · Y '+y.toFixed(1)+' · Z '+z.toFixed(1);
+    detail.querySelector('button').ariaLabel = choose('关闭点位','Close marker');
+    journal(p.id);
+    detail.dataset.point=p.id; detail.hidden=false;
+  }
+  function select(point,focus=false) {
+    if (point.floor !== floor) {
+      writePoint(point.id);
+      selectFloor(point.floor,{keepPoint:true});
+      return;
+    }
+    selected = point; writePoint(point.id);
+    if (focus && lastFocus !== point.id) {
+      const p=point.world;
+      focusPosition(new THREE.Vector3(-p.x,p.y*1.5+offset,p.z)); lastFocus=point.id;
+    }
+    updateMarkers(); showDetail(); invalidate();
+  }
+  function restoreSelection() {
+    const id=urlPoint();
+    if (!data) return;
+    if (!id) {
+      if (selected) {selected=null; lastFocus=null; showDetail(); updateMarkers();}
+      return;
+    }
+    const point=data.find(p=>p.id===id);
+    if (point && (!selected || selected.id!==id)) select(point,true);
+  }
+  function updateMarkers() {
+    pins.replaceChildren(); markers.length=0;
+    if (!data || !visibleFloors.size) return;
+    for (const p of data) {
+      const visible=enabled.has(p.kind) && (p.kind!=='container' || boxes.has(p.type));
+      if (!visibleFloors.has(p.floor) || (!visible && p.id!==selected?.id)) continue;
+      const node=document.createElement('button');
+      node.type='button'; node.className='tactical-poi'; node.dataset.id=p.id;
+      node.ariaLabel=node.title=floor==='all' ? pointName(p)+' · '+p.floor+'F' : pointName(p);
+      node.setAttribute('aria-pressed',String(p.id===selected?.id));
+      node.innerHTML=window.DUKEMapSymbols.svg(p.type);
+      node.onclick=()=>select(p); pins.append(node);
+      markers.push({node,position:new THREE.Vector3(-p.world.x,p.world.y*1.5+visibleFloors.get(p.floor),p.world.z)});
+    }
+    invalidate();
+  }
+  function update() {
+    if (!markers.length) return;
+    const w=stage.clientWidth,h=stage.clientHeight;
+    for (const {node,position} of markers) {
+      vector.copy(position).project(camera);
+      node.hidden=Math.abs(vector.x)>1.01 || Math.abs(vector.y)>1.01 || Math.abs(vector.z)>1;
+      if (!node.hidden) node.style.transform='translate('+Math.round((vector.x+1)*w/2)+'px,'+Math.round((1-vector.y)*h/2)+'px) translate(-50%,-50%)';
+    }
+  }
+  function clearZones() {
+    for (const group of volumes.values()) {
+      scene.remove(group);
+      for (const object of group.children) {object.geometry.dispose(); object.material.dispose();}
+    }
+    volumes.clear();
+  }
+  function updateZones() {
+    for (const [level,yOffset] of visibleFloors) {
+      for (const kind of Object.keys(zoneColors)) {
+        const key=level+'-'+kind;
+        if (!volumes.has(key) && enabledZones.has(kind)) {
+          const zones=window.darkwaterRegions.zoneShapes(kind,level);
+          if (!zones.length) continue;
+          const mesh=makeZone(zones.flatMap(zone=>zone.shapes),kind,yOffset);
+          scene.add(mesh); volumes.set(key,mesh);
+        }
+        if (volumes.has(key)) volumes.get(key).visible=enabledZones.has(kind);
+      }
+    }
+    invalidate();
+  }
+  function searchResults() {
+    results.replaceChildren();
+    const query=search.value.trim().toLowerCase();
+    if (!query || !data) return;
+    const found=data.filter(p=>[p.name,p.nameEn,p.id].some(v=>v.toLowerCase().includes(query)));
+    found.sort((a,b)=>Number(b.floor===floor)-Number(a.floor===floor));
+    if (!found.length) { results.textContent=choose('未找到点位','No matching markers'); return; }
+    for (const p of found) {
+      const button=document.createElement('button'); button.type='button'; button.dataset.id=p.id;
+      button.textContent=pointName(p)+' · '+['','1F','2F','3F'][p.floor];
+      button.onclick=()=>select(p,true); results.append(button);
+    }
+  }
+  function updateOptions() {
+    const floorPoints=data?.filter(p=>visibleFloors.has(p.floor));
+    for (const [kind,check] of Object.entries(checks)) {
+      const isZone=kind in zoneColors;
+      const count=isZone
+        ? [...visibleFloors.keys()].reduce((total,level)=>total+window.darkwaterRegions.zoneShapes(kind,level).length,0)
+        : floorPoints?.filter(p=>p.kind===kind).length;
+      check.count.textContent=data ? String(count??0) : '…'; check.input.disabled=!data || !count;
+      check.input.checked=(isZone ? enabledZones : enabled).has(kind);
+      check.label.textContent=choose(...groups[kind]);
+    }
+    for (const [type,check] of Object.entries(boxChecks)) {
+      const count=floorPoints?.filter(p=>p.kind==='container' && p.type===type).length;
+      check.input.checked=enabled.has('container') && boxes.has(type); check.input.disabled=!count;
+      check.label.textContent=choose(...boxTypes[type]); check.count.textContent=data?String(count??0):'…';
+    }
+    checks.container.input.indeterminate=enabled.has('container') && boxes.size!==Object.keys(boxTypes).length;
+  }
+  for (const kind of Object.keys(groups)) {
+    const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
+    input.type='checkbox'; input.value=kind;
+    row.append(input,label,count); options.append(row); checks[kind]={input,label,count};
+    input.onchange=()=>{
+      const zone=kind in zoneColors, set=zone?enabledZones:enabled;
+      if (input.checked) set.add(kind); else set.delete(kind);
+      if (kind==='container' && input.checked) {for(const type of Object.keys(boxTypes)) boxes.add(type); store(boxKey,boxes);}
+      store(zone?zoneKey:pointKey,set);
+      updateOptions();
+      if (zone) updateZones(); else {
+        if (!input.checked && selected?.kind===kind) closeDetails();
+        else updateMarkers();
+      }
+    };
+  }
+  const boxPanel=filters.querySelector('.poi-container-types');
+  for (const type of Object.keys(boxTypes)) {
+    const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
+    input.type='checkbox'; input.value='box-'+type; input.dataset.box=type;
+    row.append(input,label,count); boxPanel.querySelector('div').append(row); boxChecks[type]={input,label,count};
+    input.onchange=()=>{
+      if (!enabled.has('container')) boxes.clear();
+      if (input.checked) boxes.add(type); else boxes.delete(type);
+      if (boxes.size) enabled.add('container'); else enabled.delete('container');
+      store(pointKey,enabled); store(boxKey,boxes);
+      if (!input.checked && selected?.type===type) closeDetails(); else updateMarkers();
+      updateOptions();
+    };
+  }
+  function setLanguage() {
+    summary.textContent=choose('点位筛选','Map markers');
+    boxPanel.querySelector('summary').textContent=choose('容器细分','Container types');
+    search.placeholder=search.ariaLabel=choose('搜索点位','Search markers');
+    if (!loadState.hidden) loadState.querySelector('button').textContent=choose('重新加载点位','Retry markers');
+    updateOptions(); searchResults(); showDetail(); updateMarkers();
+  }
+  function clear() {
+    epoch++; floor=null; selected=null; lastFocus=null;
+    visibleFloors.clear();
+    filters.hidden=true; detail.hidden=true; pins.replaceChildren(); markers.length=0;
+    clearZones();
+  }
+  async function setFloor(next,yOffset=0) {
+    const distinct=next!==floor || yOffset!==offset;
+    if (distinct) clear();
+    floor=next; offset=yOffset;
+    if (floor==='all') {
+      for (const level of [1,2,3]) visibleFloors.set(level,getFloorOffset(level));
+    } else {
+      visibleFloors.set(floor,offset);
+    }
+    filters.hidden=false;
+    if (!distinct && data) { restoreSelection(); return; }
+    const version=epoch;
+    loadState.hidden=true;
+    try {
+      pending ??= Promise.all([readPoints(),window.darkwaterRegions.load()])
+        .then(([points])=>points).catch(error=>{pending=null; throw error;});
+      data=await pending;
+      if (version!==epoch) return;
+      updateOptions(); updateMarkers(); updateZones(); searchResults(); restoreSelection();
+    } catch {
+      if (version!==epoch) return;
+      const retry=document.createElement('button');
+      retry.type='button'; retry.textContent=choose('重新加载点位','Retry markers');
+      retry.onclick=()=>setFloor(floor,offset);
+      loadState.replaceChildren(retry); loadState.hidden=false;
+    }
+  }
+  search.addEventListener('input',searchResults);
+  filters.addEventListener('keydown',event=>{
+    if (event.key==='Escape') {filters.open=false; summary.focus();}
+  });
+  clear(); setLanguage();
+  return {clear,setFloor,update,setLanguage,restoreSelection};
+}
