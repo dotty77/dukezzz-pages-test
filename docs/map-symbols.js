@@ -13,9 +13,26 @@
   power:'assets/map-symbols/Zenkov_MapIcon13.png',
   destructibleDoor:'assets/map-symbols/Zenkov_MapIcon31.png'
  };
+ const personalKinds={
+  custom:['个人位置','Personal location'],spawn:['出生点','Spawn'],exit:['撤离点','Evacuation point'],
+  electronic:['电子保险箱','Electronic safe'],mechanical:['机械保险箱','Mechanical safe'],gear:['武备箱','Gear crate'],
+  server_rack:['存盘机柜','Server Rack'],data_chassis:['数据机箱','Data Chassis'],keyroom:['门禁房（钥匙）','Keycard room'],
+  door_reader:['刷卡处','Card reader'],door_keyed:['刷卡门','Keycard door'],door_breakable:['可破坏门','Destructible door'],
+  medical:['医疗站','Medical station'],briefcase:['公文包','Briefcase'],trash:['垃圾桶','Trash can'],
+  enemy:['敌人点位','Enemy'],power:['电闸','Power switch'],portal:['传送门','Portal'],fissure:['跨区裂隙','Cross-area fissure'],
+  trial_table:['古怪战术台','Spookies Tactics Table'],spooky_box:['古怪卜卜箱','Spookies Carrot Container'],withdraw_beacon:['弃考信标','Abandoned Exam Beacon'],
+  encounterExit:['撤离锚点·奇遇','Evacuation Anchor: Encounter'],finalBattlePortal:['撤离锚点·终结之役','Evacuation Anchor: Final Battle']
+ };
  function nativeIcon(type,point) {
-  if(point?.personal)return null;
+  if(point?.personal){
+   if(point.useTypeIcon!==true||!Object.hasOwn(personalKinds,type))return null;
+   // A user's free-form name must never reclassify their chosen type.
+   point=undefined;
+  }
   const name=point?.name||point?.label;
+  if(type==='server_rack')return nativeFiles.electronic;
+  if(type==='door_reader')return nativeFiles.keyroom;
+  if(type==='door_breakable')return nativeFiles.destructibleDoor;
   if(type==='door'){
    if(name==='刷卡处'||name==='顶层电梯刷卡处')return nativeFiles.keyroom;
    const id=point?.viewObjectId;
@@ -65,12 +82,19 @@
   doppelganger:'M-5-5L-3-3C-8 3-4 6 0 6C4 6 8 3 3-3L5-5 M-3-3H3'
  };
  colors.boss_reward='#ffc078';
+ colors.data_chassis='#93c9dc';colors.server_rack='#b9a1f0';colors.door_keyed='#eedc90';
+ paths.data_chassis='M-5-6H5V6H-5Z M-3-3H3 M-3 0H3 M-3 3H-1';
+ paths.door_keyed='M-5 6V-6H5V6 M-2 5V-3H3V5 M0 0V2';
  const enemySymbol=type=>type==='ore_boss'||type==='boss_reward';
- const key=p=>candidateTypes.has(p.type)?p.type:p.enemyClass==='phantom'?'phantom':p.enemyClass==='elite'?'elite':p.enemyClass==='doppelganger'?'doppelganger':enemySymbol(p.type)?'enemy':p.type;
+ const key=p=>p.type==='door'&&p.doorSubtype==='keyed'?'door_keyed':candidateTypes.has(p.type)?p.type:p.enemyClass==='phantom'?'phantom':p.enemyClass==='elite'?'elite':p.enemyClass==='doppelganger'?'doppelganger':enemySymbol(p.type)?'enemy':p.type;
  const color=p=>p.personal?(p.color||colors[p.type]||colors.custom):candidateTypes.has(p.type)?colors[p.type]:p.enemyClass==='phantom'?'#58b6f0':p.cacophonyDisappears?'#46bdc9':p.enemyClass==='doppelganger'?'#eb6b73':colors[p.type]||colors.custom;
  function symbol(ctx,p,x,y,r){
   const size=r*2.4;
   if(drawNative(ctx,nativeIcon(p.type,p),x-size/2,y-size/2,size,size)){
+   if(p.personal){
+    ctx.save();ctx.strokeStyle=color(p);ctx.lineWidth=2;ctx.setLineDash([]);
+    ctx.beginPath();ctx.arc(x,y,r+2,0,2*Math.PI);ctx.stroke();ctx.restore();
+   }
    if(p.sourceLayer==='client33'){
     ctx.save();ctx.strokeStyle=color(p);ctx.setLineDash([1.5,2]);ctx.lineWidth=1.2;
     ctx.beginPath();ctx.arc(x,y,r+1,0,2*Math.PI);ctx.stroke();ctx.restore();
@@ -89,9 +113,10 @@
  }
  function svg(type,point){
   const icon=nativeIcon(type,point);
-  if(icon)return `<img class="map-native-symbol${candidateTypes.has(type)?' map-native-candidate':''}" src="${icon}" width="18" height="18" alt="" aria-hidden="true">`;
-  const k=enemySymbol(type)?'enemy':type,c=colors[type]||colors.custom;
-  return `<svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.custom}"/>${k==='keyroom'?'<circle cx="-3" cy="0" r="3"/>':''}${k==='portal'?'<circle r="2"/>':''}${candidateTypes.has(k)?'<circle r="8" stroke-width="1" stroke-dasharray="1.4 2.2" opacity=".8"/>':''}</svg>`;
+  const candidate=!point?.personal&&candidateTypes.has(type);
+  if(icon)return `<img class="map-native-symbol${candidate?' map-native-candidate':''}" src="${icon}" width="18" height="18" alt="" aria-hidden="true">`;
+  const k=type==='door'&&point?.doorSubtype==='keyed'?'door_keyed':enemySymbol(type)?'enemy':type,c=point?.personal&&/^#[\da-f]{6}$/i.test(point.color||'')?point.color:colors[type]||colors.custom;
+  return `<svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.custom}"/>${k==='keyroom'?'<circle cx="-3" cy="0" r="3"/>':''}${k==='portal'?'<circle r="2"/>':''}${candidate?'<circle r="8" stroke-width="1" stroke-dasharray="1.4 2.2" opacity=".8"/>':''}</svg>`;
  }
  function draw(ctx,points,{project,state,literal}){
   const placed=[],reserved=[],labels=[];state.hit=[];
@@ -128,5 +153,31 @@
   }
   state.renderedLabelCount=placed.length;
  }
- window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,ready};
+ // Browsers with customizable selects show icons in the menu. Native mobile pickers
+ // still expose the same names and values, with a live icon next to the control.
+ function personalKindPicker(select){
+  select.classList.add('personal-kind-select');select.dataset.i18nSkip='';
+  const wrap=document.createElement('span');wrap.className='personal-kind-control';
+  select.before(wrap);wrap.append(select);
+  const preview=document.createElement('span');preview.className='personal-kind-preview';preview.setAttribute('aria-hidden','true');wrap.prepend(preview);
+  select.replaceChildren();
+  for(const [value,[name]] of Object.entries(personalKinds)){
+   const option=new Option('',value);
+   option.innerHTML=svg(value,{personal:true,useTypeIcon:true});
+   const text=document.createElement('span');text.textContent=name;option.append(text);select.add(option);
+  }
+  let selectedColor;
+  function show(color){
+   selectedColor=color;
+   preview.innerHTML=svg(select.value,{personal:true,useTypeIcon:true,color});
+  }
+  select.addEventListener('change',()=>show(selectedColor));
+  function language(en){
+   for(const option of select.options){
+    if(Object.hasOwn(personalKinds,option.value))option.lastElementChild.textContent=personalKinds[option.value][en?1:0];
+   }
+  }
+  show();return {show,language};
+ }
+ window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,drawSymbol:symbol,personalKinds,personalKindPicker,ready};
 })();

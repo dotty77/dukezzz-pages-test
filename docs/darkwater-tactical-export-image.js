@@ -89,21 +89,32 @@ function drawPersonalPin(context, node, box) {
   drawBadge(context, box, style);
   const left = box.x + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth);
   const mid = box.y + box.height / 2;
-  context.fillStyle = style.getPropertyValue('--pin-color').trim() || style.borderLeftColor;
-  context.beginPath();
-  context.arc(left + 3.5, mid, 3.5, 0, 2 * Math.PI);
-  context.fill();
+  const color = style.getPropertyValue('--pin-color').trim() || style.borderLeftColor;
+  const icon = node.querySelector('.personal-pin-icon');
+  let labelOffset = 12;
+  if (icon) {
+    const size = icon.getBoundingClientRect().width;
+    const sprite = icon.querySelector('img');
+    if (sprite) window.DUKEMapSymbols.drawNative(context, sprite.getAttribute('src'), left, mid - size / 2, size, size);
+    else window.DUKEMapSymbols.drawSymbol(context, {personal:true,type:node.dataset.kind,color}, left + size / 2, mid, size / 2);
+    labelOffset = size + parseFloat(getComputedStyle(icon).marginRight);
+  } else {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(left + 3.5, mid, 3.5, 0, 2 * Math.PI);
+    context.fill();
+  }
   setFont(context, style);
   context.textAlign = 'left';
   // The on-map badge can ellipsize long custom names, including emoji.
-  const available = box.width - 2 * (left - box.x) - 12;
+  const available = box.width - 2 * (left - box.x) - labelOffset;
   let label = node.textContent;
   if (context.measureText(label).width > available) {
     const glyphs = Array.from(label);
     while (glyphs.length && context.measureText(glyphs.join('') + '…').width > available) glyphs.pop();
     label = glyphs.join('') + '…';
   }
-  context.fillText(label, left + 12, mid);
+  context.fillText(label, left + labelOffset, mid);
 }
 
 function drawOverlays(context, stage, viewport) {
@@ -140,22 +151,44 @@ function drawOverlays(context, stage, viewport) {
   for (const pin of stage.querySelectorAll('.personal-map-pin:not([hidden])')) drawPersonalPin(context, pin, boxOf(pin));
 }
 
-export async function exportTacticalImage({stage, renderer, scene, camera, withFullMapFrame, floorLabel, language}) {
+export async function exportTacticalImage({stage, renderer, scene, camera, withFullMapFrame, floorLabel, language, floorPanels}) {
   const canvas = document.createElement('canvas');
+  const panel = document.createElement('canvas');
   try {
     await window.DUKEMapSymbols.ready;
-    withFullMapFrame(() => {
-      const viewport = renderer.domElement.getBoundingClientRect();
-      if (!viewport.width || !viewport.height) throw Error('Map is not visible');
-      const scale = 4096 / Math.max(viewport.width, viewport.height);
-      canvas.width = Math.max(1, Math.round(viewport.width * scale));
-      canvas.height = Math.max(1, Math.round(viewport.height * scale));
-      const context = canvas.getContext('2d', {alpha: false});
-      if (!context) throw Error('Map export canvas is unavailable');
-      renderTiles(context, renderer, scene, camera, canvas.width, canvas.height);
-      context.scale(canvas.width / viewport.width, canvas.height / viewport.height);
-      drawOverlays(context, stage, viewport);
-    });
+    const viewport = renderer.domElement.getBoundingClientRect();
+    if (!viewport.width || !viewport.height) throw Error('Map is not visible');
+    const panels = floorPanels || [{id:null}];
+    const columns = viewport.width < viewport.height ? panels.length : 1;
+    const rows = panels.length / columns;
+    const header = floorPanels ? Math.max(32, Math.min(viewport.width,viewport.height)*.065) : 0;
+    const scale = 4096 / Math.max(columns*viewport.width, rows*(viewport.height+header));
+    canvas.width = Math.max(1,Math.round(columns*viewport.width*scale));
+    canvas.height = Math.max(1,Math.round(rows*(viewport.height+header)*scale));
+    const sheet = canvas.getContext('2d',{alpha:false});
+    if (!sheet) throw Error('Map export canvas is unavailable');
+    for (const [i,item] of panels.entries()) {
+      const x = Math.round((i%columns)*canvas.width/columns);
+      const y = Math.round(Math.floor(i/columns)*canvas.height/rows);
+      const width = Math.round((i%columns+1)*canvas.width/columns)-x;
+      const height = Math.round((Math.floor(i/columns)+1)*canvas.height/rows)-y;
+      const band = Math.round(header*scale);
+      if (band) {
+        sheet.fillStyle='#252730';sheet.fillRect(x,y,width,band);
+        sheet.fillStyle='#ffffff';sheet.textBaseline='middle';
+        sheet.font='600 '+Math.round(band*.52)+'px system-ui, sans-serif';
+        sheet.fillText(item.label,x+band*.45,y+band*.5,width-band);
+      }
+      panel.width=width;panel.height=height-band;
+      const ctx = panel.getContext('2d',{alpha:false});
+      if (!ctx) throw Error('Map export canvas is unavailable');
+      withFullMapFrame(()=>{
+        renderTiles(ctx,renderer,scene,camera,panel.width,panel.height);
+        ctx.scale(panel.width/viewport.width,panel.height/viewport.height);
+        drawOverlays(ctx,stage,viewport);
+      },item.id);
+      sheet.drawImage(panel,x,y+band);
+    }
     const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(Error('PNG encoding failed')), 'image/png'));
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -166,5 +199,6 @@ export async function exportTacticalImage({stage, renderer, scene, camera, withF
     finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
   } finally {
     canvas.width = canvas.height = 1;
+    panel.width = panel.height = 1;
   }
 }

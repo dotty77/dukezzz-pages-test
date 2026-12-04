@@ -258,3 +258,42 @@ html[data-theme] .map-page #map-stage { background-image:radial-gradient(#8996bc
   .map-page .toolbar .atlas-layer-tabs { gap:1px; padding:1px; }
   .map-page .toolbar .atlas-layer-tabs button { padding:3px 1px; }
 }
+details.hidden-point-list[hidden] {display:none}
+.hidden-point-list button {display:block;width:100%;padding:6px 8px;margin-block:4px;text-align:start;overflow-wrap:anywhere}
+
+/* The exploration and Darkwater editors share the same keyboard/touch type menu. */
+.personal-kind-control {
+  --kind-bg:#fafbff; --kind-ink:#283550; --kind-line:#bac5da; --kind-hover:#e4ecfa;
+  display:flex; align-items:center; gap:7px; min-width:0; color-scheme:light;
+}
+html[data-theme=dark] .personal-kind-control {
+  --kind-bg:#171e2e; --kind-ink:#f1f4ff; --kind-line:#596782; --kind-hover:#35425d; color-scheme:dark;
+}
+.personal-kind-preview {
+  display:grid; place-items:center; width:32px; height:32px; flex:none;
+  background:#262b38; border:1px solid #63708a; border-radius:7px;
+}
+.personal-kind-preview :is(img,svg) { width:24px; height:24px; }
+:is(#map-marker-form,.tactical-note-dialog) .personal-kind-control select.personal-kind-select {
+  min-width:0; min-height:40px; margin:0; flex:1; padding:6px 8px;
+  border:1px solid var(--kind-line); border-radius:6px; background:var(--kind-bg); color:var(--kind-ink); font:inherit;
+}
+.personal-kind-select option { background:var(--kind-bg); color:var(--kind-ink); }
+#map-marker-form .personal-kind-control { margin-top:7px; }
+@supports (appearance:base-select) {
+  .personal-kind-select,.personal-kind-select::picker(select) { appearance:base-select; }
+  .personal-kind-select::picker(select) {
+    max-height:min(48dvh,360px); overflow-y:auto; overscroll-behavior:contain;
+    border:1px solid var(--kind-line); border-radius:8px; background:var(--kind-bg); color:var(--kind-ink);
+    box-shadow:0 8px 24px #0005;
+  }
+  .personal-kind-select option { display:flex; align-items:center; gap:8px; min-height:34px; padding:4px 9px; }
+  .personal-kind-select option:is(:checked,:hover,:focus-visible) { background:var(--kind-hover); color:var(--kind-ink); }
+  .personal-kind-select option :is(img,svg) {
+    width:22px; height:22px; box-sizing:border-box; padding:2px; flex:none; border-radius:4px; background:#262b38;
+  }
+}
+@media (pointer:coarse) {
+  :is(#map-marker-form,.tactical-note-dialog) .personal-kind-control select.personal-kind-select,
+  .personal-kind-select option { min-height:44px; }
+}

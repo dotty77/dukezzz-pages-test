@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=f82b2a1f36be07b9';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=99f82a9c8a662ef0';
+import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=eeb9f35325bb7681';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=71b615aacdaa6cb6';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -17,6 +17,7 @@ const words = {
   loading:['正在加载楼层…','Loading floor…'], error:['楼层加载失败','Floor could not be loaded'],
   unsupported:['当前浏览器无法显示 3D 地图','3D graphics are unavailable in this browser'],
   exportTools:['导出','Export'], exportImage:['导出高清全图','Export full map'], exportData:['导出点位与个人记录','Export markers and records'],
+  exportFloors:['分层导出路线图','Export separate floor panels'],
   exportPersonal:['备份个人记录','Back up personal records'], restorePersonal:['恢复个人记录…','Restore personal records…'],
   exporting:['正在导出…','Exporting…'], downloaded:['已生成下载文件','File ready to download'],
   exportError:['导出失败，请重试','Export failed. Please try again.'], restored:['个人记录已合并','Personal records merged'],
@@ -28,6 +29,7 @@ const text = key => words[key][Number(language === 'en')];
 let floor = 0, request = null, renderer, controls, model, ground, grid;
 let mapPois;
 let exporting = false, feedbackTimer;
+let floorToolsReady=Promise.resolve();
 const mapTools = [];
 const floors = [1,2,3], floorData = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
@@ -56,8 +58,7 @@ function updateLinks() {
   const params = new URLSearchParams(location.search);
   const sublayer = params.get('layer');
   const selected=mapPois?.selected;
-  const canLink = selected && (selected.kind === 'boss_reward' || selected.mapIconId === 160404);
-  const destination = canLink && selected.id === params.get('point') ? selected : null;
+  const destination = selected && selected.id === params.get('point') ? selected : null;
   const valid = new RegExp('^layer0' + focusedFloor + '-[1-' + [0,4,3,2][focusedFloor] + ']$');
   const layer = destination?.layer || (valid.test(sublayer) ? sublayer : 'layer0' + focusedFloor + '-1');
   const search = new URLSearchParams({layer, lang:language});
@@ -74,6 +75,8 @@ function setStatus(status) {
   $('retry-floor').hidden = status !== 'error';
   for (const item of document.querySelectorAll('.map-navigation button,.map-navigation input')) item.disabled = status !== 'ready';
   $('export-image').disabled = exporting || status !== 'ready';
+  $('export-floors').hidden = floor !== 'all';
+  $('export-floors').disabled = exporting || status !== 'ready';
 }
 function translate() {
   language = window.DUKE_I18N.language;
@@ -167,13 +170,16 @@ exportMenu.addEventListener('click',async event => {
   exportFeedback(text('exporting'));
   let result;
   try {
-    if (button.id === 'export-image') {
-      const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=9fb011ee877973ec');
-      if (!model || stage.dataset.state !== 'ready') throw Error(text('exportError'));
+    if (button.id === 'export-image' || button.id === 'export-floors') {
+      const requestedFloor=floor;
+      const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=add26d7bc7a6bafe');
+      await floorToolsReady;
+      if (!model || stage.dataset.state !== 'ready' || floor!==requestedFloor) throw Error(text('exportError'));
       const floorLabel = text(floor === 'all' ? 'overview' : 'floor' + floor);
-      await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel,language});
+      const floorPanels = button.id === 'export-floors' ? floors.map(id=>({id,label:id+'F · '+text('floor'+id)})) : null;
+      await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=e107cc44a4281dd5');
+      const data = await import('./darkwater-tactical-export-data.js?v=3e334fb7a63ae269');
       if (button.id === 'export-data') await data.exportMapData();
       else await data.exportPersonalBackup();
     }
@@ -185,6 +191,7 @@ exportMenu.addEventListener('click',async event => {
     exporting = false;
     for (const item of exportMenu.querySelectorAll('button')) item.disabled = false;
     $('export-image').disabled = stage.dataset.state !== 'ready';
+    $('export-floors').disabled = stage.dataset.state !== 'ready';
     exportFeedback(result);
   }
 });
@@ -192,7 +199,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=e107cc44a4281dd5');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=3e334fb7a63ae269');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -250,10 +257,13 @@ function invalidate() {
 }
 function render() {
   frame = 0;
+  paintMap();
+}
+function paintMap(onlyFloor) {
   renderer.render(scene,camera);
   $('map-zoom').value = Math.log2(camera.zoom);
-  positionLabels();
-  for (const tool of mapTools) tool.update();
+  positionLabels(onlyFloor);
+  for (const tool of mapTools) tool.update(onlyFloor);
 }
 function resize() {
   const nextWidth = Math.max(1,stage.clientWidth), nextHeight = Math.max(1,stage.clientHeight);
@@ -304,23 +314,34 @@ function fitFloor() {
 }
 // Project labels, markers and sketches with the same full-floor framing as the PNG.
 // Capture synchronously so the live camera is restored before the browser paints.
-function withFullMapFrame(capture) {
+function withFullMapFrame(capture,onlyFloor) {
   const saved = camera.clone();
-  const direction = camera.position.clone().sub(controls.target).normalize();
+  const direction = onlyFloor ? floorOffset : camera.position.clone().sub(controls.target).normalize();
   const origin = new THREE.Vector3();
-  const h = frameFor(model,direction,origin);
+  const h = frameFor(onlyFloor ? displayedFloor(onlyFloor) : model,direction,origin);
+  const visibility = new Map();
   try {
+    if (onlyFloor) {
+      for (const object of [...model.children,...scene.children.filter(o=>o.userData.zoneFloor)]) {
+        visibility.set(object,object.visible);
+        object.visible=object.visible && (object.userData.floor || object.userData.zoneFloor)===onlyFloor;
+      }
+    }
     camera.zoom = 1;
     camera.top = h/2; camera.bottom = -h/2;
     camera.right = h*width/height/2; camera.left = -camera.right;
     camera.position.copy(origin).addScaledVector(direction,span*2.5);
+    camera.lookAt(origin);
     camera.updateProjectionMatrix();
-    render();
+    paintMap(onlyFloor);
     return capture();
   } finally {
-    camera.copy(saved);
-    render();
+    for(const [object,visible] of visibility)object.visible=visible;
+    camera.copy(saved);paintMap();
   }
+}
+function displayedFloor(number) {
+  return model?.children.find(layer => layer.userData.floor === number);
 }
 function removeModel() {
   for (const tool of mapTools) tool.clear();
@@ -416,7 +437,7 @@ function renderLabels() {
   labelLayer.replaceChildren();
   const overview = floor === 'all';
   labels = [];
-  function addLabel(record,position,isFloor) {
+  function addLabel(record,position,isFloor,level) {
     const node = document.createElement(isFloor ? 'button' : 'span');
     const title = document.createElement('span');
     node.className = isFloor ? 'floor-label' : 'area-label';
@@ -430,7 +451,7 @@ function renderLabels() {
       icon.src = new URL(record.icon,assetRoot).href; icon.alt = ''; node.append(icon);
     }
     labelLayer.append(node);
-    labels.push({node,title,record,position,isFloor});
+    labels.push({node,title,record,position,isFloor,level});
   }
   // Place floor selectors before room names so a nearby room cannot mask a floor.
   if (overview) for (const layer of model.children) {
@@ -441,7 +462,7 @@ function renderLabels() {
     for (const room of areaData?.floors?.[layer.userData.floor] || []) {
       const position = new THREE.Vector3(...room.position);
       position.y += layer.position.y;
-      addLabel(room,position,false);
+      addLabel(room,position,false,layer.userData.floor);
     }
   }
   labelLayer.hidden = !overview && !showLabels;
@@ -450,11 +471,12 @@ function renderLabels() {
   invalidate();
 }
 const projected = new THREE.Vector3();
-function positionLabels() {
+function positionLabels(onlyFloor) {
   if (labelLayer.hidden || !labels.length) return;
   const placed = [];
-  for (const {position,node,isFloor} of labels) {
+  for (const {position,node,isFloor,level} of labels) {
     node.style.visibility = 'hidden';
+    if (onlyFloor && (isFloor || onlyFloor!==level)) continue;
     if (!isFloor && !showLabels) continue;
     projected.copy(position).project(camera);
     const x = (projected.x+1)*width/2, y = (1-projected.y)*height/2;
@@ -530,7 +552,7 @@ async function openFloor(number) {
     model = assembleFloors(entries,number === 'all');
     scene.add(model); placeEnvironment(); fitFloor();
     controls.enabled = true; setStatus('ready'); renderLabels();
-    for (const tool of mapTools) tool.setFloor(number,model.children[0].position.y);
+    floorToolsReady=Promise.all(mapTools.map(tool=>tool.setFloor(number,model.children[0].position.y)));
     if (!areaData) {
       areaRequest ??= readJSON('labels.json').then(value => {areaData = value;}).catch(() => {areaRequest = null;});
       await areaRequest;
@@ -556,7 +578,6 @@ if (renderer) {
   controls.minZoom = .5; controls.maxZoom = 8; controls.rotateSpeed = .62;
   controls.screenSpacePanning = false;
   controls.addEventListener('change',invalidate);
-  const displayedFloor = number => model?.children.find(layer => layer.userData.floor === number);
   const options = {
     stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,
     getFloorLabel:number=>text('floor'+number),onSelectionChange:updateLinks,

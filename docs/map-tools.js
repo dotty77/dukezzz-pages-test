@@ -55,9 +55,11 @@
  const helpText=document.createElement('span'),cancelMove=document.createElement('button');
  help.dataset.i18nSkip='';cancelMove.type='button';cancelMove.id='map-move-cancel';cancelMove.onclick=cancelMovePlacement;
  const dialog=document.createElement('dialog');dialog.id='map-marker-dialog';
- dialog.innerHTML=`<form id="map-marker-form"><h2 id="map-marker-title">添加个人标记</h2><p id="map-marker-space" class="small muted"></p><label>名称<input id="map-marker-name" maxlength="80" required placeholder="例如：先去这里"></label><div class="map-marker-grid"><label>类型<select id="map-marker-kind"><option value="custom">个人位置</option><option value="spawn">出生点</option><option value="exit">撤离点</option><option value="electronic">电子保险箱</option><option value="mechanical">机械保险箱</option><option value="gear">武备箱</option></select></label><label>标记颜色<input id="map-marker-color" type="color" value="#ffb65e"></label></div><label id="map-marker-height-label">高度 Y<input id="map-marker-height" type="number" step="any" min="-100000" max="100000"><small>俯视点击无法确定楼层，请按附近点位或高度筛选填写。</small></label><label>备注<textarea id="map-marker-note" maxlength="2000" placeholder="位置说明、路线或注意事项"></textarea></label><p class="small muted">保存在当前浏览器，可通过“备份”导出到其他设备。</p><div class="map-marker-actions"><button id="map-marker-delete" type="button" hidden>删除标记</button><button id="map-marker-move" type="button" data-i18n-skip hidden>移动位置</button><button id="map-marker-cancel" type="button">取消</button><button class="primary-button" type="submit">保存标记</button></div></form>`;
+ dialog.innerHTML=`<form id="map-marker-form"><h2 id="map-marker-title">添加个人标记</h2><p id="map-marker-space" class="small muted"></p><label>名称<input id="map-marker-name" maxlength="80" required placeholder="例如：先去这里"></label><div class="map-marker-grid"><label>类型<select id="map-marker-kind"></select></label><label>标记颜色<input id="map-marker-color" type="color" value="#ffb65e"></label></div><label id="map-marker-height-label">高度 Y<input id="map-marker-height" type="number" step="any" min="-100000" max="100000"><small>俯视点击无法确定楼层，请按附近点位或高度筛选填写。</small></label><label>备注<textarea id="map-marker-note" maxlength="2000" placeholder="位置说明、路线或注意事项"></textarea></label><p class="small muted">保存在当前浏览器，可通过“备份”导出到其他设备。</p><div class="map-marker-actions"><button id="map-marker-delete" type="button" hidden>删除标记</button><button id="map-marker-move" type="button" data-i18n-skip hidden>移动位置</button><button id="map-marker-cancel" type="button">取消</button><button class="primary-button" type="submit">保存标记</button></div></form>`;
  // Dialogs belong to the fullscreen element so they remain visible there.
  workspace.append(dialog);
+ const kindPicker=window.DUKEMapSymbols.personalKindPicker($('map-marker-kind'));
+ $('map-marker-color').addEventListener('input',()=>kindPicker.show($('map-marker-color').value));
  const listDialog=document.createElement('dialog');listDialog.id='map-marker-list-dialog';workspace.append(listDialog);
  const restoreDialog=document.createElement('dialog');restoreDialog.id='map-restore-dialog';workspace.append(restoreDialog);
  const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;workspace.append(file);
@@ -123,12 +125,12 @@
   $('map-marker-name').value=point.label||'';
   const kind=$('map-marker-kind');kind.querySelector('[data-existing-type]')?.remove();
   if(point.type&&!Array.from(kind.options).some(option=>option.value===point.type)){
-   const labels={medical:['医疗站','Medical station'],briefcase:['公文包','Briefcase'],trash:['垃圾桶','Trash can'],enemy:['敌人点位','Enemy'],keyroom:['门禁房','Key room'],portal:['传送门','Portal']};
-   const option=new Option(labels[point.type]?tr(...labels[point.type]):point.type,point.type);
+   const option=new Option(point.type,point.type);
    option.dataset.existingType='';kind.add(option);
   }
   kind.value=point.type||'custom';
   $('map-marker-color').value=/^#[\da-f]{6}$/i.test(point.color||'')?point.color:'#ffb65e';
+  kindPicker.show($('map-marker-color').value);
   $('map-marker-note').value=atlas.personal.notes[point.id]||point.note||'';
   $('map-marker-height-label').hidden=!world;$('map-marker-height').required=world;$('map-marker-height').value=world?position.y:'';
   $('map-marker-delete').hidden=$('map-marker-move').hidden=!custom().some(p=>p.id===point.id);
@@ -147,7 +149,7 @@
   const previous=structuredClone(atlas.personal),updated=structuredClone(index<0?editing:custom()[index]);
   const values=fieldValues(),dirty=i=>index<0||values[i]!==initialFields[i];
   if(dirty(0))updated.label=label;
-  if(dirty(1))updated.type=values[1];
+  if(dirty(1)){updated.type=values[1];updated.useTypeIcon=true;}
   if(dirty(2))updated.color=values[2];
   if(dirty(3))updated.note=values[3].trim();
   if(isWorld(updated)&&dirty(4)){const y=Number(values[4]);if(!Number.isFinite(y))return;updated.worldPosition.y=y;}
@@ -163,7 +165,7 @@
   }
  };
  function showList(){
-  closePlacement();const points=ownPoints(source()),mapName=atlas.state.map==='darkwater'?'黑水基地':atlas.state.map==='janus'?'雅努斯幻境':'城郊幻境',mapNameEn=atlas.state.map==='darkwater'?'Darkwater Research Center':atlas.state.map==='janus'?'Janus Illusion':'Suburbs Illusion';listDialog.innerHTML=`<div class="dialog-head"><h2 data-i18n-en="My markers · Reference map">我的标记 · 资料图</h2><button id="map-list-close" type="button">关闭</button></div><p class="small muted" data-i18n-en="${mapNameEn} · ${points.length} ${points.length===1?'marker':'markers'} · Saved on this device">${mapName} · ${points.length} 处 · 个人标记保存在本机</p><div class="map-own-list">${points.length?points.map(p=>`<div><span style="color:${/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e'}">●</span><b data-i18n-skip>${escape(p.label)}</b><button data-locate="${escape(p.id)}">定位</button><button data-edit="${escape(p.id)}">编辑</button></div>`).join(''):'还没有个人标记，点击地图上方“＋ 添加标记”开始。'}</div>`;
+  closePlacement();const points=ownPoints(source()),mapName=atlas.state.map==='darkwater'?'黑水基地':atlas.state.map==='janus'?'雅努斯幻境':'城郊幻境',mapNameEn=atlas.state.map==='darkwater'?'Darkwater Research Center':atlas.state.map==='janus'?'Janus Illusion':'Suburbs Illusion';listDialog.innerHTML=`<div class="dialog-head"><h2 data-i18n-en="My markers · Reference map">我的标记 · 资料图</h2><button id="map-list-close" type="button">关闭</button></div><p class="small muted" data-i18n-en="${mapNameEn} · ${points.length} ${points.length===1?'marker':'markers'} · Saved on this device">${mapName} · ${points.length} 处 · 个人标记保存在本机</p><div class="map-own-list">${points.length?points.map(p=>`<div><span style="color:${/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e'}">${p.useTypeIcon===true?window.DUKEMapSymbols.svg(p.type,p):'●'}</span><b data-i18n-skip>${escape(p.label)}</b><button data-locate="${escape(p.id)}">定位</button><button data-edit="${escape(p.id)}">编辑</button></div>`).join(''):'还没有个人标记，点击地图上方“＋ 添加标记”开始。'}</div>`;
   $('map-list-close').onclick=()=>listDialog.close();listDialog.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{listDialog.close();edit(points.find(p=>p.id===b.dataset.edit));});
   listDialog.querySelectorAll('[data-locate]').forEach(b=>b.onclick=()=>{const p=points.find(p=>p.id===b.dataset.locate);options.showPersonal=true;if(isWorld(p)){const s=adapter().state;if(p.worldPosition.y<s.minY||p.worldPosition.y>s.maxY){s.minY=p.worldPosition.y-5;s.maxY=p.worldPosition.y+5;$('native-height-min').value=s.minY;$('native-height-max').value=s.maxY;$('native-height-preset').value='custom';}}adapter().focus(isWorld(p)?p.worldPosition:p);listDialog.close();sync();});
   listDialog.showModal();
@@ -217,7 +219,7 @@
  function drawNative(ctx,project,state){
   state.personalHits=[];if(!options.showPersonal)return;
   for(const p of ownPoints('native')){if(p.worldPosition.y<state.minY||p.worldPosition.y>state.maxY)continue;const q=project(p.worldPosition);if(q.x<-25||q.y<-25||q.x>state.width+25||q.y>state.height+25)continue;state.personalHits.push({p,x:q.x,y:q.y});
-   const color=/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e';ctx.save();ctx.setLineDash([]);ctx.fillStyle='#141923';ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,11,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';ctx.fillText('点',q.x,q.y+4);ctx.font='11px "Microsoft YaHei"';window.DUKE_I18N.canvasLiteral(ctx,()=>{const text=p.label,w=ctx.measureText(text).width;ctx.fillStyle='#10151fed';ctx.fillRect(q.x-w/2-5,q.y+16,w+10,18);ctx.fillStyle='#eef2ff';ctx.fillText(text,q.x,q.y+29);});ctx.restore();
+   const color=/^#[\da-f]{6}$/i.test(p.color||'')?p.color:'#ffb65e';ctx.save();ctx.setLineDash([]);ctx.fillStyle='#141923';ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,11,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font='bold 12px "Microsoft YaHei"';ctx.textAlign='center';if(p.useTypeIcon===true)window.DUKEMapSymbols.drawSymbol(ctx,p,q.x,q.y,8);else ctx.fillText('点',q.x,q.y+4);ctx.font='11px "Microsoft YaHei"';window.DUKE_I18N.canvasLiteral(ctx,()=>{const text=p.label,w=ctx.measureText(text).width;ctx.fillStyle='#10151fed';ctx.fillRect(q.x-w/2-5,q.y+16,w+10,18);ctx.fillStyle='#eef2ff';ctx.fillText(text,q.x,q.y+29);});ctx.restore();
   }
  }
  function destination(a,view,x,y){
@@ -298,6 +300,8 @@
  for(const name of ['atlasmapchange','atlassourcechange'])window.addEventListener(name,()=>{closePlacement();sync();});
  document.addEventListener('fullscreenchange',()=>{sync();requestAnimationFrame(()=>atlas.resize());});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(placement?.moveId){e.preventDefault();cancelMovePlacement();return;}closePlacement();if(workspace.classList.contains('map-expanded')){workspace.classList.remove('map-expanded');sync();atlas.resize();}}});
- for(const name of ['dukelanguagechange','dukelanguageready'])window.addEventListener(name,sync);
+ function syncLanguage(){kindPicker.language(window.DUKE_I18N?.language==='en');sync();}
+ for(const name of ['dukelanguagechange','dukelanguageready'])window.addEventListener(name,syncLanguage);
+ kindPicker.language(window.DUKE_I18N?.language==='en');
  window.mapTools={get dragPreview(){return dragPreview},get clean(){return options.clean},get showPersonal(){return options.showPersonal},sync,edit,attach,drawNative,validateBackup,cancelPlacement:closePlacement};attach('source');attach('native');sync();
 })();

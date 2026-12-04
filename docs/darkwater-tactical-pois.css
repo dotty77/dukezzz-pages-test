@@ -44,3 +44,8 @@
   #tactical-poi-detail { bottom:calc(134px + env(safe-area-inset-bottom)); }
   .poi-filter-panel { max-height:56dvh; }
 }
+.poi-door-types,.poi-hidden-points {margin-top:8px}
+.poi-door-types summary,.poi-hidden-points summary {cursor:pointer;font-size:13px;font-weight:650}
+.poi-door-types .poi-options {grid-template-columns:1fr}
+.poi-hidden-points button,.poi-hide-marker {background:var(--overlay-panel);color:var(--overlay-ink);border:1px solid var(--overlay-line);border-radius:5px;font:inherit;font-size:12px;padding:5px 8px;margin-block:4px}
+.poi-hidden-points button {display:block;width:100%;text-align:start;overflow-wrap:anywhere}

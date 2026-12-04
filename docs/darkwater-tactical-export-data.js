@@ -1,6 +1,6 @@
-import './map-personal-backup.js';
-import {normalizeSketches} from './map-sketch-data.js?v=bc4e62a08f2c6bc6';
-import {readPoints} from './darkwater-tactical-pois.js?v=f82b2a1f36be07b9';
+import './map-personal-backup.js?v=5c0cb44ca84a7d22';
+import {normalizeSketches} from './map-sketch-data.js?v=9b77cb41ced1ff61';
+import {readPoints} from './darkwater-tactical-pois.js?v=eeb9f35325bb7681';
 
 const storageKey='bagel-atlas-local-v1';
 const tr=(zh,en)=>window.DUKE_I18N?.language==='en' ? en : zh;
@@ -46,7 +46,7 @@ export async function exportMapData() {
     const layer=layers.get(point.layer), pos=point.world;
     return {...point,map:'darkwater',label:point.name,labelEn:point.nameEn,worldPosition:pos,
       x:.5+(pos.x-layer.centerX)*layer.scale/layer.width, y:.5-(pos.z-layer.centerZ)*layer.scale/layer.height,
-      floors:point.kind==='boss_reward'?[point.floor]:[],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater'};
+      floors:[point.floor],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater'};
   });
   const map={map:'darkwater',version:atlas.gameVersion,gameVersion:atlas.gameVersion,layers:atlas.layers,points:mapPoints,
     rooms:regions.rooms,alert:regions.alert,burn:regions.burn};

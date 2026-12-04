@@ -2,10 +2,11 @@
   'use strict';
   const typeNames = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
   const floorPicker = window.DUKE_DARKWATER_LAYERS;
-  const containers = ['electronic','mechanical','gear','briefcase','dw_spooky','container'];
+  const containers = ['electronic','mechanical','gear','data_chassis','server_rack','briefcase','dw_spooky','container'];
+  const doors = ['door_reader','door_keyed','door_breakable','door'];
   const layers = {
-    overview:[...containers,'door','power','portal','spawn','exit'],
-    containers:[...containers,'spawn','exit'], rooms:['door','power','portal','spawn','exit'], enemies:[]
+    overview:[...containers,...doors,'power','portal','spawn','exit'],
+    containers:[...containers,'spawn','exit'], rooms:[...doors,'power','portal','spawn','exit'], enemies:[]
   };
   const bitmaps=new Map();
   let loading, all=[], selected=floorPicker.fromSearch(location.search);
@@ -111,7 +112,7 @@
     return hasZones;
   }
   function data() {
-    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=b895967862ce8eb3'),read('research/darkwater-minimap-3.4.json')])
+    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=639464da126fede6'),read('research/darkwater-minimap-3.4.json')])
       .then(([config,atlas])=>{
         all=atlas.layers;
         const points=config.points.map(p=>{
@@ -119,9 +120,10 @@
           if(matched.length!==1)throw Error('点位缺少唯一地图分层：'+p.id);
           const l=matched[0];
           return {id:p.id,map:config.map,layer:l.id,groupId:p.groupId,kind:p.kind,viewObjectId:p.viewObjectId,mapIconId:p.mapIconId,
-            type:p.kind==='container'?(typeNames[p.name]||'container'):p.kind,
+            containerSubtype:p.containerSubtype,doorSubtype:p.doorSubtype,
+            type:p.kind==='container'?(p.containerSubtype||typeNames[p.name]||'container'):p.kind,
             label:p.name,labelEn:p.nameEn,...project(p.world,l),worldPosition:p.world,
-            floors:p.kind==='boss_reward'?[l.group]:[],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater',
+            floors:p.floor?[l.group]:[],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater',
             note:p.note||'3.4 游戏配置点位',noteEn:p.noteEn||'Game configuration · 3.4'};
         });
         return {map:config.map,version:config.gameVersion,points,rooms:[]};

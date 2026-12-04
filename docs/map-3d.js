@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import './map-symbols.js?v=df46fde09a2735ee';
+import './map-symbols.js?v=1c76dcbe922c8f9d';
 import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
@@ -16,7 +16,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
-const POINTS_VERSION = MAP.id === 'darkwater' ? '20261203-boss-rewards' : '20261107-refresh-launch-1';
+const POINTS_VERSION = MAP.id === 'darkwater' ? '20261204-map-containers' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
@@ -54,6 +54,7 @@ const UI = {
   title:MAP.name, back2d:['返回 2D 地图','Back to 2D'], operation:['OPERATION BAGEL','OPERATION BAGEL'], pointsTitle:MAP.pointsTitle, resetFilters:['重置筛选','Reset filters'], types:['点位类型','Marker types'], selectAll:['全选','All'], clearAll:['清空','None'], statuses:['刷新分类','Spawn conditions'], multiSelect:['可多选','Multi-select'], sourcesFloors:['图层来源与楼层','Sources & floors'], floor:['楼层标记','Floor label'], allFloors:['全部楼层','All floors'], unknownFloor:['楼层未注明','Unspecified floor'], searchResults:['搜索结果','Search results'], readMap:['地图说明','Map notes'], pointCaveat:['标记不保证每局刷新或掉落。','Markers do not guarantee spawns or drops.'], heightCaveat:['配准位置与高度仅供参考，未标楼层仍待核验。','Registered positions and heights are approximate; unlabelled floors remain unverified.'], sourceCaveat:['不同来源可能重复标注同一敌人。','Different sources may mark the same enemy.'], personalCaveat:['读取本浏览器的 2D 个人点位，筛选选择单独保存。','Personal 2D markers from this browser are included. These filters are saved separately.'], sourceCredit:['资料标点：@KELZERO / 社区资料 / 客户端配置','Markers: @KELZERO / community sources / client configuration'], saved:['筛选自动保存在本机','Filters saved in this browser'], filters:['筛选','Filters'], mapTitle:[`${MAP.name[0]} · 全区域`,`${MAP.name[1]} · Full map`], switchMap:['切换地图','Switch map'], labels:['编号','IDs'], top:['俯视','Top'], overview:['总览','Overview'], perspective:['自由视角','Orbit view'], retry:['重新加载','Reload'], noPoints:['没有符合筛选的点位','No matching markers'], mapUp:['2D 上方','2D map up'], controls:['左键旋转 · 右键平移 · 滚轮缩放','Drag to orbit · Right-drag to pan · Scroll to zoom'], touchControls:['单指旋转 · 双指缩放 / 平移','One finger to orbit · Two fingers to zoom / pan'], legend:['○ 随机　◇ 条件　? 待核验','○ Random　◇ Conditional　? Unverified'], searchPlaceholder:['搜索名称、编号、备注','Search names, IDs, notes'], loadingTitle:[`正在打开${MAP.name[0]}`,`Opening ${MAP.name[1]}`], loadingData:['读取场景与点位…','Loading scene and markers…'], loadingGeometry:['读取地图模型…','Loading map geometry…'], loadingMaterials:['正在载入贴图','Loading textures'], loadingComplete:['整理场景…','Preparing scene…'], loadFailed:['地图未能完整加载','Map could not finish loading'], webglFailed:layerId ? ['浏览器无法启动 3D 渲染，请启用硬件加速后重试。','3D rendering is unavailable. Enable hardware acceleration and reload.'] : ['浏览器无法启动 3D 渲染。请启用硬件加速，或返回 2D 地图。','3D rendering is unavailable. Enable browser hardware acceleration or return to the 2D map.'], networkFailed:['资源读取失败，请重试。','An asset could not be loaded. Please retry.'], contextLost:['3D 渲染已中断，请重新加载地图。','The 3D graphics context was lost. Please reload the map.'], shown:['显示','Shown'], total:['共','Total'], pointUnit:['个点位','markers'], onScreen:['当前视野','In view'], allSelected:['已显示全部类型','All types shown'], noneSelected:['已隐藏全部类型','All types hidden'], filterSaved:['筛选已保存','Filters saved'], storageFailed:['浏览器暂时无法保存，当前选择仍然有效。','Browser storage is unavailable. Your current selections still work.'], unknown:['待核验','Unverified'], candidate:['配置候选','Configuration candidate'], approximate:['参考位置','Approximate position'], source:['来源','Source'], floorLabel:['楼层','Floor'], position:['位置','Position'], originalPosition:['原始游戏坐标','Original game coordinates'], estimatedHeight:['导航面参考高度','Estimated navigation height'], unresolvedHeight:['高度待核验','Unverified elevation'], sourceRegistered:['资料图配准','Registered from source map'], focus:['定位到这里','Focus here'], notPositioned:['该点位缺少可靠坐标，暂列在清单中。','This marker has no reliable position and is listed without a map pin.'], conditionalNote:['按本局条件开启，不保证刷新。','Availability depends on the current run.'], randomNote:['随机刷新，不保证物资种类或掉落。','Random spawn; item types and drops are not guaranteed.'], candidateNote:['候选位置与楼层仅供参考，刷新未实测；不参与导航。','Candidate position and floor are references. Spawns are unverified; excluded from navigation.'], fixedNote:['原图固定标注不等于每局开启，也不保证掉落。','A fixed source-map marker does not guarantee availability or a drop.'], unknownNote:['该点的刷新条件仍待核验。','The spawn conditions for this location remain unverified.'], sourceDetails:['点位与来源说明','Marker details & sources'], personal:['个人标记','Personal markers'], personalSource:['本浏览器的 2D 个人标记','Personal 2D markers in this browser'], close:['关闭','Close'], theme:['切换主题','Toggle theme'], search:['搜索点位','Search markers'], topLabel:['俯视 · 与 2D 同向','Top · 2D orientation'], hiddenByFilter:['已关闭所选点位详情','Selected marker hidden'], noSearch:['没有搜索结果','No search results'], unresolvedCount:['个点位待定位','markers need positioning'], unplacedTitle:['待定位点位','Markers awaiting placement'], unresolvedPosition:['位置待核验','Unverified position'], sourceLink:['查看来源 ↗','View source ↗'], materialWarning:['部分贴图未能加载，当前画面尚不完整。','Some textures failed to load. The scene is incomplete.'], loadingPoints:['读取点位中…','Loading markers…'], downloaded:['已读取','Downloaded'], loaded:['已载入','Loaded']
 };
 const SYMBOLS = {
+  data_chassis:'M-5-6H5V6H-5Z M-3-3H3 M-3 0H3 M-3 3H-1',
   electronic:'M-5-5H5V5H-5Z M-5-2H5 M-2 1H2 M0-1V3', mechanical:'M-5-4H5V5H-5Z M-5-1H5 M-2-4V-6H2V-4 M-1 1H1V3H-1Z', gear:'M-6-3H6V5H-6Z M-3-3V-5H3V-3 M-6 0H6 M-2 0V2H2V0', medical:'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z', briefcase:'M-6-3H6V5H-6Z M-2-3V-5H2V-3 M-6 0H6', trash:'M-4-3H4L3 6H-3Z M-6-5H6 M-2-5V-7H2V-5 M-1-1V3 M2-1V3', keyroom:'M-1 0H6 M3 0V3 M6 0V2', spawn:'M0-6L5 5L0 2L-5 5Z', exit:'M0-6H-5V6H0 M-1 0H7 M4-3L7 0L4 3', portal:'M-2-6L5-2L2 5L-5 2Z', custom:'M0-6V6 M-6 0H6', gem_enemy:'M0-6L4-2L3 4L0 6L-3 4L-4-2Z M-4-2H4 M0-6V6', trial_table:'M-5-4H5V2H-5Z M-3 2L-4 6 M3 2L4 6 M-2-1H2 M0-3V1', spooky_box:'M-5-4H5V5H-5Z M-5-1H5 M-2 2H-1 M1 2H2 M-2-4L0-6L2-4', withdraw_beacon:'M-4 6V-6L5-4L1-1L-4-2 M-6 6H-1', enemy:'M-6-5L-2-3H2L6-5V5H-6Z M-4-1L-1 1 M4-1L1 1', phantom:'M0-7L7 0L0 7L-7 0Z M-3-1V2 M3-1V2'
 };
 const CANDIDATE_TYPES = new Set(['gem_enemy','trial_table','spooky_box','withdraw_beacon']);
@@ -64,6 +65,10 @@ const roomLabel = $('roam-room');
 let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
 try { savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch { /* Invalid saved filters use defaults. */ }
+const filterVersion = MAP.id === 'darkwater' ? 2 : 1;
+if (MAP.id === 'darkwater' && savedFilters?.version !== 2 && Array.isArray(savedFilters?.types) && savedFilters.types.includes('container')) {
+  savedFilters.types = [...new Set([...savedFilters.types,'data_chassis','server_rack','gear'])];
+}
 state.quality=['clear','fast'].includes(savedFilters?.quality)?savedFilters.quality:'fast';
 try { state.language = localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'zh-CN'; } catch { /* Defaults remain usable. */ }
 const requestedLanguage = new URLSearchParams(location.search).get('lang');
@@ -99,7 +104,7 @@ function lineIcon(type,color) {
 }
 function toast(message) { $('toast').textContent=message; $('toast').hidden=false; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').hidden=true,3200); }
 function saveFilters() {
-  try { const values=state.data?{version:1,types:[...state.types],statuses:[...state.statuses],layers:[...state.layers],floor:state.floor,labels:state.labels,quality:state.quality}:{...savedFilters,version:1,labels:state.labels,quality:state.quality};localStorage.setItem(FILTER_KEY,JSON.stringify(values)); }
+  try { const values=state.data?{version:filterVersion,types:[...state.types],statuses:[...state.statuses],layers:[...state.layers],floor:state.floor,labels:state.labels,quality:state.quality}:{...savedFilters,version:filterVersion,labels:state.labels,quality:state.quality};localStorage.setItem(FILTER_KEY,JSON.stringify(values)); }
   catch { toast(t('storageFailed')); }
 }
 function mapUrl(path) {
@@ -185,7 +190,7 @@ function makeMarkers() {
 }
 function clearSelectedMarker() {const marker=state.selected&&state.markers.get(state.selected.id);if(!marker)return;marker.classList.remove('selected');const label=marker.querySelector('.marker-label'),text=pointId(marker.point);if(label.textContent!==text)label.textContent=text;}
 function hasTacticalLink(point) {
-  return point && (point.type === 'boss_reward' || point.mapIconId === 160404);
+  return point?.map === 'darkwater' && point.layer === 'config' && !point.personal;
 }
 function syncTacticalLink(p) {
   if(!layerId)return;

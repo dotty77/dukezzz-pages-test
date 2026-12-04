@@ -1,6 +1,8 @@
 /* User-provided maps are retained unchanged; all interaction is a separate data layer. */
 const $ = id => document.getElementById(id);
 const TYPES = {
+ data_chassis:['数据机箱','数','#93c9dc'],server_rack:['存盘机柜','柜','#b9a1f0'],
+ door_reader:['刷卡处','卡','#e3d66b'],door_keyed:['刷卡器关联门','门','#eedc90'],door_breakable:['可破坏门','门','#eeaa7c'],
  door:['门禁与通道','门','#eeaa7c'],container:['其他容器','箱','#a4b3d9'],dw_spooky:['古怪卜卜箱','卜','#ecaf73'],power:['电闸','电','#ebcc70'],
  spawn:['出生点位','生','#b9f17a'],exit:['撤离点位','撤','#8cf0bb'],
  electronic:['电子保险箱','电','#b9a1f0'], mechanical:['机械保险箱','机','#efab73'], gear:['武备箱','装','#eaf2e5'], medical:['医疗站','医','#f17b85'],
@@ -100,7 +102,11 @@ window.addEventListener('storage',event=>{
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3300)}
 function allPoints(){return [...(state.data[state.map]?.points||[]).filter(p=>state.map!=='darkwater'||p.layer===state.darkwaterLayer),...(state.sourceLocations[state.map]?.points||[]),...(state.oreSource[state.map]||[]),...(state.communityBoss[state.map]||[]),...(state.kelzeroSource[state.map]||[]),...(state.candidateData.maps[state.map]?.points||[]),...(state.fissures[state.map]?.points||[]),...personal.custom.filter(p=>p.map===state.map&&p.coordinateSpace!=='source-world'&&(state.map!=='darkwater'||p.layer===state.darkwaterLayer))]}
 // Rendering groups never replace source IDs, world positions or route target kinds.
-const filterType=p=>p.type==='enemy'&&p.enemyClass==='phantom'?'phantom':p.type==='ore_boss'?'enemy':p.type;
+function filterType(p){
+ if(p.type==='door' && ['reader','keyed','breakable'].includes(p.doorSubtype))return 'door_'+p.doorSubtype;
+ if(p.type==='enemy' && p.enemyClass==='phantom')return 'phantom';
+ return p.type==='ore_boss'?'enemy':p.type;
+}
 const isEnemy=p=>p.type==='enemy'||p.type==='ore_boss';
 const enemyPool=p=>p.sourceKind==='kelzero'?'kelzero':p.sourceKind==='community_boss'?'community':p.type==='ore_boss'?'configured':'source';
 function matchesEnemySource(p){return p.personal||!isEnemy(p)||enemyPool(p)===state.enemySource;}
@@ -176,7 +182,7 @@ function pointRegion(p){return p.sourceKind==='darkwater'?(window.DUKE_I18N.lang
 function floorName(p){if(p.sourceKind==="darkwater")return darkwaterAtlas.label(p.layer);return p.floors?.length?p.floors.map(f=>f===-1?'B1':f+'F').join(' / '):(isClient33(p)||p.type==='fissure')?'楼层待核验':'原图未注明'}
 function matchesQuery(p){return !state.query||window.DUKE_I18N.matches([p.id,p.label,p.labelEn,p.note,p.noteEn,CLIENT33_TYPES[p.type]?.[1],pointRegion(p),TYPES[p.type]?.[0],TYPES[filterType(p)]?.[0],p.enemyClass==='phantom'?'Phantom patrols':'',personal.notes[p.id]],state.query)}
 function matchesSourceFilters(p){return matchesEnemySource(p)&&state.statuses.has(p.status)&&(state.floor==='all'||state.floor==='unknown'&&!p.floors?.length||p.floors?.includes(Number(state.floor)))&&matchesQuery(p)}
-function visible(){return allPoints().filter(p=>p.personal ? window.mapTools?.showPersonal!==false : !window.mapTools?.clean&&state.types.has(filterType(p))&&matchesSourceFilters(p))}
+function visible(){const hidden=DUKEPointVisibility.hidden(state.map);return allPoints().filter(p=>p.personal ? window.mapTools?.showPersonal!==false : !hidden.has(p.id)&&!window.mapTools?.clean&&state.types.has(filterType(p))&&matchesSourceFilters(p))}
 const sourceCountNote=document.createElement('div');sourceCountNote.id='source-count-note';sourceCountNote.className='callout';
 sourceCountNote.innerHTML='<span data-i18n-en="Shown / total">显示 / 总数</span>';sourceCountNote.title='数量随刷新分类、楼层和搜索变化';
 $('type-filters').before(sourceCountNote);
@@ -200,7 +206,7 @@ function setEnemySource(source){
 }
 enemySourceControls.addEventListener('click',event=>{const button=event.target.closest('[data-enemy-source]');if(button)setEnemySource(button.dataset.enemySource);});
 function typeRow(type) {
- const english=CLIENT33_TYPES[type]?.[1]||({door:'Doors and passages',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
+ const english=CLIENT33_TYPES[type]?.[1]||({door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
  return `<label class="type-row ${['enemy','phantom'].includes(type)?'enemy-filter-row':''}">
   <input type="checkbox" value="${type}" ${state.types.has(type)?'checked':''}>
   <span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(type)}</span>
@@ -411,6 +417,7 @@ function renderFullMapImage(){
 function renderFilters(){
  syncLayerButtons();
  const points=sourceDisplayPoints(),types=availableTypes();
+ DUKEPointVisibility.renderList($('atlas-hidden-points'),state.map,points);
  const candidates=types.filter(type=>CLIENT33_TYPES[type]);
  const regular=Object.keys(TYPES).filter(type=>!CLIENT33_TYPES[type]&&types.includes(type));
  $('type-filters').innerHTML=candidateGroup(candidates)+regular.map(typeRow).join('');
@@ -472,6 +479,13 @@ function detailSymbol(p,type) {
  return `<span class="type-symbol" style="background:${type[2]}">${type[1]}</span>`;
 }
 function selectPoint(id,focus=false){const p=allPoints().find(p=>p.id===id);if(!p)return;if(p.personal&&window.mapTools){if(focus)focusPoint(p);window.mapTools.edit(p);return;}if(state.source2d!=='source')set2DSource('source');if(isClient33(p)&&!state.types.has(p.type)){state.types.add(p.type);renderFilters();}if(isEnemy(p)){state.enemySourceTouched=true;state.enemySource=enemyPool(p);renderFilters();}state.selected=id;document.body.classList.remove('detail-collapsed','filters-open');$('mobile-detail').hidden=false;document.querySelector('.right-panel').scrollTop=0;const type=TYPES[p.enemyClass==='phantom'?'phantom':p.type]||TYPES.custom;const room=state.data[state.map]?.rooms?.find(r=>r.id===id||r.pointId===id);const ob=personal.observations[id]||{present:0,absent:0};const near=sourceDisplayPoints().filter(n=>n.id!==id&&Math.hypot(n.x-p.x,n.y-p.y)<.026);$('detail').innerHTML=`<div class="detail-panel-header"><div class="detail-eyebrow">${detailSymbol(p,type)}<span class="detail-context-label">${esc(p.id)}</span></div><button id="close-detail" class="detail-close-button" type="button" aria-label="关闭点位详情" title="关闭，返回地图工具"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>关闭</span></button></div><h2 class="detail-title" ${p.labelEn?`data-i18n-en="${esc(p.labelEn)}"`:""}>${esc(p.label)}</h2><span class="detail-status ${esc(p.status)}">${STATUS[p.status]||'待核验'}</span><dl class="detail-meta"><dt>区域</dt><dd>${esc(pointRegion(p))}</dd><dt>楼层</dt><dd>${esc(floorName(p))}</dd><dt>图像位置</dt><dd>${(p.x*100).toFixed(2)}%, ${(p.y*100).toFixed(2)}%</dd></dl>${pointNote(p)}${p.status==='fixed_source'?'<p class="small muted" data-i18n-en="A fixed marker does not guarantee a spawn or drop.">固定标记不保证本局刷新或掉落。</p>':''}${room?renderRoom(room):''}${sourceLocationDetails(p)}<div class="detail-buttons">${!canRoutePoint(p)?'':`<button class="primary-button" id="add-to-route">${(personal.routes[state.map]||[]).includes(id)?'已在清单 · 点击移除':'＋ 加入访问清单'}</button>`}${p.sourceImage?`<button class="secondary-button" data-source="${p.sourceImage}">查看原图证据 ↗</button>`:''}${p.currentReviewImage&&p.currentReviewImage!==p.sourceImage?`<button class="secondary-button" data-source="${p.currentReviewImage}" data-i18n-en="Compare the new map ↗">查看新版对照 ↗</button>`:''}</div><details class="atlas-detail-more"><summary data-i18n-en="My notes and observations">个人备注与观察</summary><h3>个人备注</h3><textarea id="point-note" placeholder="路线、门禁、出生情况…">${esc(personal.notes[id]||'')}</textarea><button id="save-note" class="text-btn" style="margin-top:8px">保存备注</button><h3>个人观察记录</h3><div class="observation-buttons"><button data-observe="present">本局见到 ＋1</button><button data-observe="absent">本局未见 ＋1</button></div><p class="observation-count">见到 ${ob.present} 次 · 未见 ${ob.absent} 次 <button class="text-btn" id="undo-observe">撤销上次</button></p><p class="small muted">手动记录，仅供个人对照，不自动推算必刷。</p></details>${near.length?`<h3>附近 / 重叠点位</h3><div class="nearby-list">${near.map(n=>isClient33(n)?`<button data-point="${esc(n.id)}"><span class="atlas-type-symbol">${window.DUKEMapSymbols.svg(n.type)}</span><span data-i18n-en="${esc(n.labelEn)}">${esc(n.label)}</span><small>${esc(n.id)}</small></button>`:`<button data-point="${n.id}">${n.id} · ${TYPES[n.type]?.[1]||'点'}</button>`).join('')}</div>`:''}${p.personal?'<button id="delete-personal" class="wide-button" style="margin-top:20px">删除此个人点位</button>':''}`;
+ if (!p.personal) {
+   const hide=document.createElement('button');
+   hide.type='button';hide.id='hide-game-point';hide.className='wide-button';
+   hide.textContent='隐藏此点位';hide.setAttribute('data-i18n-en','Hide this marker');
+   hide.onclick=()=>DUKEPointVisibility.hide(state.map,id);
+   $('detail').append(hide);
+ }
  window.dispatchEvent(new CustomEvent('atlasselection',{detail:{map:state.map,point:p}}));
  if(focus){state.types.add(filterType(p));state.statuses.add(p.status);state.floor='all';if(!matchesQuery(p)){state.query='';$('search').value=''}$('floor').value='all';renderFilters();focusPoint(p)}else draw()
 }
@@ -750,6 +764,12 @@ function init() {
     loadLayer(loadCommunityBoss(), error => {state.communityBossError=error.message;})
   ]);
 }
+window.addEventListener('mapvisibilitychange',({detail:map})=>{
+ if(map && map!==state.map)return;
+ if(DUKEPointVisibility.hidden(state.map).has(state.selected))overview();
+ renderFilters();draw();
+});
+window.addEventListener('dukelanguagechange',()=>DUKEPointVisibility.renderList($('atlas-hidden-points'),state.map,sourceDisplayPoints()));
 const pageUrl=new URL(location.href);
 const requestedMap=pageUrl.searchParams.get('map');
 if (requestedMap !== 'darkwater') {

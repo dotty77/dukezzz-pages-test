@@ -1,13 +1,10 @@
 import * as THREE from 'three';
-import {drawSketchArrow, normalizeSketches, simplifySketchPoints, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=bc4e62a08f2c6bc6';
+import {drawSketchArrow, normalizeSketches, simplifySketchPoints, createSketchEraser, applySketchErase, drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=9b77cb41ced1ff61';
 
 const store = 'bagel-atlas-local-v1';
 const inkPreference='duke.darkwater.drawing-color.v1';
 const safeColor = value => /^#[\da-f]{6}$/i.test(value) ? value : '#ffb65e';
-const kinds = {custom:['个人位置','Personal'], spawn:['出生点','Spawn'], exit:['撤离点','Exit'],
-  electronic:['电子保险箱','Electronic safe'], mechanical:['机械保险箱','Mechanical safe'], gear:['武备箱','Gear crate'],
-  medical:['医疗站','Medical station'], briefcase:['公文包','Briefcase'], trash:['垃圾桶','Trash can'],
-  enemy:['敌人点位','Enemy'], keyroom:['门禁房','Keycard room'], portal:['传送门','Portal']};
+const symbols=window.DUKEMapSymbols;
 const words = {
   title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
   empty:['暂无个人记录','No personal records yet'], strokes:['笔手绘','strokes'],
@@ -17,6 +14,8 @@ const words = {
   pinHint:['点击编辑，拖动可在本层移动','Select to edit or drag to move on this floor'],
   move:['移动位置','Move marker'], tap:['点击地图放置标记','Tap the map to place the marker'], stroke:['按住拖动绘制，松开保存','Drag to draw, release to save'],
   dragArrow:['从起点拖到箭头指向的位置','Drag from the start to the arrow tip'],
+  erase:['橡皮擦','Eraser'],eraseHint:['点按或拖动擦除局部路线，碰到直线箭头会擦除整支','Tap or drag to erase part of a route. Touch an arrow to erase it.'],
+  changed:['路线已在其他页面更改','This route changed in another tab'],
   failed:['无法保存个人记录','Could not save personal data'], loading:['无法读取楼层坐标，点按钮重试','Floor coordinates unavailable. Select the tool to retry.']
 };
 function element(tag, parent, attributes={}) {
@@ -81,6 +80,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   const markerTool=button(shortcuts,'add',()=>toggleMode('marker'));
   const routeTool=button(shortcuts,'draw',()=>toggleMode('draw'));
   const arrowTool=button(shortcuts,'arrow',()=>toggleMode('arrow'));
+  const eraseTool=button(shortcuts,'erase',()=>toggleMode('erase'));
+  eraseTool.dataset.tool='erase';
   const inkLabel=element('label',shortcuts,{className:'tactical-ink'});
   const ink=element('input',inkLabel,{type:'color',value:safeColor(null)});
   label(element('span',inkLabel),'ink');
@@ -107,7 +108,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   };
   const name=field('name','input',{maxLength:80,required:true}), note=field('note','textarea',{maxLength:2000});
   const type=field('type','select'), color=field('color','input',{type:'color'});
-  for(const [key,labels] of Object.entries(kinds)) type.add(new Option(labels[0],key));
+  const kindPicker=symbols.personalKindPicker(type);
+  color.addEventListener('input',()=>kindPicker.show(color.value));
   const actions=element('div',form,{className:'tactical-note-actions'});
   const remove=button(actions,'remove',()=>{
     if (!editing) return;
@@ -127,27 +129,36 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   let pinDrag=null,markerTap=null,pendingMarkerClick=null;
   let markers=[], paths=[], pendingPin=null, painted=false, toolVersion=0;
   // Older saved drawings remain undoable on load. A new stroke from a sibling tab is its own edit.
-  const undoable=new Set();
+  const undoable=new Set(),editHistory=new Map();
+  let eraser=null;
+  function history(level){
+    if(!editHistory.has(level))editHistory.set(level,[]);
+    return editHistory.get(level);
+  }
+  function record(level,action){
+    const stack=history(level);stack.push(action);if(stack.length>50)stack.shift();
+  }
   function rememberSavedStrokes(){
-    try{undoable.clear();for(const s of normalizeSketches(readStore().sketches))undoable.add(s.id);}
+    try{undoable.clear();editHistory.clear();for(const s of normalizeSketches(readStore().sketches))undoable.add(s.id);}
     catch{setMessage('failed');}
   }
   rememberSavedStrokes();
   const positions=new Map(), heights=new Map();
   const ray=new THREE.Raycaster(), clip=new THREE.Vector2(), projected=new THREE.Vector3();
   function setMessage(key) {message.hidden=!key;status.textContent=key ? t(key) : '';}
-  const modeHint={marker:'tap',draw:'stroke',arrow:'dragArrow'};
+  const modeHint={marker:'tap',draw:'stroke',arrow:'dragArrow',erase:'eraseHint'};
   function syncToolButtons() {
     markerTool.setAttribute('aria-pressed',String(mode==='marker'));
     routeTool.setAttribute('aria-pressed',String(mode==='draw'));
     arrowTool.setAttribute('aria-pressed',String(mode==='arrow'));
+    eraseTool.setAttribute('aria-pressed',String(mode==='erase'));
   }
   function toggleMode(next) {
     if(mode===next)stop();
     else void begin(next);
   }
   function cancelMode() {
-    const previous={marker:markerTool,draw:routeTool,arrow:arrowTool}[mode] || markerTool;
+    const previous={marker:markerTool,draw:routeTool,arrow:arrowTool,erase:eraseTool}[mode] || markerTool;
     const point=moving;stop();
     if(point){open(point,original);move.focus();}else previous.focus({preventScroll:true});
   }
@@ -155,15 +166,19 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     toolVersion++;
     const owned=pointer;pointer=null;markerTap=null;pendingMarkerClick=null;
     if(owned!==null && overlay.hasPointerCapture(owned))overlay.releasePointerCapture(owned);
-    draft=null;lastScreen=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();invalidate();
+    eraser=null;draft=null;lastScreen=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();invalidate();
   }
   function commit(fn) {
     try {const data=readStore();fn(data);localStorage.setItem(store,JSON.stringify(data));return true;}
     catch {setMessage('failed');return false;}
   }
   function removeStrokes(all) {
-    if(!Number.isInteger(floor)||!paths.length)return;
-    const removable=all?paths:paths.filter(stroke=>undoable.has(stroke.id)).slice(-1);
+    if(!Number.isInteger(floor))return;
+    const level=floor,stack=history(level);
+    while(stack.at(-1)?.id&&!paths.some(p=>p.id===stack.at(-1).id))stack.pop();
+    const latest=stack.at(-1);
+    if(!all&&latest?.changes){stop();editStrokes(level,latest.changes,true);return;}
+    const removable=all?paths:latest?paths.filter(p=>p.id===latest.id):paths.filter(stroke=>undoable.has(stroke.id)).slice(-1);
     const ids=new Set(removable.map(stroke=>stroke.id));if(!ids.size)return;
     if(all){
       const name=document.querySelector('#floor-switcher [aria-pressed="true"]').textContent;
@@ -178,10 +193,28 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       if(commit(data=>{
         data.sketches=(data.sketches||[]).filter(s=>
           !(s.map==='darkwater'&&layersOnFloor.has(s.layer)&&ids.has(s.id)));
-      })){for(const id of ids)undoable.delete(id);refresh();}
+      })){for(const id of ids)undoable.delete(id);if(all)stack.length=0;else if(latest===stack.at(-1))stack.pop();refresh();}
     });
   }
-  function edited() {return {...editing,label:name.value.trim(),note:note.value.trim(),color:color.value,type:type.value};}
+  function editStrokes(level,changes,reverse=false){
+    withSketchWrite(()=>{
+      let conflict=false;
+      const ok=commit(data=>{
+        const current=normalizeSketches(data.sketches,{strict:true});
+        const next=applySketchErase(current,changes,reverse);
+        if(!next){conflict=true;throw Error('Concurrent drawing edit');}
+        data.sketches=normalizeSketches(next,{strict:true});
+      });
+      if(!ok){if(conflict)setMessage('changed');return;}
+      if(reverse)history(level).pop();else record(level,{changes});
+      refresh();
+    });
+  }
+  function edited() {
+    const point={...editing,label:name.value.trim(),note:note.value.trim(),color:color.value,type:type.value};
+    if(!original||type.value!==(original.type||'custom'))point.useTypeIcon=true;
+    return point;
+  }
   function saveMarker(id,changes,create=false) {
     return commit(data=>{
       data.custom||=[];
@@ -196,11 +229,12 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     stop();editing=point;original=saved;
     name.value=point.label||'';note.value=point.note||'';color.value=safeColor(point.color);
     type.querySelector('[data-legacy]')?.remove();
-    if(point.type && !Object.hasOwn(kinds,point.type)){
+    if(point.type && !Object.hasOwn(symbols.personalKinds,point.type)){
       const original=new Option(point.type,point.type);
       original.dataset.legacy='';type.add(original);
     }
     type.value=point.type || 'custom';
+    kindPicker.show(color.value);
     remove.hidden=move.hidden=!saved;
     dialog.showModal();name.focus();
   }
@@ -259,7 +293,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       paths=normalizeSketches(data.sketches).filter(s=>s.map==='darkwater' && records.has(s.layer)).map(s=>{
         const slice=records.get(s.layer),offset=getFloorOffset(slice.group);
         const points=s.view==='tactical' ? s.points.map(p=>new THREE.Vector3(p.x,p.y+offset,p.z)) : s.points.map(p=>mapPosition(p,slice));
-        return {id:s.id,floor:slice.group,color:s.color,width:s.width,shape:s.shape,points};
+        return {id:s.id,stroke:s,floor:slice.group,color:s.color,width:s.width,shape:s.shape,points};
       });
     } catch {setMessage('failed');}
     for(const point of markers){
@@ -275,7 +309,12 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       // The pin layer handles physical pointers. A drag/cancellation can still emit a native click.
       markerButton.onclick=event=>{if(!event.detail)select();};markerButton._position=mapPosition(point,slice);
       const title=floor==='all' ? slice.group+'F · '+point.label : point.label;
-      element('button',list,{type:'button',textContent:title,onclick:select});
+      const listButton=element('button',list,{type:'button',textContent:title,onclick:select});
+      if(point.useTypeIcon===true){
+        const icon=document.createElement('span');icon.className='personal-pin-icon';icon.innerHTML=symbols.svg(point.type,point);
+        markerButton.classList.add('has-type-icon');markerButton.dataset.kind=point.type;
+        markerButton.prepend(icon);listButton.prepend(icon.cloneNode(true));
+      }
     }
     if(floor==='all'){
       for(const group of new Set(paths.map(p=>p.floor))){
@@ -289,17 +328,19 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       element('small',list,{textContent:paths.length+' '+unit});
     }
     if(!markers.length && !paths.length)element('small',list,{textContent:t('empty')});
-    undo.disabled=!paths.some(stroke=>undoable.has(stroke.id));clearButton.disabled=!paths.length;invalidate();
+    undo.disabled=!history(floor).some(action=>action.changes||paths.some(s=>s.id===action.id))&&!paths.some(stroke=>undoable.has(stroke.id));clearButton.disabled=!paths.length;invalidate();
   }
-  function update() {
-    if(!painted && !pins.childElementCount && !paths.length && !draft)return;
+  function update(onlyFloor) {
+    if(!painted && !pins.childElementCount && !paths.length && !draft && !eraser)return;
     if(overlay.width!==canvas.clientWidth)overlay.width=canvas.clientWidth;
     if(overlay.height!==canvas.clientHeight)overlay.height=canvas.clientHeight;
     const {width,height}=overlay;
+    const preview=onlyFloor?null:eraser;
     if(painted)context.clearRect(0,0,width,height);
-    painted=Boolean(paths.length||draft);
+    painted=Boolean(paths.length||draft||eraser);
     const project=point=>{projected.copy(point).project(camera);return {x:(1+projected.x)*width/2,y:(1-projected.y)*height/2};};
     for(const pin of pins.children){
+      if(onlyFloor && Number(pin.dataset.floor)!==onlyFloor){pin.hidden=true;continue;}
       if(pinDrag?.moved&&pin.dataset.markerId===pinDrag.id){
         pin.hidden=false;pin.style.left=pinDrag.x+'px';pin.style.top=pinDrag.y+'px';pin.dataset.dragging=pinDrag.location?'valid':'invalid';continue;
       }
@@ -309,14 +350,18 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       pin.style.left=x+'px';pin.style.top=y+'px';
     }
     for(const path of draft ? [...paths,draft] : paths){
+      if(onlyFloor && path.floor!==onlyFloor)continue;
       if(path.shape==='arrow'){
-        if(path.points.length===2)drawSketchArrow(context,project(path.points[0]),project(path.points[1]),path.color,path.width);
+        if(path.points.length===2&&!preview?.pieces(path.id,path.points))drawSketchArrow(context,project(path.points[0]),project(path.points[1]),path.color,path.width);
         continue;
       }
       context.beginPath();context.lineWidth=path.width;context.strokeStyle=path.color;context.lineJoin=context.lineCap='round';
-      path.points.forEach((p,i)=>{const {x,y}=project(p);if(i)context.lineTo(x,y);else context.moveTo(x,y);});
+      for(const piece of preview?.pieces(path.id,path.points)||[path.points]){
+        piece.forEach((p,i)=>{const {x,y}=project(p);if(i)context.lineTo(x,y);else context.moveTo(x,y);});
+      }
       context.stroke();
     }
+    if(preview)drawEraserCursor(context,preview.point);
   }
   function surfacePoint(event,level=floor) {
     const rect=overlay.getBoundingClientRect(),mesh=getFloorMesh(level);if(!mesh)return;
@@ -410,7 +455,12 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   }
   overlay.onpointerdown=event=>{
     if(!mode||!event.isPrimary||event.button!==0||pointer!==null)return;
-    if(mode==='marker')markerTap={x:event.clientX,y:event.clientY};
+    if(mode==='erase'){
+      const rect=overlay.getBoundingClientRect();
+      const screen=p=>{projected.copy(p).project(camera);return {x:(projected.x+1)*rect.width/2,y:(1-projected.y)*rect.height/2};};
+      eraser=createSketchEraser(paths.map(p=>({stroke:p.stroke,screen:p.points.map(screen)})));
+      eraseSample(event);
+    }else if(mode==='marker')markerTap={x:event.clientX,y:event.clientY};
     else if(!sample(event))return;
     pointer=event.pointerId;overlay.setPointerCapture(pointer);
   };
@@ -423,19 +473,33 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(points.length<2)return;
     const stroke={id:'D-'+crypto.randomUUID(),map:'darkwater',view:'tactical',layer:line.layer,coordinateSpace:'tactical-model-local',
       ...(line.shape?{shape:line.shape}:{}),color:line.color,width:line.width,points,createdAt:new Date().toISOString()};
+    const level=floor;
     withSketchWrite(()=>{
       if(commit(data=>{const all=[...(data.sketches||[]),stroke];normalizeSketches(all,{strict:true});data.sketches=all;})){
-        undoable.add(stroke.id);refresh();
+        undoable.add(stroke.id);record(level,{id:stroke.id});refresh();
       }
     });
   }
+  function eraseSample(event){
+    const rect=overlay.getBoundingClientRect(),samples=event.getCoalescedEvents?.();
+    for(const p of samples?.length?samples:[event])eraser.move({x:p.clientX-rect.left,y:p.clientY-rect.top});
+    invalidate();
+  }
   overlay.onpointermove=event=>{
     if(pointer!==event.pointerId)return;
-    if(mode!=='marker')sample(event);
+    if(eraser)eraseSample(event);
+    else if(mode!=='marker')sample(event);
     else if(markerTap&&Math.hypot(event.clientX-markerTap.x,event.clientY-markerTap.y)>8)markerTap=null;
   };
   overlay.onpointerup=event=>{
     if(pointer!==event.pointerId)return;
+    if(eraser){
+      eraseSample(event);const changes=eraser.changes(),level=floor;
+      eraser=null;pointer=null;
+      if(overlay.hasPointerCapture(event.pointerId))overlay.releasePointerCapture(event.pointerId);
+      if(changes.length)editStrokes(level,changes);
+      invalidate();return;
+    }
     if(mode!=='marker'){sample(event,true);endStroke(event);return;}
     pointer=null;const tap=markerTap;markerTap=null;
     if(!tap||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>8)return;
@@ -448,6 +512,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(pointer!==event.pointerId)return;
     if(mode==='marker'){pointer=null;markerTap=null;}else stop();
   };
+  for(const event of ['blur','resize'])window.addEventListener(event,()=>{if(eraser)stop();});
   window.addEventListener('keydown',event=>{
     if(event.key!=='Escape')return;
     if(pinDrag){releasePin();event.preventDefault();}else if(mode){cancelMode();event.preventDefault();}
@@ -462,7 +527,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     floor=value;
     if(pendingPin && pendingPin.floor!==floor)pendingPin=null;
     shortcuts.hidden=!Number.isInteger(floor);panel.hidden=false;
-    layers().then(data=>{
+    return layers().then(data=>{
       if(floor!==value)return;
       slices=floor==='all' ? data : data.filter(s=>s.group===floor);
       refresh();
@@ -474,9 +539,9 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   }
   function setLanguage() {
     for(const [node,key] of strings)node.textContent=t(key);
-    undo.title=getLanguage()==='en'?'Undo the last stroke on this floor':'撤销本层最近一笔';
+    undo.title=getLanguage()==='en'?'Undo the last drawing edit on this floor':'撤销本层最近一次手绘编辑';
     clearButton.title=getLanguage()==='en'?'Remove every drawing on this floor':'撤销当前楼层的全部手绘';
-    for(const option of type.options)if(Object.hasOwn(kinds,option.value))option.textContent=kinds[option.value][getLanguage()==='en'?1:0];
+    kindPicker.language(getLanguage()==='en');
     refresh();
     if(mode)setMessage(moving?'moveTap':modeHint[mode]);
   }

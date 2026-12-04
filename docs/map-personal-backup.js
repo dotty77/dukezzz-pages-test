@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const maps = ['janus', 'suburbs', 'darkwater'];
-  const types = new Set(['spawn','exit','electronic','mechanical','gear','medical','briefcase','trash','enemy','keyroom','portal','custom']);
+  const types = window.DUKEMapSymbols.personalKinds;
   const validKey = key => key.length < 160 && !['__proto__','constructor','prototype'].includes(key);
   const validCount = value => Number.isSafeInteger(value) && value >= 0;
   const validRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -26,11 +26,12 @@
         throw Error(tr('文件中的坐标格式暂不支持','The marker coordinate format is unsupported.'));
 
       const clean = {
-        id:point.id, map:point.map, label:point.label, type:types.has(point.type) ? point.type : 'custom',
+        id:point.id, map:point.map, label:point.label, type:Object.hasOwn(types,point.type) ? point.type : 'custom',
         personal:true, status:'unknown', color:/^#[\da-f]{6}$/i.test(point.color || '') ? point.color : '#ffb65e',
         note:String(point.note || '').slice(0,2000), floorEvidence:'user',
         floors:Array.isArray(point.floors) ? point.floors.filter(f=>Number.isInteger(f) && Math.abs(f)<100) : []
       };
+      if(point.useTypeIcon===true)clean.useTypeIcon=true;
       if (world) {
         const pos=point.worldPosition;
         if (!pos || !['x','y','z'].every(k=>Number.isFinite(pos[k]) && Math.abs(pos[k])<=100000))

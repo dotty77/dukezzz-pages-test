@@ -71,6 +71,119 @@ export function drawSketchArrow(ctx,start,end,color,width){
   ctx.fillStyle=color;ctx.stroke();ctx.fill();ctx.restore();
 }
 
+export const ERASER_RADIUS=12;
+// Intersect a projected stroke segment AB with the round brush swept from P to Q.
+// The two end discs and the strip between them form a convex capsule.
+function brushInterval(a,b,p,q,radius){
+  const dx=b.x-a.x,dy=b.y-a.y,xx=dx*dx+dy*dy,ux=q.x-p.x,uy=q.y-p.y,len=Math.hypot(ux,uy);
+  let first=1,last=0;
+  const include=(lo,hi)=>{lo=Math.max(0,lo);hi=Math.min(1,hi);if(hi>lo){first=Math.min(first,lo);last=Math.max(last,hi);}};
+  function cap(center){
+    const x=a.x-center.x,y=a.y-center.y;
+    if(xx<1e-12){if(x*x+y*y<=radius*radius)include(0,1);return;}
+    const at=-(x*dx+y*dy)/xx,cross=x*dy-y*dx;
+    const span=radius*radius/xx-(cross/xx)**2;
+    if(span>0){const h=Math.sqrt(span);include(at-h,at+h);}
+  }
+  cap(p);
+  if(len>1e-6){
+    cap(q);
+    const x=(a.x-p.x)/len,y=(a.y-p.y)/len;
+    let lo=0,hi=1;
+    function clip(start,delta,min,max){
+      if(Math.abs(delta)<1e-9){if(start<min||start>max)hi=-1;return;}
+      const t=(min-start)/delta,u=(max-start)/delta;
+      lo=Math.max(lo,Math.min(t,u));hi=Math.min(hi,Math.max(t,u));
+    }
+    clip(x*ux+y*uy,(dx*ux+dy*uy)/len,0,len);
+    clip(x*uy-y*ux,(dx*uy-dy*ux)/len,-radius,radius);
+    include(lo,hi);
+  }
+  return last>first?[first,last]:null;
+}
+// Fractional indices refer to the original vertices. The same cut can therefore
+// be applied to both saved coordinates and their on-screen representation.
+function slicePoints(points,lo,hi){
+  function at(t){
+    const i=Math.floor(t),f=t-i;
+    if(!f)return points[i];
+    const a=points[i],b=points[i+1];
+    const coords={x:a.x+f*(b.x-a.x)};
+    for(const axis of ['y','z'])if(axis in a)coords[axis]=a[axis]+f*(b[axis]-a[axis]);
+    return coords;
+  }
+  return [at(lo),...points.slice(Math.floor(lo)+1,Math.ceil(hi)),at(hi)];
+}
+
+export function createSketchEraser(entries){
+  const shapes=entries.map(({stroke,screen})=>{
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const p of screen){left=Math.min(left,p.x);right=Math.max(right,p.x);top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);}
+    return {stroke,screen,left,right,top,bottom,runs:[[0,screen.length-1]]};
+  });
+  let previous=null;
+  const updated=new Map();
+  function move(p){
+    const q=previous||p;previous=p;
+    for(const s of shapes){
+      const radius=ERASER_RADIUS+s.stroke.width/2;
+      if(!s.runs.length||s.left>Math.max(p.x,q.x)+radius||s.right<Math.min(p.x,q.x)-radius||
+         s.top>Math.max(p.y,q.y)+radius||s.bottom<Math.min(p.y,q.y)-radius)continue;
+      const kept=[];let hit=false;
+      for(const [lo,hi] of s.runs){
+        let from=lo;
+        for(let i=Math.floor(lo);i<hi;i++){
+          const cut=brushInterval(s.screen[i],s.screen[i+1],p,q,radius);
+          if(!cut)continue;
+          const begin=Math.max(from,i+cut[0]),end=Math.min(hi,i+cut[1]);
+          if(end<=begin+1e-8)continue;
+          hit=true;
+          if(s.stroke.shape==='arrow')break;
+          if(begin>from+1e-8)kept.push([from,begin]);
+          from=end;
+        }
+        if(from<hi-1e-8)kept.push([from,hi]);
+      }
+      if(hit){s.runs=s.stroke.shape==='arrow'?[]:kept;updated.set(s.stroke.id,s);}
+    }
+  }
+  return {move,get point(){return previous;},
+    pieces(id,points){
+      const s=updated.get(id);
+      return s?s.runs.map(([lo,hi])=>slicePoints(points,lo,hi)):null;
+    },
+    changes(){
+      return [...updated.values()].map(s=>({before:s.stroke,after:s.runs.map(([lo,hi],i)=>({
+        ...s.stroke,id:i?'D-'+crypto.randomUUID():s.stroke.id,points:slicePoints(s.stroke.points,lo,hi)
+      }))}));
+    }
+  };
+}
+// Apply one gesture atomically against the latest storage snapshot. A different
+// edit or deletion in a sibling tab must never be overwritten by an undo.
+export function applySketchErase(current,changes,reverse=false){
+  const next=[...current],same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  for(const change of changes){
+    const remove=reverse?change.after:[change.before],add=reverse?[change.before]:change.after;
+    if(remove.some(s=>!same(current.find(p=>p.id===s.id),s)))return null;
+    if(add.some(s=>current.some(p=>p.id===s.id)&&!remove.some(p=>p.id===s.id)))return null;
+    if(!reverse)change.index=current.findIndex(s=>s.id===change.before.id);
+  }
+  for(const change of [...changes].sort((a,b)=>a.index-b.index)){
+    const remove=reverse?change.after:[change.before],add=reverse?[change.before]:change.after;
+    const at=remove.length?next.findIndex(s=>s.id===remove[0].id):Math.min(change.index,next.length);
+    for(const s of remove)next.splice(next.findIndex(p=>p.id===s.id),1);
+    next.splice(at,0,...add);
+  }
+  return next;
+}
+
+export function drawEraserCursor(ctx,p){
+  if(!p)return;
+  ctx.save();ctx.setLineDash([]);ctx.beginPath();ctx.arc(p.x,p.y,ERASER_RADIUS,0,Math.PI*2);
+  ctx.strokeStyle='#1b2031';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+}
+
 /**
  * Copy only permitted fields into a bounded collection.
  * Missing sketches in an old backup are valid. Strict imports reject the whole
