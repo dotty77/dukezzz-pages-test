@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import './map-symbols.js?v=df46fde09a2735ee';
+import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
@@ -14,6 +16,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
+const POINTS_VERSION = MAP.id === 'darkwater' ? '20261203-boss-rewards' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
@@ -76,10 +79,21 @@ const typeInfo = id => state.data?.types.find(item=>item.id===id) || {id,label:i
 const statusInfo = id => state.data?.statuses.find(item=>item.id===id) || {id,label:id,labelEn:id};
 const layerInfo = id => state.data?.layers.find(item=>item.id===id) || {id,label:id,labelEn:id};
 const pointColor = p => /^#[0-9a-fA-F]{3,8}$/.test(p.color || '') ? p.color : typeInfo(p.type).color || '#b4c6ce';
-function icon(type,color) {
+function icon(type,color,point) {
+  const url=window.DUKEMapSymbols.nativeIcon(type,point);
+  if (!url) return lineIcon(type,color);
+  const image=new Image(18,18);
+  image.alt='';
+  image.style.objectFit='contain';
+  image.addEventListener('error',()=>image.replaceWith(lineIcon(type,color)),{once:true});
+  image.src=url;
+  return image;
+}
+function lineIcon(type,color) {
   const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','-9 -9 18 18'); svg.setAttribute('aria-hidden','true'); svg.setAttribute('fill','none'); svg.setAttribute('stroke',color||'#b4c6ce'); svg.setAttribute('stroke-width','1.8'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
-  const path=document.createElementNS(ns,'path'); path.setAttribute('d',SYMBOLS[type==='ore_boss'?'enemy':type]||SYMBOLS.custom); svg.append(path);
+  const glyph=type==='ore_boss'||type==='boss_reward'?'enemy':type;
+  const path=document.createElementNS(ns,'path'); path.setAttribute('d',SYMBOLS[glyph]||SYMBOLS.custom); svg.append(path);
   if(type==='keyroom'||type==='portal'){const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',type==='keyroom'?'3':'2');circle.setAttribute('cx',type==='keyroom'?'-3':'0');svg.append(circle);}
   return svg;
 }
@@ -133,7 +147,7 @@ function matches(p,ignoreType=false) {
   if(!state.statuses.has(p.status)||!state.layers.has(p.layer))return false;
   if(state.floor==='unknown'&&p.floors?.length)return false;
   if(!['all','unknown'].includes(state.floor)&&!p.floors?.some(f=>String(f)===state.floor))return false;
-  if(state.query){const haystack=[p.id,p.sourceId,p.name,p.nameEn,p.label,p.labelEn,p.note,p.noteEn,p.region,p.regionEn,localized(typeInfo(p.type)),localized(layerInfo(p.layer))].filter(Boolean).join(' ').toLocaleLowerCase();if(!haystack.includes(state.query.toLocaleLowerCase()))return false;}
+  if(state.query){const haystack=[p.id,p.sourceId,p.name,p.nameEn,p.label,p.labelEn,p.note,p.noteEn,p.region,p.regionEn,localized(typeInfo(p.type)),localized(layerInfo(p.layer)),...(p.type==='boss_reward'?bossRewardTitle:[])].filter(Boolean).join(' ').toLocaleLowerCase();if(!haystack.includes(state.query.toLocaleLowerCase()))return false;}
   return true;
 }
 function resetFilters() {
@@ -161,7 +175,7 @@ function makeMarkers() {
     if(!validPosition(p.position))continue;
     const marker=node('button','map-marker');marker.type='button';marker.dataset.pointId=p.id;marker.point=p;marker.style.setProperty('--point-color',pointColor(p));marker.hidden=true;
     if(p.status==='random_source'||p.status==='random')marker.classList.add('random');if(isCandidate(p))marker.classList.add('candidate');
-    const symbol=node('span','marker-icon');symbol.append(icon(p.type,pointColor(p)));marker.append(symbol);
+    const symbol=node('span','marker-icon');symbol.append(icon(p.type,pointColor(p),p));marker.append(symbol);
     const badge=p.status==='conditional'?'◇':p.status==='random_source'||p.status==='random'?'○':p.status==='unknown'||isCandidate(p)?'?':'';if(badge)marker.append(node('span','point-status',badge));
     marker.append(node('span','marker-label',pointId(p)));marker.addEventListener('click',event=>{event.stopPropagation();selectPoint(p,false);});
     marker.addEventListener('focus',()=>marker.classList.add('keyboard-focus'));marker.addEventListener('blur',()=>marker.classList.remove('keyboard-focus'));
@@ -170,20 +184,44 @@ function makeMarkers() {
   $('marker-layer').append(fragment);
 }
 function clearSelectedMarker() {const marker=state.selected&&state.markers.get(state.selected.id);if(!marker)return;marker.classList.remove('selected');const label=marker.querySelector('.marker-label'),text=pointId(marker.point);if(label.textContent!==text)label.textContent=text;}
-function closeDetail() { clearSelectedMarker();state.selected=null;state.markerRevision++;$('point-detail').hidden=true;requestRender(); }
+function hasTacticalLink(point) {
+  return point && (point.type === 'boss_reward' || point.mapIconId === 160404);
+}
+function syncTacticalLink(p) {
+  if(!layerId)return;
+  const back=$('dw-tactical-entry'),url=new URL(location.href),returnUrl=new URL(back.href);
+  if(hasTacticalLink(p)){
+    url.searchParams.set('point',p.id);returnUrl.searchParams.set('point',p.id);
+  }else{
+    url.searchParams.delete('point');returnUrl.searchParams.delete('point');
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+  back.href=returnUrl.href;
+}
+function closeDetail() { clearSelectedMarker();state.selected=null;state.markerRevision++;$('point-detail').hidden=true;syncTacticalLink(null);requestRender(); }
 function selectPoint(p,focus=false) {
   clearSelectedMarker();state.selected=p;state.markerRevision++;const marker=state.markers.get(p.id);marker?.classList.add('selected');if(marker)marker.querySelector('.marker-label').textContent=pointName(p);showDetail(p);
   if(focus){focusPoint(p);setFiltersOpen(false);}requestRender();
 }
 function detailMeta(label,value) {const wrapper=node('div');wrapper.append(node('dt','',label),node('dd','',value));return wrapper;}
 function showDetail(p) {
-  const content=$('detail-content');content.replaceChildren();const type=node('div','detail-type'),symbol=node('span','type-symbol');symbol.append(icon(p.type,pointColor(p)));type.append(symbol,node('span','',localized(typeInfo(p.type))));content.append(type,node('h2','',pointName(p)),node('div','detail-id',pointId(p)));
+  syncTacticalLink(p);
+  const content=$('detail-content');content.replaceChildren();const type=node('div','detail-type'),symbol=node('span','type-symbol');symbol.append(icon(p.type,pointColor(p),p));type.append(symbol,node('span','',localized(typeInfo(p.type))));content.append(type,node('h2','',pointName(p)),node('div','detail-id',pointId(p)));
   const badges=node('div','detail-badges');badges.append(node('span','',localized(statusInfo(p.status))));if(isCandidate(p))badges.append(node('span','candidate-badge',t('candidate')));if(p.approximate)badges.append(node('span','',t('approximate')));content.append(badges);
-  const sourceNotes=node('details','room-details point-source-details');sourceNotes.append(node('summary','',t('sourceDetails')));const note=localized(p,'note');if(note)sourceNotes.append(node('p','detail-note',note));
+  const sourceNotes=node('details','room-details point-source-details');sourceNotes.append(node('summary','',t('sourceDetails')));const note=localized(p,'note');
+  const boss=p.type==='boss_reward';
+  if(note)(boss||p.mapIconId===160404?content:sourceNotes).append(node('p','detail-note',note));
   if(p.conditions?.length){const conditions=node('div','detail-conditions');conditions.append(node('strong','',state.language==='en'?'Conditions':'刷新条件'));for(const condition of p.conditions){const text=typeof condition==='string'?localized({label:condition}):localized(condition,'description')||localized(condition);conditions.append(node('p','',text));}content.append(conditions);}
-  const floorMeta=node('dl','detail-meta');floorMeta.append(detailMeta(t('floorLabel'),p.floors?.length?p.floors.map(f=>Number(f)===-1?'B1':`${f}F`).join(' / '):t('unknownFloor')));content.append(floorMeta);const meta=node('dl','detail-meta');meta.append(detailMeta(t('source'),localized(layerInfo(p.layer))));
+  const floorLabel=boss&&layerId?window.DUKE_DARKWATER_LAYERS.label(layerId,state.language):null;
+  const floorNumber=p.floors?.length?p.floors.map(f=>Number(f)===-1?'B1':`${f}F`).join(' / '):'';
+  const floorMeta=node('dl','detail-meta');floorMeta.append(detailMeta(t('floorLabel'),[floorNumber,floorLabel].filter(Boolean).join(' · ')||t('unknownFloor')));content.append(floorMeta);const meta=node('dl','detail-meta');meta.append(detailMeta(t('source'),localized(layerInfo(p.layer))));
   const posLabel=!validPosition(p.position)?t('unresolvedPosition'):p.positionStatus==='original-world'?t('originalPosition'):t('sourceRegistered');const heightLabel=p.heightStatus==='original-world'?'':p.heightStatus==='landmark-correspondence'?(state.language==='en'?'Matched landmark elevation':'地标对应高度'):/estimated|sampled/.test(p.heightStatus||'')?t('estimatedHeight'):t('unresolvedHeight');meta.append(detailMeta(t('position'),[posLabel,heightLabel].filter(Boolean).join(' · ')));sourceNotes.append(meta);
-  const caveat=isCandidate(p)?'candidateNote':p.status==='conditional'?'conditionalNote':/random/.test(p.status)?'randomNote':p.status==='fixed_source'?'fixedNote':'unknownNote';content.append(node('p','detail-caveat',t(caveat)));
+  if(boss){
+    const language=Number(state.language==='en');
+    content.append(node('p','detail-note',investmentCondition[language]),node('p','detail-caveat',shardDropStatus[language]),rallyContainerHint(state.language));
+  }else{
+    const caveat=isCandidate(p)?'candidateNote':p.status==='conditional'?'conditionalNote':/random/.test(p.status)?'randomNote':p.status==='fixed_source'?'fixedNote':'unknownNote';content.append(node('p','detail-caveat',t(caveat)));
+  }
   if(p.room){const room=node('details','room-details');room.append(node('summary','',state.language==='en'?'Key room source record':'门禁房原图记录'));const lines=[`${state.language==='en'?'Card tier':'门卡等级'}: ${p.room.cardTier}`,`${state.language==='en'?'Listed cost':'图示价格'}: ${Number(p.room.listedCost).toLocaleString()}`,...Object.entries(p.room.contents||{}).map(([type,count])=>`${localized(typeInfo(type))} × ${count}`)];room.append(node('p','',lines.join('\n')),node('p','',localized({note:p.room.note},'note')));content.append(room);}
   const sourceUrl=p.sourceUrl||p.source?.url;if(sourceUrl){try{const url=new URL(sourceUrl,location.href);if(['https:','http:'].includes(url.protocol)){const link=node('a','',t('sourceLink'));link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';sourceNotes.append(link);}}catch{/* Invalid source URLs are not linked. */}}
   content.append(sourceNotes);if(validPosition(p.position)){const focus=node('button','focus-point',t('focus'));focus.type='button';focus.addEventListener('click',()=>{focusPoint(p);setFiltersOpen(false);});content.append(focus);}else content.append(node('p','detail-caveat',t('notPositioned')));
@@ -389,7 +427,7 @@ function progress(info) {state.loading=info;updateLoadingText();if(Number.isFini
 function showError(error) {state.sceneReady=false;state.ready=false;state.error=error?.message||t('networkFailed');stopRoam();$('loading-panel').hidden=false;$('loading-panel').classList.add('error');$('loading-title').textContent=t('loadFailed');$('loading-detail').textContent=state.error;$('retry-load').hidden=false;console.error(`[${MAP.id}-3d]`,error);}
 async function readJson(url) {const response=await fetch(url);if(!response.ok)throw new Error(`${t('networkFailed')} (${response.status})`);return response.json();}
 async function loadPoints() {
-  const data=await readJson(`${DATA_ROOT}points.json?v=20261107-refresh-launch-1`);if(data.map!==MAP.id||!Array.isArray(data.points)||!Array.isArray(data.types)||!Array.isArray(data.layers)||!Array.isArray(data.statuses))throw new Error('Invalid marker data');
+  const data=await readJson(`${DATA_ROOT}points.json?v=${POINTS_VERSION}`);if(data.map!==MAP.id||!Array.isArray(data.points)||!Array.isArray(data.types)||!Array.isArray(data.layers)||!Array.isArray(data.statuses))throw new Error('Invalid marker data');
   state.data=data;state.points=data.points.map(p=>({...p,type:p.type==='enemy'&&p.enemyClass==='phantom'?'phantom':p.type}));
   await importPersonalPoints();
   for(const group of ['types','statuses','layers']){const allowed=new Set(data[group].map(item=>item.id));const stored=savedFilters?.[group];state[group]=Array.isArray(stored)?new Set(stored.filter(id=>allowed.has(id))):allowed;}
@@ -451,7 +489,13 @@ async function start() {
       configureMapLighting();
       if (!viewChosen) {
         overview();
-        void beginRoam(manifest?.camera?.roamHeading);
+        const requested=layerId&&new URLSearchParams(location.search).get('point');
+        const target=requested&&state.points.find(p=>p.id===requested&&hasTacticalLink(p));
+        if(target){
+          state.types.add(target.type);state.statuses.add(target.status);state.layers.add(target.layer);
+          if(!matches(target))state.floor='all';
+          buildFilters();updateFiltered(false);selectPoint(target,true);
+        }else void beginRoam(manifest?.camera?.roamHeading);
       }
       $('empty-points').hidden = !state.points.length || state.filtered.length !== 0;
       $('loading-panel').classList.add('compact');

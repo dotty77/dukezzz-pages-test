@@ -49,3 +49,7 @@ html[data-theme=light] #map-marker-delete{color:#b84651}
 #enemy-source-controls [data-enemy-source]{flex:1 1 76px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 #enemy-source-controls [data-enemy-count]{display:inline-block;font-variant-numeric:tabular-nums}
 .community-boss-detail a{white-space:normal;overflow-wrap:anywhere}
+
+#map-move-cancel{margin-inline-start:10px;min-height:32px;padding:3px 10px;color:inherit;border:1px solid currentColor;border-radius:6px;background:transparent;cursor:pointer}
+#map-canvas.marker-placing{cursor:crosshair!important}
+#map-canvas.marker-dragging{cursor:grabbing!important}

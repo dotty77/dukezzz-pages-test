@@ -34,3 +34,5 @@
     @starting-style { .map-layout .sidebar-shade:not([hidden]) { opacity:0; } }
   }
 }
+.boss-rally-hint { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:13px; line-height:1.45; }
+.boss-rally-hint img { flex:none; width:32px; height:32px; object-fit:contain; background:#252730; border-radius:5px; }

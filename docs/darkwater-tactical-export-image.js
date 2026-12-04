@@ -40,8 +40,7 @@ function setFont(context, style) {
   context.textBaseline = 'middle';
 }
 
-// Native map symbols are the inline path and circle glyphs produced by
-// map-symbols.js. Drawing these directly keeps small icons sharp at full size.
+// Draw the same retail sprite or vector glyph that is visible on each pin.
 function drawPin(context, node, box) {
   const style = getComputedStyle(node);
   drawBadge(context, box, style);
@@ -49,6 +48,13 @@ function drawPin(context, node, box) {
     context.lineWidth = 2;
     context.strokeStyle = '#fbf38f';
     context.stroke();
+  }
+  const sprite = node.querySelector('img.map-native-symbol');
+  if (sprite) {
+    const icon = sprite.getBoundingClientRect();
+    window.DUKEMapSymbols.drawNative(context, sprite.getAttribute('src'),
+      box.x + (box.width - icon.width) / 2, box.y + (box.height - icon.height) / 2, icon.width, icon.height);
+    return;
   }
   const svg = node.querySelector('svg');
   if (!svg) return;
@@ -137,6 +143,7 @@ function drawOverlays(context, stage, viewport) {
 export async function exportTacticalImage({stage, renderer, scene, camera, withFullMapFrame, floorLabel, language}) {
   const canvas = document.createElement('canvas');
   try {
+    await window.DUKEMapSymbols.ready;
     withFullMapFrame(() => {
       const viewport = renderer.domElement.getBoundingClientRect();
       if (!viewport.width || !viewport.height) throw Error('Map is not visible');

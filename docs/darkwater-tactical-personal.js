@@ -1,18 +1,22 @@
 import * as THREE from 'three';
-import {normalizeSketches, simplifySketchPoints, SKETCH_LIMITS} from './map-sketch-data.js?v=20261202-continuous-ink';
+import {drawSketchArrow, normalizeSketches, simplifySketchPoints, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=bc4e62a08f2c6bc6';
 
 const store = 'bagel-atlas-local-v1';
+const inkPreference='duke.darkwater.drawing-color.v1';
 const safeColor = value => /^#[\da-f]{6}$/i.test(value) ? value : '#ffb65e';
 const kinds = {custom:['个人位置','Personal'], spawn:['出生点','Spawn'], exit:['撤离点','Exit'],
   electronic:['电子保险箱','Electronic safe'], mechanical:['机械保险箱','Mechanical safe'], gear:['武备箱','Gear crate'],
   medical:['医疗站','Medical station'], briefcase:['公文包','Briefcase'], trash:['垃圾桶','Trash can'],
   enemy:['敌人点位','Enemy'], keyroom:['门禁房','Keycard room'], portal:['传送门','Portal']};
 const words = {
-  title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], draw:['手绘路线','Draw a route'],
+  title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
   empty:['暂无个人记录','No personal records yet'], strokes:['笔手绘','strokes'],
   undo:['撤销','Undo'], clear:['全部撤销','Undo all'], cancel:['取消','Cancel'], save:['保存','Save'], remove:['删除','Delete'],
   marker:['个人标记','Personal marker'], name:['名称','Name'], note:['备注','Note'], color:['颜色','Color'], type:['类型','Type'],
+  ink:['路线颜色','Line color'], moveTap:['点选本层的新位置，然后保存','Tap a new position on this floor, then save'],
+  pinHint:['点击编辑，拖动可在本层移动','Select to edit or drag to move on this floor'],
   move:['移动位置','Move marker'], tap:['点击地图放置标记','Tap the map to place the marker'], stroke:['按住拖动绘制，松开保存','Drag to draw, release to save'],
+  dragArrow:['从起点拖到箭头指向的位置','Drag from the start to the arrow tip'],
   failed:['无法保存个人记录','Could not save personal data'], loading:['无法读取楼层坐标，点按钮重试','Floor coordinates unavailable. Select the tool to retry.']
 };
 function element(tag, parent, attributes={}) {
@@ -76,9 +80,15 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   const shortcuts=document.querySelector('#tactical-actions .tactical-personal-shortcuts');
   const markerTool=button(shortcuts,'add',()=>toggleMode('marker'));
   const routeTool=button(shortcuts,'draw',()=>toggleMode('draw'));
+  const arrowTool=button(shortcuts,'arrow',()=>toggleMode('arrow'));
+  const inkLabel=element('label',shortcuts,{className:'tactical-ink'});
+  const ink=element('input',inkLabel,{type:'color',value:safeColor(null)});
+  label(element('span',inkLabel),'ink');
+  try{ink.value=safeColor(localStorage.getItem(inkPreference));}catch{/* The current color also works without storage. */}
+  ink.onchange=()=>{try{localStorage.setItem(inkPreference,ink.value);}catch{/* Keep using the selected color in this tab. */}};
   const undo=button(shortcuts,'undo',()=>removeStrokes(false));
   const clearButton=button(shortcuts,'clear',()=>removeStrokes(true));
-  for(const [node,tool] of [[markerTool,'marker'],[routeTool,'draw'],[undo,'undo'],[clearButton,'clear']])node.dataset.tool=tool;
+  for(const [node,tool] of [[markerTool,'marker'],[routeTool,'draw'],[arrowTool,'arrow'],[undo,'undo'],[clearButton,'clear']])node.dataset.tool=tool;
   const list=element('div',panel,{className:'tactical-note-list'});
   const message=element('div',stage,{className:'tactical-note-message',hidden:true});
   message.setAttribute('role','status');
@@ -113,27 +123,39 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   const move=button(actions,'move',()=>{const point=edited();dialog.close();void begin('marker',point);});
   button(actions,'cancel',()=>dialog.close());
   label(element('button',actions,{type:'submit'}),'save');
-  let floor=null, slices=[], meta, load, editing=null, mode='', moving=null, draft=null, pointer=null, lastScreen=null;
+  let floor=null, slices=[], meta, load, editing=null, original=null, mode='', moving=null, draft=null, pointer=null, lastScreen=null;
+  let pinDrag=null,markerTap=null,pendingMarkerClick=null;
   let markers=[], paths=[], pendingPin=null, painted=false, toolVersion=0;
+  // Older saved drawings remain undoable on load. A new stroke from a sibling tab is its own edit.
+  const undoable=new Set();
+  function rememberSavedStrokes(){
+    try{undoable.clear();for(const s of normalizeSketches(readStore().sketches))undoable.add(s.id);}
+    catch{setMessage('failed');}
+  }
+  rememberSavedStrokes();
   const positions=new Map(), heights=new Map();
   const ray=new THREE.Raycaster(), clip=new THREE.Vector2(), projected=new THREE.Vector3();
   function setMessage(key) {message.hidden=!key;status.textContent=key ? t(key) : '';}
+  const modeHint={marker:'tap',draw:'stroke',arrow:'dragArrow'};
   function syncToolButtons() {
     markerTool.setAttribute('aria-pressed',String(mode==='marker'));
     routeTool.setAttribute('aria-pressed',String(mode==='draw'));
+    arrowTool.setAttribute('aria-pressed',String(mode==='arrow'));
   }
   function toggleMode(next) {
     if(mode===next)stop();
     else void begin(next);
   }
   function cancelMode() {
-    const previous=mode==='draw' ? routeTool : markerTool;
-    stop();previous.focus({preventScroll:true});
+    const previous={marker:markerTool,draw:routeTool,arrow:arrowTool}[mode] || markerTool;
+    const point=moving;stop();
+    if(point){open(point,original);move.focus();}else previous.focus({preventScroll:true});
   }
   function stop() {
     toolVersion++;
-    if(pointer!==null && overlay.hasPointerCapture(pointer)) overlay.releasePointerCapture(pointer);
-    pointer=null;draft=null;lastScreen=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();invalidate();
+    const owned=pointer;pointer=null;markerTap=null;pendingMarkerClick=null;
+    if(owned!==null && overlay.hasPointerCapture(owned))overlay.releasePointerCapture(owned);
+    draft=null;lastScreen=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();invalidate();
   }
   function commit(fn) {
     try {const data=readStore();fn(data);localStorage.setItem(store,JSON.stringify(data));return true;}
@@ -141,7 +163,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   }
   function removeStrokes(all) {
     if(!Number.isInteger(floor)||!paths.length)return;
-    const ids=new Set((all?paths:paths.slice(-1)).map(stroke=>stroke.id));
+    const removable=all?paths:paths.filter(stroke=>undoable.has(stroke.id)).slice(-1);
+    const ids=new Set(removable.map(stroke=>stroke.id));if(!ids.size)return;
     if(all){
       const name=document.querySelector('#floor-switcher [aria-pressed="true"]').textContent;
       const prompt=getLanguage()==='en'
@@ -150,14 +173,27 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       if(!window.confirm(prompt))return;
     }
     const layersOnFloor=new Set(slices.map(slice=>slice.id));
-    if(commit(data=>{
-      data.sketches=(data.sketches||[]).filter(s=>
-        !(s.map==='darkwater'&&layersOnFloor.has(s.layer)&&ids.has(s.id)));
-    })){stop();refresh();}
+    stop();
+    withSketchWrite(()=>{
+      if(commit(data=>{
+        data.sketches=(data.sketches||[]).filter(s=>
+          !(s.map==='darkwater'&&layersOnFloor.has(s.layer)&&ids.has(s.id)));
+      })){for(const id of ids)undoable.delete(id);refresh();}
+    });
   }
   function edited() {return {...editing,label:name.value.trim(),note:note.value.trim(),color:color.value,type:type.value};}
-  function open(point) {
-    stop();editing=point;
+  function saveMarker(id,changes,create=false) {
+    return commit(data=>{
+      data.custom||=[];
+      const previous=data.custom.find(p=>p.id===id);
+      if(previous)Object.assign(previous,changes);
+      else if(create)data.custom.push({...changes,id});
+      else throw Error('Marker no longer exists');
+      if(Object.hasOwn(changes,'note'))(data.notes||={})[id]=changes.note;
+    });
+  }
+  function open(point,saved=point) {
+    stop();editing=point;original=saved;
     name.value=point.label||'';note.value=point.note||'';color.value=safeColor(point.color);
     type.querySelector('[data-legacy]')?.remove();
     if(point.type && !Object.hasOwn(kinds,point.type)){
@@ -165,17 +201,18 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       original.dataset.legacy='';type.add(original);
     }
     type.value=point.type || 'custom';
-    remove.hidden=move.hidden=!markers.some(p=>p.id===point.id);
+    remove.hidden=move.hidden=!saved;
     dialog.showModal();name.focus();
   }
   form.onsubmit=event=>{
     event.preventDefault();const point=edited();if(!point.label)return;
-    if(!commit(data=>{
-      data.custom||=[];data.notes||={};
-      const index=data.custom.findIndex(p=>p.id===point.id);
-      if(index<0)data.custom.push(point);else data.custom[index]=point;
-      data.notes[point.id]=point.note;
-    }))return;
+    let changes=point;
+    if(original){
+      // Apply only this edit, including for older records without explicit colors or notes.
+      const before={...original,color:safeColor(original.color),note:original.note||'',type:original.type||'custom'};
+      changes=Object.fromEntries(Object.entries(point).filter(([key,value])=>value!==before[key]));
+    }
+    if(!saveMarker(point.id,changes,!original))return;
     dialog.close();refresh();
   };
   async function layers() {
@@ -194,7 +231,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(version!==toolVersion)return;
     slices=meta.filter(s=>s.group===floor);
     overlay.classList.add('editing');
-    setMessage(mode==='marker' ? 'tap' : 'stroke');
+    setMessage(moving?'moveTap':modeHint[mode]);
   }
   function mapPosition(point,slice) {
     const key=slice.id+'/'+point.x+'/'+point.y;
@@ -222,7 +259,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       paths=normalizeSketches(data.sketches).filter(s=>s.map==='darkwater' && records.has(s.layer)).map(s=>{
         const slice=records.get(s.layer),offset=getFloorOffset(slice.group);
         const points=s.view==='tactical' ? s.points.map(p=>new THREE.Vector3(p.x,p.y+offset,p.z)) : s.points.map(p=>mapPosition(p,slice));
-        return {id:s.id,floor:slice.group,color:s.color,width:s.width,points};
+        return {id:s.id,floor:slice.group,color:s.color,width:s.width,shape:s.shape,points};
       });
     } catch {setMessage('failed');}
     for(const point of markers){
@@ -234,7 +271,9 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       };
       const markerButton=element('button',pins,{type:'button',textContent:point.label,className:'personal-map-pin'});
       markerButton.style.setProperty('--pin-color',safeColor(point.color));
-      markerButton.onclick=select;markerButton._position=mapPosition(point,slice);
+      markerButton.dataset.markerId=point.id;markerButton.dataset.floor=slice.group;markerButton.title=t('pinHint');
+      // The pin layer handles physical pointers. A drag/cancellation can still emit a native click.
+      markerButton.onclick=event=>{if(!event.detail)select();};markerButton._position=mapPosition(point,slice);
       const title=floor==='all' ? slice.group+'F · '+point.label : point.label;
       element('button',list,{type:'button',textContent:title,onclick:select});
     }
@@ -250,7 +289,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       element('small',list,{textContent:paths.length+' '+unit});
     }
     if(!markers.length && !paths.length)element('small',list,{textContent:t('empty')});
-    undo.disabled=clearButton.disabled=!paths.length;invalidate();
+    undo.disabled=!paths.some(stroke=>undoable.has(stroke.id));clearButton.disabled=!paths.length;invalidate();
   }
   function update() {
     if(!painted && !pins.childElementCount && !paths.length && !draft)return;
@@ -259,44 +298,101 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     const {width,height}=overlay;
     if(painted)context.clearRect(0,0,width,height);
     painted=Boolean(paths.length||draft);
-    const project=point=>{projected.copy(point).project(camera);return [(1+projected.x)*width/2,(1-projected.y)*height/2];};
+    const project=point=>{projected.copy(point).project(camera);return {x:(1+projected.x)*width/2,y:(1-projected.y)*height/2};};
     for(const pin of pins.children){
-      const [x,y]=project(pin._position);
+      if(pinDrag?.moved&&pin.dataset.markerId===pinDrag.id){
+        pin.hidden=false;pin.style.left=pinDrag.x+'px';pin.style.top=pinDrag.y+'px';pin.dataset.dragging=pinDrag.location?'valid':'invalid';continue;
+      }
+      delete pin.dataset.dragging;
+      const {x,y}=project(pin._position);
       pin.hidden=projected.z< -1||projected.z>1||x<0||y<0||x>width||y>height;
       pin.style.left=x+'px';pin.style.top=y+'px';
     }
     for(const path of draft ? [...paths,draft] : paths){
+      if(path.shape==='arrow'){
+        if(path.points.length===2)drawSketchArrow(context,project(path.points[0]),project(path.points[1]),path.color,path.width);
+        continue;
+      }
       context.beginPath();context.lineWidth=path.width;context.strokeStyle=path.color;context.lineJoin=context.lineCap='round';
-      path.points.forEach((p,i)=>{const [x,y]=project(p);if(i)context.lineTo(x,y);else context.moveTo(x,y);});
+      path.points.forEach((p,i)=>{const {x,y}=project(p);if(i)context.lineTo(x,y);else context.moveTo(x,y);});
       context.stroke();
     }
   }
-  function surfacePoint(event) {
-    const rect=overlay.getBoundingClientRect(),mesh=getFloorMesh(floor);if(!mesh)return;
+  function surfacePoint(event,level=floor) {
+    const rect=overlay.getBoundingClientRect(),mesh=getFloorMesh(level);if(!mesh)return;
     clip.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
     ray.setFromCamera(clip,camera);
     return ray.intersectObject(mesh,false).find(h=>h.face?.normal.y>.2)?.point;
   }
-  function sourceLocation(point) {
+  function sourceLocation(point,level=floor) {
     if(!point)return;
-    const y=(point.y-getFloorOffset(floor))/1.5;
+    const y=(point.y-getFloorOffset(level))/1.5;
     for(const slice of slices){
+      if(slice.group!==level)continue;
       if(y<slice.minY-.35||y>slice.maxY+.35)continue;
       const coord=sublayerPoint(slice,point.x,point.z);
       if(coord.x>=0 && coord.x<=1 && coord.y>=0 && coord.y<=1)return {slice,coord,point};
     }
   }
-  function sample(event) {
-    if(lastScreen && Math.hypot(event.clientX-lastScreen.x,event.clientY-lastScreen.y)<2)return true;
+  function markerPosition(event,level) {
+    const at=sourceLocation(surfacePoint(event,level),level);
+    return at&&{layer:at.slice.id,coordinateSpace:'source-image-normalized',...at.coord};
+  }
+  function releasePin() {
+    const drag=pinDrag;pinDrag=null;
+    if(drag&&pins.hasPointerCapture(drag.pointerId))pins.releasePointerCapture(drag.pointerId);
+    invalidate();return drag;
+  }
+  // Open the editor on the gesture's native click. Opening it on pointerup can send
+  // a touch compatibility click into a field or the Cancel button of the new dialog.
+  stage.addEventListener('pointerdown',()=>{pendingMarkerClick=null;},true);
+  stage.addEventListener('click',event=>{
+    if(!event.detail||!pendingMarkerClick)return;
+    const activate=pendingMarkerClick;pendingMarkerClick=null;
+    event.preventDefault();event.stopImmediatePropagation();activate();
+  },true);
+  pins.onpointerdown=event=>{
+    const pin=event.target.closest('.personal-map-pin');
+    if(!pin||pinDrag||!event.isPrimary||event.button!==0)return;
+    const box=pin.getBoundingClientRect();
+    pinDrag={id:pin.dataset.markerId,floor:Number(pin.dataset.floor),pointerId:event.pointerId,
+      startX:event.clientX,startY:event.clientY,offsetX:box.left+box.width/2-event.clientX,offsetY:box.bottom-event.clientY,moved:false};
+    pins.setPointerCapture(event.pointerId);event.preventDefault();
+  };
+  function updateDrag(event){
+    const drag=pinDrag;
+    if(!drag||drag.pointerId!==event.pointerId)return;
+    drag.moved||=Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>5;
+    if(!drag.moved)return;
+    const rect=overlay.getBoundingClientRect(),clientX=event.clientX+drag.offsetX,clientY=event.clientY+drag.offsetY;
+    drag.x=clientX-rect.left;drag.y=clientY-rect.top;
+    drag.location=drag.x>=0&&drag.x<=rect.width&&drag.y>=0&&drag.y<=rect.height?markerPosition({clientX,clientY},drag.floor):null;
+    invalidate();
+  }
+  pins.onpointermove=updateDrag;
+  pins.onpointerup=event=>{
+    if(pinDrag?.pointerId!==event.pointerId)return;
+    updateDrag(event);const drag=releasePin();
+    if(!drag.moved){
+      pendingMarkerClick=()=>Array.from(pins.children).find(node=>node.dataset.markerId===drag.id)?.click();
+      return;
+    }
+    if(drag.location&&saveMarker(drag.id,drag.location))refresh();
+  };
+  pins.onpointercancel=pins.onlostpointercapture=event=>{if(pinDrag?.pointerId===event.pointerId)releasePin();};
+  function sample(event,final=false) {
+    if(lastScreen && !(final && mode==='arrow') && Math.hypot(event.clientX-lastScreen.x,event.clientY-lastScreen.y)<2)return true;
     if(!slices.length)return false;
     let point=surfacePoint(event);
     if(!point){
       // Continue across holes and beyond the model on a horizontal plane at the last sample.
-      const start=slices[0],y=draft?.points.at(-1)?.y ?? ((start.minY+start.maxY)*.75+getFloorOffset(floor));
+      const start=slices[0],anchor=draft?.points.at(mode==='arrow'?0:-1);
+      const y=anchor?.y ?? ((start.minY+start.maxY)*.75+getFloorOffset(floor));
       point=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());
       if(!point)return false;
     }
-    if(!draft)draft={points:[],layer:(sourceLocation(point)?.slice||slices[0]).id,color:'#ffb65e',width:4};
+    if(!draft)draft={points:[],layer:(sourceLocation(point)?.slice||slices[0]).id,color:ink.value,width:4,
+      shape:mode==='arrow'?'arrow':undefined,startX:event.clientX,startY:event.clientY};
     if(draft.points.length===SKETCH_LIMITS.maxPointsPerSketch){
       // Retain the gesture and its endpoints when a long drag fills the sampling buffer.
       const plain=draft.points.map(({x,y,z})=>({x,y,z}));
@@ -308,34 +404,58 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       draft.points=reduced.map(({x,y,z})=>new THREE.Vector3(x,y,z));
     }
     lastScreen={x:event.clientX,y:event.clientY};
-    draft.points.push(point);invalidate();return true;
+    if(draft.shape==='arrow' && draft.points.length)draft.points[1]=point;
+    else draft.points.push(point);
+    invalidate();return true;
   }
   overlay.onpointerdown=event=>{
-    if(!mode||!event.isPrimary||event.button!==0)return;
-    if(mode==='marker'){
-      const at=sourceLocation(surfacePoint(event));if(!at)return;
-      open({...moving,id:moving?.id||'U-'+crypto.randomUUID(),map:'darkwater',personal:true,status:'unknown',type:moving?.type||'custom',
-        floors:moving?.floors||[],floorEvidence:'user',coordinateSpace:'source-image-normalized',layer:at.slice.id,...at.coord});
-    } else if(sample(event)){pointer=event.pointerId;overlay.setPointerCapture(pointer);}
+    if(!mode||!event.isPrimary||event.button!==0||pointer!==null)return;
+    if(mode==='marker')markerTap={x:event.clientX,y:event.clientY};
+    else if(!sample(event))return;
+    pointer=event.pointerId;overlay.setPointerCapture(pointer);
   };
-  function endStroke() {
+  function endStroke(event) {
     const line=draft;stop();
     if(!line||line.points.length<2)return;
+    if(line.shape==='arrow' && Math.hypot(event.clientX-line.startX,event.clientY-line.startY)<3)return;
     const offset=getFloorOffset(floor);
     const points=simplifySketchPoints(line.points.map(p=>({x:p.x,y:p.y-offset,z:p.z})),.05,{view:'tactical'});
     if(points.length<2)return;
     const stroke={id:'D-'+crypto.randomUUID(),map:'darkwater',view:'tactical',layer:line.layer,coordinateSpace:'tactical-model-local',
-      color:line.color,width:line.width,points,createdAt:new Date().toISOString()};
-    if(commit(data=>{const all=[...(data.sketches||[]),stroke];normalizeSketches(all,{strict:true});data.sketches=all;}))refresh();
+      ...(line.shape?{shape:line.shape}:{}),color:line.color,width:line.width,points,createdAt:new Date().toISOString()};
+    withSketchWrite(()=>{
+      if(commit(data=>{const all=[...(data.sketches||[]),stroke];normalizeSketches(all,{strict:true});data.sketches=all;})){
+        undoable.add(stroke.id);refresh();
+      }
+    });
   }
-  overlay.onpointermove=event=>{if(pointer===event.pointerId)sample(event);};
-  overlay.onpointerup=event=>{if(pointer===event.pointerId){sample(event);endStroke();}};
-  overlay.onpointercancel=()=>stop();
-  window.addEventListener('keydown',event=>{if(mode && event.key==='Escape')cancelMode();});
+  overlay.onpointermove=event=>{
+    if(pointer!==event.pointerId)return;
+    if(mode!=='marker')sample(event);
+    else if(markerTap&&Math.hypot(event.clientX-markerTap.x,event.clientY-markerTap.y)>8)markerTap=null;
+  };
+  overlay.onpointerup=event=>{
+    if(pointer!==event.pointerId)return;
+    if(mode!=='marker'){sample(event,true);endStroke(event);return;}
+    pointer=null;const tap=markerTap;markerTap=null;
+    if(!tap||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>8)return;
+    const location=markerPosition(event,floor);if(!location)return;
+    const point=moving||{id:'U-'+crypto.randomUUID(),map:'darkwater',personal:true,status:'unknown',type:'custom',floors:[],floorEvidence:'user'};
+    const saved=moving?original:null;
+    pendingMarkerClick=()=>open({...point,...location},saved);
+  };
+  overlay.onpointercancel=overlay.onlostpointercapture=event=>{
+    if(pointer!==event.pointerId)return;
+    if(mode==='marker'){pointer=null;markerTap=null;}else stop();
+  };
+  window.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    if(pinDrag){releasePin();event.preventDefault();}else if(mode){cancelMode();event.preventDefault();}
+  });
   window.addEventListener('storage',event=>{if(event.key===store||event.key===null)refresh();});
-  window.addEventListener('atlaspersonalrestore',refresh);
+  window.addEventListener('atlaspersonalrestore',()=>{rememberSavedStrokes();refresh();});
   function clear() {
-    floor=null;slices=[];positions.clear();heights.clear();stop();if(dialog.open)dialog.close();shortcuts.hidden=panel.hidden=true;refresh();
+    releasePin();floor=null;slices=[];positions.clear();heights.clear();stop();if(dialog.open)dialog.close();shortcuts.hidden=panel.hidden=true;refresh();
   }
   function setFloor(value) {
     clear();
@@ -358,7 +478,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     clearButton.title=getLanguage()==='en'?'Remove every drawing on this floor':'撤销当前楼层的全部手绘';
     for(const option of type.options)if(Object.hasOwn(kinds,option.value))option.textContent=kinds[option.value][getLanguage()==='en'?1:0];
     refresh();
-    if(mode)setMessage(mode==='marker'?'tap':'stroke');
+    if(mode)setMessage(moving?'moveTap':modeHint[mode]);
   }
   clear();setLanguage();
   return {clear,setFloor,update,setLanguage};

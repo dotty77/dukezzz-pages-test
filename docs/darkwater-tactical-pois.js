@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
 
 const groups = {
   spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
   portal:['传送','Portals'], door:['门禁','Doors'], container:['容器','Containers'],
+  boss_reward:bossRewardTitle,
   alert:['警戒区','Alert zones'], burn:['燃烧区','Burn zones']
 };
 const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
@@ -25,7 +27,8 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const response = await fetch('research/' + name + '-3.4.json');
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=b895967862ce8eb3' : 'research/' + name + '-3.4.json';
+  const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();
 }
@@ -129,7 +132,7 @@ function pointJournal(host) {
   };
 }
 
-export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorOffset}) {
+export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,onSelectionChange}) {
   const tools = document.getElementById('tactical-tools');
   const filters = document.createElement('details');
   filters.id = 'tactical-filters';
@@ -142,12 +145,13 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const pins = document.createElement('div'), detail = document.createElement('section');
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
   detail.id='tactical-poi-detail'; detail.hidden=true;
-  detail.innerHTML='<strong></strong><button type="button">×</button><span class="poi-room"></span><small class="poi-coords"></small><div id="tactical-native-details-extra"></div>';
+  detail.innerHTML='<strong></strong><button type="button">×</button><span class="poi-room"></span><small class="poi-coords"></small><p class="poi-note" hidden></p><section class="poi-boss-reward" hidden><p class="boss-investment"></p><b></b></section><div id="tactical-native-details-extra"></div>';
+  const bossDetail=detail.querySelector('.poi-boss-reward');
   stage.append(detail);
   const journal=pointJournal(detail.querySelector('#tactical-native-details-extra'));
   window.addEventListener('atlaspersonalrestore',()=>{if(selected) journal(selected.id,true);});
   const pointTypes = Object.keys(groups).filter(key=>!(key in zoneColors));
-  const enabled = preference(pointKey,['spawn','exit','power','portal'],pointTypes);
+  const enabled = preference(pointKey,['spawn','exit','power','portal','boss_reward'],pointTypes);
   const enabledZones = preference(zoneKey,[],Object.keys(zoneColors));
   const boxKey='duke.darkwater.tactical-containers.v1';
   const boxes=preference(boxKey,Object.keys(boxTypes),Object.keys(boxTypes));
@@ -165,6 +169,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     url.searchParams.delete('marker');
     if (id) url.searchParams.set('point',id); else url.searchParams.delete('point');
     history.replaceState(history.state,'',url);
+    onSelectionChange();
   }
   function closeDetails() {
     if (selected) writePoint(null);
@@ -177,7 +182,18 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     const p=selected, {x,y,z}=p.world;
     detail.querySelector('strong').textContent = pointName(p);
     const room=window.darkwaterRegions.roomAt(x,y+.5,z,p.layer);
-    detail.querySelector('.poi-room').textContent = room?.[getLanguage()==='en'?'en':'zh'] || '';
+    const roomName=room?.[getLanguage()==='en'?'en':'zh'];
+    const note=detail.querySelector('.poi-note');
+    note.textContent=choose(p.note,p.noteEn)||'';note.hidden=!note.textContent;
+    bossDetail.hidden=p.kind!=='boss_reward';
+    detail.querySelector('.poi-room').textContent = bossDetail.hidden?(roomName||''):
+      [p.floor+'F · '+getFloorLabel(p.floor),roomName].filter(Boolean).join(' · ');
+    if(!bossDetail.hidden){
+      bossDetail.querySelector('.boss-investment').textContent=choose(...investmentCondition);
+      bossDetail.querySelector('b').textContent=choose(...shardDropStatus);
+      bossDetail.querySelector('.boss-rally-hint')?.remove();
+      bossDetail.append(rallyContainerHint(getLanguage()));
+    }
     detail.querySelector('.poi-coords').textContent = 'X '+x.toFixed(1)+' · Y '+y.toFixed(1)+' · Z '+z.toFixed(1);
     detail.querySelector('button').ariaLabel = choose('关闭点位','Close marker');
     journal(p.id);
@@ -216,7 +232,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       node.type='button'; node.className='tactical-poi'; node.dataset.id=p.id;
       node.ariaLabel=node.title=floor==='all' ? pointName(p)+' · '+p.floor+'F' : pointName(p);
       node.setAttribute('aria-pressed',String(p.id===selected?.id));
-      node.innerHTML=window.DUKEMapSymbols.svg(p.type);
+      node.innerHTML=window.DUKEMapSymbols.svg(p.type,p);
       node.onclick=()=>select(p); pins.append(node);
       markers.push({node,position:new THREE.Vector3(-p.world.x,p.world.y*1.5+visibleFloors.get(p.floor),p.world.z)});
     }
@@ -257,7 +273,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     results.replaceChildren();
     const query=search.value.trim().toLowerCase();
     if (!query || !data) return;
-    const found=data.filter(p=>[p.name,p.nameEn,p.id].some(v=>v.toLowerCase().includes(query)));
+    const found=data.filter(p=>[p.name,p.nameEn,p.id,...(p.kind==='boss_reward'?[...bossRewardTitle,p.note,p.noteEn]:[])]
+      .some(value=>value?.toLowerCase().includes(query)));
     found.sort((a,b)=>Number(b.floor===floor)-Number(a.floor===floor));
     if (!found.length) { results.textContent=choose('未找到点位','No matching markers'); return; }
     for (const p of found) {
@@ -284,10 +301,16 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
     checks.container.input.indeterminate=enabled.has('container') && boxes.size!==Object.keys(boxTypes).length;
   }
+  function appendFilterLabel(row,input,label,count,type) {
+    row.append(input);
+    if (type==='boss_reward'||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
+    row.append(label,count);
+  }
   for (const kind of Object.keys(groups)) {
     const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
     input.type='checkbox'; input.value=kind;
-    row.append(input,label,count); options.append(row); checks[kind]={input,label,count};
+    if(kind==='boss_reward')row.className='poi-boss-filter';
+    appendFilterLabel(row,input,label,count,kind); options.append(row); checks[kind]={input,label,count};
     input.onchange=()=>{
       const zone=kind in zoneColors, set=zone?enabledZones:enabled;
       if (input.checked) set.add(kind); else set.delete(kind);
@@ -304,7 +327,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   for (const type of Object.keys(boxTypes)) {
     const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
     input.type='checkbox'; input.value='box-'+type; input.dataset.box=type;
-    row.append(input,label,count); boxPanel.querySelector('div').append(row); boxChecks[type]={input,label,count};
+    appendFilterLabel(row,input,label,count,type); boxPanel.querySelector('div').append(row); boxChecks[type]={input,label,count};
     input.onchange=()=>{
       if (!enabled.has('container')) boxes.clear();
       if (input.checked) boxes.add(type); else boxes.delete(type);
@@ -359,5 +382,5 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     if (event.key==='Escape') {filters.open=false; summary.focus();}
   });
   clear(); setLanguage();
-  return {clear,setFloor,update,setLanguage,restoreSelection};
+  return {clear,setFloor,update,setLanguage,restoreSelection,get selected(){return selected;}};
 }

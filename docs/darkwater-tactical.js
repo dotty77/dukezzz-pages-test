@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261202-overview-filters-1';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261202-draw-undo';
+import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=f82b2a1f36be07b9';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=99f82a9c8a662ef0';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -55,9 +55,13 @@ function currentFloor() {
 function updateLinks() {
   const params = new URLSearchParams(location.search);
   const sublayer = params.get('layer');
+  const selected=mapPois?.selected;
+  const canLink = selected && (selected.kind === 'boss_reward' || selected.mapIconId === 160404);
+  const destination = canLink && selected.id === params.get('point') ? selected : null;
   const valid = new RegExp('^layer0' + focusedFloor + '-[1-' + [0,4,3,2][focusedFloor] + ']$');
-  const layer = valid.test(sublayer) ? sublayer : 'layer0' + focusedFloor + '-1';
+  const layer = destination?.layer || (valid.test(sublayer) ? sublayer : 'layer0' + focusedFloor + '-1');
   const search = new URLSearchParams({layer, lang:language});
+  if (destination) search.set('point', destination.id);
   $('to-roam').href = 'darkwater-3d.html?' + search;
   document.querySelector('.brand').href = './?map=suburbs&lang=' + language;
   $('red-keycard-guide').hidden = floor !== 3;
@@ -164,12 +168,12 @@ exportMenu.addEventListener('click',async event => {
   let result;
   try {
     if (button.id === 'export-image') {
-      const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=20261202-map-tools-1');
+      const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=9fb011ee877973ec');
       if (!model || stage.dataset.state !== 'ready') throw Error(text('exportError'));
       const floorLabel = text(floor === 'all' ? 'overview' : 'floor' + floor);
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel,language});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=20261202-continuous-ink');
+      const data = await import('./darkwater-tactical-export-data.js?v=e107cc44a4281dd5');
       if (button.id === 'export-data') await data.exportMapData();
       else await data.exportPersonalBackup();
     }
@@ -188,7 +192,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261202-continuous-ink');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=e107cc44a4281dd5');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -555,6 +559,7 @@ if (renderer) {
   const displayedFloor = number => model?.children.find(layer => layer.userData.floor === number);
   const options = {
     stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,
+    getFloorLabel:number=>text('floor'+number),onSelectionChange:updateLinks,
     getFloorOffset:number => displayedFloor(number)?.position.y ?? 0,
     getFloorMesh:(number=floor) => displayedFloor(number)?.children.find(mesh => mesh.name === String(number).padStart(2,'0')),
     focusPosition(position) {

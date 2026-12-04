@@ -111,18 +111,18 @@
     return hasZones;
   }
   function data() {
-    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json'),read('research/darkwater-minimap-3.4.json')])
+    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=b895967862ce8eb3'),read('research/darkwater-minimap-3.4.json')])
       .then(([config,atlas])=>{
         all=atlas.layers;
         const points=config.points.map(p=>{
           const matched=all.filter(l=>inLayer(p.world,l));
           if(matched.length!==1)throw Error('点位缺少唯一地图分层：'+p.id);
           const l=matched[0];
-          return {id:p.id,map:config.map,layer:l.id,groupId:p.groupId,kind:p.kind,
+          return {id:p.id,map:config.map,layer:l.id,groupId:p.groupId,kind:p.kind,viewObjectId:p.viewObjectId,mapIconId:p.mapIconId,
             type:p.kind==='container'?(typeNames[p.name]||'container'):p.kind,
             label:p.name,labelEn:p.nameEn,...project(p.world,l),worldPosition:p.world,
-            floors:[],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater',
-            note:'3.4 游戏配置点位',noteEn:'Game configuration · 3.4'};
+            floors:p.kind==='boss_reward'?[l.group]:[],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater',
+            note:p.note||'3.4 游戏配置点位',noteEn:p.noteEn||'Game configuration · 3.4'};
         });
         return {map:config.map,version:config.gameVersion,points,rooms:[]};
       }).catch(e=>{loading=null;throw e;});

@@ -545,7 +545,8 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
   })};
   const roles={damage:new Set(['强攻','命破','锋御']),support:new Set(['支援','防护'])};
   const score=p=>(roles.damage.has(p.role)?40:p.role==='异常'?30:p.role==='击破'?15:5)+rotationBuild(config,p.id).mindscape/10;
-  const authoredFocus=ROTATION_EXAMPLE_IDS.every(id=>ids.includes(id))?'1581':rotationDedicatedMatch(ids,knowledge)?.focusId;
+  const matchedLesson=rotationDedicatedMatch(ids,knowledge);
+  const authoredFocus=ROTATION_EXAMPLE_IDS.every(id=>ids.includes(id))?'1581':matchedLesson?.focusId;
   const autoFocus=profiles.find(p=>p.id===authoredFocus)||[...profiles].sort((a,b)=>score(b)-score(a)||ids.indexOf(a.id)-ids.indexOf(b.id))[0];
   const focus=profiles.find(p=>p.id===config.focusAgentId)||autoFocus;
   const other=profiles.filter(p=>p.id!==focus.id);
@@ -711,6 +712,7 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
     lessons:[{title:B('先排依赖，再压缩空转','Order dependencies, then reduce downtime'),body:B('先准备资源和增益，再安排受益攻击；只有确认某招允许脱手，才让另一人同时准备。','Prepare resources and buffs before the attacks that need them. Overlap teammate setup only after a move has a confirmed handoff.')},
       {title:B('看切人信号，不只记按键','Watch the handoff cue'),body:B('普通换人、快速支援、连携分别核对；切早可能丢关键命中，不能把每个长动作都当可合轴。','Check normal switches, Quick Assists and Chains separately. Switching early can lose a key hit; not every long animation supports overlap.')},
       {title:B('录一轮，再调整','Review a recorded rotation'),body:B('看实际敌人动作、能量断点和漏掉的增益，再改资源准备和输出窗口；金数本身不等于最佳站场人选。','Review enemy behavior, resource gaps and missed buffs, then adjust setup and damage windows. Gold count alone does not determine the best on-field agent.')} ]};
+  if(matchedLesson?.videoWalkthrough) view.guide.videoWalkthrough=matchedLesson.videoWalkthrough;
   return attachRotationPosition(view,ids,knowledge,B,positionKind,positionNotes);
 }
 

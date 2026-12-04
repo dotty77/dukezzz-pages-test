@@ -20,8 +20,15 @@ const MAPS = {
 };
 const SOURCE_LABELS = {1:'雅努斯 · 容器 / 医疗 / 传送',2:'城郊 · 容器 / 医疗 / 传送',3:'雅努斯 · 公文包 / 垃圾桶 / 敌人',4:'城郊 · 公文包 / 垃圾桶 / 敌人',5:'雅努斯 · 门禁房',6:'城郊 · 门禁房',7:'雅努斯 · 底图',8:'城郊 · 底图'};
 const STORAGE_KEY='bagel-atlas-local-v1';
-let personal;try{personal=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{personal={}}
-personal.custom ||= [];personal.notes ||= {};personal.observations ||= {};personal.routes ||= {janus:[],suburbs:[]}; personal.routes.darkwater ||= [];
+function parsePersonal(raw){
+ const data=JSON.parse(raw||'{}');
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid personal data');
+ data.custom||=[];data.notes||={};data.observations||={};data.routes||={janus:[],suburbs:[]};data.routes.darkwater||=[];
+ return data;
+}
+let storedRaw,personal;
+try{storedRaw=localStorage.getItem(STORAGE_KEY);personal=parsePersonal(storedRaw);}catch{storedRaw=undefined;personal=parsePersonal(null);}
+let storedPersonal=structuredClone(personal);
 const state={map:'janus',data:{},sourceLocations:{},oreSource:{},communityBoss:{},kelzeroSource:{},authorSources:[],images:{},types:new Set([...DEFAULT_TYPES,...Object.keys(CLIENT33_TYPES)]),statuses:new Set(DEFAULT_STATUSES),floor:'all',query:'',selected:null,labels:false,mode:'2d',source2d:'source',zoom:1,tx:0,ty:0,baseScale:1,w:0,h:0,hit:[],routeHits:[],hover:null,routeVisible:false,sourceRouteFit:false,adding:false,pending:null};
 const canvas=$('map-canvas'),ctx=window.DUKE_I18N.canvasContext(canvas.getContext('2d'));
 state.rotation=0;
@@ -33,7 +40,63 @@ function rotateVector(x,y,a=state.rotation){return {x:x*Math.cos(a)-y*Math.sin(a
 function setRotation(a){const delta=a-state.rotation,q=rotateVector(state.tx,state.ty,delta);state.rotation=a;state.tx=q.x;state.ty=q.y;state.sourceRouteFit=false;draw();window.mapTools?.sync()}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(personal));return true}catch{toast('本机存储不可用，请导出数据保存。');return false}}
+const sameRecord=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function mergeRows(before,edited,latest){
+ const old=new Map(before.map(row=>[row.id,row])),local=new Map(edited.map(row=>[row.id,row]));
+ const existing=new Set(latest.map(row=>row.id));
+ const rows=latest.filter(row=>!old.has(row.id)||local.has(row.id)).map(row=>{
+  const change=local.get(row.id);
+  return old.has(row.id)&&!sameRecord(change,old.get(row.id))?change:row;
+ });
+ return rows.concat(edited.filter(row=>!old.has(row.id)&&!existing.has(row.id)));
+}
+function mergePersonal(latest){
+ const merged={...latest};
+ for(const key of Object.keys(personal)){
+  const before=storedPersonal[key],edited=personal[key];
+  if(sameRecord(before,edited))continue;
+  if(key==='sketches'||key==='custom'){
+   merged[key]=mergeRows(before||[],edited,latest[key]||[]);
+   if(key==='sketches'&&window.mapSketch)merged[key]=window.mapSketch.normalizeSketches(merged[key],{strict:true});
+  }else if(['notes','observations','routes'].includes(key)){
+   const entries={...latest[key]};
+   for(const id of new Set([...Object.keys(before||{}),...Object.keys(edited)])){
+    if(sameRecord(before?.[id],edited[id]))continue;
+    if(Object.hasOwn(edited,id))entries[id]=edited[id];else delete entries[id];
+   }
+   merged[key]=entries;
+  }else merged[key]=edited;
+ }
+ return merged;
+}
+function acceptPersonal(raw,data){
+ storedRaw=raw;storedPersonal=structuredClone(data);
+ if(data!==personal){
+  for(const key of Object.keys(personal))if(!Object.hasOwn(data,key))delete personal[key];
+  Object.assign(personal,data);
+ }
+}
+function save(){
+ try{
+  const latest=localStorage.getItem(STORAGE_KEY);
+  const next=latest===storedRaw?personal:mergePersonal(parsePersonal(latest));
+  const raw=JSON.stringify(next);
+  localStorage.setItem(STORAGE_KEY,raw);acceptPersonal(raw,next);return true;
+ }catch{toast('本机存储不可用，请导出数据保存。');return false;}
+}
+function refreshPersonal(){
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);if(raw===storedRaw)return;
+  const data=parsePersonal(raw);
+  if(window.mapSketch)data.sketches=window.mapSketch.normalizeSketches(data.sketches);
+  acceptPersonal(raw,data);
+  window.mapSketch?.onExternalChange();window.mapTools?.sync();window.nativeMap2D?.draw();
+  if(baseReady()){renderRoutes();draw();}
+ }catch{/* Keep the open map and its drafts when another tab sends invalid data. */}
+}
+window.addEventListener('storage',event=>{
+ if(event.storageArea===localStorage&&(event.key===STORAGE_KEY||event.key===null))refreshPersonal();
+});
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3300)}
 function allPoints(){return [...(state.data[state.map]?.points||[]).filter(p=>state.map!=='darkwater'||p.layer===state.darkwaterLayer),...(state.sourceLocations[state.map]?.points||[]),...(state.oreSource[state.map]||[]),...(state.communityBoss[state.map]||[]),...(state.kelzeroSource[state.map]||[]),...(state.candidateData.maps[state.map]?.points||[]),...(state.fissures[state.map]?.points||[]),...personal.custom.filter(p=>p.map===state.map&&p.coordinateSpace!=='source-world'&&(state.map!=='darkwater'||p.layer===state.darkwaterLayer))]}
 // Rendering groups never replace source IDs, world positions or route target kinds.
@@ -190,7 +253,7 @@ function renderSearchResults(){
 }
 function routePoints(){return (personal.routes[state.map]||[]).map(id=>allPoints().find(p=>p.id===id)).filter(canRoutePoint)}
 function resize(){if(!state.images[MAPS[state.map].base])return;const r=$('map-stage').getBoundingClientRect();if(r.width&&r.height){const previousScale=state.baseScale;state.w=r.width;state.h=r.height;const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);state.baseScale=Math.min(state.w/state.images[MAPS[state.map].base].width,state.h/state.images[MAPS[state.map].base].height)*.98;if(previousScale>0){state.tx*=state.baseScale/previousScale;state.ty*=state.baseScale/previousScale;}if(state.sourceRouteFit&&window.sourceRoute2D?.getState().route)window.sourceRoute2D.fit();else draw()}}
-function project(p){const img=state.images[MAPS[state.map].base],s=state.baseScale*state.zoom,q=rotateVector((p.x-.5)*img.width*s,(p.y-.5)*img.height*s);return {x:state.w/2+state.tx+q.x,y:state.h/2+state.ty+q.y}}
+function project(p){const preview=window.mapTools?.dragPreview;if(preview&&p.id===preview.id)p=preview;const img=state.images[MAPS[state.map].base],s=state.baseScale*state.zoom,q=rotateVector((p.x-.5)*img.width*s,(p.y-.5)*img.height*s);return {x:state.w/2+state.tx+q.x,y:state.h/2+state.ty+q.y}}
 function baseReady(){return !!state.images[MAPS[state.map].base]}
 function unproject(x,y){const img=state.images[MAPS[state.map].base],s=state.baseScale*state.zoom,q=rotateVector(x-state.w/2-state.tx,y-state.h/2-state.ty,-state.rotation);return {x:q.x/(img.width*s)+.5,y:q.y/(img.height*s)+.5}}
 function resetView(){if(!baseReady())return;state.sourceRouteFit=false;const img=state.images[MAPS[state.map].base],c=Math.abs(Math.cos(state.rotation)),s=Math.abs(Math.sin(state.rotation));state.zoom=Math.min(state.w/(img.width*c+img.height*s),state.h/(img.width*s+img.height*c))*.98/state.baseScale;state.tx=0;state.ty=0;draw()}
@@ -401,7 +464,14 @@ function pointNote(p){
  const text=`<p class="detail-note" ${p.noteEn?`data-i18n-en="${esc(p.noteEn)}"`:""}>${esc(p.note||'个人记录，未独立核验。')}</p>`;
  return p.type==='briefcase'?`<details class="atlas-detail-more"><summary data-i18n-en="Marker details & sources">点位与来源说明</summary>${text}</details>`:text;
 }
-function selectPoint(id,focus=false){const p=allPoints().find(p=>p.id===id);if(!p)return;if(p.personal&&window.mapTools){if(focus)focusPoint(p);window.mapTools.edit(p);return;}if(state.source2d!=='source')set2DSource('source');if(isClient33(p)&&!state.types.has(p.type)){state.types.add(p.type);renderFilters();}if(isEnemy(p)){state.enemySourceTouched=true;state.enemySource=enemyPool(p);renderFilters();}state.selected=id;document.body.classList.remove('detail-collapsed','filters-open');$('mobile-detail').hidden=false;document.querySelector('.right-panel').scrollTop=0;const type=TYPES[p.enemyClass==='phantom'?'phantom':p.type]||TYPES.custom;const room=state.data[state.map]?.rooms?.find(r=>r.id===id||r.pointId===id);const ob=personal.observations[id]||{present:0,absent:0};const near=sourceDisplayPoints().filter(n=>n.id!==id&&Math.hypot(n.x-p.x,n.y-p.y)<.026);$('detail').innerHTML=`<div class="detail-panel-header"><div class="detail-eyebrow"><span class="type-symbol${p.enemyClass==='phantom'||isClient33(p)?' atlas-type-symbol':''}" style="${p.enemyClass==='phantom'||isClient33(p)?'':'background:'+type[2]}">${p.enemyClass==='phantom'||isClient33(p)?window.DUKEMapSymbols.svg(isClient33(p)?p.type:'phantom'):type[1]}</span><span class="detail-context-label">${esc(p.id)}</span></div><button id="close-detail" class="detail-close-button" type="button" aria-label="关闭点位详情" title="关闭，返回地图工具"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>关闭</span></button></div><h2 class="detail-title" ${p.labelEn?`data-i18n-en="${esc(p.labelEn)}"`:""}>${esc(p.label)}</h2><span class="detail-status ${esc(p.status)}">${STATUS[p.status]||'待核验'}</span><dl class="detail-meta"><dt>区域</dt><dd>${esc(pointRegion(p))}</dd><dt>楼层</dt><dd>${esc(floorName(p))}</dd><dt>图像位置</dt><dd>${(p.x*100).toFixed(2)}%, ${(p.y*100).toFixed(2)}%</dd></dl>${pointNote(p)}${p.status==='fixed_source'?'<p class="small muted" data-i18n-en="A fixed marker does not guarantee a spawn or drop.">固定标记不保证本局刷新或掉落。</p>':''}${room?renderRoom(room):''}${sourceLocationDetails(p)}<div class="detail-buttons">${!canRoutePoint(p)?'':`<button class="primary-button" id="add-to-route">${(personal.routes[state.map]||[]).includes(id)?'已在清单 · 点击移除':'＋ 加入访问清单'}</button>`}${p.sourceImage?`<button class="secondary-button" data-source="${p.sourceImage}">查看原图证据 ↗</button>`:''}${p.currentReviewImage&&p.currentReviewImage!==p.sourceImage?`<button class="secondary-button" data-source="${p.currentReviewImage}" data-i18n-en="Compare the new map ↗">查看新版对照 ↗</button>`:''}</div><details class="atlas-detail-more"><summary data-i18n-en="My notes and observations">个人备注与观察</summary><h3>个人备注</h3><textarea id="point-note" placeholder="路线、门禁、出生情况…">${esc(personal.notes[id]||'')}</textarea><button id="save-note" class="text-btn" style="margin-top:8px">保存备注</button><h3>个人观察记录</h3><div class="observation-buttons"><button data-observe="present">本局见到 ＋1</button><button data-observe="absent">本局未见 ＋1</button></div><p class="observation-count">见到 ${ob.present} 次 · 未见 ${ob.absent} 次 <button class="text-btn" id="undo-observe">撤销上次</button></p><p class="small muted">手动记录，仅供个人对照，不自动推算必刷。</p></details>${near.length?`<h3>附近 / 重叠点位</h3><div class="nearby-list">${near.map(n=>isClient33(n)?`<button data-point="${esc(n.id)}"><span class="atlas-type-symbol">${window.DUKEMapSymbols.svg(n.type)}</span><span data-i18n-en="${esc(n.labelEn)}">${esc(n.label)}</span><small>${esc(n.id)}</small></button>`:`<button data-point="${n.id}">${n.id} · ${TYPES[n.type]?.[1]||'点'}</button>`).join('')}</div>`:''}${p.personal?'<button id="delete-personal" class="wide-button" style="margin-top:20px">删除此个人点位</button>':''}`;
+function detailSymbol(p,type) {
+ const key=p.enemyClass==='phantom'?'phantom':p.type;
+ if(key==='phantom'||isClient33(p)||window.DUKEMapSymbols.nativeIcon(key,p)) {
+  return `<span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(key,p)}</span>`;
+ }
+ return `<span class="type-symbol" style="background:${type[2]}">${type[1]}</span>`;
+}
+function selectPoint(id,focus=false){const p=allPoints().find(p=>p.id===id);if(!p)return;if(p.personal&&window.mapTools){if(focus)focusPoint(p);window.mapTools.edit(p);return;}if(state.source2d!=='source')set2DSource('source');if(isClient33(p)&&!state.types.has(p.type)){state.types.add(p.type);renderFilters();}if(isEnemy(p)){state.enemySourceTouched=true;state.enemySource=enemyPool(p);renderFilters();}state.selected=id;document.body.classList.remove('detail-collapsed','filters-open');$('mobile-detail').hidden=false;document.querySelector('.right-panel').scrollTop=0;const type=TYPES[p.enemyClass==='phantom'?'phantom':p.type]||TYPES.custom;const room=state.data[state.map]?.rooms?.find(r=>r.id===id||r.pointId===id);const ob=personal.observations[id]||{present:0,absent:0};const near=sourceDisplayPoints().filter(n=>n.id!==id&&Math.hypot(n.x-p.x,n.y-p.y)<.026);$('detail').innerHTML=`<div class="detail-panel-header"><div class="detail-eyebrow">${detailSymbol(p,type)}<span class="detail-context-label">${esc(p.id)}</span></div><button id="close-detail" class="detail-close-button" type="button" aria-label="关闭点位详情" title="关闭，返回地图工具"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>关闭</span></button></div><h2 class="detail-title" ${p.labelEn?`data-i18n-en="${esc(p.labelEn)}"`:""}>${esc(p.label)}</h2><span class="detail-status ${esc(p.status)}">${STATUS[p.status]||'待核验'}</span><dl class="detail-meta"><dt>区域</dt><dd>${esc(pointRegion(p))}</dd><dt>楼层</dt><dd>${esc(floorName(p))}</dd><dt>图像位置</dt><dd>${(p.x*100).toFixed(2)}%, ${(p.y*100).toFixed(2)}%</dd></dl>${pointNote(p)}${p.status==='fixed_source'?'<p class="small muted" data-i18n-en="A fixed marker does not guarantee a spawn or drop.">固定标记不保证本局刷新或掉落。</p>':''}${room?renderRoom(room):''}${sourceLocationDetails(p)}<div class="detail-buttons">${!canRoutePoint(p)?'':`<button class="primary-button" id="add-to-route">${(personal.routes[state.map]||[]).includes(id)?'已在清单 · 点击移除':'＋ 加入访问清单'}</button>`}${p.sourceImage?`<button class="secondary-button" data-source="${p.sourceImage}">查看原图证据 ↗</button>`:''}${p.currentReviewImage&&p.currentReviewImage!==p.sourceImage?`<button class="secondary-button" data-source="${p.currentReviewImage}" data-i18n-en="Compare the new map ↗">查看新版对照 ↗</button>`:''}</div><details class="atlas-detail-more"><summary data-i18n-en="My notes and observations">个人备注与观察</summary><h3>个人备注</h3><textarea id="point-note" placeholder="路线、门禁、出生情况…">${esc(personal.notes[id]||'')}</textarea><button id="save-note" class="text-btn" style="margin-top:8px">保存备注</button><h3>个人观察记录</h3><div class="observation-buttons"><button data-observe="present">本局见到 ＋1</button><button data-observe="absent">本局未见 ＋1</button></div><p class="observation-count">见到 ${ob.present} 次 · 未见 ${ob.absent} 次 <button class="text-btn" id="undo-observe">撤销上次</button></p><p class="small muted">手动记录，仅供个人对照，不自动推算必刷。</p></details>${near.length?`<h3>附近 / 重叠点位</h3><div class="nearby-list">${near.map(n=>isClient33(n)?`<button data-point="${esc(n.id)}"><span class="atlas-type-symbol">${window.DUKEMapSymbols.svg(n.type)}</span><span data-i18n-en="${esc(n.labelEn)}">${esc(n.label)}</span><small>${esc(n.id)}</small></button>`:`<button data-point="${n.id}">${n.id} · ${TYPES[n.type]?.[1]||'点'}</button>`).join('')}</div>`:''}${p.personal?'<button id="delete-personal" class="wide-button" style="margin-top:20px">删除此个人点位</button>':''}`;
  window.dispatchEvent(new CustomEvent('atlasselection',{detail:{map:state.map,point:p}}));
  if(focus){state.types.add(filterType(p));state.statuses.add(p.status);state.floor='all';if(!matchesQuery(p)){state.query='';$('search').value=''}$('floor').value='all';renderFilters();focusPoint(p)}else draw()
 }
@@ -665,7 +735,7 @@ $('export').onclick=async()=>{
  } catch {toast(window.DUKE_I18N.language==='en'?'Map data is incomplete. Refresh and try exporting again.':'地图资料尚未完整载入，请刷新后重新导出。');}
  finally {button.disabled=false;}
 };
-window.atlas={state,personal,renderFullMapImage,save,toast,renderFilters,renderRoutes,resize,unproject,setRotation,focusPoint,allPoints,visible,selectPoint,setMap,setMode,set2DSource,setEnemySource,showSource,resetView,draw,project,fitPoints,showSide,regionName};
+window.atlas={state,personal,renderFullMapImage,save,refreshPersonal,toast,renderFilters,renderRoutes,resize,unproject,setRotation,focusPoint,allPoints,visible,selectPoint,setMap,setMode,set2DSource,setEnemySource,showSource,resetView,draw,project,fitPoints,showSide,regionName};
 function init() {
   new ResizeObserver(resize).observe($('map-stage'));
   window.addEventListener('resize',resize);
@@ -692,7 +762,11 @@ if (requestedMap !== 'darkwater') {
   init();
 }
 
-window.mapToolAdapters ||= {};window.mapToolAdapters.source={canvas,state,map:()=>state.map,project,unproject,resize,draw,rotation:()=>state.rotation,setRotation,focus:focusPoint,reset:resetView,ready:()=>!!state.images[MAPS[state.map].base],hit:(x,y)=>[...state.hit].reverse().find(h=>h.p.personal&&Math.hypot(h.q.x-x,h.q.y-y)<h.r+4)?.p};
+window.mapToolAdapters ||= {};window.mapToolAdapters.source={canvas,state,map:()=>state.map,project,unproject,resize,draw,rotation:()=>state.rotation,setRotation,focus:focusPoint,reset:resetView,ready:()=>!!state.images[MAPS[state.map].base],hit:(x,y)=>{
+ if(state.routeHits.some(h=>Math.hypot(h.q.x-x,h.q.y-y)<h.r))return null;
+ const hit=[...state.hit].reverse().find(h=>Math.abs(h.q.x-x)<h.r+3&&Math.abs(h.q.y-y)<h.r+3);
+ return hit?.p.personal?hit.p:null;
+}};
 
 $('atlas-source-latest').onclick=()=>{showSide('sources');if(window.matchMedia('(max-width:570px)').matches)document.body.classList.add('filters-open')};
 

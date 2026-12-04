@@ -19,6 +19,8 @@
 .poi-options { display:grid; grid-template-columns:1fr 1fr; gap:3px 6px; margin-top:8px; }
 .poi-options label { display:flex; align-items:center; gap:5px; padding:6px 1px; font-size:13px; line-height:1.2; cursor:pointer; }
 .poi-options input { flex:none; accent-color:#4d5490; }
+.poi-options .poi-boss-filter { grid-column:1 / -1; }
+.poi-boss-filter svg { flex:none; padding:2px; border-radius:4px; background:#252730; }
 .poi-options small { margin-inline-start:auto; font-variant-numeric:tabular-nums; color:#51586b; }
 .poi-container-types, .poi-journal { margin-top:8px; }
 .poi-container-types summary,.poi-journal summary { cursor:pointer; font-size:13px; font-weight:650; }
@@ -30,6 +32,10 @@
 #tactical-poi-detail { position:absolute; left:clamp(12px,3vw,48px); bottom:calc(86px + env(safe-area-inset-bottom)); max-width:min(310px,calc(100vw - 36px)); padding:11px 38px 11px 13px; font-size:14px; }
 #tactical-poi-detail :is(.poi-room,.poi-coords) { display:block; color:#505563; font-size:12px; margin-top:3px; }
 #tactical-poi-detail .poi-room:empty { display:none; }
+#tactical-poi-detail:has(.poi-boss-reward:not([hidden])) { max-height:48dvh; overflow:auto; overscroll-behavior:contain; }
+.poi-boss-reward { margin-top:8px; line-height:1.45; }
+.poi-note { margin:8px 0 0; line-height:1.45; }
+.poi-boss-reward p { margin:0 0 4px; }
 #tactical-poi-detail > button { position:absolute; top:4px; right:4px; width:28px; height:28px; padding:0; border:0; background:transparent; color:var(--overlay-ink); font-size:21px; }
 .poi-journal textarea { display:block; width:100%; min-width:min(175px,52vw); box-sizing:border-box; resize:vertical; max-height:14vh; margin:6px 0; border:1px solid var(--overlay-line); border-radius:5px; padding:4px; color:#23252a; background:#fff; font:inherit; }
 .poi-journal button { background:#fff; color:#292d3b; border:1px solid var(--overlay-line); border-radius:5px; font:inherit; font-size:12px; margin:2px 2px 2px 0; padding:3px 5px; }

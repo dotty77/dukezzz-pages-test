@@ -1,6 +1,44 @@
-/* Compact, code-drawn symbols. Positions and hit targets remain owned by atlas. */
+/* Retail Zenkov map sprites and atlas symbols. Coordinates and hit targets belong to the atlas. */
 (() => {
  'use strict';
+ const nativeFiles={
+  keyroom:'assets/map-symbols/PointIconZenkovKey.png',
+  electronic:'assets/map-symbols/PointIconZenkovSafebox.png',
+  exit:'assets/map-symbols/PointIconEvacuate.png',
+  encounterExit:'assets/map-symbols/Zenkov_MapIcon33.png',
+  trial_table:'assets/map-symbols/Zenkov_MapIcon03.png',
+  fissure:'assets/map-symbols/Zenkov_MapIcon12.png',
+  portal:'assets/map-symbols/Zenkov_MapIcon27.png',
+  finalBattlePortal:'assets/map-symbols/PointIconBoss03.png',
+  power:'assets/map-symbols/Zenkov_MapIcon13.png',
+  destructibleDoor:'assets/map-symbols/Zenkov_MapIcon31.png'
+ };
+ function nativeIcon(type,point) {
+  if(point?.personal)return null;
+  const name=point?.name||point?.label;
+  if(type==='door'){
+   if(name==='刷卡处'||name==='顶层电梯刷卡处')return nativeFiles.keyroom;
+   const id=point?.viewObjectId;
+   if(id>=2001628&&id<=2001636)return nativeFiles.destructibleDoor;
+  }
+  if(type==='container'&&(name==='电子保险箱'||point?.viewObjectId===2001654))return nativeFiles.electronic;
+  if(type==='exit'&&name==='撤离锚点·奇遇')return nativeFiles.encounterExit;
+  if(type==='portal'&&point?.mapIconId===160404)return nativeFiles.finalBattlePortal;
+  return Object.hasOwn(nativeFiles,type)?nativeFiles[type]:null;
+ }
+ const images=new Map();
+ const ready=Promise.all(Object.values(nativeFiles).map(src=>{
+  const image=new Image();
+  images.set(src,image);
+  image.src=src;
+  return image.decode().catch(()=>images.delete(src));
+ })).then(()=>window.atlas?.draw());
+ function drawNative(ctx,src,x,y,w,h) {
+  const image=images.get(src);
+  if(!image?.complete||!image.naturalWidth)return false;
+  ctx.drawImage(image,x,y,w,h);
+  return true;
+ }
  const colors={door:'#eeaa7c',container:'#a4b3d9',dw_spooky:'#ecaf73',power:'#ebcc70',spawn:'#b7ed83',exit:'#67d8b3',electronic:'#bbb0eb',mechanical:'#e7a267',gear:'#ecebe4',medical:'#f08092',briefcase:'#c5975d',trash:'#80a6df',enemy:'#da6597',phantom:'#58b6f0',gem_enemy:'#b79aff',trial_table:'#a69df5',spooky_box:'#efaa66',withdraw_beacon:'#60d4ca',ore_boss:'#da6597',keyroom:'#efcc60',portal:'#68c8d0',fissure:'#62d6cf',custom:'#a7b5fa'};
  const candidateTypes=new Set(['gem_enemy','trial_table','spooky_box','withdraw_beacon']);
  const paths={
@@ -26,9 +64,19 @@
   phantom:'M0-7L7 0L0 7L-7 0Z M-3-1V2 M3-1V2',
   doppelganger:'M-5-5L-3-3C-8 3-4 6 0 6C4 6 8 3 3-3L5-5 M-3-3H3'
  };
- const key=p=>candidateTypes.has(p.type)?p.type:p.enemyClass==='phantom'?'phantom':p.enemyClass==='elite'?'elite':p.enemyClass==='doppelganger'?'doppelganger':p.type==='ore_boss'?'enemy':p.type;
+ colors.boss_reward='#ffc078';
+ const enemySymbol=type=>type==='ore_boss'||type==='boss_reward';
+ const key=p=>candidateTypes.has(p.type)?p.type:p.enemyClass==='phantom'?'phantom':p.enemyClass==='elite'?'elite':p.enemyClass==='doppelganger'?'doppelganger':enemySymbol(p.type)?'enemy':p.type;
  const color=p=>p.personal?(p.color||colors[p.type]||colors.custom):candidateTypes.has(p.type)?colors[p.type]:p.enemyClass==='phantom'?'#58b6f0':p.cacophonyDisappears?'#46bdc9':p.enemyClass==='doppelganger'?'#eb6b73':colors[p.type]||colors.custom;
  function symbol(ctx,p,x,y,r){
+  const size=r*2.4;
+  if(drawNative(ctx,nativeIcon(p.type,p),x-size/2,y-size/2,size,size)){
+   if(p.sourceLayer==='client33'){
+    ctx.save();ctx.strokeStyle=color(p);ctx.setLineDash([1.5,2]);ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.arc(x,y,r+1,0,2*Math.PI);ctx.stroke();ctx.restore();
+   }
+   return;
+  }
   const k=key(p),c=color(p);ctx.save();ctx.translate(x,y);ctx.scale(r/8,r/8);ctx.lineJoin='round';ctx.lineCap='round';
   ctx.strokeStyle='#20222c';ctx.lineWidth=4;const path=new Path2D(paths[k]||paths.custom);ctx.stroke(path);
   ctx.fillStyle='#252631';if(['enemy','elite','doppelganger','electronic','mechanical','briefcase','gear'].includes(k)||candidateTypes.has(k))ctx.fill(path);
@@ -39,8 +87,10 @@
   if(p.sourceLayer==='client33'){ctx.lineWidth=1;ctx.globalAlpha=.8;ctx.setLineDash([1.4,2.2]);ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();}
   ctx.restore();
  }
- function svg(type){
-  const k=type==='ore_boss'?'enemy':type,c=colors[type]||colors.custom;
+ function svg(type,point){
+  const icon=nativeIcon(type,point);
+  if(icon)return `<img class="map-native-symbol${candidateTypes.has(type)?' map-native-candidate':''}" src="${icon}" width="18" height="18" alt="" aria-hidden="true">`;
+  const k=enemySymbol(type)?'enemy':type,c=colors[type]||colors.custom;
   return `<svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]||paths.custom}"/>${k==='keyroom'?'<circle cx="-3" cy="0" r="3"/>':''}${k==='portal'?'<circle r="2"/>':''}${candidateTypes.has(k)?'<circle r="8" stroke-width="1" stroke-dasharray="1.4 2.2" opacity=".8"/>':''}</svg>`;
  }
  function draw(ctx,points,{project,state,literal}){
@@ -78,5 +128,5 @@
   }
   state.renderedLabelCount=placed.length;
  }
- window.DUKEMapSymbols={draw,svg,color};
+ window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,ready};
 })();

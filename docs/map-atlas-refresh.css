@@ -92,6 +92,8 @@ html .map-page .stage-tag { background:var(--surface); color:var(--muted); borde
 .map-page .atlas-layer-tabs button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:52px; border-radius:10px; padding:6px 2px; font-size:10px; }
 .map-page .atlas-layer-icon { display:inline-flex; width:14px; height:14px; align-items:center; justify-content:center; }
 .map-page .atlas-layer-icon svg { width:14px; height:14px; }
+.map-page .atlas-layer-icon .map-native-symbol { width:14px; height:14px; }
+.map-native-candidate { border-radius:50%; outline:1px dashed #a69df5; outline-offset:0; }
 .map-page .atlas-layer-tabs button.active { color:#5269b0; background:#e9eeff; border-color:#c6d0f2; }
 html[data-theme="dark"] .map-page .atlas-layer-tabs button.active { color:#d0d9ff; background:#354365; border-color:#647db0; }
 .map-page #spawn-filter-panel { border-radius:15px; }

@@ -1,5 +1,9 @@
 // Old atlas drawings store image or planar coordinates. Tactical drawings keep model-space XYZ.
 export const SKETCH_LIMITS=Object.freeze({maxSketches:200,maxPointsPerSketch:1500,maxTotalPoints:50000,minPoints:2,minWidth:2,maxWidth:8,maxWorldCoordinate:100000});
+// Both atlas and tactical tabs edit the same collection in localStorage.
+export function withSketchWrite(change){
+  return navigator.locks?navigator.locks.request('bagel-atlas-local-v1:sketches',change):change();
+}
 const hasOwn=(value,key)=>Object.prototype.hasOwnProperty.call(value,key);
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);
 const uuid=/^D-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -45,8 +49,26 @@ function sketch(value){
   if(typeof width!=='number'||!Number.isFinite(width)||width<SKETCH_LIMITS.minWidth||width>SKETCH_LIMITS.maxWidth)fail('width must be between 2 and 8');
   const rawPoints=field(value,'points');
   if(!Array.isArray(rawPoints)||rawPoints.length<SKETCH_LIMITS.minPoints||rawPoints.length>SKETCH_LIMITS.maxPointsPerSketch)fail('point count must be between 2 and 1500');
+  const arrow=hasOwn(value,'shape');
+  if(arrow && (field(value,'shape')!=='arrow'||rawPoints.length!==2))fail('an arrow requires exactly two endpoints');
   const points=[];for(const entry of rawPoints)points.push(point(entry,view));
-  return {id:`D-${match[1].toLowerCase()}`,map,view,...(map==='darkwater'?{layer}:{}),coordinateSpace,color:rawColor.toLowerCase(),width,points,createdAt:timestamp(field(value,'createdAt'))};
+  if(arrow && Object.keys(points[0]).every(axis=>points[0][axis]===points[1][axis]))fail('arrow endpoints must differ');
+  return {id:`D-${match[1].toLowerCase()}`,map,view,...(map==='darkwater'?{layer}:{}),coordinateSpace,color:rawColor.toLowerCase(),width,...(arrow?{shape:'arrow'}:{}),points,createdAt:timestamp(field(value,'createdAt'))};
+}
+
+// Project both endpoints before drawing so the tip stays legible at every zoom and rotation.
+export function drawSketchArrow(ctx,start,end,color,width){
+  const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
+  if(!Number.isFinite(length)||length<.5)return;
+  const head=Math.min(width*3.5,length*.65),base=length-head;
+  const shaftRadius=Math.min(width/2,head*.23),headRadius=head*.52;
+  ctx.save();
+  ctx.translate(start.x,start.y);ctx.rotate(Math.atan2(dy,dx));
+  ctx.beginPath();ctx.moveTo(0,-shaftRadius);ctx.lineTo(base,-shaftRadius);
+  ctx.lineTo(base,-headRadius);ctx.lineTo(length,0);ctx.lineTo(base,headRadius);
+  ctx.lineTo(base,shaftRadius);ctx.lineTo(0,shaftRadius);ctx.closePath();
+  ctx.lineJoin='round';ctx.lineWidth=Math.min(2.5,shaftRadius);ctx.strokeStyle='#121628';
+  ctx.fillStyle=color;ctx.stroke();ctx.fill();ctx.restore();
 }
 
 /**
