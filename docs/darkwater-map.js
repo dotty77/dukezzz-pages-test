@@ -2,11 +2,13 @@
   'use strict';
   const typeNames = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
   const floorPicker = window.DUKE_DARKWATER_LAYERS;
-  const containers = ['electronic','mechanical','gear','data_chassis','server_rack','briefcase','dw_spooky','container'];
+  const extra=kind=>Object.keys(window.DUKEMapSymbols.darkwaterTypes).filter(k=>window.DUKEMapSymbols.darkwaterTypes[k][3]===kind);
+  const facilities=extra('facility');
+  const containers = [...extra('container'),'electronic','mechanical','gear','data_chassis','server_rack','briefcase','dw_spooky','container'];
   const doors = ['door_reader','door_keyed','door_breakable','door'];
   const layers = {
-    overview:[...containers,...doors,'power','portal','elevator','spawn','exit'],
-    containers:[...containers,'spawn','exit'], rooms:[...doors,'power','portal','elevator','spawn','exit'], enemies:[]
+    overview:[...containers,...facilities,...doors,'boss_reward','power','portal','elevator','spawn','exit'],
+    containers:[...containers,'spawn','exit'], rooms:[...doors,...facilities,'power','portal','elevator','spawn','exit'], enemies:['boss_reward','hound_den','spawn','exit']
   };
   const bitmaps=new Map();
   let loading, all=[], selected=floorPicker.fromSearch(location.search);
@@ -112,7 +114,7 @@
     return hasZones;
   }
   function data() {
-    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=4de40cf787d69bab'),read('research/darkwater-minimap-3.4.json')])
+    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=ff0b79f8d0775a53'),read('research/darkwater-minimap-3.4.json')])
       .then(([config,atlas])=>{
         all=atlas.layers;
         const points=config.points.map(p=>{
@@ -120,8 +122,8 @@
           if(matched.length!==1)throw Error('点位缺少唯一地图分层：'+p.id);
           const l=matched[0];
           return {id:p.id,map:config.map,layer:l.id,groupId:p.groupId,kind:p.kind,viewObjectId:p.viewObjectId,mapIconId:p.mapIconId,
-            containerSubtype:p.containerSubtype,doorSubtype:p.doorSubtype,
-            type:p.kind==='container'?(p.containerSubtype||typeNames[p.name]||'container'):p.kind,
+            containerSubtype:p.containerSubtype,facilitySubtype:p.facilitySubtype,doorSubtype:p.doorSubtype,
+            type:p.kind==='container'?(p.containerSubtype||typeNames[p.name]||'container'):p.facilitySubtype||p.kind,
             label:p.name,labelEn:p.nameEn,...project(p.world,l),worldPosition:p.world,
             floors:p.floor?[l.group]:[],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater',
             note:p.note||'3.4 游戏配置点位',noteEn:p.noteEn||'Game configuration · 3.4'};

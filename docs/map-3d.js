@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=6f11fa9e57632996';
-import './map-symbols.js?v=f2260519d24b2693';
+import './map-symbols.js?v=eb68d9d4015087a4';
 import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
@@ -17,7 +17,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
-const POINTS_VERSION = MAP.id === 'darkwater' ? '20261206-map-lifts' : '20261107-refresh-launch-1';
+const POINTS_VERSION = MAP.id === 'darkwater' ? '20261206-darkwater-audit' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
@@ -66,12 +66,16 @@ const roomLabel = $('roam-room');
 let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
 try { savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch { /* Invalid saved filters use defaults. */ }
-const filterVersion = MAP.id === 'darkwater' ? 3 : 1;
-if (MAP.id === 'darkwater' && savedFilters?.version !== 3 && Array.isArray(savedFilters?.types) && savedFilters.types.includes('portal')) {
+const filterVersion = MAP.id === 'darkwater' ? 4 : 1;
+if (MAP.id === 'darkwater' && !(savedFilters?.version >= 3) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('portal')) {
   savedFilters.types = [...new Set([...savedFilters.types, 'elevator'])];
 }
 if (MAP.id === 'darkwater' && !(savedFilters?.version >= 2) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('container')) {
   savedFilters.types = [...new Set([...savedFilters.types,'data_chassis','server_rack','gear'])];
+}
+if (MAP.id === 'darkwater' && !(savedFilters?.version >= 4) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('container')) {
+  const split = Object.entries(window.DUKEMapSymbols.darkwaterTypes).filter(([,v])=>v[3]==='container').map(([k])=>k);
+  savedFilters.types = [...new Set([...savedFilters.types,...split])];
 }
 state.quality=['clear','fast'].includes(savedFilters?.quality)?savedFilters.quality:'fast';
 try { state.language = localStorage.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'zh-CN'; } catch { /* Defaults remain usable. */ }
@@ -230,7 +234,7 @@ function showDetail(p) {
   const badges=node('div','detail-badges');badges.append(node('span','',localized(statusInfo(p.status))));if(isCandidate(p))badges.append(node('span','candidate-badge',t('candidate')));if(p.approximate)badges.append(node('span','',t('approximate')));content.append(badges);
   const sourceNotes=node('details','room-details point-source-details');sourceNotes.append(node('summary','',t('sourceDetails')));const note=localized(p,'note');
   const boss=p.type==='boss_reward';
-  if(note)(boss||p.type==='elevator'||p.mapIconId===160404?content:sourceNotes).append(node('p','detail-note',note));
+  if(note)(boss||p.type==='elevator'||(MAP.id==='darkwater' && (p.type==='exit'||p.type==='portal'||p.facilitySubtype||p.mapIconId===160716))?content:sourceNotes).append(node('p','detail-note',note));
   if(p.conditions?.length){const conditions=node('div','detail-conditions');conditions.append(node('strong','',state.language==='en'?'Conditions':'刷新条件'));for(const condition of p.conditions){const text=typeof condition==='string'?localized({label:condition}):localized(condition,'description')||localized(condition);conditions.append(node('p','',text));}content.append(conditions);}
   const floorLabel=boss&&layerId?window.DUKE_DARKWATER_LAYERS.label(layerId,state.language):null;
   const floorNumber=p.floors?.length?p.floors.map(f=>Number(f)===-1?'B1':`${f}F`).join(' / '):'';

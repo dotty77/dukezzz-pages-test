@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=5ba9c8a03f578326';
+import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=254e686176ea73eb';
 import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=f9967e95e0f31ade';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
@@ -218,7 +218,7 @@ exportMenu.addEventListener('click',async event => {
       const floorPanels = button.id === 'export-floors' ? floors.map(id=>({id,label:id+'F · '+text('floor'+id)})) : null;
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=4ea2b1c271f35481');
+      const data = await import('./darkwater-tactical-export-data.js?v=06c7a99354da6b55');
       if (button.id === 'export-data') await data.exportMapData();
       else await data.exportPersonalBackup();
     }
@@ -238,7 +238,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=4ea2b1c271f35481');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=06c7a99354da6b55');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`

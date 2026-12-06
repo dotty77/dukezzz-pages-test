@@ -5,15 +5,19 @@ import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} 
 const groups = {
   spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
   portal:['传送','Portals'], elevator:['电梯','Elevators'], door:['门禁','Doors'], container:['容器','Containers'],
-  boss_reward:bossRewardTitle,
+  facility:['设施与事件','Facilities & events'], boss_reward:bossRewardTitle,
   alert:['警戒区','Alert zones'], burn:['燃烧区','Burn zones']
 };
 const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
+const extraTypes = window.DUKEMapSymbols.darkwaterTypes;
+const labelsFor = kind => Object.fromEntries(Object.entries(extraTypes)
+  .filter(([,v])=>v[3]===kind).map(([k,v])=>[k,v.slice(0,2)]));
+const facilityTypes = labelsFor('facility'), extraBoxes = labelsFor('container');
 const boxTypes = {
   electronic:['电子保险箱','Electronic strongboxes'], mechanical:['机械保险箱','Mechanical strongboxes'],
   briefcase:['公文包','Briefcases'], gear:['武备箱','Gear Box'],
   data_chassis:['数据机箱','Data Chassis'], server_rack:['存盘机柜','Server Rack'],
-  dw_spooky:['古怪卜卜箱','Spooky boxes'], container:['其他容器','Other containers']
+  dw_spooky:['古怪卜卜箱','Spooky boxes'], ...extraBoxes, container:['其他容器','Other containers']
 };
 const zoneColors = {alert:0x8055da,burn:0xeb742d};
 const doorTypes = {reader:['刷卡处','Card readers'],keyed:['刷卡器关联门','Doors linked to card readers'],breakable:['可破坏门','Destructible doors'],other:['其他门与通道','Other doors and passages']};
@@ -30,7 +34,7 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=4de40cf787d69bab' : 'research/' + name + '-3.4.json';
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=ff0b79f8d0775a53' : 'research/' + name + '-3.4.json';
   const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();
@@ -42,7 +46,7 @@ async function loadPoints() {
     const layer = atlas.layers.find(l => y >= l.minY && y <= l.maxY &&
       Math.abs(x-l.centerX)*2*l.scale <= l.width && Math.abs(z-l.centerZ)*2*l.scale <= l.height);
     if (!layer) throw Error('Unregistered Darkwater point ' + point.id);
-    const type = point.kind === 'container' ? (point.containerSubtype || containerIcons[point.name] || 'container') : point.kind;
+    const type = point.kind === 'container' ? (point.containerSubtype || containerIcons[point.name] || 'container') : point.facilitySubtype || point.kind;
     return {...point,layer:layer.id,floor:layer.group,type};
   });
 }
@@ -149,9 +153,11 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const doorPanel=document.createElement('details');
   doorPanel.className='poi-door-types';
   doorPanel.innerHTML='<summary></summary><div class="poi-options"></div>';
+  const facilityPanel=doorPanel.cloneNode(true);
+  facilityPanel.className='poi-facility-types';
   const hiddenPanel=document.createElement('details');
   hiddenPanel.className='poi-hidden-points';hiddenPanel.hidden=true;
-  loadState.before(doorPanel,hiddenPanel);
+  loadState.before(doorPanel,facilityPanel,hiddenPanel);
   const pins = document.createElement('div'), detail = document.createElement('section');
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
   detail.id='tactical-poi-detail'; detail.hidden=true;
@@ -163,7 +169,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const showTint=mountColorPicker(extra,choose,updateMarkers);
   const pair=document.createElement('button');
   pair.type='button'; pair.className='poi-pair'; pair.hidden=true;
-  extra.prepend(pair);
+  const neighbors=document.createElement('details');
+  neighbors.className='poi-neighbors';
+  extra.prepend(pair,neighbors);
   const hide=document.createElement('button');
   hide.type='button';hide.className='poi-hide-marker';
   detail.querySelector('#tactical-native-details-extra').append(hide);
@@ -174,16 +182,21 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   if (prior.has('portal')) prior.add('elevator');
   const enabled = preference(pointKey,prior,pointTypes);
   const enabledZones = preference(zoneKey,[],Object.keys(zoneColors));
-  const boxKey='duke.darkwater.tactical-containers.v2', boxKinds=Object.keys(boxTypes);
+  const boxKey='duke.darkwater.tactical-containers.v3', boxKinds=Object.keys(boxTypes);
   const oldBoxes=preference('duke.darkwater.tactical-containers.v1',boxKinds,boxKinds);
   if (oldBoxes.has('container')) {
     oldBoxes.add('data_chassis'); oldBoxes.add('server_rack');
   }
-  const boxes=preference(boxKey,oldBoxes,boxKinds);
+  const priorBoxes=preference('duke.darkwater.tactical-containers.v2',oldBoxes,boxKinds);
+  if (priorBoxes.has('container')) for (const type of Object.keys(extraBoxes)) priorBoxes.add(type);
+  const boxes=preference(boxKey,priorBoxes,boxKinds);
+  const facilityKey='duke.darkwater.tactical-facilities.v1', facilityKinds=Object.keys(facilityTypes);
+  const facilities=preference(facilityKey,facilityKinds,facilityKinds);
   const doorKey='duke.darkwater.tactical-door-types.v1';
   const doors=preference(doorKey,Object.keys(doorTypes),Object.keys(doorTypes));
   const boxPanel=filters.querySelector('.poi-container-types');
   const subfilters={
+    facility:{panel:facilityPanel, labels:facilityTypes, active:facilities, key:facilityKey, controls:{}, type:p=>p.type},
     container:{panel:boxPanel, labels:boxTypes, active:boxes, key:boxKey, controls:{}, type:p=>p.type},
     door:{panel:doorPanel, labels:doorTypes, active:doors, key:doorKey, controls:{}, type:p=>p.doorSubtype||'other'}
   };
@@ -209,16 +222,19 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     updateMarkers();
   }
   detail.querySelector('button').onclick=closeDetails;
+  function roomName(p) {
+    const {x,y,z}=p.world;
+    const room=window.darkwaterRegions.roomAt(x,y+.5,z,p.layer);
+    return room?.[getLanguage()==='en'?'en':'zh'] || '';
+  }
   function showDetail() {
     if (!selected) { detail.hidden=true; return; }
     const p=selected, {x,y,z}=p.world;
     detail.querySelector('strong').textContent = pointName(p);
-    const room=window.darkwaterRegions.roomAt(x,y+.5,z,p.layer);
-    const roomName=room?.[getLanguage()==='en'?'en':'zh'];
     const note=detail.querySelector('.poi-note');
     note.textContent=choose(p.note,p.noteEn)||'';note.hidden=!note.textContent;
     bossDetail.hidden=p.kind!=='boss_reward';
-    detail.querySelector('.poi-room').textContent = [p.floor+'F · '+getFloorLabel(p.floor),roomName].filter(Boolean).join(' · ');
+    detail.querySelector('.poi-room').textContent = [p.floor+'F · '+getFloorLabel(p.floor),roomName(p)].filter(Boolean).join(' · ');
     if(!bossDetail.hidden){
       bossDetail.querySelector('.boss-investment').textContent=choose(...investmentCondition);
       bossDetail.querySelector('b').textContent=choose(...shardDropStatus);
@@ -235,7 +251,11 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       pair.textContent=action+' · '+other.floor+'F '+pointName(other);
       pair.onclick=()=>select(other,true);
     } else pair.onclick=null;
-    if (detail.dataset.point!==p.id) detail.scrollTop=0;
+    if (detail.dataset.point!==p.id || detail.hidden) {
+      neighbors.hidden=true;
+      neighborKey='';
+      detail.scrollTop=0;
+    }
     showTint(p); journal(p.id);
     detail.dataset.point=p.id; detail.hidden=false;
   }
@@ -267,9 +287,38 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     const point=data.find(p=>p.id===id);
     if (point && (!selected || selected.id!==id)) select(point,true);
   }
+  // Keep the actual coordinates. When icons overlap, let the player select a covered marker.
+  let neighborKey='';
+  function showNeighbors(center) {
+    const close=[];
+    if (center) for (const {node,point,x,y} of markers) {
+      if (node.hidden || point===selected || point.floor!==selected.floor) continue;
+      const dx=center.x-x, dy=center.y-y;
+      if (Math.abs(dx)<25 && Math.abs(dy)<25) close.push({point,d:dx*dx+dy*dy});
+    }
+    const key=[getLanguage(),selected?.id,...close.map(m=>m.point.id)].join('|');
+    if (key===neighborKey) return;
+    neighborKey=key;
+    neighbors.replaceChildren();
+    neighbors.open=false;
+    neighbors.hidden=!close.length;
+    if (!close.length) return;
+    const title=document.createElement('summary');
+    title.textContent=choose('重叠点位','Overlapping markers')+' · '+close.length;
+    neighbors.append(title);
+    for (const {point} of close.sort((a,b)=>a.d-b.d)) {
+      const btn=document.createElement('button');
+      btn.type='button';btn.dataset.id=point.id;
+      btn.textContent=pointName(point)+' · '+(roomName(point)||point.floor+'F');
+      btn.title=point.id;
+      btn.onclick=()=>select(point,true);
+      neighbors.append(btn);
+    }
+  }
   function updateMarkers() {
     pins.replaceChildren(); markers.length=0;
     if (!data || !visibleFloors.size) return;
+    const exits=document.createDocumentFragment();
     for (const p of data) {
       if(window.DUKEPointVisibility.hidden('darkwater').has(p.id))continue;
       const group=subfilters[p.kind];
@@ -282,21 +331,30 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       node.innerHTML=window.DUKEMapSymbols.svg(p.type,p);
       const color=markerColor(p);
       node.dataset.kind=p.kind;
+      node.dataset.type=p.type;
       node.style.setProperty('--poi-color',color);
       node.style.setProperty('--poi-bg',pinBackground(color));
-      node.onclick=()=>select(p); pins.append(node);
-      markers.push({node,position:new THREE.Vector3(-p.world.x,p.world.y*1.5+visibleFloors.get(p.floor),p.world.z)});
+      node.onclick=()=>select(p); (p.kind==='exit'?exits:pins).append(node);
+      markers.push({node,point:p,position:new THREE.Vector3(-p.world.x,p.world.y*1.5+visibleFloors.get(p.floor),p.world.z)});
     }
+    pins.append(exits);
     invalidate();
   }
   function update(onlyFloor) {
     if (!markers.length) return;
     const w=stage.clientWidth,h=stage.clientHeight;
-    for (const {node,position} of markers) {
+    let center;
+    for (const marker of markers) {
+      const {node,position}=marker;
       vector.copy(position).project(camera);
       node.hidden=Boolean(onlyFloor && Number(node.dataset.floor)!==onlyFloor) || Math.abs(vector.x)>1.01 || Math.abs(vector.y)>1.01 || Math.abs(vector.z)>1;
-      if (!node.hidden) node.style.transform='translate('+Math.round((vector.x+1)*w/2)+'px,'+Math.round((1-vector.y)*h/2)+'px) translate(-50%,-50%)';
+      if (node.hidden) continue;
+      marker.x=Math.round((vector.x+1)*w/2);
+      marker.y=Math.round((1-vector.y)*h/2);
+      node.style.transform='translate('+marker.x+'px,'+marker.y+'px) translate(-50%,-50%)';
+      if (marker.point===selected) center=marker;
     }
+    if (selected && !onlyFloor) showNeighbors(center);
   }
   function clearZones() {
     for (const group of volumes.values()) {
@@ -325,7 +383,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     results.replaceChildren();
     const query=search.value.trim().toLowerCase();
     if (!query || !data) return;
-    const found=data.filter(p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id,
+    const found=data.filter(p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id, ...(extraTypes[p.type]?.slice(0,2)||[]),
+      ...(p.mapIconId===160716?['助战秘藏','Support Stash']:[]),
       ...(p.kind==='boss_reward'?[...bossRewardTitle,p.note,p.noteEn]:[]),
       ...(p.kind==='elevator'?['电梯','elevator','lift',p.note,p.noteEn]:[])]
       .some(value=>value?.toLowerCase().includes(query)));
@@ -334,6 +393,14 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     for (const p of found) {
       const button=document.createElement('button'); button.type='button'; button.dataset.id=p.id;
       button.textContent=pointName(p)+' · '+['','1F','2F','3F'][p.floor];
+      if (found.length>1) {
+        const room=roomName(p);
+        if (room) {
+          const location=document.createElement('small');
+          location.textContent=room;
+          button.append(location);
+        }
+      }
       button.onclick=()=>select(p,true); results.append(button);
     }
   }
@@ -362,13 +429,14 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   }
   function appendFilterLabel(row,input,label,count,type) {
     row.append(input);
-    if (type==='boss_reward'||type==='elevator'||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
+    if (type==='boss_reward'||type==='elevator'||extraTypes[type]||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
     row.append(label,count);
   }
   for (const kind of Object.keys(groups)) {
     const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
     input.type='checkbox'; input.value=kind;
     if(kind==='boss_reward')row.className='poi-boss-filter';
+    if(kind==='facility')row.className='poi-wide-filter';
     appendFilterLabel(row,input,label,count,kind); options.append(row); checks[kind]={input,label,count};
     input.onchange=()=>{
       const zone=kind in zoneColors, set=zone?enabledZones:enabled;
@@ -390,7 +458,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     for (const type of Object.keys(group.labels)) {
       const row=document.createElement('label'), input=document.createElement('input');
       const label=document.createElement('span'), count=document.createElement('small');
-      input.type='checkbox';input.value=(kind==='container'?'box-':'door-')+type;
+      input.type='checkbox';input.value=(kind==='container'?'box-':kind+'-')+type;
       if (kind==='container') input.dataset.box=type;
       appendFilterLabel(row,input,label,count,kind==='door'?'door_'+type:type);
       group.panel.querySelector('div').append(row);
@@ -413,6 +481,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   });
   function setLanguage() {
     summary.textContent=choose('点位筛选','Map markers');
+    facilityPanel.querySelector('summary').textContent=choose('设施与事件细分','Facility & event types');
     doorPanel.querySelector('summary').textContent=choose('门禁细分','Door types');
     hide.textContent=choose('隐藏此点位','Hide this marker');
     boxPanel.querySelector('summary').textContent=choose('容器细分','Container types');

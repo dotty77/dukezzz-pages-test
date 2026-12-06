@@ -9,6 +9,10 @@ const TYPES = {
  electronic:['电子保险箱','电','#b9a1f0'], mechanical:['机械保险箱','机','#efab73'], gear:['武备箱','装','#eaf2e5'], medical:['医疗站','医','#f17b85'],
  briefcase:['公文包','包','#cba166'],trash:['垃圾桶','桶','#78a6ed'],enemy:['敌人点位','敌','#f26674'],phantom:['幻影巡逻','幻','#58b6f0'],keyroom:['门禁房','卡','#e3d66b'],portal:['传送门','传','#62d6cf'],fissure:['跨区裂隙','隙','#62d6cf'],custom:['个人标记','点','#b4c6ce'],ore_boss:['赭石碎片敌人 · 候选','赭','#dca252'],gem_enemy:['单质奖励敌人','晶','#b796f5'],trial_table:['古怪战术台','台','#a89bf2'],spooky_box:['古怪卜卜箱','箱','#e9ae6a'],withdraw_beacon:['弃考信标','旗','#64c9c4']
 };
+for (const [key,[zh,,color]] of Object.entries(window.DUKEMapSymbols.darkwaterTypes)) {
+ TYPES[key]??=[zh,zh[0],color];
+}
+TYPES.boss_reward=['首领奖励候选','首','#ffc078'];
 const CLIENT33_TYPES={gem_enemy:['单质奖励敌人','Mimic Substance enemies'],trial_table:['古怪战术台','Spookies Tactics Tables'],spooky_box:['古怪卜卜箱','Spookies Carrot Containers'],withdraw_beacon:['弃考信标','Abandoned Exam Beacons']};
 const isClient33=p=>p?.sourceLayer==='client33';
 const canRoutePoint=p=>p && !isClient33(p) && p.routeEligible!==false;
@@ -207,7 +211,7 @@ function setEnemySource(source){
 }
 enemySourceControls.addEventListener('click',event=>{const button=event.target.closest('[data-enemy-source]');if(button)setEnemySource(button.dataset.enemySource);});
 function typeRow(type) {
- const english=CLIENT33_TYPES[type]?.[1]||({elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
+ const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Boss reward candidates',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
  return `<label class="type-row ${['enemy','phantom'].includes(type)?'enemy-filter-row':''}">
   <input type="checkbox" value="${type}" ${state.types.has(type)?'checked':''}>
   <span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(type)}</span>

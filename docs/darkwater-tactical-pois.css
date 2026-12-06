@@ -19,7 +19,7 @@
 .poi-options { display:grid; grid-template-columns:1fr 1fr; gap:3px 6px; margin-top:8px; }
 .poi-options label { display:flex; align-items:center; gap:5px; padding:6px 1px; font-size:13px; line-height:1.2; cursor:pointer; }
 .poi-options input { flex:none; accent-color:#4d5490; }
-.poi-options .poi-boss-filter { grid-column:1 / -1; }
+.poi-options .poi-boss-filter,.poi-options .poi-wide-filter { grid-column:1 / -1; }
 .poi-options label > svg { flex:none; padding:2px; border-radius:4px; background:#252730; }
 .poi-options small { margin-inline-start:auto; font-variant-numeric:tabular-nums; color:#51586b; }
 .poi-container-types, .poi-journal { margin-top:8px; }
@@ -56,8 +56,15 @@
   #tactical-poi-detail { bottom:calc(134px + env(safe-area-inset-bottom)); }
   .poi-filter-panel { max-height:56dvh; }
 }
-.poi-door-types,.poi-hidden-points {margin-top:8px}
-.poi-door-types summary,.poi-hidden-points summary {cursor:pointer;font-size:13px;font-weight:650}
-.poi-door-types .poi-options {grid-template-columns:1fr}
+.poi-facility-types,.poi-door-types,.poi-hidden-points {margin-top:8px}
+.poi-facility-types summary,.poi-door-types summary,.poi-hidden-points summary {cursor:pointer;font-size:13px;font-weight:650}
+.poi-facility-types .poi-options,.poi-door-types .poi-options {grid-template-columns:minmax(0,1fr)}
+.poi-options label > span {min-width:0; overflow-wrap:anywhere}
+.poi-options label > small {flex:none}
+.poi-results button small {display:block;font:inherit;font-size:11px;opacity:.8;margin-top:3px}
+.poi-neighbors {margin-top:7px;font-size:12px}
+.poi-neighbors summary {cursor:pointer;font-weight:650}
+.poi-neighbors button {display:block;width:100%;padding:5px 0;text-align:start;color:inherit;border:0;background:transparent;font:inherit}
+.poi-neighbors button:is(:hover,:focus-visible) {text-decoration:underline}
 .poi-hidden-points button,.poi-hide-marker {background:var(--overlay-panel);color:var(--overlay-ink);border:1px solid var(--overlay-line);border-radius:5px;font:inherit;font-size:12px;padding:5px 8px;margin-block:4px}
 .poi-hidden-points button {display:block;width:100%;text-align:start;overflow-wrap:anywhere}

@@ -58,12 +58,34 @@
   return true;
  }
  const colors={door:'#eeaa7c',container:'#a4b3d9',dw_spooky:'#ecaf73',power:'#ebcc70',spawn:'#b7ed83',exit:'#67d8b3',electronic:'#bbb0eb',mechanical:'#e7a267',gear:'#ecebe4',medical:'#f08092',briefcase:'#c5975d',trash:'#80a6df',enemy:'#da6597',phantom:'#58b6f0',gem_enemy:'#b79aff',trial_table:'#a69df5',spooky_box:'#efaa66',withdraw_beacon:'#60d4ca',ore_boss:'#da6597',keyroom:'#efcc60',portal:'#68c8d0',fissure:'#62d6cf',custom:'#a7b5fa'};
+ const darkwaterTypes = {
+  "workstation":["工程电脑","Engineering Workstations","#70dafa","container"],
+  "luggage":["提包与行李箱","Handbags & Suitcases","#f5bd72","container"],
+  "cabinet":["文件柜、储物柜与单斗柜","File Cabinets, Lockers & Drawers","#a8dd9d","container"],
+  "crates":["纸箱、板条箱与工具箱","Boxes, Crates & Toolboxes","#e4a887","container"],
+  "medical":["医疗站","Medical Stations","#f08092","container"],
+  "trash":["垃圾桶","Trash Cans","#80a6df","container"],
+  "black_market":["邦布黑市","Bangboo Black Market","#ffcf62","facility"],
+  "med_pod":["紧急医疗舱","Emergency Medical Pod","#75efbd","facility"],
+  "peril_cache":["危境秘藏","Perilous Cache","#ff946b","facility"],
+  "fissure":["跨区裂隙","Cross-Area Fissure","#62d6cf","facility"],
+  "encounter_rift":["未知裂隙·奇遇","Unknown Fissure: Encounter","#bf9cff","facility"],
+  "hound_den":["猎犬巢穴","Hound's Den","#fb829e","facility"],
+  "event_beacon":["事件信标","Event Beacon","#85c6ff","facility"],
+  "collectie":["小拾遗","Collectie","#ffe69a","facility"],
+  "laser_grid":["激光电网","Laser Security Grid","#ff7175","facility"]
+ };
+ for(const [type,entry] of Object.entries(darkwaterTypes))colors[type]=entry[2];
  const candidateTypes=new Set(['gem_enemy','trial_table','spooky_box','withdraw_beacon']);
  const paths={
   power:'M1-7L-4 1H0L-1 7L5-2H1Z',door:'M-5 6V-6H5V6 M-2 6V-3H3V6 M0 1H1',container:'M-6-4H6V5H-6Z M-6-1H6 M-2 2H2',dw_spooky:'M-5-4H5V5H-5Z M-5-1H5 M-2 2H-1 M1 2H2',
   electronic:'M-5-5H5V5H-5Z M-5-2H5 M-2 1H2 M0-1V3',
   mechanical:'M-5-4H5V5H-5Z M-5-1H5 M-2-4V-6H2V-4 M-1 1H1V3H-1Z',
   gear:'M-6-3H6V5H-6Z M-3-3V-5H3V-3 M-6 0H6 M-2 0V2H2V0',
+  workstation:'M-6-5H6V3H-6Z M0 3V6 M-3 6H3 M-3-2L-1 0L-3 1',
+  luggage:'M-5-3H5V5H-5Z M-2-3V-6H2V-3 M-2 0V3 M2 0V3 M-3 5V7 M3 5V7',
+  cabinet:'M-5-6H5V6H-5Z M-5 0H5 M-1-4H1 M-1 2H1',
+  crates:'M-6-5H6V5H-6Z M-6-5L6 5 M-6 5L6-5',
   medical:'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z',
   briefcase:'M-6-3H6V5H-6Z M-2-3V-5H2V-3 M-6 0H6',
   trash:'M-4-3H4L3 6H-3Z M-6-5H6 M-2-5V-7H2V-5 M-1-1V3 M2-1V3',
@@ -72,6 +94,14 @@
   exit:'M0-6H-5V6H0 M-1 0H7 M4-3L7 0L4 3',
   portal:'M-2-6L5-2L2 5L-5 2Z',
   fissure:'M-3-6L-6-1L-3 5 M3-5L6 1L3 6 M1-6L-2 0H1L-1 6',
+  black_market:'M-7-1L-5-5H5L7-1Q5 2 3-1Q0 2-3-1Q-5 2-7-1Z M-5 1V6H5V1 M-1 6V3H2V6',
+  med_pod:'M-5-3Q-5-6-2-6H2Q5-6 5-3V3Q5 6 2 6H-2Q-5 6-5 3Z M-2 0H2 M0-2V2',
+  peril_cache:'M-6-2L-3-5H3L6-2V5H-6Z M-6-1H-3 M3-1H6 M0-2V0 M0 3H.1',
+  encounter_rift:'M-4-6L-7 0L-4 6 M4-6L7 0L4 6 M-2-3C-2-6 2-6 2-3S0-1 0 1 M0 4H.1',
+  hound_den:'M-6-6L-2-3H2L6-6L5 2L2 6H-2L-5 2Z M-3 0L-2 1 M3 0L2 1 M-1 3H1',
+  event_beacon:'M-5-6Q-9-2-5 2 M5-6Q9-2 5 2 M-2-4Q-4-2-2 0 M2-4Q4-2 2 0 M0-2V6 M-3 6H3',
+  collectie:'M-4-3L-5-7L-2-6L-1-3 M4-3L5-7L2-6L1-3 M-6 1Q-6-3-2-3H2Q6-3 6 1V2Q6 6 2 6H-2Q-6 6-6 2Z M-2 0V2 M2 0V2',
+  laser_grid:'M-6-5V5 M6-5V5 M-6-3H6 M-6 0H6 M-6 3H6',
   custom:'M0-6V6 M-6 0H6',
   gem_enemy:'M0-6L4-2L3 4L0 6L-3 4L-4-2Z M-4-2H4 M0-6V6',
   trial_table:'M-5-4H5V2H-5Z M-3 2L-4 6 M3 2L4 6 M-2-1H2 M0-3V1',
@@ -219,6 +249,6 @@
   }
   reset(true);return {reset,language};
  }
- window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,drawSymbol:symbol,personalKinds,personalKindPicker,ready,
+ window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,drawSymbol:symbol,darkwaterTypes,personalKinds,personalKindPicker,ready,
   iconPath:type=>Object.hasOwn(paths,type)?paths[type]:null};
 })();
