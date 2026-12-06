@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=eeb9f35325bb7681';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=71b615aacdaa6cb6';
+import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=5ba9c8a03f578326';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=f9967e95e0f31ade';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -21,13 +21,17 @@ const words = {
   exportPersonal:['备份个人记录','Back up personal records'], restorePersonal:['恢复个人记录…','Restore personal records…'],
   exporting:['正在导出…','Exporting…'], downloaded:['已生成下载文件','File ready to download'],
   exportError:['导出失败，请重试','Export failed. Please try again.'], restored:['个人记录已合并','Personal records merged'],
+  dragMode:['拖动方式','Drag mode'], pan:['平移','Pan'], rotate:['旋转','Rotate'],
   mouse:['左键旋转 · 右键平移 · 滚轮缩放','Drag to rotate · Right-drag to pan · Scroll to zoom'],
-  touch:['单指旋转 · 双指平移或缩放','Drag to rotate · Two fingers to pan or zoom']
+  mousePan:['左键平移 · Shift 拖动旋转 · 滚轮缩放','Drag to pan · Shift-drag to rotate · Scroll to zoom'],
+  touch:['单指旋转 · 双指平移或缩放','Drag to rotate · Two fingers to pan or zoom'],
+  touchPan:['单指平移 · 双指缩放','Drag to pan · Pinch to zoom']
 };
 let language = window.DUKE_I18N.language;
 const text = key => words[key][Number(language === 'en')];
 let floor = 0, request = null, renderer, controls, model, ground, grid;
-let mapPois;
+let mapPois, personalTools;
+let dragMode = null;
 let exporting = false, feedbackTimer;
 let floorToolsReady=Promise.resolve();
 const mapTools = [];
@@ -46,6 +50,40 @@ sun.shadow.normalBias = .10;
 sun.shadow.bias = -.0002;
 sun.shadow.radius = 3;
 scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff,0xa4a6ad,1.45));
+
+const dragSwitch = document.createElement('div');
+dragSwitch.id = 'map-drag-mode';
+dragSwitch.setAttribute('role','group');
+for (const mode of ['pan','rotate']) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'map-button';
+  button.dataset.label = mode;
+  button.onclick = () => {
+    personalTools?.stop();
+    dragMode = mode;
+    syncDragMode();
+  };
+  dragSwitch.append(button);
+}
+$('zoom-out').before(dragSwitch);
+
+// At close range, let the map follow the pointer. A manual choice lasts until reset.
+function syncDragMode() {
+  if (!controls) return;
+  const mode = dragMode ?? (camera.zoom > 1.001 ? 'pan' : 'rotate');
+  if (dragSwitch.dataset.mode === mode) return;
+  dragSwitch.dataset.mode = mode;
+  const pan = mode === 'pan';
+  controls.mouseButtons.LEFT = pan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  controls.touches.ONE = pan ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  for (const button of dragSwitch.children) button.setAttribute('aria-pressed',String(button.dataset.label === mode));
+  for (const [selector,key] of [['.desktop-hint','mouse'],['.touch-hint','touch']]) {
+    const hint = stage.querySelector(selector);
+    hint.dataset.label = pan ? key + 'Pan' : key;
+    hint.textContent = text(hint.dataset.label);
+  }
+}
 
 function currentFloor() {
   const params = new URLSearchParams(location.search), value = params.get('floor');
@@ -83,6 +121,7 @@ function translate() {
   document.documentElement.lang = language;
   document.title = text('blackwater') + ' · ' + text('tactical') + ' — DUKE';
   for (const el of document.querySelectorAll('[data-label]')) el.textContent = text(el.dataset.label);
+  dragSwitch.ariaLabel = text('dragMode');
   for (const [id,key] of [['map-selector','switchMap'],['floor-switcher','floor'],['zoom-out','farther'],['zoom-in','closer'],['map-zoom','zoom']]) $(id).ariaLabel = text(key);
   canvas.ariaLabel = text('blackwater') + ' · ' + text('tactical');
   document.querySelector('[data-theme-toggle]').ariaLabel = text('theme');
@@ -179,7 +218,7 @@ exportMenu.addEventListener('click',async event => {
       const floorPanels = button.id === 'export-floors' ? floors.map(id=>({id,label:id+'F · '+text('floor'+id)})) : null;
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=3e334fb7a63ae269');
+      const data = await import('./darkwater-tactical-export-data.js?v=4ea2b1c271f35481');
       if (button.id === 'export-data') await data.exportMapData();
       else await data.exportPersonalBackup();
     }
@@ -199,7 +238,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=3e334fb7a63ae269');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=4ea2b1c271f35481');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -233,13 +272,15 @@ canvas.addEventListener('pointerup',event => {
   if (hit) queueFloor(hit.object.parent.userData.floor);
 });
 canvas.addEventListener('keydown',event => {
-  if (!model || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (!model || !controls.enabled || event.metaKey || event.ctrlKey || event.altKey) return;
   const step = Math.PI / 14;
+  const pan = event.shiftKey || dragSwitch.dataset.mode === 'pan';
+  const distance = Math.max(24, Math.round(Math.min(width,height) * .08));
   switch (event.key) {
-    case 'ArrowLeft': controls.rotateLeft(step); break;
-    case 'ArrowRight': controls.rotateLeft(-step); break;
-    case 'ArrowUp': controls.rotateUp(-step); break;
-    case 'ArrowDown': controls.rotateUp(step); break;
+    case 'ArrowLeft': pan ? controls.pan(-distance,0) : controls.rotateLeft(step); break;
+    case 'ArrowRight': pan ? controls.pan(distance,0) : controls.rotateLeft(-step); break;
+    case 'ArrowUp': pan ? controls.pan(0,-distance) : controls.rotateUp(-step); break;
+    case 'ArrowDown': pan ? controls.pan(0,distance) : controls.rotateUp(step); break;
     case '+': case '=': zoom(camera.zoom * 1.3); break;
     case '-': zoom(camera.zoom / 1.3); break;
     case 'Home': fitFloor(); break;
@@ -250,6 +291,7 @@ canvas.addEventListener('keydown',event => {
 function zoom(value) {
   camera.zoom = THREE.MathUtils.clamp(value,controls.minZoom,controls.maxZoom);
   camera.updateProjectionMatrix();
+  syncDragMode();
   invalidate();
 }
 function invalidate() {
@@ -306,6 +348,8 @@ function updateFrame() {
 function fitFloor() {
   if (!model) return;
   camera.zoom = 1;
+  dragMode = null;
+  syncDragMode();
   updateFrame();
   camera.position.copy(center).addScaledVector(floor === 'all' ? overviewOffset : floorOffset,span * 2.5);
   controls.target.copy(center);
@@ -576,23 +620,32 @@ if (renderer) {
   controls.minPolarAngle = THREE.MathUtils.degToRad(9);
   controls.maxPolarAngle = THREE.MathUtils.degToRad(63);
   controls.minZoom = .5; controls.maxZoom = 8; controls.rotateSpeed = .62;
-  controls.screenSpacePanning = false;
+  controls.screenSpacePanning = true;
+  controls.addEventListener('change',syncDragMode);
   controls.addEventListener('change',invalidate);
   const options = {
     stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,
     getFloorLabel:number=>text('floor'+number),onSelectionChange:updateLinks,
     getFloorOffset:number => displayedFloor(number)?.position.y ?? 0,
     getFloorMesh:(number=floor) => displayedFloor(number)?.children.find(mesh => mesh.name === String(number).padStart(2,'0')),
-    focusPosition(position) {
+    focusPosition(position,detail) {
       if (!model) return;
       camera.position.add(position.clone().sub(controls.target));
       controls.target.copy(position);
       controls.update();
       zoom(Math.max(camera.zoom,2));
+      // On a phone, aim at the area between the header and the detail sheet.
+      if (detail) {
+        const top = $('tactical-tools').getBoundingClientRect().bottom;
+        const bottom = detail.getBoundingClientRect().top;
+        const middle = stage.getBoundingClientRect().top + stage.clientHeight / 2;
+        controls.pan(0, Math.min(0, (top + bottom) / 2 - middle));
+      }
     }
   };
   mapPois = createTacticalPois(options);
-  mapTools.push(mapPois,createPersonalMapTools(options));
+  personalTools = createPersonalMapTools(options);
+  mapTools.push(mapPois,personalTools);
   new ResizeObserver(resize).observe(stage);
   document.addEventListener('visibilitychange',invalidate);
   resize();

@@ -1,6 +1,7 @@
 /* User-provided maps are retained unchanged; all interaction is a separate data layer. */
 const $ = id => document.getElementById(id);
 const TYPES = {
+ elevator:['电梯 / 升降台','梯','#67e8fe'],stairs:['楼梯','阶','#a5ef81'],
  data_chassis:['数据机箱','数','#93c9dc'],server_rack:['存盘机柜','柜','#b9a1f0'],
  door_reader:['刷卡处','卡','#e3d66b'],door_keyed:['刷卡器关联门','门','#eedc90'],door_breakable:['可破坏门','门','#eeaa7c'],
  door:['门禁与通道','门','#eeaa7c'],container:['其他容器','箱','#a4b3d9'],dw_spooky:['古怪卜卜箱','卜','#ecaf73'],power:['电闸','电','#ebcc70'],
@@ -206,7 +207,7 @@ function setEnemySource(source){
 }
 enemySourceControls.addEventListener('click',event=>{const button=event.target.closest('[data-enemy-source]');if(button)setEnemySource(button.dataset.enemySource);});
 function typeRow(type) {
- const english=CLIENT33_TYPES[type]?.[1]||({door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
+ const english=CLIENT33_TYPES[type]?.[1]||({elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
  return `<label class="type-row ${['enemy','phantom'].includes(type)?'enemy-filter-row':''}">
   <input type="checkbox" value="${type}" ${state.types.has(type)?'checked':''}>
   <span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(type)}</span>

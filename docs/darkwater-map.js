@@ -5,8 +5,8 @@
   const containers = ['electronic','mechanical','gear','data_chassis','server_rack','briefcase','dw_spooky','container'];
   const doors = ['door_reader','door_keyed','door_breakable','door'];
   const layers = {
-    overview:[...containers,...doors,'power','portal','spawn','exit'],
-    containers:[...containers,'spawn','exit'], rooms:[...doors,'power','portal','spawn','exit'], enemies:[]
+    overview:[...containers,...doors,'power','portal','elevator','spawn','exit'],
+    containers:[...containers,'spawn','exit'], rooms:[...doors,'power','portal','elevator','spawn','exit'], enemies:[]
   };
   const bitmaps=new Map();
   let loading, all=[], selected=floorPicker.fromSearch(location.search);
@@ -112,7 +112,7 @@
     return hasZones;
   }
   function data() {
-    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=639464da126fede6'),read('research/darkwater-minimap-3.4.json')])
+    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=4de40cf787d69bab'),read('research/darkwater-minimap-3.4.json')])
       .then(([config,atlas])=>{
         all=atlas.layers;
         const points=config.points.map(p=>{

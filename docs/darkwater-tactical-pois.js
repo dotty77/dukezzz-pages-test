@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=6f11fa9e57632996';
 import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
 
 const groups = {
   spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
-  portal:['传送','Portals'], door:['门禁','Doors'], container:['容器','Containers'],
+  portal:['传送','Portals'], elevator:['电梯','Elevators'], door:['门禁','Doors'], container:['容器','Containers'],
   boss_reward:bossRewardTitle,
   alert:['警戒区','Alert zones'], burn:['燃烧区','Burn zones']
 };
@@ -16,7 +17,7 @@ const boxTypes = {
 };
 const zoneColors = {alert:0x8055da,burn:0xeb742d};
 const doorTypes = {reader:['刷卡处','Card readers'],keyed:['刷卡器关联门','Doors linked to card readers'],breakable:['可破坏门','Destructible doors'],other:['其他门与通道','Other doors and passages']};
-const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v1';
+const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v2';
 const choose = (zh,en) => window.DUKE_I18N.language === 'en' ? en : zh;
 function preference(key,fallback,allowed) {
   try {
@@ -29,7 +30,7 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=639464da126fede6' : 'research/' + name + '-3.4.json';
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=4de40cf787d69bab' : 'research/' + name + '-3.4.json';
   const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();
@@ -138,7 +139,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const tools = document.getElementById('tactical-tools');
   const filters = document.createElement('details');
   filters.id = 'tactical-filters';
-  filters.open = true;
+  const narrow = matchMedia('(max-width:640px)');
+  filters.open = !narrow.matches;
   filters.innerHTML = '<summary class="map-button"></summary><div class="poi-filter-panel"><input type="search" class="poi-search"><div class="poi-results"></div><div class="poi-options"></div><details class="poi-container-types"><summary></summary><div class="poi-options"></div></details><div class="poi-load-state" role="status" hidden></div><div id="tactical-personal-tools"></div></div>';
   tools.append(filters);
   const summary = filters.querySelector('summary'), search = filters.querySelector('input[type=search]');
@@ -156,14 +158,21 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   detail.innerHTML='<strong></strong><button type="button">×</button><span class="poi-room"></span><small class="poi-coords"></small><p class="poi-note" hidden></p><section class="poi-boss-reward" hidden><p class="boss-investment"></p><b></b></section><div id="tactical-native-details-extra"></div>';
   const bossDetail=detail.querySelector('.poi-boss-reward');
   stage.append(detail);
-  const journal=pointJournal(detail.querySelector('#tactical-native-details-extra'));
+  const extra=detail.querySelector('#tactical-native-details-extra');
+  const journal=pointJournal(extra);
+  const showTint=mountColorPicker(extra,choose,updateMarkers);
+  const pair=document.createElement('button');
+  pair.type='button'; pair.className='poi-pair'; pair.hidden=true;
+  extra.prepend(pair);
   const hide=document.createElement('button');
   hide.type='button';hide.className='poi-hide-marker';
   detail.querySelector('#tactical-native-details-extra').append(hide);
   hide.onclick=()=>{if(selected)window.DUKEPointVisibility.hide('darkwater',selected.id);};
   window.addEventListener('atlaspersonalrestore',()=>{if(selected) journal(selected.id,true);});
   const pointTypes = Object.keys(groups).filter(key=>!(key in zoneColors));
-  const enabled = preference(pointKey,['spawn','exit','power','portal','boss_reward'],pointTypes);
+  const prior = preference('duke.darkwater.tactical-point-types.v1',['spawn','exit','power','portal','boss_reward'],pointTypes);
+  if (prior.has('portal')) prior.add('elevator');
+  const enabled = preference(pointKey,prior,pointTypes);
   const enabledZones = preference(zoneKey,[],Object.keys(zoneColors));
   const boxKey='duke.darkwater.tactical-containers.v2', boxKinds=Object.keys(boxTypes);
   const oldBoxes=preference('duke.darkwater.tactical-containers.v1',boxKinds,boxKinds);
@@ -218,21 +227,32 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
     detail.querySelector('.poi-coords').textContent = 'X '+x.toFixed(1)+' · Y '+y.toFixed(1)+' · Z '+z.toFixed(1);
     detail.querySelector('button').ariaLabel = choose('关闭点位','Close marker');
-    journal(p.id);
+    const other=p.pairId && data.find(candidate=>candidate.id===p.pairId);
+    pair.hidden=!other || window.DUKEPointVisibility.hidden('darkwater').has(other.id);
+    if (!pair.hidden) {
+      const action=p.canDepart===false ? choose('查看出发点','View departure') :
+        other.canDepart===false ? choose('查看到达口','View arrival') : choose('查看另一端','View other end');
+      pair.textContent=action+' · '+other.floor+'F '+pointName(other);
+      pair.onclick=()=>select(other,true);
+    } else pair.onclick=null;
+    if (detail.dataset.point!==p.id) detail.scrollTop=0;
+    showTint(p); journal(p.id);
     detail.dataset.point=p.id; detail.hidden=false;
   }
   function select(point,focus=false) {
+    if (narrow.matches) filters.open=false;
     if (point.floor !== floor) {
       writePoint(point.id);
       selectFloor(point.floor,{keepPoint:true});
       return;
     }
     selected = point; writePoint(point.id);
-    if (focus && lastFocus !== point.id) {
+    showDetail();
+    if ((focus || narrow.matches) && lastFocus !== point.id) {
       const p=point.world;
-      focusPosition(new THREE.Vector3(-p.x,p.y*1.5+offset,p.z)); lastFocus=point.id;
+      focusPosition(new THREE.Vector3(-p.x,p.y*1.5+offset,p.z),narrow.matches ? detail : null); lastFocus=point.id;
     }
-    updateMarkers(); showDetail(); invalidate();
+    updateMarkers(); invalidate();
   }
   function restoreSelection() {
     const id=urlPoint();
@@ -260,6 +280,10 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       node.ariaLabel=node.title=floor==='all' ? pointName(p)+' · '+p.floor+'F' : pointName(p);
       node.setAttribute('aria-pressed',String(p.id===selected?.id));
       node.innerHTML=window.DUKEMapSymbols.svg(p.type,p);
+      const color=markerColor(p);
+      node.dataset.kind=p.kind;
+      node.style.setProperty('--poi-color',color);
+      node.style.setProperty('--poi-bg',pinBackground(color));
       node.onclick=()=>select(p); pins.append(node);
       markers.push({node,position:new THREE.Vector3(-p.world.x,p.world.y*1.5+visibleFloors.get(p.floor),p.world.z)});
     }
@@ -301,7 +325,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     results.replaceChildren();
     const query=search.value.trim().toLowerCase();
     if (!query || !data) return;
-    const found=data.filter(p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id,...(p.kind==='boss_reward'?[...bossRewardTitle,p.note,p.noteEn]:[])]
+    const found=data.filter(p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id,
+      ...(p.kind==='boss_reward'?[...bossRewardTitle,p.note,p.noteEn]:[]),
+      ...(p.kind==='elevator'?['电梯','elevator','lift',p.note,p.noteEn]:[])]
       .some(value=>value?.toLowerCase().includes(query)));
     found.sort((a,b)=>Number(b.floor===floor)-Number(a.floor===floor));
     if (!found.length) { results.textContent=choose('未找到点位','No matching markers'); return; }
@@ -336,7 +362,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   }
   function appendFilterLabel(row,input,label,count,type) {
     row.append(input);
-    if (type==='boss_reward'||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
+    if (type==='boss_reward'||type==='elevator'||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
     row.append(label,count);
   }
   for (const kind of Object.keys(groups)) {
@@ -383,7 +409,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   window.addEventListener('mapvisibilitychange',({detail:map})=>{
     if(map && map!=='darkwater')return;
     if(selected && window.DUKEPointVisibility.hidden('darkwater').has(selected.id))closeDetails();
-    updateMarkers();updateOptions();searchResults();
+    updateMarkers();updateOptions();searchResults();showDetail();
   });
   function setLanguage() {
     summary.textContent=choose('点位筛选','Map markers');

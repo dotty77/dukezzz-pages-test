@@ -37,6 +37,14 @@ body { margin:0; height:100vh; height:100dvh; min-height:0; display:flex; flex-d
 .floor-switcher button[aria-pressed="true"] { color:white; background:#292b37; }
 .floor-switcher button:hover:not([aria-pressed="true"]) { background:#dadce7; }
 .map-navigation button { min-width:38px; padding:0 .55rem; border:0; box-shadow:none; background:transparent; }
+#map-drag-mode { display:flex; gap:2px; border-right:1px solid var(--overlay-line); padding-right:4px; }
+#map-drag-mode button { border-radius:8px; font-size:.85rem; white-space:nowrap; }
+#map-drag-mode button[aria-pressed="true"] { color:#fff; background:#292b37; }
+#map-drag-mode button:hover:not([aria-pressed="true"]) { background:#dadce7; }
+@media (max-width:960px) {
+  .map-navigation #map-zoom { display:none; }
+  #map-drag-mode button { font-size:13px; padding-inline:7px; }
+}
 .map-navigation :is(#zoom-in,#zoom-out) { font-size:20px; }
 .map-navigation input { width:clamp(75px,9vw,130px); margin:0 3px; accent-color:#414653; cursor:pointer; }
 .map-navigation input:disabled, .map-navigation button:disabled { opacity:.42; cursor:default; }
@@ -74,6 +82,13 @@ body { margin:0; height:100vh; height:100dvh; min-height:0; display:flex; flex-d
 #tactical-map #tactical-poi-detail { bottom:calc(var(--dock-height,91px) + 36px + env(safe-area-inset-bottom)); }
 #tactical-status { position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:12px; max-width:85vw; padding:13px 18px; border-radius:10px; color:var(--ink); background:var(--panel); box-shadow:var(--shadow); }
 #tactical-map [hidden] { display:none !important; }
+#tactical-actions .drawing-toggle { display:none; }
+@media (max-width:640px) {
+  #tactical-actions .drawing-toggle { display:inline-flex; border-color:#ada8d9; background:#f0edff; color:#413761; }
+  #tactical-actions .drawing-toggle::after { content:'▴' / ''; }
+  #tactical-actions .drawing-toggle[aria-expanded=true]::after { content:'▾' / ''; }
+  #tactical-actions .drawing-toggle[aria-expanded=false] ~ * { display:none; }
+}
 @media (pointer:coarse) { .touch-hint {display:inline;} .desktop-hint {display:none;} .map-dock button, .labels-toggle, .floor-label {min-height:44px;} }
 @media (max-width:640px) {
   .site-header { gap:8px; padding-inline:10px; }

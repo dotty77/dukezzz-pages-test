@@ -15,6 +15,7 @@
  };
  const personalKinds={
   custom:['个人位置','Personal location'],spawn:['出生点','Spawn'],exit:['撤离点','Evacuation point'],
+  elevator:['电梯 / 升降台','Elevator / lift'],stairs:['楼梯','Stairs'],
   electronic:['电子保险箱','Electronic safe'],mechanical:['机械保险箱','Mechanical safe'],gear:['武备箱','Gear crate'],
   server_rack:['存盘机柜','Server Rack'],data_chassis:['数据机箱','Data Chassis'],keyroom:['门禁房（钥匙）','Keycard room'],
   door_reader:['刷卡处','Card reader'],door_keyed:['刷卡门','Keycard door'],door_breakable:['可破坏门','Destructible door'],
@@ -82,6 +83,9 @@
   doppelganger:'M-5-5L-3-3C-8 3-4 6 0 6C4 6 8 3 3-3L5-5 M-3-3H3'
  };
  colors.boss_reward='#ffc078';
+ colors.elevator='#67e8fe';colors.stairs='#a5ef81';
+ paths.elevator='M-7-7H7V7H-7Z M-3 4V-4 M-5-2L-3-4L-1-2 M3-4V4 M1 2L3 4L5 2';
+ paths.stairs='M-7 6H-3V2H1V-2H5V-6H7 M-7 0L-1-6 M-5-6H-1V-2';
  colors.data_chassis='#93c9dc';colors.server_rack='#b9a1f0';colors.door_keyed='#eedc90';
  paths.data_chassis='M-5-6H5V6H-5Z M-3-3H3 M-3 0H3 M-3 3H-1';
  paths.door_keyed='M-5 6V-6H5V6 M-2 5V-3H3V5 M0 0V2';
@@ -153,9 +157,19 @@
   }
   state.renderedLabelCount=placed.length;
  }
+ const markerPalette=[
+  ['#ffb65e','橙色','Orange'],['#ffe864','黄色','Yellow'],['#9de969','绿色','Green'],['#50e6ce','青色','Teal'],
+  ['#6ebeff','蓝色','Blue'],['#bb9cff','紫色','Purple'],['#ff93d4','粉色','Pink'],['#ff737d','红色','Red']
+ ];
+ const markerDefaults={
+  custom:0,spawn:2,exit:3,elevator:4,stairs:1,electronic:5,mechanical:0,gear:1,server_rack:6,data_chassis:3,
+  keyroom:1,door_reader:4,door_keyed:2,door_breakable:7,medical:7,briefcase:2,trash:4,enemy:7,power:1,
+  portal:5,fissure:3,trial_table:4,spooky_box:0,withdraw_beacon:6,encounterExit:3,finalBattlePortal:7
+ };
+ const markerColor=type=>markerPalette[markerDefaults[type]]?.[0]||markerPalette[0][0];
  // Browsers with customizable selects show icons in the menu. Native mobile pickers
  // still expose the same names and values, with a live icon next to the control.
- function personalKindPicker(select){
+ function personalKindPicker(select,ink){
   select.classList.add('personal-kind-select');select.dataset.i18nSkip='';
   const wrap=document.createElement('span');wrap.className='personal-kind-control';
   select.before(wrap);wrap.append(select);
@@ -163,21 +177,48 @@
   select.replaceChildren();
   for(const [value,[name]] of Object.entries(personalKinds)){
    const option=new Option('',value);
-   option.innerHTML=svg(value,{personal:true,useTypeIcon:true});
+   option.innerHTML=svg(value,{personal:true,useTypeIcon:true,color:markerColor(value)});
    const text=document.createElement('span');text.textContent=name;option.append(text);select.add(option);
   }
-  let selectedColor;
-  function show(color){
-   selectedColor=color;
-   preview.innerHTML=svg(select.value,{personal:true,useTypeIcon:true,color});
+  const panel=document.createElement('div');
+  panel.className='personal-marker-colors'; panel.dataset.i18nSkip=''; panel.setAttribute('role','group');
+  ink.before(panel);
+  panel.innerHTML='<span></span><button type="button" class="marker-auto-color"></button><label><span></span></label><div class="marker-swatches"></div>';
+  const [title,auto,custom,swatches]=panel.children;
+  custom.append(ink);
+  const buttons=markerPalette.map(([color])=>{
+   const button=document.createElement('button');
+   button.type='button';button.style.setProperty('--swatch',color);
+   button.onclick=()=>{ink.value=color;reset(false);};
+   swatches.append(button);return button;
+  });
+  // Automatic color is a creation aid. Existing markers retain their saved color until explicitly changed.
+  let automatic=false;
+  function reset(followType){
+   automatic=followType;
+   if(automatic)ink.value=markerColor(select.value);
+   auto.setAttribute('aria-pressed',String(automatic));
+   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(ink.value===markerPalette[i][0])));
+   preview.style.setProperty('--marker-color',ink.value);
+   preview.innerHTML=svg(select.value,{personal:true,useTypeIcon:true,color:ink.value});
   }
-  select.addEventListener('change',()=>show(selectedColor));
+  auto.onclick=()=>reset(!automatic);
+  ink.addEventListener('input',()=>reset(false));
+  ink.addEventListener('change',()=>reset(false));
+  select.addEventListener('change',()=>reset(automatic));
   function language(en){
+   title.textContent=en?'Color':'标记颜色';
+   panel.setAttribute('aria-label',title.textContent);
+   auto.textContent=en?'By type':'随类型';
+   auto.title=en?'Match color to marker type':'切换图标时自动配色';
+   custom.firstElementChild.textContent=en?'Custom':'自选';
+   buttons.forEach((button,i)=>button.title=button.ariaLabel=markerPalette[i][en?2:1]);
    for(const option of select.options){
     if(Object.hasOwn(personalKinds,option.value))option.lastElementChild.textContent=personalKinds[option.value][en?1:0];
    }
   }
-  show();return {show,language};
+  reset(true);return {reset,language};
  }
- window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,drawSymbol:symbol,personalKinds,personalKindPicker,ready};
+ window.DUKEMapSymbols={draw,svg,color,nativeIcon,drawNative,drawSymbol:symbol,personalKinds,personalKindPicker,ready,
+  iconPath:type=>Object.hasOwn(paths,type)?paths[type]:null};
 })();

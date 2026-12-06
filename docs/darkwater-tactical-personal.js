@@ -6,7 +6,7 @@ const inkPreference='duke.darkwater.drawing-color.v1';
 const safeColor = value => /^#[\da-f]{6}$/i.test(value) ? value : '#ffb65e';
 const symbols=window.DUKEMapSymbols;
 const words = {
-  title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
+  title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], drawingTools:['绘图工具','Drawing'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
   empty:['暂无个人记录','No personal records yet'], strokes:['笔手绘','strokes'],
   undo:['撤销','Undo'], clear:['全部撤销','Undo all'], cancel:['取消','Cancel'], save:['保存','Save'], remove:['删除','Delete'],
   marker:['个人标记','Personal marker'], name:['名称','Name'], note:['备注','Note'], color:['颜色','Color'], type:['类型','Type'],
@@ -78,6 +78,13 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   label(element('summary',panel),'title');
   const shortcuts=document.querySelector('#tactical-actions .tactical-personal-shortcuts');
   const markerTool=button(shortcuts,'add',()=>toggleMode('marker'));
+  const drawingTools=button(shortcuts,'drawingTools',()=>{
+    const open=drawingTools.getAttribute('aria-expanded')==='true';
+    if(open && mode && mode!=='marker') stop();
+    drawingTools.setAttribute('aria-expanded',String(!open));
+  });
+  drawingTools.className='drawing-toggle';
+  drawingTools.setAttribute('aria-expanded','false');
   const routeTool=button(shortcuts,'draw',()=>toggleMode('draw'));
   const arrowTool=button(shortcuts,'arrow',()=>toggleMode('arrow'));
   const eraseTool=button(shortcuts,'erase',()=>toggleMode('erase'));
@@ -107,9 +114,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     const row=element('label',form);label(element('span',row),key);return element(tag,row,props);
   };
   const name=field('name','input',{maxLength:80,required:true}), note=field('note','textarea',{maxLength:2000});
-  const type=field('type','select'), color=field('color','input',{type:'color'});
-  const kindPicker=symbols.personalKindPicker(type);
-  color.addEventListener('input',()=>kindPicker.show(color.value));
+  const type=field('type','select'), color=element('input',form,{type:'color'});
+  const kindPicker=symbols.personalKindPicker(type,color);
   const actions=element('div',form,{className:'tactical-note-actions'});
   const remove=button(actions,'remove',()=>{
     if (!editing) return;
@@ -234,7 +240,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       original.dataset.legacy='';type.add(original);
     }
     type.value=point.type || 'custom';
-    kindPicker.show(color.value);
+    kindPicker.reset(!saved);
     remove.hidden=move.hidden=!saved;
     dialog.showModal();name.focus();
   }
@@ -257,6 +263,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   async function begin(next,point=null) {
     if(!Number.isInteger(floor))return;
     stop();mode=next;moving=point;syncToolButtons();
+    if (next==='marker') drawingTools.setAttribute('aria-expanded','false');
     const version=toolVersion;
     try {await layers();} catch {
       if(version===toolVersion){stop();setMessage('loading');}
@@ -264,6 +271,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     }
     if(version!==toolVersion)return;
     slices=meta.filter(s=>s.group===floor);
+    if(matchMedia('(max-width: 700px)').matches)host.closest('details#tactical-filters')?.removeAttribute('open');
     overlay.classList.add('editing');
     setMessage(moving?'moveTap':modeHint[mode]);
   }
@@ -520,7 +528,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   window.addEventListener('storage',event=>{if(event.key===store||event.key===null)refresh();});
   window.addEventListener('atlaspersonalrestore',()=>{rememberSavedStrokes();refresh();});
   function clear() {
-    releasePin();floor=null;slices=[];positions.clear();heights.clear();stop();if(dialog.open)dialog.close();shortcuts.hidden=panel.hidden=true;refresh();
+    releasePin();floor=null;slices=[];positions.clear();heights.clear();stop();if(dialog.open)dialog.close();drawingTools.setAttribute('aria-expanded','false');shortcuts.hidden=panel.hidden=true;refresh();
   }
   function setFloor(value) {
     clear();
@@ -546,5 +554,5 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(mode)setMessage(moving?'moveTap':modeHint[mode]);
   }
   clear();setLanguage();
-  return {clear,setFloor,update,setLanguage};
+  return {clear,setFloor,update,setLanguage,stop};
 }

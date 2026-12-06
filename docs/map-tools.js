@@ -55,11 +55,10 @@
  const helpText=document.createElement('span'),cancelMove=document.createElement('button');
  help.dataset.i18nSkip='';cancelMove.type='button';cancelMove.id='map-move-cancel';cancelMove.onclick=cancelMovePlacement;
  const dialog=document.createElement('dialog');dialog.id='map-marker-dialog';
- dialog.innerHTML=`<form id="map-marker-form"><h2 id="map-marker-title">添加个人标记</h2><p id="map-marker-space" class="small muted"></p><label>名称<input id="map-marker-name" maxlength="80" required placeholder="例如：先去这里"></label><div class="map-marker-grid"><label>类型<select id="map-marker-kind"></select></label><label>标记颜色<input id="map-marker-color" type="color" value="#ffb65e"></label></div><label id="map-marker-height-label">高度 Y<input id="map-marker-height" type="number" step="any" min="-100000" max="100000"><small>俯视点击无法确定楼层，请按附近点位或高度筛选填写。</small></label><label>备注<textarea id="map-marker-note" maxlength="2000" placeholder="位置说明、路线或注意事项"></textarea></label><p class="small muted">保存在当前浏览器，可通过“备份”导出到其他设备。</p><div class="map-marker-actions"><button id="map-marker-delete" type="button" hidden>删除标记</button><button id="map-marker-move" type="button" data-i18n-skip hidden>移动位置</button><button id="map-marker-cancel" type="button">取消</button><button class="primary-button" type="submit">保存标记</button></div></form>`;
+ dialog.innerHTML=`<form id="map-marker-form"><h2 id="map-marker-title">添加个人标记</h2><p id="map-marker-space" class="small muted"></p><label>名称<input id="map-marker-name" maxlength="80" required placeholder="例如：先去这里"></label><div class="map-marker-grid"><label>类型<select id="map-marker-kind"></select></label><input id="map-marker-color" type="color" value="#ffb65e"></div><label id="map-marker-height-label">高度 Y<input id="map-marker-height" type="number" step="any" min="-100000" max="100000"><small>俯视点击无法确定楼层，请按附近点位或高度筛选填写。</small></label><label>备注<textarea id="map-marker-note" maxlength="2000" placeholder="位置说明、路线或注意事项"></textarea></label><p class="small muted">保存在当前浏览器，可通过“备份”导出到其他设备。</p><div class="map-marker-actions"><button id="map-marker-delete" type="button" hidden>删除标记</button><button id="map-marker-move" type="button" data-i18n-skip hidden>移动位置</button><button id="map-marker-cancel" type="button">取消</button><button class="primary-button" type="submit">保存标记</button></div></form>`;
  // Dialogs belong to the fullscreen element so they remain visible there.
  workspace.append(dialog);
- const kindPicker=window.DUKEMapSymbols.personalKindPicker($('map-marker-kind'));
- $('map-marker-color').addEventListener('input',()=>kindPicker.show($('map-marker-color').value));
+ const kindPicker=window.DUKEMapSymbols.personalKindPicker($('map-marker-kind'),$('map-marker-color'));
  const listDialog=document.createElement('dialog');listDialog.id='map-marker-list-dialog';workspace.append(listDialog);
  const restoreDialog=document.createElement('dialog');restoreDialog.id='map-restore-dialog';workspace.append(restoreDialog);
  const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;workspace.append(file);
@@ -130,7 +129,7 @@
   }
   kind.value=point.type||'custom';
   $('map-marker-color').value=/^#[\da-f]{6}$/i.test(point.color||'')?point.color:'#ffb65e';
-  kindPicker.show($('map-marker-color').value);
+  kindPicker.reset(!existingEdit);
   $('map-marker-note').value=atlas.personal.notes[point.id]||point.note||'';
   $('map-marker-height-label').hidden=!world;$('map-marker-height').required=world;$('map-marker-height').value=world?position.y:'';
   $('map-marker-delete').hidden=$('map-marker-move').hidden=!custom().some(p=>p.id===point.id);

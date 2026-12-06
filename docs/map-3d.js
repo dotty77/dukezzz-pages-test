@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import './map-symbols.js?v=1c76dcbe922c8f9d';
+import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=6f11fa9e57632996';
+import './map-symbols.js?v=f2260519d24b2693';
 import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
@@ -16,7 +17,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
-const POINTS_VERSION = MAP.id === 'darkwater' ? '20261204-map-containers' : '20261107-refresh-launch-1';
+const POINTS_VERSION = MAP.id === 'darkwater' ? '20261206-map-lifts' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
@@ -65,8 +66,11 @@ const roomLabel = $('roam-room');
 let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
 try { savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch { /* Invalid saved filters use defaults. */ }
-const filterVersion = MAP.id === 'darkwater' ? 2 : 1;
-if (MAP.id === 'darkwater' && savedFilters?.version !== 2 && Array.isArray(savedFilters?.types) && savedFilters.types.includes('container')) {
+const filterVersion = MAP.id === 'darkwater' ? 3 : 1;
+if (MAP.id === 'darkwater' && savedFilters?.version !== 3 && Array.isArray(savedFilters?.types) && savedFilters.types.includes('portal')) {
+  savedFilters.types = [...new Set([...savedFilters.types, 'elevator'])];
+}
+if (MAP.id === 'darkwater' && !(savedFilters?.version >= 2) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('container')) {
   savedFilters.types = [...new Set([...savedFilters.types,'data_chassis','server_rack','gear'])];
 }
 state.quality=['clear','fast'].includes(savedFilters?.quality)?savedFilters.quality:'fast';
@@ -83,7 +87,7 @@ const pointId = p => p.personal ? p.sourceId || p.id : p.id;
 const typeInfo = id => state.data?.types.find(item=>item.id===id) || {id,label:id,labelEn:id,color:'#b4c6ce'};
 const statusInfo = id => state.data?.statuses.find(item=>item.id===id) || {id,label:id,labelEn:id};
 const layerInfo = id => state.data?.layers.find(item=>item.id===id) || {id,label:id,labelEn:id};
-const pointColor = p => /^#[0-9a-fA-F]{3,8}$/.test(p.color || '') ? p.color : typeInfo(p.type).color || '#b4c6ce';
+const pointColor = p => MAP.id==='darkwater' && !p.personal ? markerColor(p) : /^#[0-9a-fA-F]{3,8}$/.test(p.color || '') ? p.color : typeInfo(p.type).color || '#b4c6ce';
 function icon(type,color,point) {
   const url=window.DUKEMapSymbols.nativeIcon(type,point);
   if (!url) return lineIcon(type,color);
@@ -98,7 +102,7 @@ function lineIcon(type,color) {
   const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','-9 -9 18 18'); svg.setAttribute('aria-hidden','true'); svg.setAttribute('fill','none'); svg.setAttribute('stroke',color||'#b4c6ce'); svg.setAttribute('stroke-width','1.8'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
   const glyph=type==='ore_boss'||type==='boss_reward'?'enemy':type;
-  const path=document.createElementNS(ns,'path'); path.setAttribute('d',SYMBOLS[glyph]||SYMBOLS.custom); svg.append(path);
+  const path=document.createElementNS(ns,'path'); path.setAttribute('d',SYMBOLS[glyph]||window.DUKEMapSymbols.iconPath(glyph)||SYMBOLS.custom); svg.append(path);
   if(type==='keyroom'||type==='portal'){const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',type==='keyroom'?'3':'2');circle.setAttribute('cx',type==='keyroom'?'-3':'0');svg.append(circle);}
   return svg;
 }
@@ -179,6 +183,7 @@ function makeMarkers() {
   for(const p of state.points){
     if(!validPosition(p.position))continue;
     const marker=node('button','map-marker');marker.type='button';marker.dataset.pointId=p.id;marker.point=p;marker.style.setProperty('--point-color',pointColor(p));marker.hidden=true;
+    if (MAP.id==='darkwater' && !p.personal) marker.style.setProperty('--marker-bg',pinBackground(pointColor(p)));
     if(p.status==='random_source'||p.status==='random')marker.classList.add('random');if(isCandidate(p))marker.classList.add('candidate');
     const symbol=node('span','marker-icon');symbol.append(icon(p.type,pointColor(p),p));marker.append(symbol);
     const badge=p.status==='conditional'?'◇':p.status==='random_source'||p.status==='random'?'○':p.status==='unknown'||isCandidate(p)?'?':'';if(badge)marker.append(node('span','point-status',badge));
@@ -188,6 +193,16 @@ function makeMarkers() {
   }
   $('marker-layer').append(fragment);
 }
+if (MAP.id==='darkwater') watchColors(()=>{
+  for (const marker of state.markers.values()) {
+    if (marker.point.personal) continue;
+    const color=pointColor(marker.point);
+    marker.style.setProperty('--point-color',color);
+    marker.style.setProperty('--marker-bg',pinBackground(color));
+    marker.querySelector('svg')?.setAttribute('stroke',color);
+  }
+  if (state.selected && !state.selected.personal) showDetail(state.selected);
+});
 function clearSelectedMarker() {const marker=state.selected&&state.markers.get(state.selected.id);if(!marker)return;marker.classList.remove('selected');const label=marker.querySelector('.marker-label'),text=pointId(marker.point);if(label.textContent!==text)label.textContent=text;}
 function hasTacticalLink(point) {
   return point?.map === 'darkwater' && point.layer === 'config' && !point.personal;
@@ -215,7 +230,7 @@ function showDetail(p) {
   const badges=node('div','detail-badges');badges.append(node('span','',localized(statusInfo(p.status))));if(isCandidate(p))badges.append(node('span','candidate-badge',t('candidate')));if(p.approximate)badges.append(node('span','',t('approximate')));content.append(badges);
   const sourceNotes=node('details','room-details point-source-details');sourceNotes.append(node('summary','',t('sourceDetails')));const note=localized(p,'note');
   const boss=p.type==='boss_reward';
-  if(note)(boss||p.mapIconId===160404?content:sourceNotes).append(node('p','detail-note',note));
+  if(note)(boss||p.type==='elevator'||p.mapIconId===160404?content:sourceNotes).append(node('p','detail-note',note));
   if(p.conditions?.length){const conditions=node('div','detail-conditions');conditions.append(node('strong','',state.language==='en'?'Conditions':'刷新条件'));for(const condition of p.conditions){const text=typeof condition==='string'?localized({label:condition}):localized(condition,'description')||localized(condition);conditions.append(node('p','',text));}content.append(conditions);}
   const floorLabel=boss&&layerId?window.DUKE_DARKWATER_LAYERS.label(layerId,state.language):null;
   const floorNumber=p.floors?.length?p.floors.map(f=>Number(f)===-1?'B1':`${f}F`).join(' / '):'';
@@ -442,6 +457,11 @@ async function importPersonalPoints() {
   let personal;try{personal=JSON.parse(localStorage.getItem(state.data.personalStorage?.key||'bagel-atlas-local-v1')||'{}');}catch{return;}
   const items=Array.isArray(personal.custom)?personal.custom.filter(p=>p.map===MAP.id && (!layerId || p.layer===layerId)):[];if(!items.length)return;
   if(!state.data.layers.some(l=>l.id==='personal'))state.data.layers.push({id:'personal',label:'个人标记',labelEn:'Personal markers'});
+  for (const id of ['stairs','elevator']) {
+    if (!items.some(item=>item.type===id) || state.data.types.some(type=>type.id===id)) continue;
+    const [label,labelEn]=window.DUKEMapSymbols.personalKinds[id];
+    state.data.types.push({id,label,labelEn,color:window.DUKEMapSymbols.color({type:id})});
+  }
   if(!state.data.types.some(type=>type.id==='custom'))state.data.types.push({id:'custom',label:'个人标记',labelEn:'Personal markers',color:'#a7b5fa'});
   if(!state.data.statuses.some(status=>status.id==='unknown'))state.data.statuses.push({id:'unknown',label:'待核验',labelEn:'Unverified'});
   const coordinates=state.data.coordinateSystem;
@@ -458,7 +478,7 @@ async function importPersonalPoints() {
     const matrix=coordinates?.layers?layer?.sourceImageToThreeXZ:coordinates?.sourceImageToThreeXZ||state.data.sourceImageToThreeXZ;
     if(item.coordinateSpace==='source-world'&&validPosition([world?.x,world?.y,world?.z])){position=[-world.x,world.y,world.z];heightStatus='original-world';}
     else if(Number.isFinite(item.x)&&Number.isFinite(item.y)&&matrix?.length===3){const x=item.x*matrix[0][0]+item.y*matrix[1][0]+matrix[2][0],z=item.x*matrix[0][1]+item.y*matrix[1][1]+matrix[2][1];const y=layerId && layer ? nav?.findGround({x,y:layer.maxY,z},{radius:.15,maxRise:.1,maxDrop:layer.maxY-layer.minY+.1})?.position.y : sampleNavigationHeight(nav,x,z,layer);if(Number.isFinite(y)){position=[x,y,z];heightStatus='navmesh-estimated';}}
-    state.points.push({id,sourceId:String(item.id||''),name:String(item.label||item.name||'个人标记'),nameEn:String(item.label||item.name||'Personal marker'),type:state.data.types.some(type=>type.id===item.type)?item.type:'custom',layer:'personal',status:'unknown',floors:Array.isArray(item.floors)?item.floors:[],position,heightStatus,positionStatus:heightStatus==='original-world'?'original-world':'registered-image',approximate:heightStatus!=='original-world',note:String(personal.notes?.[item.id]||item.note||''),noteEn:String(personal.notes?.[item.id]||item.note||''),color:item.color,personal:true});
+    state.points.push({id,sourceId:String(item.id||''),name:String(item.label||item.name||'个人标记'),nameEn:String(item.label||item.name||'Personal marker'),type:state.data.types.some(type=>type.id===item.type)?item.type:'custom',layer:'personal',status:'unknown',floors:Array.isArray(item.floors)?item.floors:[],position,heightStatus,positionStatus:heightStatus==='original-world'?'original-world':'registered-image',approximate:heightStatus!=='original-world',note:String(personal.notes?.[item.id]||item.note||''),noteEn:String(personal.notes?.[item.id]||item.note||''),color:item.color,personal:true,useTypeIcon:item.useTypeIcon===true});
   }
 }
 function sampleNavigationHeight(nav,x,z,layer) {

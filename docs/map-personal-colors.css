@@ -1,0 +1,64 @@
+/* Shared by the reference map and the Darkwater tactical editor. */
+/* Wrapped tool rows leave large gaps on small screens. Keep the map draggable there. */
+#tactical-actions { pointer-events:none; }
+#tactical-actions :is(button,.tactical-ink,#tactical-export) { pointer-events:auto; }
+#map-marker-form .map-marker-grid { grid-template-columns:minmax(0,1fr); gap:0; }
+#map-marker-form .map-marker-grid>label { min-width:0; margin:0 0 10px; }
+@supports (appearance:base-select) {
+  #map-marker-form .personal-kind-control select.personal-kind-select { display:flex; align-items:center; justify-content:space-between; }
+}
+.personal-kind-control .personal-kind-preview {
+  border:2px solid var(--marker-color,#ffb65e);
+  box-shadow:0 0 0 1px #14172c65;
+}
+.personal-marker-colors {
+  display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center;
+  gap:6px 10px; font-size:13px;
+}
+.personal-marker-colors button {
+  display:grid; place-items:center; font:inherit; min-width:0; min-height:32px;
+  padding:0; color:inherit; background:none; border:0; box-shadow:none; cursor:pointer;
+}
+.personal-marker-colors .marker-auto-color {
+  font-size:12px; font-weight:600; padding:0 10px; border-radius:8px;
+  border:1px solid #8e95ac99;
+}
+.personal-marker-colors .marker-auto-color[aria-pressed=true] {
+  color:white; background:#554bb7; border-color:#554bb7;
+}
+html[data-theme=dark] .personal-marker-colors .marker-auto-color[aria-pressed=true] {
+  background:#bcb5ff; color:#161337; border-color:#bcb5ff;
+}
+:is(#map-marker-form,.tactical-note-dialog) .personal-marker-colors label {
+  justify-self:end; display:flex; align-items:center; gap:5px;
+  font:inherit; margin:0; cursor:pointer; white-space:nowrap;
+}
+:is(#map-marker-form,.tactical-note-dialog) .personal-marker-colors input[type=color] {
+  margin:0; width:42px; height:32px; min-height:32px;
+  padding:2px; border-radius:7px; cursor:pointer;
+}
+.personal-marker-colors input[type=color]::-webkit-color-swatch-wrapper { padding:1px; }
+.personal-marker-colors input[type=color]::-webkit-color-swatch { border:none; border-radius:4px; }
+.marker-swatches {
+  grid-column:1/-1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr));
+  padding:2px 4px; background:#222738; border-radius:9px;
+}
+.personal-marker-colors .marker-swatches button { position:relative; min-height:36px; border-radius:6px; }
+.marker-swatches button::before {
+  content:''; width:22px; height:22px; background:var(--swatch);
+  border-radius:50%; box-sizing:border-box;
+}
+.marker-swatches button[aria-pressed=true]::before { box-shadow:0 0 0 2px #222738,0 0 0 3px #fff; }
+.marker-swatches button[aria-pressed=true]::after {
+  content:''; position:absolute; width:9px; height:5px; margin-top:-3px;
+  border:solid #161b2f; border-width:0 0 2px 2px; transform:rotate(-45deg);
+}
+.marker-swatches button:is(:hover,:focus-visible) { background:#ffffff24; }
+.marker-swatches button:focus-visible { outline:2px solid white; outline-offset:-2px; }
+@media (pointer:coarse) {
+  .personal-marker-colors .marker-swatches button { min-height:42px; }
+}
+@media (max-width:360px) {
+  .personal-marker-colors { column-gap:6px; }
+  .marker-swatches button::before { width:19px; height:19px; }
+}
