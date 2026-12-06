@@ -270,6 +270,9 @@ html:has(.disc-settings-dialog[open]){overflow:hidden}
 .disc-orbit::before { content:""; position:absolute; z-index:-1; place-self:center; width:38%; height:80%; border:1px solid #a7abc44a; border-radius:50%; box-shadow:0 0 0 8px #b0acd70d, inset 0 0 0 6px #b0acd70c; pointer-events:none; }
 #disc-profile-engine { grid-area:2 / 2; align-self:center; display:grid; position:relative; justify-items:center; text-align:center; min-width:0; z-index:2; }
 #disc-profile-engine img { width:clamp(54px,5.6vw,80px); height:auto; aspect-ratio:1; object-fit:contain; border-radius:50%; background:radial-gradient(#68678065,#20243a); box-shadow:0 0 0 2px #a6aac253,0 5px 14px #0a0e204d; }
+#disc-profile-engine img[src$="/engine-14160.png"] { box-sizing:border-box; padding:clamp(5px,.53vw,7.5px); }
+#disc-profile-engine img[src$="/engine-14165.png"] { box-sizing:border-box; padding:clamp(4.5px,.45vw,6.5px); }
+#disc-profile-engine img[src$="/engine-14166.png"] { box-sizing:border-box; padding:clamp(2.5px,.26vw,3.5px); }
 #disc-profile-engine strong { max-width:100%; margin:5px 0 0; font-size:12px; color:#fff; line-height:1.23; overflow-wrap:anywhere; }
 #disc-profile-engine small { color:var(--profile-soft); font-size:10px; line-height:1.3; }
 .disc-planner-main .disc-orbit button {

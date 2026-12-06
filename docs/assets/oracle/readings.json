@@ -1,0 +1,450 @@
+{
+  "1": {
+    "name": "乾",
+    "summary": "天体运行不息，提醒人主动进取。看准时机，才知道何时该蓄力，何时该出发。",
+    "advice": "开店前先去自由训练，把最想学的那招练上几遍。",
+    "summaryEn": "The heavens keep moving. Take the initiative, and learn when to gather strength and when to act.",
+    "adviceEn": "Before opening the shop, practice that one move you've been wanting to learn."
+  },
+  "2": {
+    "name": "坤",
+    "summary": "大地承托万物，柔和也能有力量。愿意接住别人的难处，彼此都走得更稳。",
+    "advice": "今天也给常在后台帮忙的代理人升一级技能吧。",
+    "summaryEn": "The earth carries all things. Gentle support can give two people steadier footing.",
+    "adviceEn": "Give a skill upgrade to an Agent who usually supports you off-field."
+  },
+  "3": {
+    "name": "屯",
+    "summary": "新芽刚破土，根还没扎稳。开头遇到的难处，可以一件件理清，也可以找人帮忙。",
+    "advice": "刚接手新队伍，先弄明白谁来打头阵就好。",
+    "summaryEn": "A shoot breaks through before its roots are firm. Take early problems one at a time and ask for help.",
+    "adviceEn": "Getting to know a new squad? Start by picking who goes first."
+  },
+  "4": {
+    "name": "蒙",
+    "summary": "山脚的泉水初出，去路尚不分明。肯带着一个真问题求教，才容易听懂答案。",
+    "advice": "看攻略时带上一个问题，看到答案就去试试。",
+    "summaryEn": "A spring at the foot of a mountain has yet to find its course. A sincere question opens the way to learning.",
+    "adviceEn": "Bring one question to a guide and try the answer out for yourself."
+  },
+  "5": {
+    "name": "需",
+    "summary": "云已聚到天上，雨还要等一等。趁这段空当养足精神，等路通了再走。",
+    "advice": "等心仪的频道开放，先看看日历上还有几天。",
+    "summaryEn": "Clouds have gathered, but rain takes time. Rest and prepare while you wait for the way ahead to clear.",
+    "adviceEn": "Check the calendar for the day your favorite channel opens."
+  },
+  "6": {
+    "name": "讼",
+    "summary": "两边各有坚持，争到最后往往两败俱伤。早点说清分歧，还有和解的余地。",
+    "advice": "两套配装各有说法，拿同一关试试就知道了。",
+    "summaryEn": "When both sides dig in, everyone can lose. Name the disagreement early while there's still room to settle it.",
+    "adviceEn": "Try both builds on the same stage and see which suits you."
+  },
+  "7": {
+    "name": "师",
+    "summary": "人多事杂，得有人领路，也得有大家都肯遵守的规矩。分工清楚才好同行。",
+    "advice": "给三位代理人排好出场顺序，再走一遍连招。",
+    "summaryEn": "A group needs steady leadership and shared rules. Clear roles help everyone move together.",
+    "adviceEn": "Set your three Agents' order, then run through the combo."
+  },
+  "8": {
+    "name": "比",
+    "summary": "水在地上汇到一处，人也会因信任而走近。找同伴时，值得看重的是能否彼此照应。",
+    "advice": "翻翻好友列表，问问老搭档最近在玩哪支队伍。",
+    "summaryEn": "Water gathers on the earth. Trust brings people together, especially when they look out for each other.",
+    "adviceEn": "Ask an old friend which squad they've been enjoying lately."
+  },
+  "9": {
+    "name": "小畜",
+    "summary": "云聚得还不够浓，一时落不下雨。每天攒起的一点一滴，日后都会派上用场。",
+    "advice": "把今天攒下的菲林记一笔，留给最想见的人。",
+    "summaryEn": "The clouds aren't heavy enough for rain yet. Small amounts set aside each day will add up.",
+    "adviceEn": "Note today's Polychrome and save it for the Agent you most want to meet."
+  },
+  "10": {
+    "name": "履",
+    "summary": "走在虎尾之后，脚下每一步都得有分寸。明白边界，险路也能走得稳。",
+    "advice": "按下调频前，核对一眼频道名称和目标代理人。",
+    "summaryEn": "Treading near a tiger's tail calls for care. Knowing the limits makes a narrow path easier to walk.",
+    "adviceEn": "Before a Signal Search, double-check the channel and featured Agent."
+  },
+  "11": {
+    "name": "泰",
+    "summary": "天地之气往来相通，上下能彼此回应。趁事情顺畅，把平时难协调的环节接起来。",
+    "advice": "手感正好的时候，把开局和失衡那一段连起来练。",
+    "summaryEn": "Heaven and earth meet in harmony. Use an easy stretch to bring the trickier pieces together.",
+    "adviceEn": "While you're in the groove, practice from the opener through the Stun window."
+  },
+  "12": {
+    "name": "否",
+    "summary": "天地各行其道，彼此的消息传不过去。眼下难有进展，先守住自己的节奏。",
+    "advice": "同一关连着卡了几次，就回录像店换部片子吧。",
+    "summaryEn": "Heaven and earth draw apart. When nothing gets through, hold your own pace until conditions change.",
+    "adviceEn": "Stuck on the same stage? Head back to the video store and pick a new tape."
+  },
+  "13": {
+    "name": "同人",
+    "summary": "在开阔处与人相会，彼此看得见心意。大家认同一个目标，才有一起远行的可能。",
+    "advice": "把常用配队发给朋友，听听他会怎么安排开局。",
+    "summaryEn": "Meeting in the open makes intentions clear. A shared goal lets different people travel far together.",
+    "adviceEn": "Show a friend your usual squad and ask how they'd open the fight."
+  },
+  "14": {
+    "name": "大有",
+    "summary": "火在天上，把手里已有的东西照得分明。拥有得越多，越要想好怎样用得其所。",
+    "advice": "看看仓库里攒的材料，够给谁补上最缺的那一级？",
+    "summaryEn": "Fire high in the sky lights up what you have. Abundance brings a chance to put it to good use.",
+    "adviceEn": "Check your supplies. Whose next upgrade would make the biggest difference?"
+  },
+  "15": {
+    "name": "谦",
+    "summary": "高山藏在地中，有所长也不必处处显露。把有余的分给不足的，大家都受益。",
+    "advice": "主力已经练得差不多了，给队友也挑几张好盘吧。",
+    "summaryEn": "A mountain lies hidden in the earth. Quiet strength can share its surplus where it's needed most.",
+    "adviceEn": "If your main Agent is ready, pick out some good Drive Discs for the others."
+  },
+  "16": {
+    "name": "豫",
+    "summary": "春雷破土，人心随之振奋。趁兴致正浓把准备做好，欢乐就有了着落。",
+    "advice": "挑一首喜欢的曲子，陪你整理今晚的委托清单。",
+    "summaryEn": "Spring thunder stirs the earth and lifts spirits. Channel that excitement into getting ready.",
+    "adviceEn": "Put on a favorite track while you sort out tonight's commissions."
+  },
+  "17": {
+    "name": "随",
+    "summary": "雷声随时节而动，人也要看清眼前的变化。跟得上形势，还要记得自己为何出发。",
+    "advice": "新阵容再受欢迎，也得亲手试过才知道合不合拍。",
+    "summaryEn": "Thunder follows the seasons. Adapt to changing conditions while keeping your purpose in sight.",
+    "adviceEn": "Give the popular new lineup a try and see how it feels in your hands."
+  },
+  "18": {
+    "name": "蛊",
+    "summary": "积久的毛病终于露了头。回看它怎样形成，再给修补后的事情留几天观察。",
+    "advice": "找出队伍里最常断掉的那一步，单独练一练。",
+    "summaryEn": "A long-standing fault comes to light. Trace its cause, make the repair, and check that it holds.",
+    "adviceEn": "Pick the point where your rotation usually breaks and practice it on its own."
+  },
+  "19": {
+    "name": "临",
+    "summary": "水边的土地贴近湖泽，临近才看得真切。把握眼下的好时机，也要记得时势会变。",
+    "advice": "去日历里看一眼，哪份活动奖励快到领取期限了？",
+    "summaryEn": "From the lakeshore, the water is close enough to study. Make good use of favorable conditions while they last.",
+    "adviceEn": "Which event reward is nearly due to expire? Check the calendar."
+  },
+  "20": {
+    "name": "观",
+    "summary": "风吹过大地，走得远才看得全。留心别人怎样做，也看看自己给人留下怎样的印象。",
+    "advice": "回看一段自己的实战录像，留意每次换人的时机。",
+    "summaryEn": "Wind crosses the land and takes in a wider view. Observe others and consider how your own actions look.",
+    "adviceEn": "Watch a clip of your run and notice when you switch Agents."
+  },
+  "21": {
+    "name": "噬嗑",
+    "summary": "嘴里有硬物挡着，上下便合不拢。先辨明阻碍在哪儿，再下决心把它处理掉。",
+    "advice": "少哪件突破材料就查哪件，今天先补齐这一项。",
+    "summaryEn": "Something hard between the teeth keeps the jaws apart. Identify the obstacle and deal with it directly.",
+    "adviceEn": "Look up the promotion material you're missing and fill that gap today."
+  },
+  "22": {
+    "name": "贲",
+    "summary": "山下的火光照出山石的纹理。恰到好处的修饰，能让原有的好处更容易被看见。",
+    "advice": "给喜欢的代理人找处好光线，拍张新艾利都街照。",
+    "summaryEn": "Fire at the foot of a mountain reveals the grain of the rock. A light touch brings out what's already there.",
+    "adviceEn": "Find good light for a street portrait of your favorite Agent in New Eridu."
+  },
+  "23": {
+    "name": "剥",
+    "summary": "山石一层层剥落，脚下的根基也在松动。此时宜先护住支撑全局的部分。",
+    "advice": "整理驱动盘前，把常用和准备留给新人的盘锁好。",
+    "summaryEn": "A mountainside wears away layer by layer. Protect the foundations that still support the whole.",
+    "adviceEn": "Before sorting your Drive Discs, lock your favorites and any you're saving for new Agents."
+  },
+  "24": {
+    "name": "复",
+    "summary": "地下有一声微弱的雷，生机正悄悄回来。走偏了，沿着熟悉的路也能找到起点。",
+    "advice": "要是隔了些日子才回来，先去六分街看看录像店吧。",
+    "summaryEn": "Thunder stirs beneath the ground as life returns. A familiar path can lead you back to your starting point.",
+    "adviceEn": "Been away a while? Drop by the video store on Sixth Street."
+  },
+  "25": {
+    "name": "无妄",
+    "summary": "春雷一响，万物各按本性生长。照实情办事，给意料之外的变化也留点余地。",
+    "advice": "想知道离上次出金又抽了多少次，翻翻调频记录吧。",
+    "summaryEn": "At the sound of thunder, each thing grows in its own way. Follow the facts and leave room for surprises.",
+    "adviceEn": "Your Signal Search history shows how many pulls you've made since your last S-Rank."
+  },
+  "26": {
+    "name": "大畜",
+    "summary": "山中蓄着天的力量，越有本事越懂得收住。耐心积累经验，等到需要时再用。",
+    "advice": "把看懂的连招存下来，今晚挑一套慢慢练熟。",
+    "summaryEn": "A mountain holds the strength of heaven. Restraint lets experience build until it's time to use it.",
+    "adviceEn": "Save the combos that make sense to you and get comfortable with one tonight."
+  },
+  "27": {
+    "name": "颐",
+    "summary": "口能进食，也能说话。留心平日拿什么滋养自己，也照看送到别人耳边的话。",
+    "advice": "联机结束前，给刚才配合默契的队友道声谢吧。",
+    "summaryEn": "The mouth takes in food and sends out words. Mind what nourishes you and what your words give others.",
+    "adviceEn": "Before leaving co-op, thank the teammate who timed everything just right."
+  },
+  "28": {
+    "name": "大过",
+    "summary": "屋梁承受得太多，已经开始弯曲。趁它还能支撑，赶紧减轻负担，另找支点。",
+    "advice": "养成清单排得太满，就把不急着练的两位往后挪挪。",
+    "summaryEn": "A beam bends under too much weight. Lighten the load and find another support while it still holds.",
+    "adviceEn": "Packed upgrade list? Move two less urgent Agents to the back of the queue."
+  },
+  "29": {
+    "name": "坎",
+    "summary": "水流接连遇上深坑，填满一处再流向下一处。身在难处，守住熟悉的做法能稳住心神。",
+    "advice": "这次进高难关只练闪避，等看熟动作再追分。",
+    "summaryEn": "Water meets hollow after hollow, filling each before moving on. A steady routine helps through repeated difficulties.",
+    "adviceEn": "Practice dodging on this run. Chase a score once you know the patterns."
+  },
+  "30": {
+    "name": "离",
+    "summary": "火焰要有所依附才能长明。找对可以依靠的东西，眼前的路也会跟着亮起来。",
+    "advice": "读一遍核心技，看看哪位队友能帮你点亮额外能力。",
+    "summaryEn": "A flame needs fuel to keep shining. Find dependable support and the path ahead becomes clearer.",
+    "adviceEn": "Check the Core Skill to see which teammate can activate the Additional Ability."
+  },
+  "31": {
+    "name": "咸",
+    "summary": "山上的湖泽向下润物，山也托住了水。真心相待，细小的回应也能让人感到。",
+    "advice": "今天路过熟悉的街口，停下来和老朋友聊两句吧。",
+    "summaryEn": "A lake moistens the mountain that supports it. When care goes both ways, even a small gesture is felt.",
+    "adviceEn": "If you pass a familiar corner today, stop for a chat with an old friend."
+  },
+  "32": {
+    "name": "恒",
+    "summary": "雷与风相伴，四时推移却各有常道。想走得久，得找到每天都能做到的节奏。",
+    "advice": "每天关店前练一遍常用连招，练完就收工。",
+    "summaryEn": "Thunder and wind move together through changing seasons. Lasting habits need a pace you can keep.",
+    "adviceEn": "Run through a favorite combo once before closing the shop each day."
+  },
+  "33": {
+    "name": "遁",
+    "summary": "山留在原地，天渐渐远去。看出局面不利，趁早退开几步，便有余地重新选择。",
+    "advice": "这期没有特别想见的代理人，菲林留到下期也好。",
+    "summaryEn": "The mountain stays as the sky recedes. Stepping back early from a poor situation keeps your options open.",
+    "adviceEn": "No favorite in this lineup? It's fine to keep your Polychrome for later."
+  },
+  "34": {
+    "name": "大壮",
+    "summary": "雷响在天上，声势正盛。力量充足的时候，更要看清用力的方向和该停的位置。",
+    "advice": "手上材料宽裕，也给下次想养的代理人留一份吧。",
+    "summaryEn": "Thunder rolls high in the sky. At the height of your strength, choose where to direct it and when to stop.",
+    "adviceEn": "Got supplies to spare? Save some for the next Agent you want to build."
+  },
+  "35": {
+    "name": "晋",
+    "summary": "太阳从地平线上升起，万物次第显出轮廓。稳稳往前走，日积月累的努力终会显露。",
+    "advice": "把上回差一点过的那关翻出来，看看这周进步了多少。",
+    "summaryEn": "As the sun rises, the landscape comes into view. Steady progress brings quiet effort to light.",
+    "adviceEn": "Revisit the stage you nearly cleared last time and see how far you've come."
+  },
+  "36": {
+    "name": "明夷",
+    "summary": "光沉入地下，外面暂时看不见。处境艰难时，护好心里认定的方向，低调做事。",
+    "advice": "今天把排行榜放一边，按自己喜欢的节奏跑一局。",
+    "summaryEn": "Light sinks below the earth. In hard times, keep your sense of direction and work quietly.",
+    "adviceEn": "Leave the leaderboard alone today and play a round at your own pace."
+  },
+  "37": {
+    "name": "家人",
+    "summary": "风从家中吹向外面，身边的相处最能见出习惯。各自做好分内事，家里就安稳。",
+    "advice": "出门跑委托前，回柜台看看今天由谁照看录像店。",
+    "summaryEn": "Wind carries a household's habits beyond its doors. Home runs smoothly when everyone knows their part.",
+    "adviceEn": "Before heading out on a commission, see who's minding the video store today."
+  },
+  "38": {
+    "name": "睽",
+    "summary": "火向上，水向下，彼此的方向不同。大事一时谈不拢，可以先从一件小事取得共识。",
+    "advice": "朋友和你喜欢的打法不同，挑个都爱用的角色聊聊。",
+    "summaryEn": "Fire rises while water descends. When a big disagreement persists, find one small thing to agree on.",
+    "adviceEn": "Play styles differ. Ask a friend about an Agent you both love."
+  },
+  "39": {
+    "name": "蹇",
+    "summary": "山前又遇水，脚下的路难走。停下来看看地势，绕个弯或请熟人带路也好。",
+    "advice": "地图上那处宝箱够不着，看看入口会不会在另一层。",
+    "summaryEn": "Water blocks the mountain path. Read the terrain before taking a detour or asking a guide for help.",
+    "adviceEn": "Can't reach that chest? Check whether the entrance is on another floor."
+  },
+  "40": {
+    "name": "解",
+    "summary": "雷雨过后，积压的闷气散开。能解开的结尽早解开，事情了结了就轻装回去。",
+    "advice": "把搁了好久的支线收个尾，回店路上喝杯咖啡。",
+    "summaryEn": "A thunderstorm clears the heavy air. Untie what you can, then head home without carrying it all with you.",
+    "adviceEn": "Finish that long-neglected side quest and grab a coffee on the way back."
+  },
+  "41": {
+    "name": "损",
+    "summary": "山脚的湖水渐少，山上却得了滋养。肯把次要的事减去，才有余力顾好要紧的事。",
+    "advice": "给今天的调频定个上限，到了就把余下的菲林收好。",
+    "summaryEn": "The lake gives some of its water to nourish the mountain. Letting go of a little frees up care for what matters.",
+    "adviceEn": "Set a pull limit for today and put away the remaining Polychrome when you reach it."
+  },
+  "42": {
+    "name": "益",
+    "summary": "风雷彼此助长，力量就能传得更远。把有余的地方用来补短处，收获也会更长久。",
+    "advice": "刚摸清一条近路的话，就在地图上画给朋友看看吧。",
+    "summaryEn": "Wind and thunder strengthen each other. Lasting gains come from putting spare resources where they're needed.",
+    "adviceEn": "Found a shortcut? Draw it on the map and share it with a friend."
+  },
+  "43": {
+    "name": "夬",
+    "summary": "湖水涨到了高处，积下的问题该有个决断。把话说清，行动果断，也要避免意气用事。",
+    "advice": "两个频道之间拿不准，先写下你最舍不得错过的名字。",
+    "summaryEn": "Water has risen high. A decision is due, so speak clearly and act firmly without letting temper take over.",
+    "adviceEn": "Torn between two channels? Write down the name you'd miss most."
+  },
+  "44": {
+    "name": "姤",
+    "summary": "风行天下，带来意料之外的相遇。突然出现的吸引力很强，长久的决定可以缓一缓。",
+    "advice": "刚被新代理人的演出打动，先去试用关走一圈吧。",
+    "summaryEn": "Wind brings an unexpected encounter. A sudden attraction can be powerful, so give lasting decisions time.",
+    "adviceEn": "Loved a new Agent's showcase? Take them for a spin in the trial stage."
+  },
+  "45": {
+    "name": "萃",
+    "summary": "地上的水汇成湖，人也会因共同的心愿聚在一起。聚齐之后，得有人照看大家的需要。",
+    "advice": "挑一部大家都想看的片子，今晚就在店里放吧。",
+    "summaryEn": "Water gathers into a lake, and purpose gathers people. Once everyone arrives, make room for what each person needs.",
+    "adviceEn": "Pick a tape everyone wants to see and play it at the shop tonight."
+  },
+  "46": {
+    "name": "升",
+    "summary": "树木从土中向上生长，起先只看得见一小截。每一步都有根基，日子久了就能长高。",
+    "advice": "今天给常上场的代理人补一级核心技，慢慢来。",
+    "summaryEn": "A tree rising from the soil shows only a tiny shoot at first. With sound roots, each small gain supports the next.",
+    "adviceEn": "Take it one step at a time. Upgrade a regular squad member’s Core Skill today."
+  },
+  "47": {
+    "name": "困",
+    "summary": "湖里的水渐渐干了，可用的东西少了。眼下即使说得再多，也不如踏实做好手边的一件事。",
+    "advice": "电量用完就歇会儿，去六分街听听街头的声音。",
+    "summaryEn": "The lake has run dry. When resources are scarce, one small task done well carries more weight than promises.",
+    "adviceEn": "Out of Battery Charge? Take a break and listen to the sounds of Sixth Street."
+  },
+  "48": {
+    "name": "井",
+    "summary": "街巷会变，老井还在原处供水。常有人照料井口和吊桶，清甜的井水才喝得到。",
+    "advice": "翻翻收藏夹，把常用的养成攻略放到最顺手的位置。",
+    "summaryEn": "Streets change, but a well still serves the neighborhood. Keep it in good repair and its water within reach.",
+    "adviceEn": "Move the build guides you use most to the top of your bookmarks."
+  },
+  "49": {
+    "name": "革",
+    "summary": "水火相遇，旧有的样子难以维持。改变要挑对时候，让身边的人明白为何而变。",
+    "advice": "想换一套驱动盘，先记下旧面板，换好再来对照。",
+    "summaryEn": "Water and fire meet, and the old order begins to change. Choose the moment well and explain why change is needed.",
+    "adviceEn": "Record your current stats before changing Drive Discs so you can compare the two builds."
+  },
+  "50": {
+    "name": "鼎",
+    "summary": "木上有火，鼎里几样食材慢慢成了一道菜。把不同的长处调和好，便能生出新的滋味。",
+    "advice": "给老队伍换一位搭档，试试连携技接起来的手感。",
+    "summaryEn": "Fire burns beneath the cooking vessel. Different ingredients, given time and care, make a flavor all their own.",
+    "adviceEn": "Swap one member of a familiar squad and see how the Chain Attacks flow."
+  },
+  "51": {
+    "name": "震",
+    "summary": "雷声突然响起，难免让人一惊。等最初的慌乱过去，手里要紧的事依然拿得稳。",
+    "advice": "遇上没见过的招式，先躲过第一下再看后续。",
+    "summaryEn": "A sudden peal of thunder startles everyone. Once the shock passes, keep a steady grip on what matters.",
+    "adviceEn": "Facing an unfamiliar move? Dodge the first hit and watch what follows."
+  },
+  "52": {
+    "name": "艮",
+    "summary": "两座山各守其位，走到边界便停下。身子歇住了，心也可以从刚才的事上收回来。",
+    "advice": "打完约好的最后一局，今天就让录像店早点打烊吧。",
+    "summaryEn": "Two mountains stand still. Stop at the boundary you've set and let your thoughts come to rest too.",
+    "adviceEn": "After that last round you promised yourself, close up the shop a little early."
+  },
+  "53": {
+    "name": "渐",
+    "summary": "树长在山坡上，要一层层扎稳根。循着次序慢慢前进，有些事急着跳步反倒更慢。",
+    "advice": "长连招分成三小段，每段顺手了再从头连一遍。",
+    "summaryEn": "A tree on a slope needs time to anchor its roots. Progress comes more easily when each stage has time to settle.",
+    "adviceEn": "Split a long combo into three parts. Join them once each feels natural."
+  },
+  "54": {
+    "name": "归妹",
+    "summary": "一时相悦，未必就能把往后的日子安排妥当。先看彼此的位置和时机是否合适。",
+    "advice": "看中了新代理人的造型，再想想让谁来当搭档吧。",
+    "summaryEn": "An instant connection leaves much to settle. Consider the timing and how each person would fit into a lasting partnership.",
+    "adviceEn": "Love a new Agent's design? Think about who you'd like alongside them."
+  },
+  "55": {
+    "name": "丰",
+    "summary": "雷电一齐照亮天地，正是盛大的时刻。日头再高也会偏西，眼前的好光景值得珍惜。",
+    "advice": "这局打得漂亮，趁结算画面还在，留张纪念照吧。",
+    "summaryEn": "Thunder and lightning fill the sky. Even the noon sun will move on, so enjoy this moment of abundance.",
+    "adviceEn": "That was a great run. Save a shot of the results while they're on screen."
+  },
+  "56": {
+    "name": "旅",
+    "summary": "山上的火一路移动，旅人也只在异乡暂住。入乡随俗，把沿途的小事照顾周全。",
+    "advice": "第一次逛陌生街区，记得认一认附近的传送点。",
+    "summaryEn": "Fire moves across the mountain like a traveler passing through. Respect local ways and attend to the little things.",
+    "adviceEn": "First time in a district? Get your bearings by finding the nearby teleport points."
+  },
+  "57": {
+    "name": "巽",
+    "summary": "风接着风，能吹进细小的缝隙。温和地反复去做，往往能抵达一次用力够不到的地方。",
+    "advice": "想练准支援时机，每次只把按键往前挪一点试试。",
+    "summaryEn": "One breeze follows another into the smallest gaps. Gentle repetition can reach places a single push cannot.",
+    "adviceEn": "To fine-tune an Assist, try pressing the button a little earlier each time."
+  },
+  "58": {
+    "name": "兑",
+    "summary": "两片湖泽彼此滋润，快乐也能在人与人之间传递。坦诚说出喜欢的事，往来就更亲近。",
+    "advice": "把今天最喜欢的那句角色台词分享给同好听听。",
+    "summaryEn": "Two lakes replenish each other. Talking openly about what delights you brings people closer.",
+    "adviceEn": "Share your favorite voice line from today with another fan."
+  },
+  "59": {
+    "name": "涣",
+    "summary": "风从水面吹过，把积在一处的东西吹散。先松开隔阂，再用共同的心愿把人聚回来。",
+    "advice": "朋友们为打法争个不停，先问问大家都想过哪一关。",
+    "summaryEn": "Wind disperses what has gathered on the water. Clear away barriers so a shared purpose can bring people back together.",
+    "adviceEn": "If your friends are stuck debating tactics, ask which stage everyone wants to clear."
+  },
+  "60": {
+    "name": "节",
+    "summary": "湖有岸才能蓄水，做事有度才能长久。给自己定下合适的限度，也别让规矩太苛刻。",
+    "advice": "给想抽的几位排个先后，每人留多少抽心里有数。",
+    "summaryEn": "Banks hold a lake together. Choose limits you can live with, leaving enough room to enjoy what you do.",
+    "adviceEn": "Rank the Agents on your wish list and decide how many pulls to set aside for each."
+  },
+  "61": {
+    "name": "中孚",
+    "summary": "风吹湖面，水自然起波纹。发自内心的诚意能让人感受到，说过的话也要肯兑现。",
+    "advice": "答应朋友要分享的那套配装，今天就整理出来吧。",
+    "summaryEn": "Wind touches a lake and ripples follow. People feel genuine care when your actions match your words.",
+    "adviceEn": "Send your friend that build you promised to share."
+  },
+  "62": {
+    "name": "小过",
+    "summary": "鸟飞得低，能看清身边的枝叶。眼下适合在小事上多费一点心，大动作倒可以等等。",
+    "advice": "再看一眼六个号位，有没有哪张盘还差一级？",
+    "summaryEn": "A bird flying low sees the branches clearly. Give small details extra attention and save the big moves for later.",
+    "adviceEn": "Check all six slots. Is a Drive Disc just one level short?"
+  },
+  "63": {
+    "name": "既济",
+    "summary": "水火各得其位，渡河的人已经上岸。事情办成以后，收尾的几步依旧值得留心。",
+    "advice": "委托完成了，临走前记得检查有没有漏领的奖励。",
+    "summaryEn": "Water and fire are in balance and the crossing is complete. The final details still deserve your attention.",
+    "adviceEn": "Commission complete? Check for unclaimed rewards before heading out."
+  },
+  "64": {
+    "name": "未济",
+    "summary": "小狐狸快到对岸，尾巴却沾了水。越接近终点，越要给最后几步留足力气。",
+    "advice": "这条路线还剩最后一段，存好标记，明天接着逛。",
+    "summaryEn": "A young fox wets its tail just short of the far bank. Save enough strength for the last few steps.",
+    "adviceEn": "One stretch of the route left. Save your markers and pick it up tomorrow."
+  }
+}

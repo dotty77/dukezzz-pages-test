@@ -392,7 +392,7 @@ function renderModeError() {
 async function main() {
   try {
     const [cultivation, catalog, details] = await Promise.all([
-      loadJSON('cultivation-data.json?v=20261202-pages-live34-1'), loadJSON('tuning-catalog.json?v=20261202-pages-live34-1'),
+      loadJSON('cultivation-data.json?v=21579527f9e45a1e'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1'),
       loadJSON('team-abilities.json?v=20261202-pages-live34-1')]);
     releaseData = cultivation;
     migrateReleasedPlans(releaseData);
@@ -417,6 +417,6 @@ window.addEventListener('dukelanguagechange', () => {
   if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
 });
 main();
-loadJSON('banner-calendar.json?v=20261202-events-34')
+loadJSON('banner-calendar.json?v=4c7b503e22b19868')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

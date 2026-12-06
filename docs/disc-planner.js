@@ -3,10 +3,10 @@ const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&global
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountMiyousheBrowserSync} from './mys-browser-sync.js?v=20261114-canonical-sync-1';
 import {mountHoyolabSync} from './hoyolab-sync.js?v=20261114-canonical-sync-1';
-import {officialToConfiguration} from './official-equipment.js?v=20261202-graduation34-1';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261202-graduation34-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261202-signature-targets-1';
-import {evaluateContext,assessUsable} from './disc-context.js?v=20261202-pages-live34-1';
+import {officialToConfiguration} from './official-equipment.js?v=becfd8da9f290a3d';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=96c372bf2cefbea6';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=7f368ce458b528e2';
+import {evaluateContext,assessUsable} from './disc-context.js?v=ea8d5abbda8ac2e3';
 import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
@@ -223,7 +223,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261202-signature-targets-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=62bd7bdf84065c4b',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -232,11 +232,15 @@ function estimateFarming(){
   }catch{finish({status:'unavailable'});}
 }
 function invalidate(){updateTargets();updateDiscScores();saveCurrentPlan();queueFarmRefresh();}
+function equippedPlanIndex(configuration,plans=builds.agents[configuration.id]?.sets||[]){
+  const discs=configuration.discs.filter(d=>!d.absent&&!d.unsupported&&d.setId);
+  return Math.max(0,plans.findIndex(p=>discs.filter(d=>String(d.setId)===String(p.fourPieceId)).length>=4));
+}
 function setAgent(id,imported=null,rememberAgent=true){
   if(!data.agents[id])throw Error('该角色尚未收录正式服配装数据');
   if($('disc-slot-dialog').open)$('disc-slot-dialog').close();
   preferredAgentId=rememberAgent?String(id):'';
-  config=maximumPlanningLevels(imported||newConfiguration(id,builds.agents[id],equipment,data));alternative='';planIndex=0;setPlanningTeam([]);
+  config=maximumPlanningLevels(imported||newConfiguration(id,builds.agents[id],equipment,data));alternative='';planIndex=equippedPlanIndex(config);setPlanningTeam([]);
   $('disc-file-status').textContent='';savedPlanStatus();
   const url=new URL(location.href);url.searchParams.set('agent',id);history.replaceState(null,'',url.pathname+url.search+url.hash);
   renderAll();
@@ -261,7 +265,15 @@ function renderConfig(){
 }
 function changeTeammate(slot,id){
   const next=[...team];next[slot]=id;
-  setPlanningTeam(next);invalidate();renderTeamControls();renderEvidence();
+  const plans=currentBuild().sets||[];
+  const suggested=members=>plans.findIndex(p=>p.recommendedWith&&members.some(key=>details.agents[key]?.specialty===p.recommendedWith));
+  const before=suggested(team);
+  setPlanningTeam(next);
+  const after=suggested(team);
+  // Switch the reference only. Applying it to unlocked slots is a separate action.
+  if(after>=0&&after!==before)planIndex=after;
+  else if(before>=0&&after<0&&planIndex===before)planIndex=equippedPlanIndex(config,plans);
+  invalidate();renderTeamControls();renderPlans();renderEvidence();
 }
 function renderTeamControls(){
   const ctx=$('disc-context-controls');ctx.replaceChildren();
@@ -271,11 +283,13 @@ function renderTeamControls(){
 }
 function renderPlans(){
   const root=$('disc-plan-controls'),b=currentBuild(),alts=mechanics.agents[config.id]?.alternatives||[];root.replaceChildren();
-  root.append(selectField('玩法',[['','角色机制推荐'],...alts.map(a=>[a.id,a.label])],alternative,v=>{alternative=v;invalidate();renderPlans();renderSlots();renderEvidence();},'disc-alternative'));
+  root.append(selectField('玩法',[['','角色机制推荐'],...alts.map(a=>[a.id,a.label])],alternative,v=>{alternative=v;planIndex=equippedPlanIndex(config,currentBuild().sets);invalidate();renderPlans();renderSlots();renderEvidence();},'disc-alternative'));
   const plans=b.sets||[];root.append(selectField('四件套方案',plans.map((p,i)=>[i,`${equipment.discs[p.fourPieceId]?.name||'方案'} · ${p.label||i+1}`]),planIndex,v=>{planIndex=Number(v);applySetPlan();},'disc-set-plan'));
   const p=plans[planIndex]||plans[0];
   if(p){root.append(button('将此套装应用到未保留号位',applySetPlan));if(p.twoPieceIds?.length>1)root.append(selectField('二件套候选',p.twoPieceIds.map(id=>[id,equipment.discs[id]?.name||id]),config.discs[5].setId,v=>{for(const d of config.discs.filter(d=>d.slot>=5&&!d.locked))d.setId=v;invalidate();renderSlots();renderEvidence();}));}
-  const notes=$('disc-build-notes');notes.replaceChildren(textList([...(b.reasons||[]),...(p?.conditions||[])]));
+  const advice=p?.recommendedWith&&equippedPlanIndex(config,plans)!==planIndex?['锋御队可选赤翼夜曲四件。应用方案后才会更换未保留的驱动盘。']:[];
+  const notes=$('disc-build-notes');notes.replaceChildren(textList([...advice,...(p?.recommendedWith?[p.reason]:[]),...(p?.conditions||[]),...(b.reasons||[])]));
+  if(p?.recommendedWith&&p.sourceUrl)notes.append(link(p.sourceUrl,'查看此流派原文 ↗'));
   if(b.alternativeSource)notes.append(link(b.alternativeSource,'查看此流派原文 ↗'));
 }
 function applySetPlan(){const p=currentBuild().sets?.[planIndex];if(!p)return;for(const d of config.discs)if(!d.locked)d.setId=String(d.slot<=4?p.fourPieceId:p.twoPieceIds?.[0]||'');invalidate();renderPlans();renderSlots();renderEvidence();}
@@ -926,12 +940,12 @@ function consumeShowcase(result,isDemo,uid,planAtStart){
   const previous=activeImport?.uid===uid&&activeImport.configs.get(selected);
   const unchangedSource=sameAgent&&previous&&current===equipmentKey(previous);
   const hasLocalPlan=activeImport||current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))||
-    team.some(Boolean)||alternative||planIndex||tier!=='small';
+    team.some(Boolean)||alternative||planIndex!==equippedPlanIndex(config)||tier!=='small';
   const sameEquipment=sameAgent&&current===equipmentKey(configs.get(selected));
   const fillsMissing=!isDemo&&(!activeImport?.uid||activeImport.uid===uid)&&sameAgent&&
     fillsSavedShowcase(agents.find(a=>String(a.id)===selected),configs.get(selected),current);
   const preserve=!isDemo&&(planAtStart!==planningInputsKey()||hasLocalPlan&&!unchangedSource&&!sameEquipment&&!fillsMissing);
-  const settings=!isDemo&&sameAgent?{team:[...team],alternative,tier,planIndex}:null;
+  const settings=!isDemo&&sameAgent&&hasLocalPlan?{team:[...team],alternative,tier,planIndex}:null;
   activeImport={configs,notice,uid:isDemo?'':uid};$('disc-showcase-agents').replaceChildren(...buttons);
   if(preserve){
     setImportStatus('当前方案已保留。点击下方角色可载入展柜配装。','Current plan kept. Select an agent below to load their showcase gear.');
@@ -991,7 +1005,7 @@ $('disc-file').onchange=async e=>{
     const imported=maximumPlanningLevels(x.config),errors=validateConfiguration(imported,data);
     if(errors.length)throw Error(errors.join('；'));
     const plan={team:x.team,alternative:mechanics.agents[imported.id]?.alternatives?.some(a=>a.id===x.alternative)?x.alternative:'',
-      tier:['usable','small','large'].includes(x.tier)?x.tier:'small',planIndex:0};
+      tier:['usable','small','large'].includes(x.tier)?x.tier:'small',planIndex:equippedPlanIndex(imported)};
     loadSingleAgent(imported,['已导入方案。','Plan imported.'],plan);
   }catch(error){
     if(controller===request)$('disc-import-status').textContent=`导入失败：${error.message}`;
@@ -1001,7 +1015,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=20261202-pages-live34-1','agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-catalog-parity-1','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1','disc-planner-mechanics.json?v=20261202-pages-live34-1'];
+  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=a1d2e1292e1e4a02','disc-planner-mechanics.json?v=c63894973eee8707'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);

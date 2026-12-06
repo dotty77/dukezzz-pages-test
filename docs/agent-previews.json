@@ -1,6 +1,16 @@
 {
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-05",
   "scope": "官方已公开的角色档案与预告；开放时间和正式效果以游戏内公告为准。",
+  "previewDiscNames": {
+    "34300": {
+      "name": "星之碑",
+      "nameEn": "Monument of the Star"
+    },
+    "34400": {
+      "name": "赤翼夜曲",
+      "nameEn": "Bloodwing Nocturne"
+    }
+  },
   "agents": [
     {
       "id": "phoenix-reffaella",
@@ -734,7 +744,7 @@
       "status": "announced",
       "previewNote": "挽昼的三个分身可为敌人积累残痕。触发毁伤可积攒愿火；愿火与喧响值充足时，可发动双重终结技引爆烬痕，以烬灭造成真实伤害。\n额外能力「领袖之证」需要另一位击破、防护或锋御队友。入场或发动指定招式时，全队锋御获得「众愿一心」，提升锐暴伤害。",
       "announcedAt": "2026-10-23T04:00:13Z",
-      "updatedAt": "2026-11-29",
+      "updatedAt": "2026-12-05",
       "icon": "assets/agent-previews/sunbringer/sunbringer-poster.png",
       "artwork": "assets/agent-previews/sunbringer/sunbringer-poster.png",
       "officialArt": "assets/agent-previews/sunbringer/sunbringer-profile-zh.png",
@@ -823,6 +833,15 @@
         }
       ],
       "sources": [
+        {
+          "id": "sunbringer-highlight",
+          "title": "挽昼高光展示 · 以『挽昼』之名",
+          "titleEn": "Sunbringer Highlight · In the Name of Sunbringer",
+          "date": "2026-12-05",
+          "url": "https://www.bilibili.com/video/BV1zDkaz2Eyc/",
+          "urlEn": "https://www.hoyolab.com/article/47677689",
+          "featured": true
+        },
         {
           "id": "engine-20261201",
           "title": "蜃炎梦火 · 音擎展示",
@@ -1415,6 +1434,7 @@
       "updatedAt": "2026-11-28",
       "portraitLayout": "poster",
       "icon": "assets/agent-previews/official-records-20261128/cecilia-face.webp",
+      "cardPortrait": "assets/agent-previews/official-portraits/cecilia.webp",
       "artwork": "assets/agent-previews/official-records-20261128/cecilia-art.webp",
       "officialArt": "assets/agent-previews/official-records-20261128/cecilia-zh.webp",
       "officialArtEn": "assets/agent-previews/official-records-20261128/cecilia-en.webp",
@@ -1443,8 +1463,7 @@
           "srcEn": "assets/agent-previews/official-clips-20261129/cecilia-en.mp4",
           "posterEn": "assets/agent-previews/official-clips-20261129/cecilia-en.webp"
         }
-      ],
-      "cardPortrait": "assets/agent-previews/official-portraits/cecilia.webp"
+      ]
     },
     {
       "id": "hugie",
@@ -1474,6 +1493,7 @@
       "updatedAt": "2026-11-28",
       "portraitLayout": "poster",
       "icon": "assets/agent-previews/official-records-20261128/hugie-face.webp",
+      "cardPortrait": "assets/agent-previews/official-portraits/hugie.webp",
       "artwork": "assets/agent-previews/official-records-20261128/hugie-art.webp",
       "officialArt": "assets/agent-previews/official-records-20261128/hugie-zh.webp",
       "officialArtEn": "assets/agent-previews/official-records-20261128/hugie-en.webp",
@@ -1502,8 +1522,7 @@
           "srcEn": "assets/agent-previews/official-clips-20261129/hugie-en.mp4",
           "posterEn": "assets/agent-previews/official-clips-20261129/hugie-en.webp"
         }
-      ],
-      "cardPortrait": "assets/agent-previews/official-portraits/hugie.webp"
+      ]
     }
   ],
   "directory": {
@@ -3572,12 +3591,31 @@
         "rank": "S",
         "kind": "full",
         "source": {
-          "version": "3.5.0 BETA"
+          "version": "3.5.1 BETA",
+          "revision": 21079778,
+          "resourceRevision": 21084324
         },
         "debutBetaVersion": "3.5.0",
         "tabs": [
           "beta",
           "beta-skills",
+          "beta-cinema",
+          "beta-engine"
+        ]
+      },
+      "hugie": {
+        "rank": "S",
+        "kind": "full",
+        "source": {
+          "version": "3.5.1 BETA",
+          "revision": 21079778,
+          "resourceRevision": 21084324
+        },
+        "debutBetaVersion": "3.5.0",
+        "tabs": [
+          "beta",
+          "beta-skills",
+          "beta-cinema",
           "beta-engine"
         ]
       }
@@ -3670,6 +3708,11 @@
         "path": "assets/agent-previews/bundles/catalog-portraits-20261202-a4f1b1029accfb98.bin",
         "bytes": 215162,
         "sha256": "a4f1b1029accfb9805a8876388d821d47f8e0183c826c30c0692c883389e68eb"
+      },
+      {
+        "path": "assets/agent-previews/bundles/official-20261205.bin",
+        "bytes": 162486,
+        "sha256": "93027667b03fa009a8aa276d8e6b79584400816ac1d61a8298989097e257a87a"
       }
     ],
     "assets": {
@@ -5332,17 +5375,33 @@
             "sha256": "350612c6a0371fa26552d6239a9a3b4d64a5338a545b9e8087d451cba4d87bff"
           }
         ]
+      },
+      "assets/agent-previews/official-20261205/yixuan-zh.webp": {
+        "bytes": 83124,
+        "mimeType": "image/webp",
+        "sha256": "24197bd8e3cf85dd04bfed5828f45ee96da708dd7388d8b73070e101f55ce850",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/official-20261205.bin",
+            "offset": 0,
+            "length": 83124,
+            "sha256": "24197bd8e3cf85dd04bfed5828f45ee96da708dd7388d8b73070e101f55ce850"
+          }
+        ]
+      },
+      "assets/agent-previews/official-20261205/yixuan-en.webp": {
+        "bytes": 79362,
+        "mimeType": "image/webp",
+        "sha256": "074f72326a3add91e1c1f23046f697abc4e2b0bfc77be6bfc7029b099de02640",
+        "parts": [
+          {
+            "bundle": "assets/agent-previews/bundles/official-20261205.bin",
+            "offset": 83124,
+            "length": 79362,
+            "sha256": "074f72326a3add91e1c1f23046f697abc4e2b0bfc77be6bfc7029b099de02640"
+          }
+        ]
       }
-    }
-  },
-  "previewDiscNames": {
-    "34300": {
-      "name": "星之碑",
-      "nameEn": "Monument of the Star"
-    },
-    "34400": {
-      "name": "赤翼夜曲",
-      "nameEn": "Bloodwing Nocturne"
     }
   },
   "versionMedia": {
@@ -5476,6 +5535,22 @@
       ]
     },
     "downloads": [
+      {
+        "id": "avatars-34",
+        "title": "3.4 角色头像 · 挽昼、知更鸟、卡芙卡",
+        "titleEn": "3.4 avatars · Sunbringer, Robin and Kafka",
+        "date": "2026-12-04",
+        "url": "https://www.miyoushe.com/zzz/article/79974092",
+        "urlEn": "https://www.hoyolab.com/article/47655485",
+        "relatedLinks": [
+          {
+            "title": "下载头像包 · 提取码 zzzjs2026",
+            "titleEn": "Download avatar pack",
+            "url": "https://minas.mihoyo.com/d/2d27e4b963124f6f9e50/",
+            "urlEn": "https://hoyo.link/OIkyk8KkO"
+          }
+        ]
+      },
       {
         "id": "potential-34",
         "title": "薇薇安与橘福福 · 潜能激发机制",
@@ -5671,6 +5746,32 @@
           "originalUrlEn": "https://upload-os-bbs.hoyolab.com/upload/2026/11/24/0/9e30c1edb9aed347cf1ac1e5e0ad8d00_6901878988423412883.jpeg",
           "caption": "查看生日贺图原图 ↗",
           "captionEn": "Open original birthday illustration ↗"
+        }
+      ]
+    },
+    "1371": {
+      "id": "yixuan-birthday-20261203",
+      "title": "生日贺图 · 师门同庆",
+      "titleEn": "Birthday illustration · Sect-Wide Celebration",
+      "source": {
+        "id": "yixuan-birthday",
+        "title": "仪玄生日贺图 · 官方原文",
+        "titleEn": "Yixuan's birthday illustration · Official post",
+        "date": "2026-12-03",
+        "url": "https://www.miyoushe.com/zzz/article/79942027",
+        "urlEn": "https://www.hoyolab.com/article/47643179"
+      },
+      "pages": [
+        {
+          "id": "yixuan-birthday-20261203",
+          "width": 582,
+          "height": 900,
+          "originalUrl": "https://upload-bbs.mihoyo.com/upload/2026/12/03/152039148/36eaea3328c5a7116b98a0f691310676_6028413352158686484.jpg",
+          "originalUrlEn": "https://upload-os-bbs.hoyolab.com/upload/2026/12/02/0/f384d15f8e62b7560810f8a5c78f23ab_6185139194485143508.jpeg",
+          "caption": "查看生日贺图原图 ↗",
+          "captionEn": "Open original birthday illustration ↗",
+          "src": "assets/agent-previews/official-20261205/yixuan-zh.webp",
+          "srcEn": "assets/agent-previews/official-20261205/yixuan-en.webp"
         }
       ]
     }

@@ -195,7 +195,7 @@ export function normalizedToConfiguration(agent,data){
 }
 export function newConfiguration(id,build,equipment,data){
   id=String(id);
-  const plan=build.sets?.[0]||{},weaponId=equipment.agents[id]?.signatureEngineId||'';
+  const plan=build.sets?.find(p=>p.fourPieceId===build.featuredFourPieceId)||build.sets?.[0]||{},weaponId=equipment.agents[id]?.signatureEngineId||'';
   return {id,level:60,promotion:6,core:6,cinema:0,weaponId,weaponLevel:60,weaponBreak:5,refinement:1,discs:Array.from({length:6},(_,i)=>({slot:i+1,setId:String(i<4?plan.fourPieceId||'':plan.twoPieceIds?.[0]||''),mainId:Number(i<3?Object.keys(data.mainBases[i+1])[0]:build.mainStatIds[i+1]?.[0]||Object.keys(data.mainBases[i+1])[0]),level:15,initial:4,subs:[],locked:false}))};
 }
 const keyAliases={attack:'atk',hpMax:'hp',energy:'energyRegen',energyRecovery:'energyRegen',anomaly:'anomalyProficiency',proficiency:'anomalyProficiency',mastery:'anomalyMastery'};

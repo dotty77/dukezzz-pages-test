@@ -165,7 +165,7 @@ function compileDedicatedRotation(ids, focusId, config, knowledge, B) {
       && potential >= (when.minPotential ?? 0) && potential <= (when.maxPotential ?? Infinity);
   }
   const actions = new Map();
-  const phases = guide.phases.map(phase => ({
+  const phases = guide.phases.filter(phase => enabled(phase.when)).map(phase => ({
     ...phase,
     steps: phase.steps.filter(s => enabled(s.when)).map((raw, index) => {
       const action = knowledge.dedicatedActions[raw.skillRef];

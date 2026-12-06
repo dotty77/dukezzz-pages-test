@@ -3803,7 +3803,7 @@
       "nameEn": "Dragonfire Mirage",
       "type": "engine",
       "rank": "S",
-      "icon": "assets/tuning/engine-14160.webp",
+      "icon": "assets/tuning/engine-14160.png",
       "aliases": [
         "Dragonfire Mirage"
       ],
@@ -3817,10 +3817,10 @@
         "sourceUrl": "https://zenless.hoyoverse.com/zh-cn/news/167503",
         "checkedAt": "2026-12-02"
       },
-      "width": 256,
-      "height": 171,
+      "width": 358,
+      "height": 379,
       "imageSource": {
-        "url": "https://operation-webstatic.mihoyo.com/gacha_info/nap/bef8f11517589f80dbfe2e4bc90851b4_1152979136593454407.png"
+        "url": "https://cdn.gachabase.net/zzz/assets/5913b9fa581effb7d0d1af5847ea56b2.png"
       }
     },
     "14166": {
@@ -3829,7 +3829,7 @@
       "nameEn": "Iridescent Starsong",
       "type": "engine",
       "rank": "S",
-      "icon": "assets/tuning/engine-14166.webp",
+      "icon": "assets/tuning/engine-14166.png",
       "aliases": [
         "Iridescent Starsong"
       ],
@@ -3843,10 +3843,10 @@
         "sourceUrl": "https://zenless.hoyoverse.com/zh-cn/news/167503",
         "checkedAt": "2026-12-02"
       },
-      "width": 256,
-      "height": 171,
+      "width": 381,
+      "height": 391,
       "imageSource": {
-        "url": "https://operation-webstatic.mihoyo.com/gacha_info/nap/8393f6c67dee0c30a6761cbd9cea662c_6080893834882188222.png"
+        "url": "https://cdn.gachabase.net/zzz/assets/c8c42e2569f2dd556d506ac050246955.png"
       }
     },
     "1651": {
@@ -3882,7 +3882,7 @@
       "nameEn": "Requiem Araneae",
       "type": "engine",
       "rank": "S",
-      "icon": "assets/tuning/engine-14165.webp",
+      "icon": "assets/tuning/engine-14165.png",
       "aliases": [
         "Requiem Araneae"
       ],
@@ -3897,8 +3897,8 @@
         "sourceUrl": "https://www.miyoushe.com/zzz/article/79679827",
         "checkedAt": "2026-12-02"
       },
-      "width": 235,
-      "height": 256,
+      "width": 367,
+      "height": 399,
       "imageSource": {
         "url": "https://cdn.gachabase.net/zzz/assets/340ba6bc505bb475f5cdf094aa209a3e.png"
       }

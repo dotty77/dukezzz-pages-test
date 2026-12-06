@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-02",
+ "updatedAt": "2026-12-05",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -294,14 +294,27 @@
     }
    },
    {
-    "text": "邀请好友回归或注册，最多可得 340 菲林。1 月 13 日 05:59（UTC+8）截止。",
-    "textEn": "Invite friends to return or register to earn up to 340 Polychromes. Ends Jan 13 at 05:59 (UTC+8).",
-    "until": "2027-01-13T05:59:00+08:00",
+    "text": "邀请好友回归或注册最多可得 340 菲林。新手、回归及待回归绳匠绑定好友邀请码可得 60 菲林，新手需达到绳网 10 级。1 月 13 日 05:59:59（UTC+8）截止。",
+    "textEn": "Invite friends to return or sign up for up to 340 Polychromes. New, returning and eligible inactive players can link a friend’s invite code for 60 Polychromes. New players need Inter-Knot Lv. 10. Ends Jan 13 at 05:59:59 (UTC+8).",
+    "until": "2027-01-13T06:00:00+08:00",
     "source": {
      "title": "前往活动",
      "titleEn": "Open event",
      "url": "https://mhyurl.cn/iaO2IK26H",
      "urlEn": "https://hoyo.link/5yqHKFHnS"
+    }
+   },
+   {
+    "id": "v34-miyoushe-coins",
+    "region": "prod_gf_cn",
+    "text": "米游社每周四 19:00（北京时间）上架 60 菲林，12 月 3 日共 5,000 份，12 月 10 日至 1 月 7 日每次 3,000 份。每份 1,800 米游币，每版本限兑 1 次，兑完即止。需绝区零版区 3 级、游戏 5 级。",
+    "textEn": "On Miyoushe, 1,800 coins get you 60 Polychromes once per version. Stock drops Thursdays at 19:00 (UTC+8), with 5,000 packs on Dec 3 and 3,000 each week from Dec 10 to Jan 7. While supplies last. Requires ZZZ community Lv. 3 and in-game Lv. 5.",
+    "from": "2026-12-03T19:00:00+08:00",
+    "until": "2027-01-08T00:00:00+08:00",
+    "source": {
+     "title": "兑换公告",
+     "titleEn": "Redemption details (Chinese)",
+     "url": "https://www.miyoushe.com/zzz/article/79948975"
     }
    },
    {
@@ -1101,11 +1114,31 @@
     "id": "v34-auction",
     "title": "迷宫诡域 · 拍卖大亨",
     "titleEn": "Enigma of the Labyrinth · Auction Tycoon",
-    "text": "绳网 40 级解锁四人竞拍；参与玩法可获得菲林和「蛇我其谁」配饰。",
-    "textEn": "At Inter-Knot Lv. 40, enter four-player auctions. Event rewards include Polychromes and the Who Else But Snake accessory.",
+    "text": "绳网 40 级解锁四人竞拍，奖励含菲林和「蛇我其谁」配饰。每周完成 1 次「周期征讨」，领 150 万竞拍硬币。大富豪商店新增竞拍硬币限量兑换，新贵场和富豪场更容易出现高价值盲盒。",
+    "textEn": "Four-player auctions unlock at Inter-Knot Lv. 40. Earn Polychromes and the Who Else But Snake accessory. Clear Periodic Conquest once a week for 1.5M Bid Coins. Boojee’s Store now offers a limited Bid Coin exchange. Higher-value boxes are more common in Rising Stars and High Rollers auctions.",
     "end": "2027-01-13 05:59:59",
     "afterUpdate": true,
-    "timezone": 8
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "赛季与战斗图解",
+      "titleEn": "Season and combat guide",
+      "url": "https://www.miyoushe.com/zzz/article/79948978",
+      "urlEn": "https://www.hoyolab.com/article/47646255"
+     },
+     {
+      "title": "解算与拍卖图解",
+      "titleEn": "Processing Gold and auction guide",
+      "url": "https://www.miyoushe.com/zzz/article/79974088",
+      "urlEn": "https://www.hoyolab.com/article/47654971"
+     },
+     {
+      "title": "12 月 5 日更新",
+      "titleEn": "Dec 5 update",
+      "url": "https://www.miyoushe.com/zzz/article/79947635",
+      "urlEn": "https://www.hoyolab.com/article/47628017"
+     }
+    ]
    },
    {
     "id": "v34-knight",

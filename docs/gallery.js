@@ -393,6 +393,29 @@ function renderAbout() {
   const notes=meta.notes || meta.coverageNotes || [];
   $('about-content').innerHTML=`<dl>${fact('客户端版本',meta.version || '3.1.0')}${fact('收录物资',`${state.items.length} 件`)}${fact('可播放原始动画',`${animated} 件`)}${fact('图像暂缺',`${missing} 件`)}</dl><h3>收录依据</h3><p>${escape(meta.scope || '以当前正式客户端的迷宫诡域物品配置为依据。不同品质、等级及任务变体保留独立条目。')}</p>${(Array.isArray(notes)?notes:[notes]).map(n=>`<p>${escape(n)}</p>`).join('')}<h3>动态展示</h3><p>标有「动态」的物资使用客户端原始序列帧，点击物资后按需加载。未核实的播放速度会在详情中注明。开启系统「减少动态效果」时，动画由你手动播放。</p><h3>收藏与价值</h3><p>收藏仅保存在当前浏览器。物资数值是客户端的配置价值，实际出售或换取数量以游戏为准。</p><p><a href="research/item-public-sources.md?v=20261021-v33-launch-1" target="_blank" rel="noreferrer">查看公开资料核验 ↗</a> · <a href="research/item-catalog.json?v=20261202-pages-live34-1" target="_blank" rel="noreferrer">查看物资配置记录 ↗</a></p>`;
 }
+function renderAuctionNotice(notice) {
+  const previous = $('auction-notice');
+  if (!notice) {
+    previous?.remove();
+    return;
+  }
+  const panel = previous || document.createElement('details');
+  panel.id = 'auction-notice';
+  panel.className = 'season-preview';
+  const summary = document.createElement('summary');
+  summary.textContent = localized(notice.title, notice.titleEn);
+  const description = document.createElement('p');
+  description.textContent = localized(notice.text, notice.textEn) + ' ';
+  const source = document.createElement('a');
+  source.href = localized(notice.url, notice.urlEn);
+  source.textContent = localized('官方公告 ↗', 'Official notice ↗');
+  source.target = '_blank';
+  source.rel = 'noreferrer';
+  description.append(source);
+  panel.replaceChildren(summary, description);
+  if (!previous) $('coverage').after(panel);
+}
+
 function renderCatalogHeading() {
   const count = state.items.length, meta = state.metadata;
   const label = (id, zh, en) => {
@@ -401,6 +424,7 @@ function renderCatalogHeading() {
     el.textContent = localized(zh, en);
   };
   const auction = auctionMode();
+  renderAuctionNotice(auction ? meta.notice : null);
   const search = $('item-search');
   search.placeholder = auction ? localized('搜索藏品名称、说明或编号','Search collectible names, descriptions, or IDs') : localized('搜索物资名称、说明或编号', 'Search item names, descriptions, or IDs');
   search.setAttribute('aria-label', auction ? localized('搜索拍卖藏品','Search auction collectibles') : localized('搜索物资','Search items'));
@@ -476,7 +500,7 @@ async function loadBagel() {
 }
 
 async function loadAuction() {
-  const response = await fetch('auction-catalog.json?v=20261203-auction-1');
+  const response = await fetch('auction-catalog.json?v=5ab4924dd4ab8a27');
   if (!response.ok) throw new Error(localized('拍卖藏品清单读取失败', 'Could not load the auction catalog'));
   const catalog = await response.json();
   collections.auction = {metadata: catalog.metadata || {}, items: catalog.items.map(item=>({...item, id:String(item.id), originalCategory:item.category, price:item.price ?? null}))};

@@ -2,9 +2,9 @@
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {scoreAgent} from './showcase-analysis.js?v=20261114-showcase-review-1';
-import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=20261202-graduation34-1';
-import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=20261202-signature-targets-1';
-import {assessUsable,evaluateContext} from './disc-context.js?v=20261202-pages-live34-1';
+import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=96c372bf2cefbea6';
+import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=7f368ce458b528e2';
+import {assessUsable,evaluateContext} from './disc-context.js?v=ea8d5abbda8ac2e3';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {SUBSTAT_OPTIONS,CORE_OPTIONS,MAX_CORE_ATTRIBUTES,substatName,referenceSelection,setSelection,selectionBuild,countOccurrences} from './showcase-preferences.js?v=20261117-disc-farm-matching-launch-1';
@@ -296,7 +296,7 @@ function renderResult({agentChanged=false}={}){
   const overview=graduationOverview(agent,targets,counts,score,hasCore,fitScores);
   const columns=el('div','showcase-columns'),panel=agentPanel(agent,currentPanel);
   const weaponPanel=section('音擎');
-  if(agent.weapon){const w=agent.weapon,head=el('div','showcase-weapon'),copy=el('div');copy.append(el('h4','',w.name),el('p','',`${w.rank} 级 · Lv. ${w.level} · 叠影 ${w.refinement} 阶`));head.append(img(w.icon),copy);weaponPanel.append(head,statRows(w.stats,'showcase-weapon-stats'));}
+  if(agent.weapon){const w=agent.weapon,head=el('div','showcase-weapon'),copy=el('div');copy.append(el('h4','',w.name),el('p','',`${w.rank} 级 · Lv. ${w.level} · 叠影 ${w.refinement} 阶`));head.append(img(['14160','14165','14166'].includes(String(w.id)) ? equipment.engines?.[w.id]?.icon || w.icon : w.icon),copy);weaponPanel.append(head,statRows(w.stats,'showcase-weapon-stats'));}
   else weaponPanel.append(el('p','section-note','没有读取到已收录的音擎。'));
   columns.append(panel,weaponPanel);
   const skills=section('技能等级','普通技能含影画带来的等级加成；核心强化按基础及 A–F 展示。'),skillGrid=el('div','showcase-skill-row');
@@ -405,7 +405,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261202-pages-live34-1','agent-equipment.json?v=20261202-catalog-parity-1','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261202-signature-targets-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=a1d2e1292e1e4a02'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

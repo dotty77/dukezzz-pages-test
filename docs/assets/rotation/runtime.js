@@ -557,7 +557,11 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
   const anomalies=profiles.filter(p=>p.role==='异常');
   const distinctAnomalies=new Set(anomalies.flatMap(p=>(p.elementIds||[]).filter(id=>id!==300))).size>1;
   const sources=[],sourceIds=new Set();
-  function addSource(id,label,url){if(url&&!sourceIds.has(id)){sourceIds.add(id);sources.push({id,label,url});}}
+  function addSource(id,label,url,practiceLink=false){
+    if(!url || sourceIds.has(id)) return;
+    sourceIds.add(id);
+    sources.push(practiceLink ? {id,label,url,practiceLink:true} : {id,label,url});
+  }
   for(const p of profiles){
     addSource(`agent-${p.id}`,B(`${p.name} · Gachabase ${p.source?.version||''}`,`${p.nameEn} · Gachabase ${p.source?.version||''}`),p.source?.url);
     const build=rotationBuild(config,p.id);
@@ -695,7 +699,7 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
     phases=dedicated.phases;
     positionKind=dedicated.positionAdapted?'adapted':'authored';positionNotes=dedicated.positionNotes;
     for(const item of dedicated.actions)actionNames.set(item.id,item);
-    for(const source of dedicated.sources)addSource(source.id,source.label,source.url);
+    for(const source of dedicated.sources)addSource(source.id,source.label,source.url,source.practiceLink);
     conditions.push(...dedicated.conditions);
     coverage=B('专用教学 · '+dedicated.title.zh,'Dedicated lesson · '+dedicated.title.en);
     coverageDescription=dedicated.summary;

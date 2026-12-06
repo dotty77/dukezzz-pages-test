@@ -1,4 +1,4 @@
-import {allocateTargets,compareMainOptions,rankFarmSlots} from './disc-planner-core.js?v=20261202-signature-targets-1';
+import {allocateTargets,compareMainOptions,rankFarmSlots} from './disc-planner-core.js?v=7f368ce458b528e2';
 
 self.onmessage=({data:request})=>{
   try{

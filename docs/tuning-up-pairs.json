@@ -593,7 +593,7 @@
       "weaponId": "14160",
       "weaponName": "蜃炎梦火",
       "agentIcon": "assets/tuning/agent-1601.webp",
-      "weaponIcon": "assets/tuning/engine-14160.webp",
+      "weaponIcon": "assets/tuning/engine-14160.png",
       "rank": "S",
       "status": "confirmed",
       "source": "release-3.4-14160"
@@ -604,7 +604,7 @@
       "weaponId": "14165",
       "weaponName": "蛛蜕遗歌",
       "agentIcon": "assets/tuning/agent-1651.webp",
-      "weaponIcon": "assets/tuning/engine-14165.webp",
+      "weaponIcon": "assets/tuning/engine-14165.png",
       "rank": "S",
       "status": "confirmed",
       "source": "release-3.4-14165"
@@ -615,7 +615,7 @@
       "weaponId": "14166",
       "weaponName": "星韵流彩",
       "agentIcon": "assets/tuning/agent-1661.webp",
-      "weaponIcon": "assets/tuning/engine-14166.webp",
+      "weaponIcon": "assets/tuning/engine-14166.png",
       "rank": "S",
       "status": "confirmed",
       "source": "release-3.4-14166"

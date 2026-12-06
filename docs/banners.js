@@ -217,6 +217,7 @@ function renderNext() {
     details.open = prevRewardsOpen;
     details.append(el('summary', '', en ? 'Free Robin and event rewards' : '免费知更鸟与版本福利'));
     for (const reward of upcoming.rewards) {
+      if (reward.region && reward.region !== region) continue;
       if (reward.from && now < Date.parse(reward.from)) continue;
       if (reward.until && now >= Date.parse(reward.until)) continue;
       const text = el('p', 'planner-muted', en ? reward.textEn : reward.text);
@@ -299,6 +300,14 @@ function renderSeasonSchedule() {
       row.dataset.event = event.id;
       const name = el('div');
       name.append(el('strong', '', localized(event, 'title')), el('p', '', localized(event, 'text')));
+      if (event.sources?.length) {
+        const links = el('p');
+        for (const source of event.sources) {
+          if (links.childNodes.length) links.append(' · ');
+          links.append(sourceLink(source));
+        }
+        name.append(links);
+      }
       const begin = event.afterUpdate ? (en ? 'After update' : '版本更新后') : local(start);
       row.append(name, el('small', '', `${begin} – ${local(end)}`));
       details.append(row);
@@ -337,7 +346,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261202-events-34'), loadJSON('tuning-catalog.json?v=20261202-pages-live34-1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=4c7b503e22b19868'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');

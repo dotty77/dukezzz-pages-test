@@ -71,7 +71,7 @@ function selectedAbility(self, rule, slots, abilityAgents, awakenedAbility) {
   });
   return {condition, verified, status:teamStatus(slots, matches)};
 }
-function sourceForSet(id){return {localFile:'public/agent-equipment.json',jsonPointer:`/discs/${id}/fourPiece`,sourceUrl:`https://zzz.gachabase.net/drive-discs/${id}/${id}/release/3.3.0/19815450?lang=zh-CN`,kind:'gachabase-release-text'};}
+function sourceForSet(id){return {localFile:'public/agent-equipment.json',jsonPointer:`/discs/${id}/fourPiece`,sourceUrl:id==='34400'?'https://zzz.gachabase.net/drive-discs/34400/bloodwing-nocturne/release/3.4.0/20966653/20966653?lang=zh-CN':`https://zzz.gachabase.net/drive-discs/${id}/${id}/release/3.3.0/19815450?lang=zh-CN`,kind:'gachabase-release-text'};}
 
 /** `details` must contain the whole agent dictionary to evaluate selected teammates.
  * `met` for an extra ability means its roster condition only; combat triggers are not assumed active.
@@ -126,6 +126,10 @@ export function evaluateContext({config={},team=[],build={},profile={},agent,det
       {sourceUrl:'https://www.prydwen.gg/zenless/characters/claret',kind:'original-author-build-reference'}));
   }
   const counts={};for(const d of config.discs||[])if(!d.absent&&!d.unsupported&&d.setId)counts[d.setId]=(counts[d.setId]||0)+1;
+  if(counts['34400']>=4){
+    const status=knownString(self?.specialty)?self.specialty==='击破'?'met':'unmet':'unknown';
+    checks.push(check('bloodwing-stunner','赤翼夜曲四件装备者',status,'击破角色在暴击率达到 50% 时发动强化特殊技或连携技，可为全队提供 25 秒的 8% 锐化增伤。',sourceForSet('34400')));
+  }
   if(counts['33200']>=4){
     const status=knownString(self?.specialty)?self.specialty==='击破'?'met':'unmet':'unknown';
     checks.push(check('king-stunner','山大王四件：装备者职业',status,'四件增益要求装备者为击破；额外暴伤还需至少 50% 暴击并实际发动强化特殊技或连携技，此处未默认其生效。',sourceForSet('33200')));

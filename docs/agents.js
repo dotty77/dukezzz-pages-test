@@ -27,12 +27,12 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261202-catalog-parity-1',
+  directory:'agent-previews.json?v=2180c4afe61085ca',
   details:'agent-details.json?v=20261202-pages-live34-1',
-  equipment:'agent-equipment.json?v=20261202-catalog-parity-1',
-  builds:'agent-builds.json?v=20261202-pages-live34-1',
-  graduation:'agent-graduation.json?v=20261202-signature-targets-1',
-  beta:'agent-beta.json?v=20261202-pages-live34-1',
+  equipment:'agent-equipment.json?v=222e4b1bc4ab9a33',
+  builds:'agent-builds.json?v=153b014af0cbe887',
+  graduation:'agent-graduation.json?v=a1d2e1292e1e4a02',
+  beta:'agent-beta.json?v=9042b4edba001732',
 };
 const downloads = new Map(), failures = new Set();
 const dialog = $('agent-dialog');
@@ -678,8 +678,21 @@ function renderDiscs(agent) {
       for(const id of choices)planArea.append(discCard(id,2));
     }else if(plan.discId)planArea.append(discCard(plan.discId,plan.pieces||4,plan.reason));
   };
-  if(plans.length>1){const label=el('label','agent-skill-level','搭配方案'),select=el('select');for(const [i,plan] of plans.entries()){const option=el('option','',plan.label || equipment.discs?.[String(plan.fourPieceId)]?.name || `方案 ${i+1}`);option.value=i;select.append(option);}select.onchange=()=>renderPlan(Number(select.value));label.append(select);frag.append(label);}
-  renderPlan(0);frag.append(planArea,el('h4','','主词条参考'));
+  const featuredIndex=build.featuredFourPieceId
+    ? plans.findIndex(plan=>String(plan.fourPieceId)===String(build.featuredFourPieceId))
+    : -1;
+  const initialIndex=Math.max(0,featuredIndex);
+  if(plans.length>1){
+    const label=el('label','agent-skill-level','搭配方案'),select=el('select');
+    for(const [i,plan] of plans.entries()){
+      const option=el('option','',plan.label || equipment.discs?.[String(plan.fourPieceId)]?.name || `方案 ${i+1}`);
+      option.value=i;select.append(option);
+    }
+    select.selectedIndex=initialIndex;
+    select.onchange=()=>renderPlan(Number(select.value));
+    label.append(select);frag.append(label);
+  }
+  renderPlan(initialIndex);frag.append(planArea,el('h4','','主词条参考'));
   const table=el('table','agent-stats-table'),head=el('thead'),row=el('tr');row.append(el('th','','位置'),el('th','','推荐主词条'));head.append(row);table.append(head);const body=el('tbody');
   const main=Array.isArray(build.mainStats)?build.mainStats:Object.entries(build.mainStats||{}).map(([slot,value])=>({slot,value:values(value).join(' / ')}));
   for(const entry of main){
