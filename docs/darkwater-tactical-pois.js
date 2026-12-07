@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=6f11fa9e57632996';
-import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
+import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
+import {bossGroups,bossSourceLink,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=a7169ec31c4c6746';
 
 const groups = {
   spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
   portal:['传送','Portals'], elevator:['电梯','Elevators'], door:['门禁','Doors'], container:['容器','Containers'],
-  facility:['设施与事件','Facilities & events'], boss_reward:bossRewardTitle,
+  facility:['设施与事件','Facilities & events'], ...bossGroups,
   alert:['警戒区','Alert zones'], burn:['燃烧区','Burn zones']
 };
 const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
@@ -21,7 +21,7 @@ const boxTypes = {
 };
 const zoneColors = {alert:0x8055da,burn:0xeb742d};
 const doorTypes = {reader:['刷卡处','Card readers'],keyed:['刷卡器关联门','Doors linked to card readers'],breakable:['可破坏门','Destructible doors'],other:['其他门与通道','Other doors and passages']};
-const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v2';
+const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v3';
 const choose = (zh,en) => window.DUKE_I18N.language === 'en' ? en : zh;
 function preference(key,fallback,allowed) {
   try {
@@ -34,7 +34,7 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=ff0b79f8d0775a53' : 'research/' + name + '-3.4.json';
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=c05d4be6ee4e6804' : 'research/' + name + '-3.4.json';
   const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();
@@ -180,7 +180,16 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const pointTypes = Object.keys(groups).filter(key=>!(key in zoneColors));
   const prior = preference('duke.darkwater.tactical-point-types.v1',['spawn','exit','power','portal','boss_reward'],pointTypes);
   if (prior.has('portal')) prior.add('elevator');
-  const enabled = preference(pointKey,prior,pointTypes);
+  // Preserve explicit selections on upgrade. A fresh map only highlights shard candidates.
+  const previous = preference('duke.darkwater.tactical-point-types.v2', prior, pointTypes);
+  if (previous.has('boss_reward')) {
+    try {
+      if (['v1','v2'].some(v=>localStorage.getItem('duke.darkwater.tactical-point-types.'+v)!==null)) {
+        previous.add('boss_encounter'); previous.add('boss_contract');
+      }
+    } catch { /* Keep the default selection without storage. */ }
+  }
+  const enabled = preference(pointKey,previous,pointTypes);
   const enabledZones = preference(zoneKey,[],Object.keys(zoneColors));
   const boxKey='duke.darkwater.tactical-containers.v3', boxKinds=Object.keys(boxTypes);
   const oldBoxes=preference('duke.darkwater.tactical-containers.v1',boxKinds,boxKinds);
@@ -234,6 +243,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     const note=detail.querySelector('.poi-note');
     note.textContent=choose(p.note,p.noteEn)||'';note.hidden=!note.textContent;
     bossDetail.hidden=p.kind!=='boss_reward';
+    detail.querySelector('.boss-source-link')?.remove();
+    const source=bossSourceLink(p,getLanguage());
+    if (source) note.after(source);
     detail.querySelector('.poi-room').textContent = [p.floor+'F · '+getFloorLabel(p.floor),roomName(p)].filter(Boolean).join(' · ');
     if(!bossDetail.hidden){
       bossDetail.querySelector('.boss-investment').textContent=choose(...investmentCondition);
@@ -241,7 +253,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       bossDetail.querySelector('.boss-rally-hint')?.remove();
       bossDetail.append(rallyContainerHint(getLanguage()));
     }
-    detail.querySelector('.poi-coords').textContent = 'X '+x.toFixed(1)+' · Y '+y.toFixed(1)+' · Z '+z.toFixed(1);
+    detail.querySelector('.poi-coords').textContent = (p.approximate ? choose('区域参考点 · ','Area reference · ') : '')+'X '+x.toFixed(1)+' · Y '+y.toFixed(1)+' · Z '+z.toFixed(1);
     detail.querySelector('button').ariaLabel = choose('关闭点位','Close marker');
     const other=p.pairId && data.find(candidate=>candidate.id===p.pairId);
     pair.hidden=!other || window.DUKEPointVisibility.hidden('darkwater').has(other.id);
@@ -385,10 +397,12 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     if (!query || !data) return;
     const found=data.filter(p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id, ...(extraTypes[p.type]?.slice(0,2)||[]),
       ...(p.mapIconId===160716?['助战秘藏','Support Stash']:[]),
-      ...(p.kind==='boss_reward'?[...bossRewardTitle,p.note,p.noteEn]:[]),
+      ...(Object.hasOwn(bossGroups,p.kind)?[...bossGroups[p.kind],p.note,p.noteEn,roomName(p),p.sourceLabel,p.sourceLabelEn,
+        ...(p.kind==='boss_reward'?['碎片怪','赭石碎片','shards']:[])]:[]),
       ...(p.kind==='elevator'?['电梯','elevator','lift',p.note,p.noteEn]:[])]
       .some(value=>value?.toLowerCase().includes(query)));
-    found.sort((a,b)=>Number(b.floor===floor)-Number(a.floor===floor));
+    const nameMatch = p=>Number([p.name,p.nameEn].some(s=>s?.toLowerCase().includes(query)));
+    found.sort((a,b)=>nameMatch(b)-nameMatch(a)||Number(b.floor===floor)-Number(a.floor===floor));
     if (!found.length) { results.textContent=choose('未找到点位','No matching markers'); return; }
     for (const p of found) {
       const button=document.createElement('button'); button.type='button'; button.dataset.id=p.id;
@@ -429,13 +443,13 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   }
   function appendFilterLabel(row,input,label,count,type) {
     row.append(input);
-    if (type==='boss_reward'||type==='elevator'||extraTypes[type]||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
+    if (Object.hasOwn(bossGroups,type)||type==='elevator'||extraTypes[type]||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
     row.append(label,count);
   }
   for (const kind of Object.keys(groups)) {
     const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
     input.type='checkbox'; input.value=kind;
-    if(kind==='boss_reward')row.className='poi-boss-filter';
+    if(Object.hasOwn(bossGroups,kind))row.className='poi-boss-filter';
     if(kind==='facility')row.className='poi-wide-filter';
     appendFilterLabel(row,input,label,count,kind); options.append(row); checks[kind]={input,label,count};
     input.onchange=()=>{

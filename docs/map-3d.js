@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=6f11fa9e57632996';
-import './map-symbols.js?v=eb68d9d4015087a4';
-import {bossRewardTitle,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=7dc7865ec5363c32';
+import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
+import './map-symbols.js?v=3929714aed838739';
+import {bossGroups,bossSourceLink,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=a7169ec31c4c6746';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
@@ -17,7 +17,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
-const POINTS_VERSION = MAP.id === 'darkwater' ? '20261206-darkwater-audit' : '20261107-refresh-launch-1';
+const POINTS_VERSION = MAP.id === 'darkwater' ? '20261207-darkwater-shards' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
@@ -66,7 +66,10 @@ const roomLabel = $('roam-room');
 let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
 try { savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch { /* Invalid saved filters use defaults. */ }
-const filterVersion = MAP.id === 'darkwater' ? 4 : 1;
+const filterVersion = MAP.id === 'darkwater' ? 5 : 1;
+if (MAP.id === 'darkwater' && !(savedFilters?.version >= 5) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('boss_reward')) {
+  savedFilters.types = [...new Set([...savedFilters.types,...Object.keys(bossGroups)])];
+}
 if (MAP.id === 'darkwater' && !(savedFilters?.version >= 3) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('portal')) {
   savedFilters.types = [...new Set([...savedFilters.types, 'elevator'])];
 }
@@ -105,7 +108,7 @@ function icon(type,color,point) {
 function lineIcon(type,color) {
   const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
   svg.setAttribute('viewBox','-9 -9 18 18'); svg.setAttribute('aria-hidden','true'); svg.setAttribute('fill','none'); svg.setAttribute('stroke',color||'#b4c6ce'); svg.setAttribute('stroke-width','1.8'); svg.setAttribute('stroke-linecap','round'); svg.setAttribute('stroke-linejoin','round');
-  const glyph=type==='ore_boss'||type==='boss_reward'?'enemy':type;
+  const glyph=type==='ore_boss'?'enemy':type;
   const path=document.createElementNS(ns,'path'); path.setAttribute('d',SYMBOLS[glyph]||window.DUKEMapSymbols.iconPath(glyph)||SYMBOLS.custom); svg.append(path);
   if(type==='keyroom'||type==='portal'){const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',type==='keyroom'?'3':'2');circle.setAttribute('cx',type==='keyroom'?'-3':'0');svg.append(circle);}
   return svg;
@@ -155,12 +158,28 @@ function buildFilters() {
   $('layer-filters').replaceChildren(...state.data.layers.map(info=>checkboxRow(info,'layers','layer-row')));
   $('floor-filter').value=state.floor; $('toggle-labels').setAttribute('aria-pressed',String(state.labels));
 }
+function isDarkwaterBattle(p) {
+  return MAP.id==='darkwater' && !p.personal && Object.hasOwn(bossGroups,p.type);
+}
+function battleRoom(p) {
+  if (!roomsReady || !p.worldPosition || !isDarkwaterBattle(p)) return null;
+  const {x,y,z}=p.worldPosition;
+  return window.darkwaterRegions.roomAt(x,y+.5,z,layerId);
+}
 function matches(p,ignoreType=false) {
   if(!ignoreType&&!state.types.has(p.type))return false;
   if(!state.statuses.has(p.status)||!state.layers.has(p.layer))return false;
   if(state.floor==='unknown'&&p.floors?.length)return false;
   if(!['all','unknown'].includes(state.floor)&&!p.floors?.some(f=>String(f)===state.floor))return false;
-  if(state.query){const haystack=[p.id,p.sourceId,p.name,p.nameEn,p.label,p.labelEn,p.note,p.noteEn,p.region,p.regionEn,localized(typeInfo(p.type)),localized(layerInfo(p.layer)),...(p.type==='boss_reward'?bossRewardTitle:[])].filter(Boolean).join(' ').toLocaleLowerCase();if(!haystack.includes(state.query.toLocaleLowerCase()))return false;}
+  if(state.query){
+    const terms=[p.id,p.sourceId,p.name,p.nameEn,p.label,p.labelEn,p.note,p.noteEn,p.region,p.regionEn,localized(typeInfo(p.type)),localized(layerInfo(p.layer))];
+    if(isDarkwaterBattle(p)){
+      const room=battleRoom(p);
+      terms.push(...bossGroups[p.type],p.sourceLabel,p.sourceLabelEn,room?.zh,room?.en);
+      if(p.type==='boss_reward')terms.push('Hematite Shards');
+    }
+    if(!terms.filter(Boolean).join(' ').toLocaleLowerCase().includes(state.query.toLocaleLowerCase()))return false;
+  }
   return true;
 }
 function resetFilters() {
@@ -172,6 +191,7 @@ function updateFiltered(persist=true) {
   state.filteredPlaced=state.filteredMarkers.length;state.markerRevision++;
   for(const [id,marker] of state.markers){const filtered=selectedIds.has(id),name=pointName(marker.point);if(!filtered&&!marker.hidden)marker.hidden=true;marker.dataset.filtered=String(filtered);marker.ariaLabel=name;marker.title=`${name} · ${localized(statusInfo(marker.point.status))}`;const label=marker.querySelector('.marker-label'),text=state.selected?.id===id?name:pointId(marker.point);if(label.textContent!==text)label.textContent=text;}
   if(state.selected&&!selectedIds.has(state.selected.id))closeDetail();
+  else if(state.selected)showBattleNeighbors(state.selected);
   for(const element of document.querySelectorAll('[data-count-type]')){const id=element.dataset.countType,total=state.points.filter(p=>p.type===id).length,shown=state.filtered.filter(p=>p.type===id).length;element.textContent=`${shown} / ${total}`;}
   $('filter-count').textContent=state.language==='en'?`${state.filtered.length} / ${state.points.length} markers`:`${state.filtered.length} / ${state.points.length} 个点位`;
   $('empty-points').hidden=!state.points.length||state.filtered.length!==0||!state.sceneReady;
@@ -228,26 +248,51 @@ function selectPoint(p,focus=false) {
   if(focus){focusPoint(p);setFiltersOpen(false);}requestRender();
 }
 function detailMeta(label,value) {const wrapper=node('div');wrapper.append(node('dt','',label),node('dd','',value));return wrapper;}
+// Some encounter anchors sit directly on a stash or a contract target in the same room.
+function showBattleNeighbors(p) {
+  const panel=$('detail-content').querySelector('.battle-neighbors');
+  if(!panel)return;
+  panel.replaceChildren();
+  const at=state.pointPositions.get(p.id);
+  const nearby=state.filteredMarkers.filter(({point,position})=>point.id!==p.id && hasTacticalLink(point)
+    && (isDarkwaterBattle(p)||isDarkwaterBattle(point)) && at.distanceToSquared(position)<=2.25);
+  panel.hidden=!nearby.length;
+  if(!nearby.length)return;
+  panel.append(node('span','',state.language==='en'?'Nearby markers':'附近点位'));
+  for(const {point} of nearby){
+    const button=node('button','',pointName(point));
+    button.type='button';
+    button.dataset.neighbor=point.id;
+    button.addEventListener('click',()=>selectPoint(point));
+    panel.append(button);
+  }
+}
 function showDetail(p) {
   syncTacticalLink(p);
   const content=$('detail-content');content.replaceChildren();const type=node('div','detail-type'),symbol=node('span','type-symbol');symbol.append(icon(p.type,pointColor(p),p));type.append(symbol,node('span','',localized(typeInfo(p.type))));content.append(type,node('h2','',pointName(p)),node('div','detail-id',pointId(p)));
   const badges=node('div','detail-badges');badges.append(node('span','',localized(statusInfo(p.status))));if(isCandidate(p))badges.append(node('span','candidate-badge',t('candidate')));if(p.approximate)badges.append(node('span','',t('approximate')));content.append(badges);
+  if(hasTacticalLink(p)&&validPosition(p.position)){
+    content.append(node('div','battle-neighbors'));
+    showBattleNeighbors(p);
+  }
   const sourceNotes=node('details','room-details point-source-details');sourceNotes.append(node('summary','',t('sourceDetails')));const note=localized(p,'note');
-  const boss=p.type==='boss_reward';
-  if(note)(boss||p.type==='elevator'||(MAP.id==='darkwater' && (p.type==='exit'||p.type==='portal'||p.facilitySubtype||p.mapIconId===160716))?content:sourceNotes).append(node('p','detail-note',note));
+  const battle=isDarkwaterBattle(p);
+  const footage=battle && bossSourceLink(p,state.language);
+  if(note)(battle||p.type==='elevator'||(MAP.id==='darkwater' && (p.type==='exit'||p.type==='portal'||p.facilitySubtype||p.mapIconId===160716))?content:sourceNotes).append(node('p','detail-note',note));
   if(p.conditions?.length){const conditions=node('div','detail-conditions');conditions.append(node('strong','',state.language==='en'?'Conditions':'刷新条件'));for(const condition of p.conditions){const text=typeof condition==='string'?localized({label:condition}):localized(condition,'description')||localized(condition);conditions.append(node('p','',text));}content.append(conditions);}
-  const floorLabel=boss&&layerId?window.DUKE_DARKWATER_LAYERS.label(layerId,state.language):null;
+  const floorLabel=battle&&layerId?window.DUKE_DARKWATER_LAYERS.label(layerId,state.language):null;
   const floorNumber=p.floors?.length?p.floors.map(f=>Number(f)===-1?'B1':`${f}F`).join(' / '):'';
-  const floorMeta=node('dl','detail-meta');floorMeta.append(detailMeta(t('floorLabel'),[floorNumber,floorLabel].filter(Boolean).join(' · ')||t('unknownFloor')));content.append(floorMeta);const meta=node('dl','detail-meta');meta.append(detailMeta(t('source'),localized(layerInfo(p.layer))));
-  const posLabel=!validPosition(p.position)?t('unresolvedPosition'):p.positionStatus==='original-world'?t('originalPosition'):t('sourceRegistered');const heightLabel=p.heightStatus==='original-world'?'':p.heightStatus==='landmark-correspondence'?(state.language==='en'?'Matched landmark elevation':'地标对应高度'):/estimated|sampled/.test(p.heightStatus||'')?t('estimatedHeight'):t('unresolvedHeight');meta.append(detailMeta(t('position'),[posLabel,heightLabel].filter(Boolean).join(' · ')));sourceNotes.append(meta);
-  if(boss){
+  const floorMeta=node('dl','detail-meta');floorMeta.append(detailMeta(t('floorLabel'),[floorNumber,floorLabel,battleRoom(p)?.[state.language==='en'?'en':'zh']].filter(Boolean).join(' · ')||t('unknownFloor')));content.append(floorMeta);const meta=node('dl','detail-meta');meta.append(detailMeta(t('source'),localized(layerInfo(p.layer))));
+  const posLabel=!validPosition(p.position)?t('unresolvedPosition'):p.positionStatus==='original-world'?t('originalPosition'):p.positionStatus==='encounter-anchor'?(state.language==='en'?'Encounter area anchor':'战斗区域参考点'):t('sourceRegistered');const heightLabel=p.heightStatus==='original-world'?'':p.heightStatus==='landmark-correspondence'?(state.language==='en'?'Matched landmark elevation':'地标对应高度'):/estimated|sampled/.test(p.heightStatus||'')?t('estimatedHeight'):t('unresolvedHeight');meta.append(detailMeta(t('position'),[posLabel,heightLabel].filter(Boolean).join(' · ')));sourceNotes.append(meta);
+  if(footage)content.append(footage);
+  if(battle && p.type==='boss_reward'){
     const language=Number(state.language==='en');
     content.append(node('p','detail-note',investmentCondition[language]),node('p','detail-caveat',shardDropStatus[language]),rallyContainerHint(state.language));
   }else{
     const caveat=isCandidate(p)?'candidateNote':p.status==='conditional'?'conditionalNote':/random/.test(p.status)?'randomNote':p.status==='fixed_source'?'fixedNote':'unknownNote';content.append(node('p','detail-caveat',t(caveat)));
   }
   if(p.room){const room=node('details','room-details');room.append(node('summary','',state.language==='en'?'Key room source record':'门禁房原图记录'));const lines=[`${state.language==='en'?'Card tier':'门卡等级'}: ${p.room.cardTier}`,`${state.language==='en'?'Listed cost':'图示价格'}: ${Number(p.room.listedCost).toLocaleString()}`,...Object.entries(p.room.contents||{}).map(([type,count])=>`${localized(typeInfo(type))} × ${count}`)];room.append(node('p','',lines.join('\n')),node('p','',localized({note:p.room.note},'note')));content.append(room);}
-  const sourceUrl=p.sourceUrl||p.source?.url;if(sourceUrl){try{const url=new URL(sourceUrl,location.href);if(['https:','http:'].includes(url.protocol)){const link=node('a','',t('sourceLink'));link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';sourceNotes.append(link);}}catch{/* Invalid source URLs are not linked. */}}
+  const sourceUrl=p.sourceUrl||p.source?.url;if(sourceUrl&&(!battle||sourceUrl.startsWith('https://git.mero.moe/'))){try{const url=new URL(sourceUrl,location.href);if(['https:','http:'].includes(url.protocol)){const link=node('a','',t('sourceLink'));link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';sourceNotes.append(link);}}catch{/* Invalid source URLs are not linked. */}}
   content.append(sourceNotes);if(validPosition(p.position)){const focus=node('button','focus-point',t('focus'));focus.type='button';focus.addEventListener('click',()=>{focusPoint(p);setFiltersOpen(false);});content.append(focus);}else content.append(node('p','detail-caveat',t('notPositioned')));
   $('point-detail').hidden=false;
 }
@@ -569,6 +614,8 @@ async function loadRoomRegions() {
   } catch {
     roomsFailed = true;
   }
+  if (roomsReady && state.data && state.query) updateFiltered(false);
+  if (roomsReady && state.selected && isDarkwaterBattle(state.selected)) showDetail(state.selected);
   if (roam?.active) renderRoamUi();
 }
 

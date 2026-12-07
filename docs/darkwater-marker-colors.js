@@ -5,7 +5,7 @@ const names = {'电子保险箱':'electronic','机械保险箱':'mechanical','�
 const accents = {
   elevator:'#67e8fe', door_reader:'#ffe477', door_keyed:'#81e0ff', door_breakable:'#ff858e',
   door_other:'#b5b7ff', server_rack:'#c2a2ff', electronic:'#ffdd76', mechanical:'#ffac77',
-  gear:'#90ed94', briefcase:'#ffc58b', boss_reward:'#ff91ae', data_chassis:'#83ddf9'
+  gear:'#90ed94', briefcase:'#ffc58b', data_chassis:'#83ddf9'
 };
 function read() {
   try {

@@ -36,3 +36,11 @@
 }
 .boss-rally-hint { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:13px; line-height:1.45; }
 .boss-rally-hint img { flex:none; width:32px; height:32px; object-fit:contain; background:#252730; border-radius:5px; }
+.point-detail .boss-source-link {
+  display:inline-block; max-width:100%; padding:6px 0; overflow-wrap:anywhere;
+  color:color-mix(in srgb,var(--ink) 40%,var(--accent)); font-size:12px; line-height:1.5;
+  text-underline-offset:3px;
+}
+.battle-neighbors:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:10px 0; color:var(--muted); font-size:11px; }
+.battle-neighbors button { padding:6px 8px; background:var(--panel-alt); text-align:left; line-height:1.4; overflow-wrap:anywhere; }
+.battle-neighbors button:hover { border-color:var(--accent); }

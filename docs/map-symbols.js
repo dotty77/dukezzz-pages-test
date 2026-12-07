@@ -112,14 +112,17 @@
   phantom:'M0-7L7 0L0 7L-7 0Z M-3-1V2 M3-1V2',
   doppelganger:'M-5-5L-3-3C-8 3-4 6 0 6C4 6 8 3 3-3L5-5 M-3-3H3'
  };
- colors.boss_reward='#ffc078';
+ colors.boss_reward='#ff91ae';colors.boss_encounter='#ffc078';colors.boss_contract='#81c9ff';
+ paths.boss_reward='M-7-2L-4-6H4L7-2L0 6Z M-7-2H7 M-3-2L0 6L3-2';
+ paths.boss_encounter=paths.enemy;
+ paths.boss_contract='M-4-6H4Q6-6 6-4V-2H3 M3-4V5Q3 7 1 7H-5 M-5-6V3 M-7 3H1V5Q1 7 3 6 M-7 3V5Q-7 7-5 7 M-2-2H1 M-2 0H0';
  colors.elevator='#67e8fe';colors.stairs='#a5ef81';
  paths.elevator='M-7-7H7V7H-7Z M-3 4V-4 M-5-2L-3-4L-1-2 M3-4V4 M1 2L3 4L5 2';
  paths.stairs='M-7 6H-3V2H1V-2H5V-6H7 M-7 0L-1-6 M-5-6H-1V-2';
  colors.data_chassis='#93c9dc';colors.server_rack='#b9a1f0';colors.door_keyed='#eedc90';
  paths.data_chassis='M-5-6H5V6H-5Z M-3-3H3 M-3 0H3 M-3 3H-1';
  paths.door_keyed='M-5 6V-6H5V6 M-2 5V-3H3V5 M0 0V2';
- const enemySymbol=type=>type==='ore_boss'||type==='boss_reward';
+ const enemySymbol=type=>type==='ore_boss';
  const key=p=>p.type==='door'&&p.doorSubtype==='keyed'?'door_keyed':candidateTypes.has(p.type)?p.type:p.enemyClass==='phantom'?'phantom':p.enemyClass==='elite'?'elite':p.enemyClass==='doppelganger'?'doppelganger':enemySymbol(p.type)?'enemy':p.type;
  const color=p=>p.personal?(p.color||colors[p.type]||colors.custom):candidateTypes.has(p.type)?colors[p.type]:p.enemyClass==='phantom'?'#58b6f0':p.cacophonyDisappears?'#46bdc9':p.enemyClass==='doppelganger'?'#eb6b73':colors[p.type]||colors.custom;
  function symbol(ctx,p,x,y,r){

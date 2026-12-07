@@ -12,7 +12,9 @@ const TYPES = {
 for (const [key,[zh,,color]] of Object.entries(window.DUKEMapSymbols.darkwaterTypes)) {
  TYPES[key]??=[zh,zh[0],color];
 }
-TYPES.boss_reward=['首领奖励候选','首','#ffc078'];
+TYPES.boss_reward=['赭石碎片怪（候选）','赭','#ff91ae'];
+TYPES.boss_encounter=['首领与强敌','首','#ffc078'];
+TYPES.boss_contract=['委托目标','委','#81c9ff'];
 const CLIENT33_TYPES={gem_enemy:['单质奖励敌人','Mimic Substance enemies'],trial_table:['古怪战术台','Spookies Tactics Tables'],spooky_box:['古怪卜卜箱','Spookies Carrot Containers'],withdraw_beacon:['弃考信标','Abandoned Exam Beacons']};
 const isClient33=p=>p?.sourceLayer==='client33';
 const canRoutePoint=p=>p && !isClient33(p) && p.routeEligible!==false;
@@ -211,7 +213,7 @@ function setEnemySource(source){
 }
 enemySourceControls.addEventListener('click',event=>{const button=event.target.closest('[data-enemy-source]');if(button)setEnemySource(button.dataset.enemySource);});
 function typeRow(type) {
- const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Boss reward candidates',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
+ const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Hematite Shard candidates',boss_encounter:'Bosses & elites',boss_contract:'Contract targets',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
  return `<label class="type-row ${['enemy','phantom'].includes(type)?'enemy-filter-row':''}">
   <input type="checkbox" value="${type}" ${state.types.has(type)?'checked':''}>
   <span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(type)}</span>
