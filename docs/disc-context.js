@@ -101,9 +101,9 @@ export function evaluateContext({config={},team=[],build={},profile={},agent,det
   if(String(config.id)==='1581'){
     const applicable=profile.stats?.some(s=>s.key==='atk'&&Number(s.min)===4000);
     if(applicable&&personal){
-      const reason='4000 初始攻击是三异常队伍且额外能力生效时，40%分享达到1600上限的特定组成参考；个人配装暂不绑定这一组成，单列为队伍参考。';
-      excludedTargets.push({key:'atk',reason,source:rule?.source});
-      checks.push({...check('remielle-three-anomaly','4000 攻击参考的三异常前提','excluded',reason,rule?.source),scopeExcluded:true});
+      // The build guide recommends 4,000 personal ATK independently of the squad's share cap.
+      const reason='个人面板参考 4000 攻击力。组队后再核对三异常的攻击分享上限。';
+      checks.push({...check('remielle-three-anomaly','三异常队攻击分享上限','excluded',reason,rule?.source),scopeExcluded:true});
     }else if(applicable){
       let status='unknown';
       if(!r.issues.length&&self?.specialty==='异常'){
@@ -111,10 +111,9 @@ export function evaluateContext({config={},team=[],build={},profile={},agent,det
         else if(r.members.length===2&&r.members.every(a=>a.specialty==='异常'))status='met';
       }
       if(checks.find(c=>c.id==='extra-ability')?.status!=='met'&&status==='met')status='unknown';
-      checks.push(check('remielle-three-anomaly','4000 攻击参考的三异常前提',status,
+      checks.push(check('remielle-three-anomaly','三异常队攻击分享上限',status,
         status==='met'?'当前为三名不同异常代理人，4000 初始攻击对应额外能力 40% 分享的 1600 上限；并非所有配队的通用攻击毕业线。':
-        '4000 初始攻击的分享上限参考仅适用于三异常且额外能力生效；当前前提未确认，不把攻击目标判为达标。',rule?.source));
-      if(status!=='met')blockedTargetKeys.push('atk');
+        '当前队伍未确认三异常和额外能力，4000 攻击只作个人培养参考。',rule?.source));
     }
   }
   const altId=typeof alternative==='string'?alternative:alternative?.id;

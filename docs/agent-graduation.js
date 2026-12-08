@@ -8,9 +8,56 @@ export function formatTarget(stat) {
   if(stat.bound === 'maximum')return `≤ ${fmt(stat.max ?? stat.min)}${unit}`;
   return `${fmt(stat.min)}${stat.max != null && stat.max !== stat.min ? `–${fmt(stat.max)}` : ''}${stat.upperOpen ? '+' : ''}${unit}`;
 }
-function applyEquipmentTargets(rows, profile, engine, refinement, loadout) {
+// Translate the in-combat goal back to the equipment screen. All initial
+// stats (including CRIT DMG conversion and W-Engine advanced stats) are already there.
+function resolveCombatCrit(row, rule, equipment, engine, refinement, loadout) {
+  const {core, discs, initialDefense} = loadout;
+  const coreBonus = rule.coreBonus ? rule.coreBonus[core] : 0;
+  if (!Number.isFinite(coreBonus)) return;
+  const setId = discs ? Object.keys(rule.setBonuses || {}).find(id =>
+    discs.filter(d => !d.absent && !d.unsupported && String(d.setId) === id).length >= 4
+  ) : rule.defaultSet;
+  const setBonus = rule.setBonuses?.[setId]?.find(([threshold]) => !threshold || initialDefense >= threshold)?.[1] || 0;
+  const rank = refinement || loadout.refinement;
+  const weaponBonus = rule.engineBonuses[engine?.id]?.[rank - 1] || 0;
+  const target = Number((row.min - coreBonus - setBonus - weaponBonus).toFixed(2));
+  const zh = [], en = [];
+  if (coreBonus) {
+    zh.push(`极昼 +${coreBonus}%`);
+    en.push(`Eternal Day +${coreBonus}%`);
+  }
+  if (setBonus) {
+    const set = equipment.discs[setId];
+    zh.push(`${set.name}四件 +${setBonus}%`);
+    en.push(`4pc ${set.nameEn} +${setBonus}%`);
+  }
+  if (weaponBonus) {
+    const triggered = String(engine.id) === '13022';
+    zh.push(`${engine.name}${triggered ? '（强化特殊技后 40 秒）' : ''} +${weaponBonus}%`);
+    en.push(`${engine.nameEn}${triggered ? ' (40s after EX Special)' : ''} +${weaponBonus}%`);
+  }
+  if (!rule.coreBonus) {
+    const bonusZh=weaponBonus ? `已扣除${engine.name}的 ${weaponBonus}% 常驻暴击。` : '未计入临时暴击增益。';
+    const bonusEn=weaponBonus ? `Includes ${weaponBonus}% passive CRIT Rate from ${engine.nameEn}.` : 'Temporary CRIT buffs are excluded.';
+    Object.assign(row, {panelContext:'initial', evaluatedCore:core, min:target,
+      note:`实战目标 ${row.min}%。${bonusZh}`,
+      noteEn:`Aim for ${row.min}% in combat. ${bonusEn}`,
+      configurationNote:'攻略专武参考为 79.4%。一阶禁罪囚笼提供 20% 暴击率，满百需要 80% 场外暴击率。音擎高级属性已计入面板。',
+      configurationNoteEn:'The guide suggests 79.4% with the signature. Its R1 passive adds 20%, so 80% on the stat screen reaches 100%. The advanced stat is already included.'});
+    return;
+  }
+  Object.assign(row, {
+    panelContext:'initial', evaluatedCore:core, min:target,
+    note:`实战目标 ${row.min}%。按${zh.join('、')}换算。`,
+    noteEn:`Aim for ${row.min}% CRIT Rate in combat with ${en.join(', ')}.`,
+    configurationNote:'面板已含初始暴伤转暴击。队友增益和其他临时套装效果另计。',
+    configurationNoteEn:'Initial CRIT DMG conversion is already included. Squad buffs and other temporary set effects are excluded.'
+  });
+}
+function applyEquipmentTargets(rows, profile, equipment, engine, refinement, loadout) {
   const core = loadout.core, roles = loadout.recipientRoles || [];
   const crit = rows.find(row => row.key === 'critRate');
+  if (crit && profile.combatCritTarget) resolveCombatCrit(crit, profile.combatCritTarget, equipment, engine, refinement, loadout);
   const share = profile.coreCritShare;
   if (crit && share?.effectiveCritCaps[core]) {
     const [ordinary, sharp] = share.effectiveCritCaps[core];
@@ -51,7 +98,29 @@ function applyEquipmentTargets(rows, profile, engine, refinement, loadout) {
       configurationNoteEn: 'The equipped W-Engine has an Anomaly Proficiency advanced stat.'});
   }
 }
+// Keep the guide value readable even when it cannot be used to grade or optimize this build.
+function checkRequirements(row, equipment, loadout, refinement) {
+  const setIds = row.requiredFourPieceSetIds || (row.requiredFourPieceSetId ? [String(row.requiredFourPieceSetId)] : []);
+  const missing = [], required = [];
+  if (row.requiresSignature) {
+    const signature = ['专武','signature W-Engine'];
+    required.push(signature);
+    if (!refinement) missing.push(signature);
+  }
+  if (setIds.length) {
+    const sets = setIds.map(id=>equipment.discs?.[id]);
+    const set = [sets.map((s,i)=>s?.name||setIds[i]).join('或')+'四件', '4pc '+sets.map((s,i)=>s?.nameEn||setIds[i]).join(' or ')];
+    required.push(set);
+    if (loadout.discs && !setIds.some(id=>loadout.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)===id).length>=4)) missing.push(set);
+  }
+  if (row.requiredCore!=null && !(loadout.core>=row.requiredCore)) missing.push(['核心强化','Core upgrade']);
+  if (!required.length&&!missing.length) return;
+  const parts=missing.length&&(loadout.discs||!required.length)?missing:required;
+  row.requirement=['需'+parts.map(p=>p[0]).join('和'),'Requires '+parts.map(p=>p[1]).join(' and ')];
+  row.applicable=!missing.length;
+}
 export function resolveGraduation(agent, profile, equipment, cinema = 0, refinement = 0, loadout = {core:6}) {
+  profile ??= {};
   if(!Number.isInteger(cinema) || cinema < 0 || cinema > 6 || !Number.isInteger(refinement) || refinement < 0 || refinement > 5)throw new RangeError('配置超出 00～65');
   const engineId = String(equipment.agents?.[agent.id]?.signatureEngineId || agent.signatureEngineId || '');
   const engine = equipment.engines?.[engineId];
@@ -73,7 +142,8 @@ export function resolveGraduation(agent, profile, equipment, cinema = 0, refinem
     }
   }
   const equippedId = Object.hasOwn(loadout,'weaponId') ? loadout.weaponId : refinement ? engineId : '';
-  applyEquipmentTargets(rows, profile, equipment.engines?.[equippedId], refinement, loadout);
+  applyEquipmentTargets(rows, profile, equipment, equipment.engines?.[equippedId], refinement, loadout);
+  for(const row of rows)checkRequirements(row,equipment,loadout,refinement);
   // Skill-derived breakpoints take precedence over an author range that assumes another cinema.
   if(agent.id === '1311') {
     const t = thresholds.find(t => t.key.startsWith('attack-share-cap'));
@@ -81,7 +151,7 @@ export function resolveGraduation(agent, profile, equipment, cinema = 0, refinem
   }
   if(agent.id === '1151') {
     const t = thresholds.find(t => t.key.startsWith('cheer-attack-cap'));
-    if(t)rows.unshift({key:'atk',label:'初始攻击力',min:t.roundedUpInteger,max:null,unit:'',bound:'mechanic-threshold',panelContext:'initial',applicable:true,note:`特殊技练至 12 级，影画加成后为 ${t.effectiveSkillLevel} 级；达到加油攻击增益上限。`});
+    if(t)rows.unshift({key:'atk',label:'初始攻击力',min:t.roundedUpInteger,max:null,unit:'',bound:'mechanic-threshold',panelContext:'initial',applicable:true,coreIndependent:true,note:`特殊技练至 12 级，影画加成后为 ${t.effectiveSkillLevel} 级；达到加油攻击增益上限。`});
   }
   return {code:`${cinema}${refinement}`,cinema,refinement,rows,thresholds,
     unlocked:(agent.cinema || []).filter((entry,i)=>(entry.index || i+1)<=cinema),
@@ -109,7 +179,7 @@ function graduationLink(url, urlEn, zh, en) {
 export function renderGraduation(agent, profile, equipment) {
   const root=node('section','graduation-panel');
   root.append(ui('h3','','培养目标','Build targets'));
-  if(!profile){root.append(ui('p','agent-source-note','培养参考暂未读取成功，请刷新重试。','Build references could not be loaded. Please refresh.'));return root;}
+  if(!Array.isArray(profile?.stats)){root.append(ui('p','agent-source-note','培养参考暂未读取成功，请刷新重试。','Build references could not be loaded. Please refresh.'));return root;}
   root.append(ui('p','graduation-baseline','角色 60 级 · 机制按核心 F · 未激活潜能觉醒','Agent Lv. 60 · Core Skill F for mechanics · Potential awakening inactive'));
   const controls=node('div','graduation-controls'),selectors=[];
   for(const [zh,en,max,id] of [['影画等级','Mindscape level',6,'graduation-cinema'],['专属音擎','Signature W-Engine',5,'graduation-refinement']]){
@@ -136,17 +206,15 @@ export function renderGraduation(agent, profile, equipment) {
         const mechanism=stat.bound==='mechanic-threshold';
         const card=node('article',`graduation-stat${stat.applicable?'':' is-conditional'}${formatTarget(stat).length>11?' is-wide-target':''}`);card.dataset.stat=stat.key;card.dataset.applicable=String(stat.applicable);
         card.append(node('div','graduation-stat-label',stat.label),ui('span','graduation-kind',mechanism?'技能门槛':'作者参考',mechanism?'Skill breakpoint':'Guide reference'));
-        if(stat.applicable)card.append(node('strong','graduation-target',formatTarget(stat)));
-        else card.append(ui('strong','graduation-target graduation-not-applicable','不适用','Not applicable'));
+        card.append(node('strong','graduation-target',formatTarget(stat)));
         card.append(node('span','graduation-context',contexts[stat.panelContext]||'机制参考'));
-        if(!stat.applicable)card.append(ui('p','graduation-condition','需装备专属音擎','Requires the signature W-Engine'));
+        if(stat.requirement)card.append(ui('p','graduation-condition',...stat.requirement));
+        if(stat.optional||stat.choiceGroup)card.append(ui('p','graduation-condition','可选目标','Optional target'));
         else if(stat.assumedSignatureRank&&stat.assumedSignatureRank!==config.refinement)card.append(ui('p','graduation-condition',`原参考按 ${stat.assumedSignatureRank} 阶专武`,`Reference assumes signature R${stat.assumedSignatureRank}`));
-        else if(stat.requiresSignature)card.append(ui('p','graduation-condition','专武方案限定','Signature build only'));
         const matchingThreshold=config.thresholds.find(t=>(t.stat===stat.label||t.stat===`初始${stat.label}`)&&Number(t.roundedUpInteger??t.value)===stat.min&&t.condition);
-        if(matchingThreshold)card.append(node('p','graduation-condition',matchingThreshold.condition));
+        if(matchingThreshold&&!stat.showInOverview)card.append(node('p','graduation-condition',matchingThreshold.condition));
         if((stat.noteImportant||mechanism)&&stat.note&&stat.note!==matchingThreshold?.condition)card.append(stat.noteEn?ui('p','graduation-condition',stat.note,stat.noteEn):node('p','graduation-condition',stat.note));
         const more=disclosure('graduation-stat-details','条件与依据','Conditions & evidence');
-        if(!stat.applicable)more.append(ui('p','',`原方案参考：${formatTarget(stat)}`,`Original build reference: ${formatTarget(stat)}`));
         if(stat.configurationNote)more.append(stat.configurationNoteEn?ui('p','graduation-stat-note',stat.configurationNote,stat.configurationNoteEn):node('p','graduation-stat-note',stat.configurationNote));
         if(stat.note&&!stat.noteImportant&&!mechanism)more.append(stat.noteEn?ui('p','graduation-stat-note',stat.note,stat.noteEn):node('p','graduation-stat-note',stat.note));
         if(stat.sourceValue)more.append(ui('p','graduation-original',`原文：${stat.sourceValue}`,`Source: ${stat.sourceValue}`));
@@ -165,7 +233,10 @@ export function renderGraduation(agent, profile, equipment) {
     }
     const planner=node('a','graduation-planner');planner.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}`;
     planner.append(ui('strong','','在驱动盘规划中对比 ↗','Compare in the Drive Disc planner ↗'),ui('span','','录入实际配装后对照；此页未读取你的面板。','Compare after entering your build; this page has no current stats.'));body.append(planner);
-    if(optionalRows.length){const box=disclosure('graduation-extra','可选输出方向','Optional damage routes');box.append(renderRows(optionalRows));body.append(box);}
+    if(optionalRows.length){
+      if(!mainRows.length)body.append(ui('h4','','可选培养目标','Optional build targets'),renderRows(optionalRows));
+      else {const box=disclosure('graduation-extra','可选输出方向','Optional damage routes');box.append(renderRows(optionalRows));body.append(box);}
+    }
     if(survival.length){const box=disclosure('graduation-extra','生存属性参考','Survival references');box.append(ui('p','graduation-reading','无需为凑齐这些数值牺牲核心词条。','Do not sacrifice core stats just to reach these values.'),renderRows(survival));body.append(box);}
     if(config.thresholds.length){
       const box=node('section','graduation-thresholds');box.append(ui('h4','','技能机制','Skill mechanics'),ui('p','graduation-reading','特定效果的触发或封顶条件，不是整名角色的属性上限。','Triggers or caps for specific effects, not overall Agent stat caps.'));

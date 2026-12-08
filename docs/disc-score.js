@@ -1,4 +1,4 @@
-import {inspectDiscRolls,baseEquipmentProperties} from './disc-planner-core.js?v=7f368ce458b528e2';
+import {inspectDiscRolls,baseEquipmentProperties} from './disc-planner-core.js?v=a06e1e8d7be6149b';
 
 // DUKE's transparent allocation rubric, not official ratings or a damage model.
 export const SCORE_RULES=Object.freeze({

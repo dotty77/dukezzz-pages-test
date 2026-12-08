@@ -1,14 +1,12 @@
 {
   "version": 1,
   "gameVersion": "3.4.0",
-  "researchedAt": "2026-12-02",
+  "researchedAt": "2026-12-08",
   "scope": "Published reference ranges and conditional mechanism thresholds; not independently measured for every configuration",
   "coverage": {
     "total": 65,
-    "authorRanges": 64,
-    "mechanicsOnly": [
-      "1631"
-    ],
+    "authorRanges": 65,
+    "mechanicsOnly": [],
     "roles": {
       "击破": 12,
       "强攻": 18,
@@ -138,7 +136,11 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/anby-demara",
           "note": "",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         },
         {
           "key": "critDmg",
@@ -1548,7 +1550,11 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/koleda",
           "note": "",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         },
         {
           "key": "critDmg",
@@ -2188,7 +2194,11 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/lycaon",
           "note": "",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         },
         {
           "key": "critDmg",
@@ -2592,7 +2602,11 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/lighter",
           "note": "",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         },
         {
           "key": "critDmg",
@@ -3756,7 +3770,11 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/qingyi",
           "note": "",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         },
         {
           "key": "critDmg",
@@ -5358,7 +5376,11 @@
           "note": "",
           "requiresSignature": false,
           "choiceGroup": "critical",
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         },
         {
           "key": "critDmg",
@@ -5997,7 +6019,11 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/ju-fufu",
           "note": "",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetIds": [
+            "33200",
+            "34400"
+          ]
         }
       ],
       "notes": [
@@ -6592,9 +6618,12 @@
           "optional": false,
           "sourceValue": "max. 50% (in stat screen)",
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/ye-shunguang",
-          "note": "",
+          "note": "该上限按核心 F 和沧浪行歌四件的两段暴击增益同时生效计算。",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "requiredFourPieceSetId": "33500",
+          "noteImportant": true,
+          "noteEn": "This cap assumes Core F and both CRIT Rate effects from 4pc White Water Ballad are active."
         }
       ],
       "notes": [
@@ -8790,8 +8819,8 @@
       "source": {
         "title": "Prydwen · Remielle · Best Endgame Stats (Level 60)",
         "url": "https://www.prydwen.gg/zenless/characters/remielle",
-        "updatedAt": "2026-09-09",
-        "retrievedAt": "2026-09-11",
+        "updatedAt": "2026-12-02",
+        "retrievedAt": "2026-12-08",
         "kind": "original-theorycraft-guide"
       },
       "baselineConfiguration": {
@@ -8814,9 +8843,13 @@
           "optional": false,
           "sourceValue": "4000 (going above this does not add meaningful damage)",
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/remielle",
-          "note": "4000 对应三异常队伍、额外能力生效时的 1600 攻击分享上限；其他队伍人数的分享比例不同。",
+          "note": "4000 是个人面板参考。三异常队激活额外能力后，按初始攻击力的 40% 分享，最多 1600 点。",
           "requiresSignature": false,
-          "purpose": "build-reference"
+          "purpose": "build-reference",
+          "noteEn": "4,000 ATK is a personal benchmark. With three Anomaly Agents and the Additional Ability active, 40% of initial ATK is shared, up to 1,600.",
+          "noteImportant": true,
+          "showInOverview": true,
+          "coreIndependent": true
         },
         {
           "key": "hp",
@@ -9638,24 +9671,116 @@
       "englishName": "Severian",
       "role": "强攻",
       "gameVersion": "3.3.0",
-      "status": "mechanics-only",
+      "status": "author-reference",
       "level": 60,
       "source": {
-        "title": "3.3正式客户端机制参考",
-        "url": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/fd6cb326c07c75f39b0b05845d204302c451ec34",
-        "kind": "fixed-client-text",
-        "retrievedAt": "2026-10-21"
+        "title": "Prydwen · Severian · Best Endgame Stats (Level 60)",
+        "kind": "original-theorycraft-guide",
+        "url": "https://www.prydwen.gg/zenless/characters/severian",
+        "updatedAt": "2026-12-02",
+        "retrievedAt": "2026-12-08"
       },
       "baselineConfiguration": {
         "mindscape": null,
         "signatureRank": null,
         "note": "没有注明的影画、音擎与队伍条件保持未知。"
       },
-      "stats": [],
+      "stats": [
+        {
+          "key": "atk",
+          "label": "攻击力",
+          "min": 2800,
+          "max": 3200,
+          "unit": "",
+          "upperOpen": true,
+          "bound": "reference",
+          "sourceHasRange": true,
+          "purpose": "build-reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "sourceValue": "2800–3200+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/severian",
+          "requiresSignature": false,
+          "optional": false,
+          "note": ""
+        },
+        {
+          "key": "critRate",
+          "label": "暴击率",
+          "min": 100,
+          "max": null,
+          "unit": "%",
+          "upperOpen": false,
+          "bound": "reference",
+          "sourceHasRange": false,
+          "purpose": "build-reference",
+          "panelContext": "in-combat",
+          "contextExplicit": true,
+          "sourceValue": "79.4% with signature / 100% in combat",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/severian",
+          "requiresSignature": false,
+          "optional": false,
+          "note": "",
+          "noteImportant": true,
+          "showInOverview": true
+        },
+        {
+          "key": "critDmg",
+          "label": "暴击伤害",
+          "min": 150,
+          "max": 210,
+          "unit": "%",
+          "upperOpen": true,
+          "bound": "reference",
+          "sourceHasRange": true,
+          "purpose": "build-reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "sourceValue": "150–210%+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/severian",
+          "requiresSignature": false,
+          "optional": false,
+          "note": ""
+        },
+        {
+          "key": "hp",
+          "label": "生命值",
+          "min": 9500,
+          "max": null,
+          "unit": "",
+          "upperOpen": true,
+          "bound": "minimum",
+          "sourceHasRange": false,
+          "purpose": "survival-reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "sourceValue": "9500+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/severian",
+          "requiresSignature": false,
+          "optional": false,
+          "note": ""
+        },
+        {
+          "key": "def",
+          "label": "防御力",
+          "min": 750,
+          "max": null,
+          "unit": "",
+          "upperOpen": true,
+          "bound": "minimum",
+          "sourceHasRange": false,
+          "purpose": "survival-reference",
+          "panelContext": "initial-reference-unqualified",
+          "contextExplicit": false,
+          "sourceValue": "750+",
+          "sourceUrl": "https://www.prydwen.gg/zenless/characters/severian",
+          "requiresSignature": false,
+          "optional": false,
+          "note": ""
+        }
+      ],
       "notes": [
-        "额外能力需其他支援、击破或同阵营队友；100%是此转换的计入上限。",
-        "尚无作者完整毕业范围；这里只提供正式客户端配装与机制参考。",
-        "核心暴伤和条件增伤、额外能力攻击转换不混入基础装备面板。"
+        "额外能力需其他支援、击破或同阵营队友；100%是此转换的计入上限。"
       ],
       "sourceVariants": [],
       "mechanicsSource": {
@@ -9693,6 +9818,59 @@
         },
         "legacySourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/fd6cb326c07c75f39b0b05845d204302c451ec34",
         "sourceRevision": 19815450
+      },
+      "combatCritTarget": {
+        "engineBonuses": {
+          "14120": [
+            10.0,
+            11.5,
+            13.0,
+            14.5,
+            16.0
+          ],
+          "14124": [
+            15.0,
+            18.8,
+            22.6,
+            26.4,
+            30.0
+          ],
+          "14130": [
+            20.0,
+            23.0,
+            26.0,
+            29.0,
+            32.0
+          ],
+          "14146": [
+            15.0,
+            17.0,
+            19.0,
+            21.0,
+            23.0
+          ],
+          "14152": [
+            25.0,
+            28.8,
+            32.5,
+            36.3,
+            40.0
+          ],
+          "14155": [
+            20.0,
+            20.0,
+            20.0,
+            20.0,
+            20.0
+          ],
+          "14163": [
+            20.0,
+            23.0,
+            26.0,
+            29.0,
+            32.0
+          ]
+        }
       }
     },
     "1601": {
@@ -9707,8 +9885,8 @@
         "title": "Prydwen · Sunbringer · Best Endgame Stats (Level 60)",
         "url": "https://www.prydwen.gg/zenless/characters/sunbringer",
         "kind": "original-theorycraft-guide",
-        "updatedAt": "2026-12-02",
-        "retrievedAt": "2026-12-02"
+        "updatedAt": "2026-12-04",
+        "retrievedAt": "2026-12-08"
       },
       "baselineConfiguration": {
         "mindscape": null,
@@ -9738,23 +9916,21 @@
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/sunbringer",
           "unit": "%",
           "purpose": "build-reference",
-          "panelContext": "signature-conditioned",
+          "panelContext": "in-combat",
           "contextExplicit": true,
-          "requiresSignature": true,
+          "requiresSignature": false,
           "optional": false,
-          "note": "核心 F 的极昼提供 40% 暴击率，1 阶蜃炎梦火提供 20%，集齐星之碑四件即提供 12%。含初始暴伤换算的 128% 加上这三项，战斗中可达 200%。",
+          "note": "",
           "key": "critRate",
           "label": "暴击率",
-          "min": 128,
+          "min": 200,
           "max": null,
           "bound": "reference",
           "sourceHasRange": false,
           "upperOpen": false,
-          "assumedSignatureRank": 1,
-          "requiredFourPieceSetId": "34300",
-          "requiredCore": 6,
-          "sourceValue": "128% (with Signature)",
-          "noteImportant": true
+          "sourceValue": "200% in combat",
+          "noteImportant": true,
+          "showInOverview": true
         },
         {
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/sunbringer",
@@ -9825,55 +10001,58 @@
           "independent": false
         }
       },
-      "weaponAdjustment": {
-        "statKey": "critRate",
-        "ranges": [
-          {
-            "refinement": 1,
-            "min": 128,
-            "max": null,
-            "unit": "%",
-            "panelContext": "initial",
-            "derived": false
-          },
-          {
-            "refinement": 2,
-            "min": 126,
-            "max": null,
-            "unit": "%",
-            "panelContext": "initial",
-            "derived": true
-          },
-          {
-            "refinement": 3,
-            "min": 124,
-            "max": null,
-            "unit": "%",
-            "panelContext": "initial",
-            "derived": true
-          },
-          {
-            "refinement": 4,
-            "min": 122,
-            "max": null,
-            "unit": "%",
-            "panelContext": "initial",
-            "derived": true
-          },
-          {
-            "refinement": 5,
-            "min": 120,
-            "max": null,
-            "unit": "%",
-            "panelContext": "initial",
-            "derived": true
-          }
+      "combatCritTarget": {
+        "coreBonus": [
+          22,
+          25,
+          28,
+          31,
+          34,
+          37,
+          40
         ],
-        "conditions": [
-          "挽昼处于核心 F 的极昼状态，并装备星之碑四件",
-          "含初始暴伤换算的面板与实战 200% 暴击率之间，仅计入极昼、专武与四件套",
-          "其他叠影的面板值由对应的专武暴击加成换算"
-        ]
+        "engineBonuses": {
+          "14161": [
+            25.0,
+            27.5,
+            30.0,
+            32.5,
+            35.0
+          ],
+          "13022": [
+            8.0,
+            9.2,
+            10.4,
+            11.6,
+            12.8
+          ],
+          "14160": [
+            20.0,
+            22.0,
+            24.0,
+            26.0,
+            28.0
+          ]
+        },
+        "defaultSet": "34300",
+        "setBonuses": {
+          "34300": [
+            [
+              0,
+              12
+            ]
+          ],
+          "34200": [
+            [
+              1800,
+              16
+            ],
+            [
+              1000,
+              8
+            ]
+          ]
+        }
       }
     },
     "1661": {
@@ -9912,7 +10091,8 @@
           "requiresSignature": false,
           "sourceValue": "26000+",
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
-          "note": "初始生命值达到 26,000 时，守护咏叹的防御加成达到上限。"
+          "note": "初始生命值达到 26,000 时，守护咏叹的防御加成达到上限。",
+          "coreIndependent": true
         },
         {
           "key": "critRate",

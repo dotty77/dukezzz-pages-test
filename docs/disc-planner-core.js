@@ -1,4 +1,4 @@
-import {resolveGraduation} from './agent-graduation.js?v=20261202-signature-targets-1';
+import {resolveGraduation} from './agent-graduation.js?v=4204f3a2a01f30fa';
 export const STAT_GROUPS={hp:111,atk:121,def:131,impact:122,sheerForce:123,critRate:201,critDmg:211,penRatio:231,pen:232,energyRegen:305,energyRegenBonus:30502,anomalyProficiency:312,anomalyMastery:314};
 const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
 // Shared Gachabase UI unlock table; agrees with all 62 release cultivation records.
@@ -200,26 +200,32 @@ export function newConfiguration(id,build,equipment,data){
 }
 const keyAliases={attack:'atk',hpMax:'hp',energy:'energyRegen',energyRecovery:'energyRegen',anomaly:'anomalyProficiency',proficiency:'anomalyProficiency',mastery:'anomalyMastery'};
 export function resolveTargets(config,agent,profile,equipment,data,tier='small',manualTargets={}){
+  if(!profile||!Array.isArray(profile.stats))return {rows:[],thresholds:[],missingProfile:true};
   const signature=String(equipment.agents[config.id]?.signatureEngineId||'');
   const rank=signature&&String(config.weaponId)===signature?config.refinement:0;
-  const resolved=resolveGraduation(agent,profile,equipment,config.cinema,rank,config),rows=[];
+  // Thorned Rose checks initial DEF. Never assume its higher tier for an incomplete import.
+  const needsDefense=profile.combatCritTarget && config.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)==='34200').length>=4;
+  const loadout=needsDefense&&!validateConfiguration(config,data).length
+    ? {...config,initialDefense:calculatePanel(config,data).values[131]} : config;
+  const resolved=resolveGraduation(agent,profile,equipment,config.cinema,rank,loadout),rows=[];
   for(const raw of resolved.rows){
     const key=keyAliases[raw.key]||raw.key,group=STAT_GROUPS[key];
     if(!group||raw.purpose==='survival-reference')continue;
-    // A benchmark derived for one loadout only applies while that loadout is equipped.
-    if(raw.requiredCore!=null&&config.core<raw.requiredCore)continue;
-    if(raw.requiredFourPieceSetId){
-      const pieces=config.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)===String(raw.requiredFourPieceSetId)).length;
-      if(!raw.applicable||pieces<4)continue;
-    }
     const divisor=(data.properties[group]?.percent||data.properties[group]?.divisor===100)?100:1;
     const target=manualTargets[key]!==undefined?manualTargets[key]:tier==='large'&&raw.max!=null&&raw.bound!=='maximum'?raw.max:raw.min;
     const includeOptional=Array.isArray(config.includeOptionalStatKeys)&&config.includeOptionalStatKeys.includes(key);
     const route=config.route==='crit'?'critical':config.route;
-    const available=raw.applicable!==false&&raw.bound!=='maximum'&&(!raw.optional||includeOptional)&&(!raw.choiceGroup||raw.choiceGroup===route);
+    const selected=raw.choiceGroup ? raw.choiceGroup===route : !raw.optional||includeOptional;
+    // A zero lower bound describes a range. It cannot confer automatic completion.
+    const referenceOnly=target===0&&raw.max>0&&raw.bound==='reference';
     const scope=raw.panelContext||'unspecified';
-    const comparable=scope==='initial'&&(config.core===6||raw.evaluatedCore===config.core);
-    rows.push({...raw,key,group,target,targetRaw:target*divisor,planning:available&&Number.isFinite(target)&&target>=0&&(tier!=='usable'||raw.bound==='mechanic-threshold'),comparable,scope,custom:manualTargets[key]!==undefined});
+    if(raw.coreIndependent&&integer(config.core,0,6))raw.evaluatedCore=config.core;
+    const corePending=config.core!==6&&(!integer(config.core,0,6)||raw.evaluatedCore!==config.core);
+    const active=raw.applicable!==false&&selected&&!referenceOnly&&!corePending&&(tier!=='usable'||raw.bound==='mechanic-threshold');
+    const planning=active&&raw.bound!=='maximum'&&Number.isFinite(target)&&target>=0;
+    const comparable=active&&scope==='initial';
+    rows.push({...raw,key,group,target,targetRaw:target*divisor,planning,comparable,scope,custom:manualTargets[key]!==undefined,
+      referenceOnly,corePending,selected,active});
   }
   return {...resolved,rows};
 }
@@ -246,7 +252,7 @@ export function allocateTargets(config,data,rows,build,options={}){
   const activeRows=rows.filter(r=>planningScope!=='solo'||!r.scopeExcluded),excludedRows=planningScope==='solo'?rows.filter(r=>r.scopeExcluded).map(r=>({...r})):[];
   const scopeResult={planningScope,excludedRows,guidanceOnly:false};
   const combatReference=row=>['in-combat','unspecified-combat-bonus'].includes(row.scope??row.panelContext);
-  const canCompare=row=>!row.contextBlocked&&!combatReference(row)&&(row.comparable||useReference);
+  const canCompare=row=>row.active!==false&&!row.contextBlocked&&!combatReference(row)&&(row.comparable||useReference);
   const eligible=activeRows.filter(row=>row.planning&&canCompare(row));
   const unresolvedRows=activeRows.filter(row=>(row.planning&&!eligible.includes(row))||
     (row.bound==='maximum'&&row.applicable!==false&&combatReference(row))).map(row=>{
@@ -254,7 +260,7 @@ export function allocateTargets(config,data,rows,build,options={}){
       return {...row,reason:row.contextBlocked?'当前配队未满足或尚未确认该目标的前提':'参考口径与当前装备估算尚未对齐'};
     });
   if(!eligible.length&&unresolvedRows.length&&unresolvedRows.every(row=>row.reasonCode==='combat-reference'))
-    return {...scopeResult,guidanceOnly:true,met:false,baselineMet:false,reasonCode:'combat-reference',blocked:'当前数值目标均依赖战斗增益。可查看装备与参考的差值以及逐号位建议。',unresolvedRows};
+    return {...scopeResult,guidanceOnly:true,met:false,baselineMet:false,reasonCode:'combat-reference',blocked:'当前目标依赖战斗增益，请在实战中核对。仍可查看逐号位建议。',unresolvedRows};
   if(!eligible.length&&planningScope==='solo')return {...scopeResult,guidanceOnly:true,met:false,baselineMet:false,reasonCode:'no-personal-numeric-targets',blocked:unresolvedRows.some(r=>r.contextBlocked)?'当前个人目标仍有前提待核对，采用参考口径也不能绕过；先查看主属性、套装与逐号位建议。':unresolvedRows.length?'当前个人数值参考的口径尚未对齐；先查看主属性、套装与逐号位建议，明确采用参考口径后再试算。':'当前没有可直接比较的个人数值目标；可继续查看主属性、套装与逐号位建议。',unresolvedRows};
   if(config.level!==60||config.core!==6)return {...scopeResult,blocked:'攻略目标按角色60级、核心F整理；先调整规划等级或只查看逐号位建议。'};
   if(!eligible.length)return {...scopeResult,guidanceOnly:true,met:false,baselineMet:false,reasonCode:'no-comparable-numeric-targets',blocked:unresolvedRows.some(r=>r.contextBlocked)?'当前配队未满足目标的适用条件，不能通过勾选参考口径绕过；请核对队友与目标前提。':'当前没有可直接比较的目标。可选择按攻略参考口径试算，或查看可用档的套装与主属性建议。',unresolvedRows};
@@ -353,7 +359,7 @@ function farmGroups(conversions,rows){
 }
 const farmGap=(row,values)=>Math.max(0,(row.bound==='maximum'?1:-1)*(values[row.group]-row.targetRaw))/Math.max(1,row.targetRaw);
 function comparableDiscTargets(rows,options){
-  return rows.filter(row=>!(options.scope==='solo'&&row.scopeExcluded)&&!row.contextBlocked&&row.applicable!==false&&
+  return rows.filter(row=>!(options.scope==='solo'&&row.scopeExcluded)&&!row.contextBlocked&&row.active!==false&&row.applicable!==false&&
     !['in-combat','unspecified-combat-bonus'].includes(row.scope??row.panelContext)&&(row.comparable||options.useReference)&&
     (row.planning||row.bound==='maximum')&&Number.isFinite(row.targetRaw));
 }

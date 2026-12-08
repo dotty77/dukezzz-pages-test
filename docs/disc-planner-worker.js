@@ -1,4 +1,4 @@
-import {allocateTargets,compareMainOptions,rankFarmSlots} from './disc-planner-core.js?v=7f368ce458b528e2';
+import {allocateTargets,compareMainOptions,rankFarmSlots} from './disc-planner-core.js?v=a06e1e8d7be6149b';
 
 self.onmessage=({data:request})=>{
   try{

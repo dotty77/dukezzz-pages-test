@@ -3,10 +3,10 @@ const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&global
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountMiyousheBrowserSync} from './mys-browser-sync.js?v=20261114-canonical-sync-1';
 import {mountHoyolabSync} from './hoyolab-sync.js?v=20261114-canonical-sync-1';
-import {officialToConfiguration} from './official-equipment.js?v=becfd8da9f290a3d';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=96c372bf2cefbea6';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=7f368ce458b528e2';
-import {evaluateContext,assessUsable} from './disc-context.js?v=ea8d5abbda8ac2e3';
+import {officialToConfiguration} from './official-equipment.js?v=6fb628369848519a';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=582612b74231029f';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=a06e1e8d7be6149b';
+import {evaluateContext,assessUsable} from './disc-context.js?v=1ccfed409a0c0838';
 import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
@@ -223,7 +223,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=62bd7bdf84065c4b',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=96d3711360012323',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -304,7 +304,8 @@ function renderTiers(){
 function targetRows(){
   const alt=mechanics.agents[config.id]?.alternatives?.find(a=>a.id===alternative),c={...config};
   if(alt){const map={11102:'hp',12102:'atk',13102:'def',20103:'critRate',21103:'critDmg',31203:'anomalyProficiency'};c.includeOptionalStatKeys=[...new Set(alt.primaryIds.map(id=>map[id]).filter(Boolean))];if(!c.route)c.route=alt.primaryIds.includes(31203)?'anomaly':alt.primaryIds.includes(20103)||alt.primaryIds.includes(21103)?'critical':'';}
-  c.recipientRoles=team.filter(Boolean).map(id=>details.agents[id]?.specialty);
+  const recipients=new Set(team.filter(id=>id&&id!==config.id&&details.agents[id]));
+  c.recipientRoles=planningScope==='team'&&recipients.size===2?[...recipients].map(id=>details.agents[id].specialty):[];
   const result=resolveTargets(c,details.agents[config.id],graduation.agents[config.id],equipment,data,tier),context=currentContext();
   const scoped=applyPlanningScope({scope:planningScope,context,rows:result.rows.map(r=>({...r,contextBlocked:context.blockedTargetKeys.includes(r.key)}))});return {...result,...scoped};
 }
@@ -314,7 +315,7 @@ const signedGap = new Intl.NumberFormat('zh-CN', {maximumFractionDigits:2, signD
 function targetAssessment(row,delta,partial){
   if(row.applicable===false)return 'inactive';
   if(row.scopeExcluded||row.contextBlocked)return 'pending';
-  if(!row.planning&&row.bound!=='maximum')return 'inactive';
+  if(!row.active||(!row.planning&&row.bound!=='maximum'))return 'inactive';
   if(delta===null)return 'pending';
   if(['in-combat','unspecified-combat-bonus'].includes(row.scope))return 'combat';
   if(!row.comparable&&!['initial-reference-unqualified','signature-conditioned'].includes(row.scope))return 'pending';
@@ -348,12 +349,14 @@ function targetNotes(rows){
     else if(row.scope==='initial')add('场外面板按核心 F 核对。','The out-of-combat target assumes Core F.');
     else if(row.scope==='signature-conditioned')add('参考值适用于专属音擎。','The benchmark assumes the signature W-Engine.');
     else if(row.scope==='initial-reference-unqualified')add('攻略未注明场内或场外，以当前面板对照。','The guide does not specify combat conditions. Comparison uses current stats.');
-    else if(['in-combat','unspecified-combat-bonus'].includes(row.scope))add('战斗参考与当前面板的差值未计完整战斗增益。','Combat comparisons use current stats before all combat buffs.');
+    else if(['in-combat','unspecified-combat-bonus'].includes(row.scope))add('实战参考不参与场外面板评分。','Combat references are excluded from equipment ratings.');
     else add('攻略未注明比较条件。','The guide does not specify comparison conditions.');
     if(row.contextBlocked&&!row.scopeExcluded)add('配队条件尚未满足或确认。','Team requirements are unmet or unconfirmed.');
-    if(row.applicable===false&&row.requiresSignature)add('当前未装备专属音擎。','Signature W-Engine is not equipped.');
-    if(data.agents[config.id]?.initialCritDamageToRate&&row.key==='critRate')add('当前值已含暴伤转暴率，战斗增益另计。','Current stats include CRIT DMG conversion before combat buffs.');
-    add(row.configurationNote,row.configurationNoteEn);add(row.note,row.noteEn);add(row.scopeExclusionReason);
+    if(row.requirement)add(...row.requirement);
+    if(data.agents[config.id]?.initialCritDamageToRate&&row.key==='critRate'&&!row.showInOverview)add('当前值已含暴伤转暴率，战斗增益另计。','Current stats include CRIT DMG conversion before combat buffs.');
+    add(row.configurationNote,row.configurationNoteEn);
+    if(!row.showInOverview)add(row.note,row.noteEn);
+    add(row.scopeExclusionReason);
   }
   for(const [text,{en,labels}] of notes){
     const line=el('p');
@@ -447,12 +450,18 @@ function updateTargets(){
     const recorded=Number.isFinite(value)?fmt(r.group,value):'—';
     const target=Number.isFinite(r.target)?(r.bound==='maximum'?'≤ ':'')+r.target.toLocaleString('zh-CN',{maximumFractionDigits:2}):'—';
     const perSecond=r.group===305,unit=Number.isFinite(r.target)?r.unit||'':'';
-    const gapCell=el('td','disc-target-gap');gapCell.append(uiText('span',gap.zh,gap.en,'disc-target-status'));
+    const canCompare=['short','met','over'].includes(state);
+    const gapCell=el('td','disc-target-gap');
+    gapCell.append(uiText('span',canCompare?gap.zh:'—',canCompare?gap.en:'—','disc-target-status'));
     const reference=el('td');
     reference.append(uiText('span',target+unit,target+(perSecond&&unit?'/s':unit),'disc-target-value'));
-    if(r.optional)reference.append(' ',uiText('small','可选','optional'));
-    if(r.applicable===false&&r.requiresSignature)reference.append(' ',uiText('small','需专武','signature only'));
-    else if(['in-combat','unspecified-combat-bonus'].includes(r.scope))reference.append(' ',uiText('small','战斗参考','combat'));
+    const tag=(zh,en)=>reference.append(' ',uiText('small',zh,en));
+    if(!r.selected)tag('可选','Optional');
+    if(r.applicable===false&&r.requirement)tag(...r.requirement);
+    else if(['in-combat','unspecified-combat-bonus'].includes(r.scope))tag('实战参考','In combat');
+    else if(r.referenceOnly)tag('范围下限','Range minimum');
+    else if(r.corePending)tag('核心 F 参考','Core F');
+    else if(r.scopeExcluded||r.contextBlocked)tag('需确认配队','Check squad');
     row.append(stat,
       uiText('td',recorded+(perSecond&&Number.isFinite(value)?'/秒':''),recorded+(perSecond&&Number.isFinite(value)?'/s':'')),
       reference,gapCell);
@@ -462,9 +471,13 @@ function updateTargets(){
     overview.hidden=false;
   }
   if(!rows.length){
-    const row=body.insertRow(),cell=uiText('td',planningScope==='solo'?'暂无个人面板目标':'暂无队伍面板目标',planningScope==='solo'?'No personal stat targets':'No team stat targets');cell.colSpan=4;row.append(cell);
+    const row=body.insertRow(),cell=targets.missingProfile
+      ?uiText('td','培养资料暂时不可用，请刷新重试。','Build targets unavailable. Refresh to retry.')
+      :uiText('td',planningScope==='solo'?'暂无个人面板目标':'暂无队伍面板目标',planningScope==='solo'?'No personal stat targets':'No team stat targets');
+    cell.colSpan=4;row.append(cell);
   }
   const wrap=el('div','disc-table-wrap');wrap.append(table);root.append(wrap);
+  for(const row of rows)if(row.showInOverview&&row.note)root.append(uiText('p',row.note,row.noteEn,'disc-muted'));
   const empty=rollChecks.filter(r=>r.status==='absent').length;
   const missingZh=[],missingEn=[];
   if(partial){missingZh.push(`${partial} 张盘的副属性未录全`);missingEn.push(`partial substats on ${partial} ${partial===1?'disc':'discs'}`);}
@@ -1015,10 +1028,12 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=a1d2e1292e1e4a02','disc-planner-mechanics.json?v=c63894973eee8707'];
+  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=0fa3bde780125f00','disc-planner-mechanics.json?v=c63894973eee8707'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
-  [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...paths.map(read),abilities]);
+  const pending=paths.map(p=>p.startsWith('agent-graduation.json')
+    ?read(p).then(v=>v?.agents?v:{agents:{}}).catch(()=>({agents:{}})):read(p));
+  [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...pending,abilities]);
   const requested=new URL(location.href).searchParams.get('agent'),remembered=readSavedPlan();
   const restore=remembered&&(!Object.hasOwn(data.agents,requested)||requested===remembered.config.id);
   if(restore){

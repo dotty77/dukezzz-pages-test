@@ -2,9 +2,9 @@
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {scoreAgent} from './showcase-analysis.js?v=20261114-showcase-review-1';
-import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=96c372bf2cefbea6';
-import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=7f368ce458b528e2';
-import {assessUsable,evaluateContext} from './disc-context.js?v=ea8d5abbda8ac2e3';
+import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=582612b74231029f';
+import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=a06e1e8d7be6149b';
+import {assessUsable,evaluateContext} from './disc-context.js?v=1ccfed409a0c0838';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {SUBSTAT_OPTIONS,CORE_OPTIONS,MAX_CORE_ATTRIBUTES,substatName,referenceSelection,setSelection,selectionBuild,countOccurrences} from './showcase-preferences.js?v=20261117-disc-farm-matching-launch-1';
@@ -40,7 +40,8 @@ function localized(tag,zh,en,cls=''){
   const node=el(tag,cls,zh);node.dataset.i18nEn=en;return node;
 }
 function personalTargets(agent,guide,reference,config,values){
-  const profile=graduation?.agents?.[config.id],out={profile,rows:[],contributions:{}};
+  const entry=graduation?.agents?.[config.id];
+  const profile=Array.isArray(entry?.stats)?entry:null,out={profile,rows:[],contributions:{}};
   if(!guide?.id||!Number.isInteger(config.cinema))return out;
   const context=evaluateContext({scope:'solo',config,profile:profile||{},agent:guide,details,build:reference||{}});
   const incomplete=(agent.notes||[]).some(s=>/尚未收录，未将|尚未计入/.test(s)&&/音擎尚未收录|驱动盘尚未收录|潜能强化/.test(s));
@@ -59,14 +60,15 @@ function personalTargets(agent,guide,reference,config,values){
     if(!Number.isFinite(row.targetRaw))continue;
     const current=values[row.group],cap=row.bound==='maximum';
     let reason;
-    if(row.applicable===false)reason=['此目标要求专属音擎','Requires the signature W-Engine'];
+    if(row.applicable===false)reason=row.requirement||['配装条件未满足','Build requirements unmet'];
     else if(row.scopeExcluded||context.blockedTargetKeys.includes(row.key))reason=['需确认队伍条件','Requires a confirmed squad'];
     else if(row.choiceGroup||row.optional)reason=['可选培养路线','Optional build route'];
     else if(['in-combat','unspecified-combat-bonus'].includes(row.scope))reason=['需要战斗增益','Requires combat buffs'];
-    else if(row.scope==='initial'&&!row.comparable)reason=['目标按核心 F 计算','Target assumes Core F'];
+    else if(row.referenceOnly)reason=['参考区间下限，不计达标率','Range minimum, excluded from rating'];
+    else if(row.corePending)reason=['目标按核心 F 计算','Target assumes Core F'];
     else if(row.bound==='mechanic-threshold'&&config.id==='1151'&&agent.skills?.find(s=>s.id===1)?.baseLevel!==12)reason=['目标按基础特殊技 12 级计算','Target assumes base Special Attack Lv. 12'];
     else if(!row.planning&&!cap||!['initial','initial-reference-unqualified','signature-conditioned'].includes(row.scope))reason=['参考条件未明确','Reference conditions unspecified'];
-    else if(incomplete||!Number.isFinite(current))reason=['展柜资料不足','Insufficient showcase data'];
+    else if(!knownEquipment||incomplete||!Number.isFinite(current))reason=['展柜资料不足','Insufficient showcase data'];
     const diff=Number((current-row.targetRaw).toFixed(6)),met=cap?diff<=0:diff>=0;
     out.rows.push({...row,current,cap,diff,reason,status:reason?'excluded':met?'met':cap?'over':'short'});
   }
@@ -111,7 +113,8 @@ function graduationOverview(agent,targets,counts,score,hasCore,fitScores){
   const usable=graduationTier==='usable';root.dataset.tier=graduationTier;
   if(usable)meta.append(localized('strong','装备基础检查','Equipment checks'));
   else if(eligible.length)meta.append(localized('strong',`${met} / ${eligible.length} 项达到参考`,`${met} / ${eligible.length} targets met`));
-  else meta.append(localized('strong',targets.profile?'暂无可直接比较的个人目标':'暂无角色培养参考',targets.profile?'No comparable personal targets':'No build reference available'));
+  else if(targets.profile)meta.append(localized('strong','暂无可直接比较的个人目标','No comparable personal targets'));
+  else meta.append(localized('strong','培养资料暂时不可用，请刷新重试。','Build targets unavailable. Refresh to retry.'));
   if(!usable)meta.append(isDemo?localized('span','示例装备估算 / 60 级目标','Simulated equipment estimate / Lv. 60 target'):localized('span','公开装备估算 / 60 级目标','Public equipment estimate / Lv. 60 target'));
   root.append(meta);
   const structuralIds=['six-slots','main-stats','set-fit'];
@@ -120,7 +123,15 @@ function graduationOverview(agent,targets,counts,score,hasCore,fitScores){
     for(const check of targets.checks||[])if(structuralIds.includes(check.id))checks.append(usableCheck(check));
     root.append(checks);
   }
-  if(eligible.length){const grid=el('div','showcase-target-grid');for(const row of eligible)grid.append(targetLine(row));root.append(grid);}
+  const others=targets.rows.filter(row=>row.reason);
+  for(const list of [eligible,others]){
+    if(!list.length)continue;
+    if(list===others)root.append(localized('p','条件与可选参考 · 不计入达标率','Conditional and optional targets · Not scored','showcase-target-info'));
+    const grid=el('div','showcase-target-grid');
+    for(const row of list)grid.append(targetLine(row));
+    root.append(grid);
+  }
+  for(const row of targets.rows)if(row.showInOverview&&row.note)root.append(localized('p',row.note,row.noteEn,'showcase-target-info'));
   const overview=el('div','showcase-target-overview'),core=agent.coreSkillEnhancement?'ABCDEF'[agent.coreSkillEnhancement-1]:'';
   const skills=(agent.skills||[]).filter(s=>s.id!==5&&Number.isInteger(s.baseLevel)),maxed=skills.filter(s=>s.baseLevel>=12).length;
   const strengths=el('div');strengths.append(localized('span',`影画 ${agent.mindscape} · 核心 ${core||'基础'}`,`M${agent.mindscape} · Core ${core||'Base'}`));
@@ -146,16 +157,19 @@ function graduationOverview(agent,targets,counts,score,hasCore,fitScores){
   }
   if(attributeChoices.has(agent.id))overview.append(localized('div','核心份数采用自选属性。配装评分采用角色默认词条权重。','Core roll counts use your selection. Build fit scores use the agent’s default substat weights.'));
   root.append(overview);
-  const fold=el('details','showcase-target-info'),others=targets.rows.filter(r=>r.reason);
-  fold.append(localized('summary',others.length?`参考条件与未计入的 ${others.length} 项`:'目标来源与条件',others.length?`Reference conditions and ${others.length} excluded target(s)`:'Target sources and conditions'));
+  const fold=el('details','showcase-target-info');
+  fold.append(localized('summary','目标来源与条件','Target sources and conditions'));
   fold.append(localized('p','目标与 DUKE 驱动盘规划一致。能用档检查盘位、主属性和套装。按公开展柜的实际等级、影画、音擎和装备估算当前面板。小毕业取攻略下限，大毕业取区间上沿。未注明场内或场外的攻略按培养参考比较，组队与战斗条件另计。','Targets match the DUKE Drive Disc Planner. The usable tier checks slots, main stats and sets. Current stats are estimated for the displayed levels, Mindscapes, W-Engine and discs. Standard targets use the guide minimums and advanced targets use the upper end when listed. Unspecified combat context is treated as a build reference. Team and combat conditions are separate.'));
   if(usable){
     for(const check of targets.checks||[])if(!structuralIds.includes(check.id))fold.append(usableCheck(check));
   }
   if(Number.isFinite(score.scoreRatio))fold.append(localized('p','六盘核心覆盖按已确认核心副词条份数，除以六张满级 S 盘在现有主属性下的理论核心份数上限。六盘配装均分取六张已评级盘的配装评分平均值。','Six-disc coverage divides verified core substat rolls by their theoretical maximum across six max-level S-Rank discs with these main stats. The six-disc fit average is the mean of six fully graded disc scores.'));
-  if(others.length){const list=el('div','showcase-target-excluded');for(const r of others)list.append(targetLine(r));fold.append(list);}
-  const conditions=[...new Set(eligible.map(row=>row.configurationNote||row.bound==='mechanic-threshold'&&row.note).filter(Boolean))];
-  for(const condition of conditions)fold.append(el('p','',condition));
+  const conditions=new Map();
+  for(const row of targets.rows){
+    if(row.configurationNote)conditions.set(row.configurationNote,row.configurationNoteEn);
+    else if(row.bound==='mechanic-threshold'&&row.note)conditions.set(row.note,row.noteEn);
+  }
+  for(const [zh,en] of conditions)fold.append(en?localized('p',zh,en):el('p','',zh));
   const url=targets.profile?.source?.url;
   if(/^https:\/\//.test(url||'')){
     const link=localized('a','查看角色培养参考原文 ↗','Read the original build reference ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';fold.append(link);
@@ -405,7 +419,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=a1d2e1292e1e4a02'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=0fa3bde780125f00'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

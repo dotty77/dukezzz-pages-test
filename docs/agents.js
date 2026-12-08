@@ -1,5 +1,5 @@
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
-import {renderGraduation} from './agent-graduation.js?v=20261202-signature-targets-1';
+import {renderGraduation} from './agent-graduation.js?v=4204f3a2a01f30fa';
 import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {betaTabsFor,previewLabel,renderBetaTab,renderSkills as renderLeveledSkills,statsTable} from './agent-beta.js?v=20261202-pages-live34-1';
 const $ = id => document.getElementById(id);
@@ -31,7 +31,7 @@ const assets = {
   details:'agent-details.json?v=20261202-pages-live34-1',
   equipment:'agent-equipment.json?v=222e4b1bc4ab9a33',
   builds:'agent-builds.json?v=153b014af0cbe887',
-  graduation:'agent-graduation.json?v=a1d2e1292e1e4a02',
+  graduation:'agent-graduation.json?v=0fa3bde780125f00',
   beta:'agent-beta.json?v=9042b4edba001732',
 };
 const downloads = new Map(), failures = new Set();
