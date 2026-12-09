@@ -2,8 +2,8 @@
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {scoreAgent} from './showcase-analysis.js?v=20261114-showcase-review-1';
-import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=582612b74231029f';
-import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=a06e1e8d7be6149b';
+import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=20261209-archive-refresh-1';
+import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=20261209-archive-refresh-1';
 import {assessUsable,evaluateContext} from './disc-context.js?v=1ccfed409a0c0838';
 import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261202-catalog-parity-1';
@@ -419,7 +419,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=153b014af0cbe887','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=0fa3bde780125f00'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261209-archive-refresh-1','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=20261209-archive-refresh-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

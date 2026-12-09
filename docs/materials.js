@@ -12,7 +12,13 @@ const fmt = value => window.DUKE_I18N?.number(value) ?? String(value);
 const range = (min, max) => Array.from({length: max - min + 1}, (_, i) => min + i);
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* planning still works for this visit */ } };
-const savePlans = () => write(mode === 'beta' ? STORE_BETA_PLANS : STORE_PLANS, plans);
+const savePlans = () => {
+  if(mode !== 'beta') { write(STORE_PLANS, plans); return; }
+  // Keep earlier beta saves that cannot currently be shown or merged.
+  const prior = read(STORE_BETA_PLANS, []);
+  const historical = (Array.isArray(prior) ? prior : []).filter(p => p && !data.agents[p.agent]);
+  write(STORE_BETA_PLANS, [...historical, ...plans]);
+};
 const english = () => window.DUKE_I18N?.language === 'en';
 const bilingual = (zh, en) => english() ? en : zh;
 const entryName = entry => english() && entry.nameEn || entry.name;
@@ -286,6 +292,7 @@ function renderModeControls(loading = modeLoading) {
   const version = String(data?.gameVersion || data?.source?.version || '').replace(/\s*BETA/i, '');
   $('materials-version-label').textContent = `${version} ${english() ? 'Beta · Subject to change' : '测试服 · 可能调整'}`;
   $('materials-live-source').hidden = mode === 'beta';
+  $('materials-release-event').hidden = mode === 'beta';
   document.body.dataset.materialsVersion = mode;
 }
 
@@ -299,6 +306,13 @@ function renderSource() {
   if (typeof href === 'string' && /^https:\/\/zzz\.gachabase\.net\//.test(href)) {
     const link = el('a', '', label); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; node.append(link);
   } else node.textContent = label;
+  const seen=new Set();
+  for (const p of plans) for (const entry of [data.agents[p.agent], data.weapons[p.weapon?.id]]) {
+    const url=entry?.source?.[english()?'urlEn':'url'];
+    if (!url || seen.has(url) || !/^https:\/\/zzz\.gachabase\.net\//.test(url)) continue;
+    const a=el('a','',entryName(entry)); a.href=url; a.target='_blank'; a.rel='noopener noreferrer';
+    seen.add(url); node.append(' · ',a);
+  }
 }
 
 function migrateReleasedPlans(data) {
@@ -311,7 +325,7 @@ function migrateReleasedPlans(data) {
   for (const plan of former) {
     const id = ids[plan?.agent];
     if (!id || !data.agents[id]) { keep.push(plan); continue; }
-    if (merged.some(p => p?.agent === id)) continue;
+    if (merged.some(p => p?.agent === id)) { keep.push(plan); continue; }
     const weapon = plan.weapon ? {...plan.weapon, id:String(plan.weapon.id).replace(/^beta-/, '')} : plan.weapon;
     const upgraded = normalizePlan({...plan, agent:id, weapon}, data);
     if (upgraded) merged.push(upgraded); else keep.push(plan);
@@ -337,7 +351,7 @@ function mountAgentPicker() {
     faction: a.faction || factions[a.id] || '', status: a.status || 'released'}))
     .sort((a, b) => Number(b.gameId || b.id) - Number(a.gameId || a.id));
   const aliases = {...catalogAliases};
-  for (const agent of Object.values(data.agents)) aliases[agent.id] = [...(aliases[agent.id] || []), agent.name, agent.nameEn, ...(agent.aliases || [])].filter(Boolean);
+  for (const agent of Object.values(data.agents)) aliases[agent.id] = [...(aliases[agent.id] || []), agent.name, agent.nameEn, agent.factionEn, ...(agent.aliases || [])].filter(Boolean);
   const betaElements = mode === 'beta' ? {elements: [...new Set(agents.map(a => elementBase(a.element)))],
     elementLabels: Object.fromEntries(Object.values(data.agents).map(a => [elementBase(a.element), a.elementEn || '']))} : {};
   picker = mountPicker($('materials-picker'), {agents, aliases, ...betaElements, isSelected: id => plans.some(plan => plan.agent === id), onPick: addAgent});
@@ -345,10 +359,15 @@ function mountAgentPicker() {
 
 function prepareBeta(beta) {
   if (!beta?.agents || !Object.keys(beta.agents).length || !beta.items || !beta.weapons) throw new Error('Incomplete beta materials');
-  const weapons = {...releaseData.weapons, ...Object.fromEntries(Object.entries(beta.weapons).map(([id, weapon]) => [id, {...weapon, id, status: 'beta'}]))};
+  if (beta.gameVersion !== '3.5.1' || !beta.requiredItemIds?.length) throw new Error('Unexpected beta revision');
+  const weapons = Object.fromEntries(Object.entries(beta.weapons).map(([id, weapon]) => [id, {...weapon, id, status: 'beta'}]));
   const agents = Object.fromEntries(Object.entries(beta.agents).map(([id, agent]) => [id, {...agent, id, status: 'beta',
     weapon: agent.weapon && weapons[String(agent.weapon)] ? String(agent.weapon) : null}]));
   const merged = {...releaseData, ...beta, agents, weapons, items: {...releaseData.items, ...beta.items}};
+  if(!beta.requiredItemIds.every(id=>merged.items[id])) throw new Error('Missing beta material');
+  for(const weapon of Object.values(weapons)){
+    if(!BREAKPOINTS.every(level=>Array.isArray(weapon.promotion?.[level]) && weapon.promotion[level].length)) throw new Error('Incomplete beta W-Engine costs');
+  }
   for (const agent of Object.values(agents)) {
     if (!agent.promotion || !Array.isArray(agent.skills) || !Array.isArray(agent.core)) throw new Error('Incomplete beta agent costs');
     for (const rows of [...Object.values(agent.promotion), ...agent.skills.map(row => row.cost), ...agent.core.map(row => row.cost)])
@@ -364,7 +383,7 @@ async function switchMode(next, updateUrl = true) {
   modeLoading = next === 'beta' && !betaData; renderModeControls();
   try {
     if (next === 'beta' && !betaData) {
-      betaRequest ||= loadJSON('cultivation-beta.json?v=20261129-material-icons-launch-1').then(prepareBeta).finally(() => { betaRequest = null; });
+      betaRequest ||= loadJSON('cultivation-beta.json?v=20261209-archive-refresh-1').then(prepareBeta).finally(() => { betaRequest = null; });
       const loaded = await betaRequest;
       if (request !== modeRequest) return;
       betaData = loaded;
@@ -401,9 +420,9 @@ async function main() {
     // Owned amounts were dropped from the planner; clear what older visits stored.
     try { localStorage.removeItem('duke-cultivation-owned-v1'); } catch { /* nothing to clear */ }
     activateMode('release');
-    if (new URL(location.href).searchParams.get('version') === 'beta') await switchMode('release');
+    if (new URL(location.href).searchParams.get('version') === 'beta') await switchMode('beta', false);
   } catch (error) {
-    $('materials-status').textContent = '资料读取失败，请刷新重试。';
+    $('materials-status').textContent = bilingual('资料读取失败，请刷新重试。', 'Could not load the material data. Refresh to retry.');
     console.error(error);
   }
 }
@@ -417,6 +436,6 @@ window.addEventListener('dukelanguagechange', () => {
   if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
 });
 main();
-loadJSON('banner-calendar.json?v=4c7b503e22b19868')
+loadJSON('banner-calendar.json?v=20261209-archive-refresh-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

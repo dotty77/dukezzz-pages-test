@@ -1,5 +1,5 @@
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
-import {renderGraduation} from './agent-graduation.js?v=4204f3a2a01f30fa';
+import {renderGraduation} from './agent-graduation.js?v=20261209-archive-refresh-1';
 import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {betaTabsFor,previewLabel,renderBetaTab,renderSkills as renderLeveledSkills,statsTable} from './agent-beta.js?v=20261202-pages-live34-1';
 const $ = id => document.getElementById(id);
@@ -27,11 +27,11 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=2180c4afe61085ca',
+  directory:'agent-previews.json?v=20261209-archive-refresh-1',
   details:'agent-details.json?v=20261202-pages-live34-1',
   equipment:'agent-equipment.json?v=222e4b1bc4ab9a33',
-  builds:'agent-builds.json?v=153b014af0cbe887',
-  graduation:'agent-graduation.json?v=0fa3bde780125f00',
+  builds:'agent-builds.json?v=20261209-archive-refresh-1',
+  graduation:'agent-graduation.json?v=20261209-archive-refresh-1',
   beta:'agent-beta.json?v=9042b4edba001732',
 };
 const downloads = new Map(), failures = new Set();
@@ -636,7 +636,7 @@ function renderEngine(agent) {
   if(!engine){frag.append(note('专属音擎对应资料暂未收录。'));return frag;}
   const card=el('article','agent-equipment-card'),heading=el('div','agent-equipment-head'),info=el('div');
   info.append(el('p','',`${catalog[id]?.rank || engine.rank || ''} 级音擎`),localized('h4','',engine.name,engine.nameEn),localized('p','',engine.profession || agent.specialty,engine.professionEn || agent.specialtyEn));
-  if(engine.availability?.label)info.append(el('p','agent-source-note',engine.availability.label));
+  if(engine.availability?.label)info.append(localized('p','agent-source-note',engine.availability.label,engine.availability.labelEn));
   heading.append(picture(engine.icon || catalog[id]?.icon),info);card.append(heading);
   const stats=el('div','agent-engine-stats');
   const entries=Array.isArray(engine.stats)?engine.stats:Object.entries(engine.stats||{}).map(([name,value])=>({name,value}));
@@ -653,12 +653,12 @@ function renderEngine(agent) {
   if(engine.description && engine.description!==engine.skillDescription){const lore=el('details');lore.append(el('summary','agent-source-note','音擎介绍'),prose(engine.description,engine.descriptionEn));card.append(lore);}
   frag.append(card);return frag;
 }
-function discCard(id,pieces,reason) {
+function discCard(id,pieces,reason,reasonEn) {
   const disc=equipment.discs?.[String(id)],card=el('article','agent-disc'),heading=el('div','agent-disc-heading');
   if(disc?.icon)heading.append(picture(disc.icon));
   heading.append(localized('h4','',disc?.name || `套装资料待补充`,disc?.nameEn),el('span','',`${pieces} 件`));card.append(heading);
   if(disc){card.append(prose(`2 件套：${disc.twoPiece || '效果待补充'}`,disc.twoPieceEn ? `2-Piece: ${disc.twoPieceEn}` : undefined));if(pieces===4)card.append(prose(`4 件套：${disc.fourPiece || '效果待补充'}`,disc.fourPieceEn ? `4-Piece: ${disc.fourPieceEn}` : undefined));if(disc.source?.provider==='Gachabase')card.append(sourceLink(disc.source));}
-  if(reason)card.append(el('p','agent-disc-reason',reason));return card;
+  if(reason)card.append(localized('p','agent-disc-reason',reason,reasonEn));return card;
 }
 function renderDiscs(agent) {
   const frag=new DocumentFragment(),build=builds.agents?.[agent.id] || equipment.agents?.[agent.id]?.build;
@@ -666,17 +666,18 @@ function renderDiscs(agent) {
   if(!build){frag.append(note('这位代理人的驱动盘搭配尚待核对。'));return frag;}
   const planner=localized('a','agent-source-note','查看刷盘建议 ↗','View farming advice ↗');planner.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}#disc-farming`;frag.append(planner);
   frag.append(el('span','agent-recommend-label','机制搭配参考'));
-  for(const reason of values(build.reasons || build.notes))frag.append(prose(reason));
+  const reasons=values(build.reasons || build.notes);
+  reasons.forEach((reason,index)=>frag.append(prose(reason,build.reasonsEn?.[index])));
   const plans=build.sets || [],planArea=el('div','agent-build-sets');
   const renderPlan=index=>{
     planArea.replaceChildren();const plan=plans[index];if(!plan)return;
     if(plan.fourPieceId){
-      planArea.append(discCard(plan.fourPieceId,4,plan.reason));
+      planArea.append(discCard(plan.fourPieceId,4,reasons.includes(plan.reason)?'':plan.reason,plan.reasonEn));
       if(plan.conditions?.length)planArea.append(note('生效条件：'+plan.conditions.join('；')));
       const choices=values(plan.twoPieceIds);
       if(choices.length)planArea.append(el('h4','',choices.length>1?'二件套备选 · 选择其中一组':'搭配二件套'));
       for(const id of choices)planArea.append(discCard(id,2));
-    }else if(plan.discId)planArea.append(discCard(plan.discId,plan.pieces||4,plan.reason));
+    }else if(plan.discId)planArea.append(discCard(plan.discId,plan.pieces||4,reasons.includes(plan.reason)?'':plan.reason,plan.reasonEn));
   };
   const featuredIndex=build.featuredFourPieceId
     ? plans.findIndex(plan=>String(plan.fourPieceId)===String(build.featuredFourPieceId))

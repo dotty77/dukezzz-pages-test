@@ -1,6 +1,6 @@
 import './map-personal-backup.js?v=5c0cb44ca84a7d22';
 import {normalizeSketches} from './map-sketch-data.js?v=9b77cb41ced1ff61';
-import {readPoints} from './darkwater-tactical-pois.js?v=39e72535b2724adf';
+import {readPoints} from './darkwater-tactical-pois.js?v=20261209-archive-refresh-1';
 
 const storageKey='bagel-atlas-local-v1';
 const tr=(zh,en)=>window.DUKE_I18N?.language==='en' ? en : zh;

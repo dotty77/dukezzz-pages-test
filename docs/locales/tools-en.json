@@ -2359,7 +2359,26 @@
     "卦谱应收录六十四卦。": "The collection must include all 64 hexagrams.",
     "卦谱中有重复卦象，或卦序与上下卦不符。": "A hexagram is duplicated or its number does not match its upper and lower trigrams.",
     "上下卦名称无效。": "Invalid upper or lower trigram.",
-    "目标角色编号无效。": "Invalid target Agent ID."
+    "目标角色编号无效。": "Invalid target Agent ID.",
+    "招式伤害采用防御力。每 1% 初始暴伤转为 0.35% 初始暴击，已换算的面板直接使用。": "Her skills scale with DEF. Each 1% of initial CRIT DMG grants 0.35% initial CRIT Rate. The stat screen already includes this conversion.",
+    "战斗暴击超过 100% 后，超出部分用于第二次锐暴判定。200% 时两次都能触发，六影沿用同一上限。": "Above 100% combat CRIT Rate, the excess determines the chance of Laceration after a critical hit. Both are guaranteed at 200%, including at M6.",
+    "换用其他音擎、四件套或暴击增益队友时，按实际生效的暴击加成调整目标。": "Adjust the target for active CRIT buffs when changing W-Engines, four-piece sets or teammates.",
+    "防御与生命为满级培养参考。暴击一项另有核心、音擎与套装条件。": "DEF and HP are level 60 benchmarks. The CRIT target depends on the Core Skill, W-Engine and Drive Disc set.",
+    "防御力决定招式伤害；初始暴伤还会转为初始暴击率。星之碑四件套适配火属性锐化伤害。": "Her skills scale with DEF, and initial CRIT DMG converts to initial CRIT Rate. The four-piece Monument of the Star bonus benefits Fire Sharp DMG.",
+    "初始生命值影响守护咏叹提供的防御力和和鸣护盾。雪兔梦游仙境四件套可由防护代理人触发。": "Initial HP determines the Guardian Aria DEF buff and Harmonic Shield strength. As a Defense Agent, Robin can activate the four-piece Bunny in Wonderland bonus.",
+    "先满足 26,000 初始生命值，再按需参考其他满级属性。": "Aim for 26,000 initial HP first, then consider the other level 60 benchmarks.",
+    "知更鸟处于幕后协奏状态。": "While Robin is in Backstage Concerto.",
+    "初始生命值达到 26,000 时，守护咏叹的防御加成达到上限。": "Guardian Aria reaches its maximum DEF buff at 26,000 initial HP.",
+    "守护咏叹防御加成上限": "Guardian Aria DEF buff cap",
+    "各技能等级均在 26000 生命值封顶；每档提供的防御力随特殊技等级变化。": "The HP threshold is 26,000 at every skill level. Each step grants more DEF at higher Special Attack levels.",
+    "异常精通参与掣电伤害，初始能量自动回复参与额外能力的异常掌控换算。自由蓝调四件套支持电异常积蓄。": "Lightning Surge scales with Anomaly Proficiency. Kafka’s Additional Ability converts initial Energy Regen into Anomaly Mastery. Four-piece Freedom Blues helps build up Electric Anomaly.",
+    "下期配装参考，取自开池前发布的攻略。异常掌控的战斗加成见额外能力。": "These benchmarks come from a guide published before Kafka’s banner. Her Additional Ability grants the in-combat Anomaly Mastery bonus.",
+    "三项区间采用开池前攻略。": "All three ranges come from a guide published before Kafka’s banner.",
+    "2.88/秒是额外能力换算上限。": "Her Additional Ability reaches its cap at 2.88 initial Energy Regen per second.",
+    "额外能力异常掌控加成上限": "Additional Ability Anomaly Mastery cap",
+    "额外能力激活，进入接战或队友施加属性异常时。": "With the Additional Ability active, enter combat or have another squad member apply an Attribute Anomaly.",
+    "达到上限后获得 140 点异常掌控，持续 30 秒。": "At the cap, Kafka gains 140 Anomaly Mastery for 30s.",
+    "攻略中的 128.9% 为专武配装示例。当前配装按实际能生效的音擎、核心和四件套换算实战 200% 暴击率。": "The guide’s 128.9% example assumes her signature. The 200% combat target is converted using the applicable W-Engine, Core Skill and four-piece bonuses."
   },
   "patterns": [
     {

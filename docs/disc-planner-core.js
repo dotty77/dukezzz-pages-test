@@ -1,4 +1,4 @@
-import {resolveGraduation} from './agent-graduation.js?v=4204f3a2a01f30fa';
+import {resolveGraduation} from './agent-graduation.js?v=20261209-archive-refresh-1';
 export const STAT_GROUPS={hp:111,atk:121,def:131,impact:122,sheerForce:123,critRate:201,critDmg:211,penRatio:231,pen:232,energyRegen:305,energyRegenBonus:30502,anomalyProficiency:312,anomalyMastery:314};
 const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
 // Shared Gachabase UI unlock table; agrees with all 62 release cultivation records.

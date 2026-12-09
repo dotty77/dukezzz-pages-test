@@ -157,7 +157,10 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   facilityPanel.className='poi-facility-types';
   const hiddenPanel=document.createElement('details');
   hiddenPanel.className='poi-hidden-points';hiddenPanel.hidden=true;
-  loadState.before(doorPanel,facilityPanel,hiddenPanel);
+  const rallyIssue=document.createElement('details');
+  rallyIssue.className='poi-door-types';
+  rallyIssue.innerHTML='<summary></summary><p></p><a target="_blank" rel="noopener noreferrer"></a>';
+  loadState.before(doorPanel,facilityPanel,hiddenPanel,rallyIssue);
   const pins = document.createElement('div'), detail = document.createElement('section');
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
   detail.id='tactical-poi-detail'; detail.hidden=true;
@@ -495,6 +498,10 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   });
   function setLanguage() {
     summary.textContent=choose('点位筛选','Map markers');
+    rallyIssue.querySelector('summary').textContent=choose('高危拉力调查 · 成就异常','High-Risk Rally · achievement issue');
+    rallyIssue.querySelector('p').textContent=choose('官方 12 月 8 日确认，在黑水基地高危难度的拉力调查模式中，即使满足条件，成就「梭哈是一种智慧」也可能未解锁。官方将于后续修复。','Known issue reported Dec 8. In High-Risk Rally Exploration at Darkwater Research Center, “Going All In Is a Kind of Wisdom” can fail to unlock after you meet its conditions. A fix is planned.');
+    const issueSource=rallyIssue.querySelector('a');
+    issueSource.textContent=choose('官方公告 ↗','Official notice ↗');issueSource.href=choose('https://www.miyoushe.com/zzz/article/79947635','https://www.hoyolab.com/article/47628017');
     facilityPanel.querySelector('summary').textContent=choose('设施与事件细分','Facility & event types');
     doorPanel.querySelector('summary').textContent=choose('门禁细分','Door types');
     hide.textContent=choose('隐藏此点位','Hide this marker');

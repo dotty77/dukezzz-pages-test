@@ -9170,24 +9170,26 @@
         {
           "key": "critRate",
           "label": "暴击率",
-          "min": 128.9,
+          "min": 200,
           "max": null,
           "upperOpen": false,
           "sourceHasRange": false,
           "bound": "reference",
           "unit": "%",
-          "panelContext": "signature-conditioned",
+          "panelContext": "in-combat",
           "contextExplicit": true,
           "optional": false,
-          "sourceValue": "128,9% (with Signature)",
+          "sourceValue": "128,9% (with Signature); aim for 200% in combat",
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/claret",
           "note": "",
-          "requiresSignature": true,
-          "purpose": "build-reference"
+          "requiresSignature": false,
+          "purpose": "build-reference",
+          "noteImportant": true,
+          "showInOverview": true
         }
       ],
       "notes": [
-        "暴击128.9%限定专武方案；来源另建议计入核心、音擎、队友后靠近200%。",
+        "攻略中的 128.9% 为专武配装示例。当前配装按实际能生效的音擎、核心和四件套换算实战 200% 暴击率。",
         "该角色暴伤会转换为暴击，超过100%暴击仍有机制收益；不能采用通用100%封顶。"
       ],
       "sourceVariants": [],
@@ -9226,40 +9228,67 @@
         "url": "https://zzz.gachabase.net/agents/1611/claret/release/3.3.0/19815450?lang=zh-CN",
         "urlEn": "https://zzz.gachabase.net/agents/1611/claret/release/3.3.0/19815450?lang=en"
       },
-      "weaponAdjustment": {
-        "statKey": "critRate",
-        "ranges": [
-          {
-            "refinement": 1,
-            "min": 128.9,
-            "max": null
-          },
-          {
-            "refinement": 2,
-            "min": 126.4,
-            "max": null
-          },
-          {
-            "refinement": 3,
-            "min": 123.9,
-            "max": null
-          },
-          {
-            "refinement": 4,
-            "min": 121.4,
-            "max": null
-          },
-          {
-            "refinement": 5,
-            "min": 118.9,
-            "max": null
-          }
+      "combatCritTarget": {
+        "coreBonus": [
+          15.0,
+          17.5,
+          20.0,
+          22.5,
+          25.0,
+          27.5,
+          30.0
         ],
-        "conditions": [
-          "以攻略对比中的一阶专武配装为基准，仅换算叠影增加的常驻暴击率。",
-          "原配装的其他暴击增益须相同。"
+        "coreLabel": [
+          "猩红铭刻或指定招式",
+          "Crimson Inscription or the listed attacks"
         ],
-        "conditionsEn": "Equivalent CRIT Rate for the guide’s R1 loadout with all other CRIT buffs held constant."
+        "engineBonuses": {
+          "14161": [
+            25.0,
+            27.5,
+            30.0,
+            32.5,
+            35.0
+          ],
+          "13022": [
+            8.0,
+            9.2,
+            10.4,
+            11.6,
+            12.8
+          ],
+          "14160": [
+            20.0,
+            22.0,
+            24.0,
+            26.0,
+            28.0
+          ]
+        },
+        "defaultSet": "34200",
+        "defaultDefense": 2300,
+        "setBonuses": {
+          "34300": [
+            [
+              0,
+              12
+            ]
+          ],
+          "34200": [
+            [
+              1800,
+              16
+            ],
+            [
+              1000,
+              8
+            ]
+          ]
+        },
+        "condition": "核心暴击仅在猩红铭刻期间，或发动连携技、终结技、反制支援、支援突击时生效。未计队友增益。",
+        "conditionEn": "The Core bonus applies during Crimson Inscription or a Chain Attack, Ultimate, Counter Assist, or Assist Follow-Up. Squad buffs are excluded.",
+        "guideNote": "攻略专武示例为 128.9%。图鉴按 2300 防御、荆棘玫瑰四件展示。规划和展柜使用实际装备，场外面板已含初始暴伤转换。",
+        "guideNoteEn": "The signature example in the guide is 128.9%. The archive assumes 2,300 DEF and 4pc Thorned Rose. The planner and showcase use equipped gear. Initial CRIT DMG conversion is already included."
       }
     },
     "1621": {
@@ -10092,7 +10121,8 @@
           "sourceValue": "26000+",
           "sourceUrl": "https://www.prydwen.gg/zenless/characters/robin",
           "note": "初始生命值达到 26,000 时，守护咏叹的防御加成达到上限。",
-          "coreIndependent": true
+          "coreIndependent": true,
+          "noteEn": "Guardian Aria reaches its maximum DEF buff at 26,000 initial HP."
         },
         {
           "key": "critRate",
@@ -10257,7 +10287,8 @@
         "url": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
         "updatedAt": "2026-11-20",
         "retrievedAt": "2026-12-02",
-        "kind": "original-theorycraft-guide"
+        "kind": "original-theorycraft-guide",
+        "titleEn": "Wotpack · Kafka · Pre-banner build reference (Level 60)"
       },
       "baselineConfiguration": {
         "mindscape": null,
@@ -10281,7 +10312,8 @@
           "sourceValue": "2,400–2,700",
           "sourceUrl": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
           "note": "三项区间采用开池前攻略。",
-          "noteImportant": true
+          "noteImportant": true,
+          "noteEn": "All three ranges come from a guide published before Kafka’s banner."
         },
         {
           "key": "anomalyProficiency",
@@ -10317,7 +10349,8 @@
           "requiresSignature": false,
           "sourceValue": "2.16–2.88",
           "sourceUrl": "https://www.wotpack.ru/en/kafka-v-zenless-zone-zero-gayd-i-bild/",
-          "note": "2.88/秒是额外能力换算上限。"
+          "note": "2.88/秒是额外能力换算上限。",
+          "noteEn": "Her Additional Ability reaches its cap at 2.88 initial Energy Regen per second."
         }
       ],
       "sourceVariants": [],

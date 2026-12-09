@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-05",
+ "updatedAt": "2026-12-08",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1174,10 +1174,18 @@
     "id": "v34-tea-party",
     "title": "畅所欲言茶话会！",
     "titleEn": "Speak Your Mind Tea Party!",
-    "text": "完成活动委托可领「茶话会主理人」名片、菲林和养成材料。",
-    "textEn": "Complete commissions for the Tea Party Master namecard, Polychromes, and upgrade materials.",
+    "text": "绳网 20 级并完成主线第一章·幕间后，可到「片刻闲」参加茶会。共 5 个委托，完成前一项并到达开放时间后才会解锁下一项。奖励含「茶话会主理人」名片、菲林和养成材料。",
+    "textEn": "Reach Inter-Knot Lv. 20 and finish the Chapter 1 Intermission, then visit Cuppa Moment. Each of the five commissions opens after its scheduled time and the previous commission. Rewards include the Tea Party Master namecard, Polychromes, and upgrade materials.",
     "end": "2027-01-04 03:59:59",
-    "begin": "2026-12-09 10:00:00"
+    "begin": "2026-12-09 10:00:00",
+    "sources": [
+     {
+      "title": "官方活动说明",
+      "titleEn": "Official event details",
+      "url": "https://www.miyoushe.com/zzz/article/80088728",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167653"
+     }
+    ]
    },
    {
     "id": "v34-area-patrol",
@@ -1247,10 +1255,10 @@
   "outfits": {
    "url": "https://www.miyoushe.com/zzz/article/79911785",
    "urlEn": "https://www.hoyolab.com/article/47633104",
-   "title": "挽昼时装补差",
-   "titleEn": "Sunbringer outfit reimbursement",
-   "text": "12 月 6 日 23:59 前（公告未注明时区）以 2,680 菲林底片单买「晴夜闲游」，并在 3.5 更新前以 700 菲林底片购买「星月漫步」特别补给，两项均满足才可在 3.5 更新后通过邮件领回 400 菲林底片。",
-   "textEn": "Buy Moonlit Promenade separately for 2,680 Monochromes before Dec 6 at 23:59 (no time zone specified) and the Starlit Stroll special supply for 700 before the 3.5 update. Players who meet both conditions receive 400 Monochromes by mail after that update."
+   "title": "挽昼时装补差 · 已购玩家",
+   "titleEn": "Sunbringer outfit reimbursement for prior purchases",
+   "text": "2,680 菲林底片单买「晴夜闲游」的补差资格已于 12 月 6 日 23:59 截止。此前已按此价格单买的绳匠，如在 3.5 更新前另购 700 菲林底片的「星月漫步」特别补给，可在 3.5 更新后通过邮件领回 400 菲林底片。",
+   "textEn": "The cutoff for buying Moonlit Promenade separately for 2,680 Monochromes was Dec 6 at 23:59. Players who bought it at that price before the cutoff can still purchase the 700-Monochrome Starlit Stroll special supply before Version 3.5 to receive 400 Monochromes by mail after the update."
   },
   "assault": [
    {

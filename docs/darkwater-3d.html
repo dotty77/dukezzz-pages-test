@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
   <title>黑水基地 · 3D 地图 — DUKE</title>
-  <script src="resource-cache.js?v=pages-02b8586543abeaee" data-cache-build="02b8586543abeaee18c2b51308822cd44f55f46209797c8254c9bc3f3a0ea005"></script>
+  <script src="resource-cache.js?v=pages-fc5171a39b022131" data-cache-build="fc5171a39b022131eac3ad31aa8e99a827571834495c6643752bae52ca57ef16"></script>
   <script src="theme.js"></script>
-  <script src="i18n.js?v=38f37c56f17e9979" defer></script>
+  <script src="i18n.js?v=20261209-archive-refresh-1" defer></script>
   <link rel="stylesheet" href="map-3d.css?v=926bc048e2535a85">
-  <link rel="stylesheet" href="map-3d-roam.css?v=20261202-darkwater-zones-1"><link rel="stylesheet" href="darkwater-layers.css?v=20261202-darkwater-zones-1">
+  <link rel="stylesheet" href="map-3d-roam.css?v=20261202-darkwater-zones-1"><link rel="stylesheet" href="darkwater-layers.css?v=20261209-archive-refresh-1">
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="tool-directory.css?v=20261202-catalog-parity-1"><script defer blocking="render" src="tool-directory.js?v=20261202-catalog-parity-1"></script>
 <link rel="stylesheet" href="interaction.css?v=1ba015c938490574">
@@ -38,7 +38,7 @@
       <section class="filter-section" aria-labelledby="status-title"><div class="section-heading"><h2 id="status-title" data-ui="statuses">刷新分类</h2></div><div id="status-filters" class="chip-filters"></div></section>
       <details class="filter-more"><summary data-ui="sourcesFloors">图层来源与楼层</summary><div id="layer-filters" class="layer-filters"></div><label class="floor-field"><span data-ui="floor">楼层标记</span><select id="floor-filter"><option value="all" data-ui="allFloors">全部楼层</option><option value="unknown" data-ui="unknownFloor">楼层未注明</option><option value="1">1F</option><option value="2">2F</option><option value="3">3F</option><option value="-1">B1</option></select></label></details>
       <section id="results-section" class="results-section" hidden><div class="section-heading"><h2 id="results-title" data-ui="searchResults">搜索结果</h2><span id="result-count" class="muted"></span></div><div id="search-results"></div></section>
-      <details class="map-notes"><summary data-ui="readMap">地图说明</summary><p data-ui="pointCaveat">标记不保证每局刷新或掉落。</p><p class="mouse-help" data-ui="controls">左键旋转 · 右键平移 · 滚轮缩放</p><p class="touch-help" data-ui="touchControls">单指旋转 · 双指缩放 / 平移</p><p class="credits">© 游戏资源归原权利方所有<br><span>HoYoverse</span></p></details>
+      <details class="map-notes"><summary data-ui="readMap">地图说明</summary><p data-ui="pointCaveat">标记不保证每局刷新或掉落。</p><p class="dw-known-issue" lang="zh-CN">官方 12 月 8 日确认，在黑水基地高危难度的拉力调查模式中，即使满足条件，成就「梭哈是一种智慧」也可能未解锁。官方将于后续修复。 <a href="https://www.miyoushe.com/zzz/article/79947635" target="_blank" rel="noopener noreferrer">官方公告 ↗</a></p><p class="dw-known-issue" lang="en">Known issue reported Dec 8. In High-Risk Rally Exploration at Darkwater Research Center, “Going All In Is a Kind of Wisdom” can fail to unlock after you meet its conditions. A fix is planned. <a href="https://www.hoyolab.com/article/47628017" target="_blank" rel="noopener noreferrer">Official notice ↗</a></p><p class="mouse-help" data-ui="controls">左键旋转 · 右键平移 · 滚轮缩放</p><p class="touch-help" data-ui="touchControls">单指旋转 · 双指缩放 / 平移</p><p class="credits">© 游戏资源归原权利方所有<br><span>HoYoverse</span></p></details>
     </aside>
     <section class="workspace" aria-label="3D 地图">
       <div class="view-toolbar"><div class="toolbar-start"><button id="open-filters" class="mobile-only" type="button" aria-expanded="false" aria-controls="filter-panel" data-ui="filters">筛选</button><label class="map-selector roam-layer-picker"><select id="roam-map-layer" aria-label="地图分层"></select></label></div><div class="view-actions"><button id="roam-toggle" class="roam-toggle" type="button" aria-pressed="false" aria-controls="roam-panel" data-ui="roamEnter" disabled>漫游</button><button id="quality-toggle" class="quality-toggle" type="button" aria-pressed="true" aria-label="画质：清晰，切换为流畅">清晰</button><button id="toggle-labels" type="button" aria-pressed="false" data-ui="labels">编号</button><button id="top-view" type="button" aria-pressed="false" data-ui="top">俯视</button><button id="reset-view" type="button" data-ui="overview">总览</button></div></div>

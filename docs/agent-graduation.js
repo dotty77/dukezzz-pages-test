@@ -17,14 +17,15 @@ function resolveCombatCrit(row, rule, equipment, engine, refinement, loadout) {
   const setId = discs ? Object.keys(rule.setBonuses || {}).find(id =>
     discs.filter(d => !d.absent && !d.unsupported && String(d.setId) === id).length >= 4
   ) : rule.defaultSet;
-  const setBonus = rule.setBonuses?.[setId]?.find(([threshold]) => !threshold || initialDefense >= threshold)?.[1] || 0;
+  const defense = discs ? initialDefense : (initialDefense ?? rule.defaultDefense);
+  const setBonus = rule.setBonuses?.[setId]?.find(([threshold]) => !threshold || defense >= threshold)?.[1] || 0;
   const rank = refinement || loadout.refinement;
   const weaponBonus = rule.engineBonuses[engine?.id]?.[rank - 1] || 0;
   const target = Number((row.min - coreBonus - setBonus - weaponBonus).toFixed(2));
   const zh = [], en = [];
   if (coreBonus) {
-    zh.push(`极昼 +${coreBonus}%`);
-    en.push(`Eternal Day +${coreBonus}%`);
+    zh.push(`${rule.coreLabel?.[0] || '极昼'} +${coreBonus}%`);
+    en.push(`${rule.coreLabel?.[1] || 'Eternal Day'} +${coreBonus}%`);
   }
   if (setBonus) {
     const set = equipment.discs[setId];
@@ -48,10 +49,10 @@ function resolveCombatCrit(row, rule, equipment, engine, refinement, loadout) {
   }
   Object.assign(row, {
     panelContext:'initial', evaluatedCore:core, min:target,
-    note:`实战目标 ${row.min}%。按${zh.join('、')}换算。`,
-    noteEn:`Aim for ${row.min}% CRIT Rate in combat with ${en.join(', ')}.`,
-    configurationNote:'面板已含初始暴伤转暴击。队友增益和其他临时套装效果另计。',
-    configurationNoteEn:'Initial CRIT DMG conversion is already included. Squad buffs and other temporary set effects are excluded.'
+    note:`实战目标 ${row.min}%。按${zh.join('、')}换算。${rule.condition || ''}`,
+    noteEn:`Aim for ${row.min}% CRIT Rate in combat with ${en.join(', ')}.${rule.conditionEn ? ' '+rule.conditionEn : ''}`,
+    configurationNote:rule.guideNote || '面板已含初始暴伤转暴击。队友增益和其他临时套装效果另计。',
+    configurationNoteEn:rule.guideNoteEn || 'Initial CRIT DMG conversion is already included. Squad buffs and other temporary set effects are excluded.'
   });
 }
 function applyEquipmentTargets(rows, profile, equipment, engine, refinement, loadout) {
@@ -267,7 +268,7 @@ export function renderGraduation(agent, profile, equipment) {
     weapon.append(node('p','agent-prose',config.refinement?config.engineEffect||'此阶音擎效果暂未读取成功。':'参考目标需结合实际替代音擎调整；专武限定的属性行已单独标注。'));benefits.append(weapon,ui('p','graduation-reading','请勿重复计入目标已包含的战斗增益。','Do not add combat bonuses already included in a target.'));body.append(benefits);
     const sources=disclosure('graduation-extra graduation-sources','来源、版本与日期','Sources, versions & dates');
     if(profile.source?.kind==='original-theorycraft-guide'){
-      sources.append(ui('p','',`作者培养参考 · ${profile.source?.title||'逐角色攻略'}`,`Guide-author targets · ${profile.source?.title||'Character guide'}`));
+      sources.append(ui('p','',`作者培养参考 · ${profile.source?.title||'逐角色攻略'}`,`Guide-author targets · ${profile.source?.titleEn||profile.source?.title||'Character guide'}`));
       sources.append(ui('p','',`攻略更新时间：${profile.source?.updatedAt||'未注明'} · 资料读取：${profile.source?.retrievedAt||'未注明'}`,`Guide updated: ${profile.source?.updatedAt||'unspecified'} · Retrieved: ${profile.source?.retrievedAt||'unspecified'}`));
       if(profile.source?.url)sources.append(graduationLink(profile.source.url,profile.source.urlEn,'查看作者攻略 ↗','View author guide ↗'));
     }

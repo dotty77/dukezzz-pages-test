@@ -1,4 +1,4 @@
-import {inspectDiscRolls, validateConfiguration} from './disc-planner-core.js?v=a06e1e8d7be6149b';
+import {inspectDiscRolls, validateConfiguration} from './disc-planner-core.js?v=20261209-archive-refresh-1';
 
 // Raw MYS /avatar/info fields, verified against genshin.py commit
 // 4cf0cdd42af1a70013bc873fdcf4f51ecd5366ff, genshin/models/zzz/character.py.

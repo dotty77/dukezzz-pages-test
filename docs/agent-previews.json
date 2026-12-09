@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-08",
   "scope": "官方已公开的角色档案与预告；开放时间和正式效果以游戏内公告为准。",
   "previewDiscNames": {
     "34300": {
@@ -744,7 +744,7 @@
       "status": "announced",
       "previewNote": "挽昼的三个分身可为敌人积累残痕。触发毁伤可积攒愿火；愿火与喧响值充足时，可发动双重终结技引爆烬痕，以烬灭造成真实伤害。\n额外能力「领袖之证」需要另一位击破、防护或锋御队友。入场或发动指定招式时，全队锋御获得「众愿一心」，提升锐暴伤害。",
       "announcedAt": "2026-10-23T04:00:13Z",
-      "updatedAt": "2026-12-05",
+      "updatedAt": "2026-12-08",
       "icon": "assets/agent-previews/sunbringer/sunbringer-poster.png",
       "artwork": "assets/agent-previews/sunbringer/sunbringer-poster.png",
       "officialArt": "assets/agent-previews/sunbringer/sunbringer-profile-zh.png",
@@ -833,6 +833,24 @@
         }
       ],
       "sources": [
+        {
+          "id": "sunbringer-decisive-battle",
+          "title": "决战时刻 · 昼火不熄（含剧情画面）",
+          "titleEn": "Decisive Battle · Unextinguished Flames of the Sun (story footage)",
+          "date": "2026-12-08",
+          "url": "https://www.miyoushe.com/zzz/article/80111569",
+          "urlEn": "https://zenless.hoyoverse.com/en-us/news/168237",
+          "featured": true
+        },
+        {
+          "id": "sunbringer-fairy-intelligence",
+          "title": "Fairy 独家情报 · 带来太阳的人（第三季第五章剧透）",
+          "titleEn": "Fairy’s Exclusive Intelligence · The One Who Brings the Sun (Season 3 Chapter 5 spoilers)",
+          "date": "2026-12-06",
+          "url": "https://www.miyoushe.com/zzz/article/80061164",
+          "urlEn": "https://zenless.hoyoverse.com/en-us/news/167652",
+          "featured": true
+        },
         {
           "id": "sunbringer-highlight",
           "title": "挽昼高光展示 · 以『挽昼』之名",
