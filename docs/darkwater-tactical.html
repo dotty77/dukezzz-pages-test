@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>黑水基地 · 立体地图 — DUKE</title>
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
-  <script src="resource-cache.js?v=pages-173d2e51e6d25499" data-cache-build="173d2e51e6d25499c1033d83ad8d3d590e795d6aa5825f02790338ce82c293cd"></script>
+  <script src="resource-cache.js?v=pages-2c838403b40a4eb2" data-cache-build="2c838403b40a4eb280c61270a11146072d57bd495b469d756c2724bd5cbd4e38"></script>
   <script src="theme.js"></script>
   <script src="i18n.js?v=20261209-archive-refresh-1" defer></script>
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -18,7 +18,7 @@
   <script src="darkwater-regions.js?v=20261202-darkwater-tactical-1"></script>
   <link rel="stylesheet" href="interaction.css?v=1ba015c938490574">
   <script defer src="interaction.js?v=20261124-field-feedback-1"></script>
-  <link rel="stylesheet" href="darkwater-tactical.css?v=20261209-darkwater-sublayers-1">
+  <link rel="stylesheet" href="darkwater-tactical.css?v=20261209-stitch-auction-1">
   <link rel="stylesheet" href="darkwater-author-guide.css?v=20261209-darkwater-sublayers-1">
   <link rel="stylesheet" href="darkwater-tactical-pois.css?v=7a2aa6b85f181e2c">
   <link rel="stylesheet" href="darkwater-tactical-personal.css?v=d6bb51f9c3c629a2">
@@ -62,6 +62,7 @@
         <label class="tactical-sublayers" hidden><span data-label="submaps">子层</span>
           <select id="tactical-sublayer"></select>
         </label>
+        <button type="button" id="open-energy-stitch" class="map-button" data-label="stitch" aria-haspopup="dialog" hidden>拼接图</button>
         <div class="tactical-personal-shortcuts" hidden></div>
         <details id="tactical-export">
           <summary class="map-button"><span aria-hidden="true">↓</span> <span data-label="exportTools">导出</span></summary>
@@ -91,7 +92,25 @@
     <p id="export-feedback" role="status" hidden></p>
     <div class="gesture-hint"><span class="desktop-hint" data-label="mouse">左键旋转 · 右键平移 · 滚轮缩放</span><span class="touch-hint" data-label="touch">单指旋转 · 双指平移或缩放</span></div>
   </main>
+  <dialog id="energy-stitch" aria-labelledby="stitch-title" data-i18n-skip>
+    <header class="stitch-head">
+      <h2 id="stitch-title" data-label="stitchTitle">能源层拼接图</h2>
+      <button id="close-energy-stitch" type="button" data-label="stitchClose" autofocus>返回地图</button>
+    </header>
+    <p id="stitch-help" data-label="stitchHelp">四张分图同向、同比例放置。点分图进入立体地图，点编号或图例定位通行点。</p>
+    <div class="stitch-controls" hidden>
+      <button type="button" id="stitch-zoom" aria-pressed="false" data-label="closer">放大</button>
+      <label><input type="checkbox" id="stitch-pins" checked> <span data-label="stitchPins">标出通行点</span></label>
+      <button type="button" id="stitch-save" data-label="stitchSave">下载高清 PNG</button>
+    </div>
+    <p role="status" id="stitch-status" data-label="stitchLoading">正在加载拼接图…</p>
+    <button type="button" id="stitch-retry" hidden data-label="retry">重试</button>
+    <div id="stitch-scroll" hidden>
+      <div id="stitch-board"><canvas id="stitch-canvas" aria-hidden="true"></canvas><div id="stitch-links"></div></div>
+    </div>
+    <details id="stitch-legend" hidden><summary data-label="stitchLegend">通行点图例</summary><ol></ol></details>
+  </dialog>
   <noscript>请启用 JavaScript 查看立体地图。 / Enable JavaScript to view the map.</noscript>
-  <script type="module" src="darkwater-tactical.js?v=20261209-darkwater-sublayers-1"></script>
+  <script type="module" src="darkwater-tactical.js?v=20261209-stitch-auction-1"></script>
 </body>
 </html>

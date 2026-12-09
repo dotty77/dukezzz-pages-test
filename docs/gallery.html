@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6fb">
   <title>物资图鉴 · DUKE</title>
-  <script src="resource-cache.js?v=pages-173d2e51e6d25499" data-cache-build="173d2e51e6d25499c1033d83ad8d3d590e795d6aa5825f02790338ce82c293cd"></script><script src="theme.js?v=20260909-version-3-2-1"></script><link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png?v=20261009-logo-1" type="image/png">
+  <script src="resource-cache.js?v=pages-2c838403b40a4eb2" data-cache-build="2c838403b40a4eb280c61270a11146072d57bd495b469d756c2724bd5cbd4e38"></script><script src="theme.js?v=20260909-version-3-2-1"></script><link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png?v=20261009-logo-1" type="image/png">
   <link rel="stylesheet" href="gallery.css?v=20260912-community-sources-1">
   <link rel="stylesheet" href="site-ui.css?v=20260909-version-3-2-1">
   <link rel="stylesheet" href="gallery-refresh.css?v=20261203-auction-grid-1">
@@ -50,6 +50,7 @@
       <div class="catalog-results">
       <div class="filter-bar">
         <label class="select-field"><span>品质</span><select id="rarity-filter" aria-label="筛选品质"><option value="all">全部品质</option></select></label>
+        <label class="select-field" hidden><span id="auction-cells-label" data-i18n-en="Grid size">占格</span><select id="auction-cells-filter" aria-labelledby="auction-cells-label"></select></label>
         <label class="select-field"><span>展示</span><select id="motion-filter" aria-label="筛选展示类型"><option value="all">全部展品</option><option value="animated">可播放动态</option><option value="pending">动态待接入</option><option value="static">静态图标</option></select></label>
         <label class="select-field sort-field"><span>排序</span><select id="sort-order" aria-label="排序"><option value="quality">品质优先</option><option value="price-desc">价值从高到低</option><option value="price-asc">价值从低到高</option><option value="name">名称排序</option></select></label>
         <button id="favorites-only" class="favorite-filter" type="button" aria-pressed="false">☆ 收藏</button>
@@ -72,6 +73,6 @@
     </div>
   </dialog>
   <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-top"><h2 id="about-title">版本与收录范围</h2><button id="about-close" class="close-button" type="button" aria-label="关闭收录说明">×</button></div><div id="about-content" class="about-content"></div></dialog>
-  <script type="module" src="gallery.js?v=20261209-archive-refresh-1"></script>
+  <script type="module" src="gallery.js?v=20261209-stitch-auction-1"></script>
 </body>
 </html>

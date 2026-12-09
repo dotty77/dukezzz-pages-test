@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261209-darkwater-sublayers-1';
+import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261209-darkwater-sublayers-1';
 import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261209-darkwater-sublayers-1';
 import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition} from './darkwater-tactical-slices.js?v=20261209-darkwater-sublayers-1';
 
@@ -11,6 +11,11 @@ const words = {
   tactical:['立体地图','Tactical map'], blackwater:['黑水基地','Darkwater Research Center'],
   overview:['总览','Overview'], game:['绝区零','Zenless Zone Zero'],
   submaps:['子层','Submap'], wholeFloor:['整层','Full floor'], submap:['分图','Map'],
+  stitch:['拼接图','Stitched map'], stitchTitle:['能源层拼接图','Energy floor · Stitched map'],
+  stitchClose:['返回地图','Back to map'], stitchPins:['标出通行点','Show access points'],
+  stitchSave:['下载高清 PNG','Download PNG'], stitchLegend:['通行点图例','Access point legend'],
+  stitchHelp:['四张分图同向、同比例放置。点分图进入立体地图，点编号或图例定位通行点。','All four maps share a scale and orientation. Select a map to explore it in 3D, or select a numbered pin or legend entry to locate a point.'],
+  stitchLoading:['正在加载拼接图…','Loading stitched map…'], stitchError:['拼接图加载失败','Could not load the stitched map'],
   floor1:['能源层','Energy Module Floor'], floor2:['实验层','Laboratory Floor'], floor3:['阿塔庄园','Ata Manor'],
   suburbs:['城郊幻境','Suburbs Illusion'], janus:['雅努斯幻境','Janus Illusion'], switchMap:['切换地图','Switch map'],
   guide:['红卡顶层开箱攻略','Red keycard chest guide'], roam:['3D 漫游','3D roam'], labels:['区域名称','Area names'],
@@ -99,8 +104,51 @@ function currentLayer() {
   return floorOfLayer(id) === currentFloor() ? id : null;
 }
 const sublayerPicker = $('tactical-sublayer');
+const stitchDialog = $('energy-stitch');
+let stitchSheet, stitchRequest;
+function readAtlas() {
+  return atlasRequest ??= fetch('research/darkwater-minimap-3.4.json').then(response => {
+    if (!response.ok) throw Error('Minimap HTTP '+response.status);
+    return response.json();
+  }).catch(error => { atlasRequest=null; throw error; });
+}
+async function syncStitch() {
+  if (floor!==1 || new URL(location.href).searchParams.get('view')!=='stitch') {
+    if (stitchDialog.open) stitchDialog.close();
+    return;
+  }
+  if (!stitchDialog.open) stitchDialog.showModal();
+  try {
+    stitchRequest ??= import('./darkwater-tactical-stitch.js?v=20261209-stitch-auction-1').then(module =>
+      module.createEnergySheet({readAtlas,readPoints,readLabels:()=>readJSON('labels.json'),getLanguage:()=>language})
+    ).catch(error => { stitchRequest=null; throw error; });
+    stitchSheet = await stitchRequest;
+    if (stitchDialog.open) stitchSheet.refresh();
+  } catch {
+    $('stitch-status').textContent=text('stitchError');
+    $('stitch-retry').hidden=false;
+  }
+}
+$('stitch-retry').onclick=()=>{
+  $('stitch-retry').hidden=true; $('stitch-status').textContent=text('stitchLoading'); void syncStitch();
+};
+$('open-energy-stitch').onclick=()=>{
+  const url=new URL(location.href);
+  url.searchParams.set('view','stitch');
+  history.pushState({energyStitch:true},'',url);
+  void syncStitch();
+};
+function closeStitch() {
+  if (history.state?.energyStitch) { history.back(); return; }
+  const url=new URL(location.href);
+  url.searchParams.delete('view'); history.replaceState(null,'',url); void syncStitch();
+  $('open-energy-stitch').focus();
+}
+$('close-energy-stitch').onclick=closeStitch;
+stitchDialog.addEventListener('cancel',event=>{ event.preventDefault(); closeStitch(); });
 function syncSublayers() {
   const visible = Number.isInteger(floor) && floor>0;
+  $('open-energy-stitch').hidden=floor!==1;
   sublayerPicker.parentElement.hidden = !visible;
   if (!visible) return;
   sublayerPicker.replaceChildren(new Option(text('wholeFloor'),''));
@@ -157,6 +205,7 @@ function translate() {
   setStatus(stage.dataset.state);
   for (const item of labels) item.title.textContent = item.record[language === 'en' ? 'en' : 'zh'];
   for (const tool of mapTools) tool.setLanguage(language);
+  if (stitchDialog.open) void syncStitch();
   invalidate();
 }
 function queueFloor(next, {keepPoint = false,layer = null} = {}) {
@@ -164,6 +213,7 @@ function queueFloor(next, {keepPoint = false,layer = null} = {}) {
   if (next === floor && nextLayer===activeLayer) return;
   const url = new URL(location.href);
   url.searchParams.set('floor',next);
+  url.searchParams.delete('view');
   if (nextLayer) url.searchParams.set('layer',nextLayer); else url.searchParams.delete('layer');
   if (keepPoint) {
     history.replaceState(null,'',url);
@@ -177,7 +227,7 @@ function queueFloor(next, {keepPoint = false,layer = null} = {}) {
 for (const button of document.querySelectorAll('#floor-switcher button')) button.onclick = () => queueFloor(button.dataset.floor === 'all' ? 'all' : Number(button.dataset.floor));
 window.addEventListener('popstate',() => {
   if (currentFloor() !== floor || currentLayer() !== activeLayer) void openFloor(currentFloor(),currentLayer());
-  else { updateLinks(); mapPois?.restoreSelection(); }
+  else { updateLinks(); mapPois?.restoreSelection(); void syncStitch(); }
 });
 $('map-selector').onchange = event => {
   const id = event.target.value;
@@ -607,6 +657,7 @@ async function openFloor(number,id=null) {
   stage.dataset.floor = String(floor);
   stage.dataset.layer=id || '';
   syncSublayers();
+  void syncStitch();
   if (number !== 'all') focusedFloor = number;
   for (const el of document.querySelectorAll('#floor-switcher button')) el.setAttribute('aria-pressed',String(el.dataset.floor === String(floor)));
   updateLinks();
@@ -624,11 +675,7 @@ async function openFloor(number,id=null) {
       removeModel();
     }
     const floorEntries = Promise.all((number === 'all' ? floors : [number]).map(n => getFloorData(n,own.signal)));
-    if (id) atlasRequest ??= fetch('research/darkwater-minimap-3.4.json').then(r=>{
-      if (!r.ok) throw Error('Minimap HTTP '+r.status);
-      return r.json();
-    }).catch(error=>{atlasRequest=null;throw error;});
-    const [entries,atlas] = await Promise.all([floorEntries,id && atlasRequest]);
+    const [entries,atlas] = await Promise.all([floorEntries,id && readAtlas()]);
     if (request !== own) return;
     if (id) sliceBounds = modelBounds(atlas.layers.find(layer=>layer.id===id));
     model = assembleFloors(entries,number === 'all');
