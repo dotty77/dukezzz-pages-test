@@ -145,7 +145,7 @@ async function loadCommunityBoss(){
  state.communityBoss=await communityBossModule.loadCommunityBossPoints();
 }
 async function loadAuthorUpdate(){
- const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20261128-official-agents-launch-1','research/kelzero-enemies-20261011.json?v=20261021-map-launch-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
+ const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20261209-darkwater-sublayers-1','research/kelzero-enemies-20261011.json?v=20261021-map-launch-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
  state.authorSources=manifest.images;
  for(const map of ['janus','suburbs']){
   const points=layer.maps[map].points;
@@ -455,7 +455,13 @@ async function showConfiguredLocations(kind){
 }
 function renderRoutes(){$('spawn-info').innerHTML=MAPS[state.map].spawns.map(n=>`<div class="spawn-item">${n}<small>攻略中的起跑区域；精确配置位置见左侧“出生 / 撤离位置”</small></div>`).join('');$('route-presets').innerHTML=MAPS[state.map].routes.map(([name,order])=>`<div class="route-preset callout"><b>${name}</b><small>${order.map(regionName).join(' → ')}</small></div>`).join('');$('route-list').innerHTML=routePoints().map(p=>`<li><button data-point="${p.id}" ${p.personal?'data-i18n-skip':''}>${esc(p.label)}</button></li>`).join('');$('route-toggle').classList.toggle('active',state.routeVisible);$('route-toggle').textContent=state.routeVisible?'隐藏访问连线':'显示访问连线'}
 function renderSources(){
- if(state.map==='darkwater'){$('source-links').innerHTML='<a href="research/darkwater-3.4.json" target="_blank" rel="noopener" data-i18n-en="Darkwater game configuration ↗">黑水基地点位配置 ↗</a>';return;}
+ if(state.map==='darkwater'){
+  const maps=state.authorSources.filter(s=>s.map==='darkwater'&&!s.archived);
+  $('source-links').innerHTML='<a href="darkwater-tactical.html#kelzero-bosses" data-i18n-en="KELZERO · interactive boss reference">KELZERO · 首领对照图</a>'+
+    maps.map(s=>`<button class="source-button" data-source="${s.id}" data-i18n-en="${esc(s.titleEn)} · ${esc(s.date)}">${esc(s.title)} · ${esc(s.date)} ↗</button>`).join('')+
+    '<a href="research/darkwater-3.4.json?v=20261209-darkwater-sublayers-1" target="_blank" rel="noopener" data-i18n-en="Darkwater game configuration ↗">黑水基地点位配置 ↗</a>';
+  return;
+ }
  const current=state.authorSources.filter(s=>s.map===state.map&&!s.archived);const archived=state.authorSources.filter(s=>s.map===state.map&&s.archived);
  $('source-links').innerHTML=current.map(s=>`<button class="source-button" data-source="${s.id}" ${s.titleEn?`data-i18n-en="${esc(s.titleEn)}"`:''}>${esc(s.title)} ↗</button>`).join('')+`<details class="atlas-filter-more"><summary data-i18n-en="Earlier source maps">早期资料图</summary>${archived.map(s=>`<button class="source-button" data-source="${s.id}" data-i18n-en="${esc(s.titleEn)} · ${esc(s.date)}">${esc(s.title)} · ${esc(s.date)} ↗</button>`).join('')}${MAPS[state.map].source.map(i=>`<button class="source-button" data-source="${i}">${esc(SOURCE_LABELS[i])} ↗</button>`).join('')}</details>`;
 }

@@ -59,6 +59,22 @@ body { margin:0; height:100vh; height:100dvh; min-height:0; display:flex; flex-d
   width:fit-content; max-width:100%; pointer-events:auto;
 }
 #tactical-tools { z-index:8; }
+.tactical-sublayers { display:inline-flex; align-items:center; gap:6px; padding:3px 5px 3px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font-size:.8rem; font-weight:700; }
+#tactical-sublayer { min-height:34px; padding:0 5px; border:0; border-radius:5px; background:var(--panel-alt); color:var(--ink); font:inherit; cursor:pointer; }
+#tactical-sublayer:is(:hover,:open) { background:var(--accent-soft); }
+#tactical-sublayer:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+#tactical-sublayer option { background:var(--panel); color:var(--ink); }
+@supports (appearance:base-select) {
+  @media (hover:hover) and (pointer:fine) {
+    #tactical-sublayer, #tactical-sublayer::picker(select) { appearance:base-select; }
+    #tactical-sublayer { align-items:center; gap:6px; }
+    #tactical-sublayer::picker(select) { padding:3px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--ink); }
+    #tactical-sublayer option { min-height:30px; padding:3px 8px; border-radius:3px; }
+    #tactical-sublayer option:checked { background:var(--accent-soft); }
+    #tactical-sublayer option:is(:hover,:focus-visible) { background:Highlight; color:HighlightText; }
+  }
+}
+@media(pointer:coarse) { #tactical-sublayer { min-height:44px; } }
 #tactical-export { position:relative; }
 #tactical-export summary { display:flex; align-items:center; gap:5px; cursor:pointer; list-style:none; }
 #tactical-export summary::-webkit-details-marker { display:none; }

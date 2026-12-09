@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import {mountAuthorGuide} from './darkwater-author-guide.js?v=20261209-darkwater-sublayers-1';
 import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
-import {bossGroups,bossSourceLink,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=a7169ec31c4c6746';
+import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261209-darkwater-sublayers-1';
 
 const groups = {
   spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
@@ -34,7 +35,7 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=c05d4be6ee4e6804' : 'research/' + name + '-3.4.json';
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=20261209-darkwater-sublayers-1' : 'research/' + name + '-3.4.json';
   const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();
@@ -139,7 +140,7 @@ function pointJournal(host) {
   };
 }
 
-export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,onSelectionChange}) {
+export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,getLayer=()=>null,onSelectionChange}) {
   const tools = document.getElementById('tactical-tools');
   const filters = document.createElement('details');
   filters.id = 'tactical-filters';
@@ -148,6 +149,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   filters.innerHTML = '<summary class="map-button"></summary><div class="poi-filter-panel"><input type="search" class="poi-search"><div class="poi-results"></div><div class="poi-options"></div><details class="poi-container-types"><summary></summary><div class="poi-options"></div></details><div class="poi-load-state" role="status" hidden></div><div id="tactical-personal-tools"></div></div>';
   tools.append(filters);
   const summary = filters.querySelector('summary'), search = filters.querySelector('input[type=search]');
+  const guideHost = document.createElement('div');
+  search.before(guideHost);
+  let guideLanguage;
   const results = filters.querySelector('.poi-results'), options = filters.querySelector('.poi-options');
   const loadState = filters.querySelector('.poi-load-state');
   const doorPanel=document.createElement('details');
@@ -214,7 +218,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   };
   const checks = {}, markers = [], volumes = new Map();
   const visibleFloors = new Map();
-  let floor = null, offset = 0, data, pending, selected = null, lastFocus = null, epoch = 0;
+  let floor = null, activeLayer = null, offset = 0, data, pending, selected = null, lastFocus = null, epoch = 0;
   const vector = new THREE.Vector3();
   const pointName = p => getLanguage()==='en' ? p.nameEn : p.name;
   const urlPoint = () => {
@@ -246,8 +250,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     const note=detail.querySelector('.poi-note');
     note.textContent=choose(p.note,p.noteEn)||'';note.hidden=!note.textContent;
     bossDetail.hidden=p.kind!=='boss_reward';
-    detail.querySelector('.boss-source-link')?.remove();
-    const source=bossSourceLink(p,getLanguage());
+    detail.querySelector('.poi-battle-evidence')?.remove();
+    const source=battleEvidence(p,getLanguage());
     if (source) note.after(source);
     detail.querySelector('.poi-room').textContent = [p.floor+'F · '+getFloorLabel(p.floor),roomName(p)].filter(Boolean).join(' · ');
     if(!bossDetail.hidden){
@@ -276,9 +280,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   }
   function select(point,focus=false) {
     if (narrow.matches) filters.open=false;
-    if (point.floor !== floor) {
+    if (point.floor !== floor || (activeLayer && point.layer !== activeLayer)) {
       writePoint(point.id);
-      selectFloor(point.floor,{keepPoint:true});
+      selectFloor(point.floor,{keepPoint:true,layer:activeLayer ? point.layer : null});
       return;
     }
     selected = point; writePoint(point.id);
@@ -338,7 +342,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       if(window.DUKEPointVisibility.hidden('darkwater').has(p.id))continue;
       const group=subfilters[p.kind];
       const visible=enabled.has(p.kind) && (!group || group.active.has(group.type(p)));
-      if (!visibleFloors.has(p.floor) || (!visible && p.id!==selected?.id)) continue;
+      if (!visibleFloors.has(p.floor) || (activeLayer && p.layer!==activeLayer) || (!visible && p.id!==selected?.id)) continue;
       const node=document.createElement('button');
       node.type='button'; node.className='tactical-poi'; node.dataset.id=p.id; node.dataset.floor=p.floor;
       node.ariaLabel=node.title=floor==='all' ? pointName(p)+' · '+p.floor+'F' : pointName(p);
@@ -378,12 +382,18 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
     volumes.clear();
   }
+  function visibleZones(kind, level) {
+    const zones = window.darkwaterRegions.zoneShapes(kind,level);
+    if (!activeLayer) return zones;
+    return zones.map(zone=>({...zone,shapes:zone.shapes.filter(shape=>shape.layers.includes(activeLayer))}))
+      .filter(zone=>zone.shapes.length);
+  }
   function updateZones() {
     for (const [level,yOffset] of visibleFloors) {
       for (const kind of Object.keys(zoneColors)) {
         const key=level+'-'+kind;
         if (!volumes.has(key) && enabledZones.has(kind)) {
-          const zones=window.darkwaterRegions.zoneShapes(kind,level);
+          const zones=visibleZones(kind,level);
           if (!zones.length) continue;
           const mesh=makeZone(zones.flatMap(zone=>zone.shapes),kind,yOffset);
           mesh.userData.zoneFloor=level;
@@ -398,9 +408,10 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     results.replaceChildren();
     const query=search.value.trim().toLowerCase();
     if (!query || !data) return;
-    const found=data.filter(p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id, ...(extraTypes[p.type]?.slice(0,2)||[]),
+    const found=data.filter(p=>(!activeLayer || p.layer===activeLayer) && !window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id, ...(extraTypes[p.type]?.slice(0,2)||[]),
       ...(p.mapIconId===160716?['助战秘藏','Support Stash']:[]),
       ...(Object.hasOwn(bossGroups,p.kind)?[...bossGroups[p.kind],p.note,p.noteEn,roomName(p),p.sourceLabel,p.sourceLabelEn,
+        ...(p.variants||[]).flatMap(v=>[v.name,v.nameEn]),
         ...(p.kind==='boss_reward'?['碎片怪','赭石碎片','shards']:[])]:[]),
       ...(p.kind==='elevator'?['电梯','elevator','lift',p.note,p.noteEn]:[])]
       .some(value=>value?.toLowerCase().includes(query)));
@@ -422,11 +433,11 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
   }
   function updateOptions() {
-    const floorPoints=data?.filter(p=>visibleFloors.has(p.floor));
+    const floorPoints=data?.filter(p=>visibleFloors.has(p.floor) && (!activeLayer || activeLayer===p.layer));
     for (const [kind,check] of Object.entries(checks)) {
       const isZone=kind in zoneColors;
       const count=isZone
-        ? [...visibleFloors.keys()].reduce((total,level)=>total+window.darkwaterRegions.zoneShapes(kind,level).length,0)
+        ? [...visibleFloors.keys()].reduce((total,level)=>total+visibleZones(kind,level).length,0)
         : floorPoints?.filter(p=>p.kind===kind).length;
       check.count.textContent=data ? String(count??0) : '…'; check.input.disabled=!data || !count;
       check.input.checked=(isZone ? enabledZones : enabled).has(kind);
@@ -497,6 +508,11 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     updateMarkers();updateOptions();searchResults();showDetail();
   });
   function setLanguage() {
+    const lang = getLanguage();
+    if (guideLanguage !== lang) {
+      mountAuthorGuide(guideHost,lang);
+      guideLanguage = lang;
+    }
     summary.textContent=choose('点位筛选','Map markers');
     rallyIssue.querySelector('summary').textContent=choose('高危拉力调查 · 成就异常','High-Risk Rally · achievement issue');
     rallyIssue.querySelector('p').textContent=choose('官方 12 月 8 日确认，在黑水基地高危难度的拉力调查模式中，即使满足条件，成就「梭哈是一种智慧」也可能未解锁。官方将于后续修复。','Known issue reported Dec 8. In High-Risk Rally Exploration at Darkwater Research Center, “Going All In Is a Kind of Wisdom” can fail to unlock after you meet its conditions. A fix is planned.');
@@ -511,15 +527,16 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     updateOptions(); searchResults(); showDetail(); updateMarkers();
   }
   function clear() {
-    epoch++; floor=null; selected=null; lastFocus=null;
+    epoch++; floor=null; activeLayer=null; selected=null; lastFocus=null;
     visibleFloors.clear();
     filters.hidden=true; detail.hidden=true; pins.replaceChildren(); markers.length=0;
     clearZones();
   }
   async function setFloor(next,yOffset=0) {
-    const distinct=next!==floor || yOffset!==offset;
+    const layer = next==='all' ? null : getLayer();
+    const distinct=next!==floor || yOffset!==offset || layer!==activeLayer;
     if (distinct) clear();
-    floor=next; offset=yOffset;
+    floor=next; activeLayer=layer; offset=yOffset;
     if (floor==='all') {
       for (const level of [1,2,3]) visibleFloors.set(level,getFloorOffset(level));
     } else {

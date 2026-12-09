@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261209-archive-refresh-1';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=f9967e95e0f31ade';
+import { createTacticalPois, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261209-darkwater-sublayers-1';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261209-darkwater-sublayers-1';
+import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition} from './darkwater-tactical-slices.js?v=20261209-darkwater-sublayers-1';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -9,6 +10,7 @@ const stage = $('tactical-map'), canvas = $('tactical-canvas'), labelLayer = $('
 const words = {
   tactical:['立体地图','Tactical map'], blackwater:['黑水基地','Darkwater Research Center'],
   overview:['总览','Overview'], game:['绝区零','Zenless Zone Zero'],
+  submaps:['子层','Submap'], wholeFloor:['整层','Full floor'], submap:['分图','Map'],
   floor1:['能源层','Energy Module Floor'], floor2:['实验层','Laboratory Floor'], floor3:['阿塔庄园','Ata Manor'],
   suburbs:['城郊幻境','Suburbs Illusion'], janus:['雅努斯幻境','Janus Illusion'], switchMap:['切换地图','Switch map'],
   guide:['红卡顶层开箱攻略','Red keycard chest guide'], roam:['3D 漫游','3D roam'], labels:['区域名称','Area names'],
@@ -30,6 +32,7 @@ const words = {
 let language = window.DUKE_I18N.language;
 const text = key => words[key][Number(language === 'en')];
 let floor = 0, request = null, renderer, controls, model, ground, grid;
+let activeLayer = null, sliceBounds = null, atlasRequest;
 let mapPois, personalTools;
 let dragMode = null;
 let exporting = false, feedbackTimer;
@@ -89,16 +92,37 @@ function currentFloor() {
   const params = new URLSearchParams(location.search), value = params.get('floor');
   if (['1','2','3'].includes(value)) return Number(value);
   if (value === 'all') return 'all';
-  const match = /^layer0(1-[1-4]|2-[1-3]|3-[12])$/.exec(params.get('layer') || '');
-  return match ? Number(match[1][0]) : 'all';
+  return floorOfLayer(params.get('layer')) || 'all';
 }
+function currentLayer() {
+  const id = new URLSearchParams(location.search).get('layer');
+  return floorOfLayer(id) === currentFloor() ? id : null;
+}
+const sublayerPicker = $('tactical-sublayer');
+function syncSublayers() {
+  const visible = Number.isInteger(floor) && floor>0;
+  sublayerPicker.parentElement.hidden = !visible;
+  if (!visible) return;
+  sublayerPicker.replaceChildren(new Option(text('wholeFloor'),''));
+  for (let n=1;n<=mapLayerCounts[floor];n++) sublayerPicker.add(new Option(text('submap')+' '+n,'layer0'+floor+'-'+n));
+  sublayerPicker.value=activeLayer || '';
+}
+sublayerPicker.onchange = () => queueFloor(floor,{layer:sublayerPicker.value || null});
+sublayerPicker.addEventListener('keydown',event => {
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Keep single-arrow switching when the desktop picker is closed.
+  if (getComputedStyle(sublayerPicker).appearance !== 'base-select' || sublayerPicker.matches(':open')) return;
+  event.preventDefault();
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  const next = sublayerPicker.options[sublayerPicker.selectedIndex + step];
+  if (next) queueFloor(floor,{layer:next.value || null});
+});
 function updateLinks() {
   const params = new URLSearchParams(location.search);
-  const sublayer = params.get('layer');
   const selected=mapPois?.selected;
   const destination = selected && selected.id === params.get('point') ? selected : null;
-  const valid = new RegExp('^layer0' + focusedFloor + '-[1-' + [0,4,3,2][focusedFloor] + ']$');
-  const layer = destination?.layer || (valid.test(sublayer) ? sublayer : 'layer0' + focusedFloor + '-1');
+  const layer = activeLayer || destination?.layer || 'layer0' + focusedFloor + '-1';
   const search = new URLSearchParams({layer, lang:language});
   if (destination) search.set('point', destination.id);
   $('to-roam').href = 'darkwater-3d.html?' + search;
@@ -128,17 +152,19 @@ function translate() {
   document.querySelector('[data-theme-toggle]').title = text('theme');
   $('language-toggle').textContent = language === 'en' ? '中文' : 'EN';
   $('language-toggle').ariaLabel = language === 'en' ? '切换为中文' : 'Switch to English';
+  syncSublayers();
   updateLinks();
   setStatus(stage.dataset.state);
   for (const item of labels) item.title.textContent = item.record[language === 'en' ? 'en' : 'zh'];
   for (const tool of mapTools) tool.setLanguage(language);
   invalidate();
 }
-function queueFloor(next, {keepPoint = false} = {}) {
-  if (next === floor) return;
+function queueFloor(next, {keepPoint = false,layer = null} = {}) {
+  const nextLayer=floorOfLayer(layer)===next ? layer : null;
+  if (next === floor && nextLayer===activeLayer) return;
   const url = new URL(location.href);
   url.searchParams.set('floor',next);
-  url.searchParams.delete('layer');
+  if (nextLayer) url.searchParams.set('layer',nextLayer); else url.searchParams.delete('layer');
   if (keepPoint) {
     history.replaceState(null,'',url);
   } else {
@@ -146,11 +172,11 @@ function queueFloor(next, {keepPoint = false} = {}) {
     url.searchParams.delete('marker');
     history.pushState(null,'',url);
   }
-  void openFloor(next);
+  void openFloor(next,nextLayer);
 }
 for (const button of document.querySelectorAll('#floor-switcher button')) button.onclick = () => queueFloor(button.dataset.floor === 'all' ? 'all' : Number(button.dataset.floor));
 window.addEventListener('popstate',() => {
-  if (currentFloor() !== floor) void openFloor(currentFloor());
+  if (currentFloor() !== floor || currentLayer() !== activeLayer) void openFloor(currentFloor(),currentLayer());
   else { updateLinks(); mapPois?.restoreSelection(); }
 });
 $('map-selector').onchange = event => {
@@ -166,7 +192,7 @@ document.addEventListener('click',event => {
   const themeButton = event.target.closest('[data-theme-toggle]');
   if (themeButton) themeButton.title = text('theme');
 });
-$('retry-floor').onclick = () => openFloor(floor);
+$('retry-floor').onclick = () => openFloor(floor,activeLayer);
 $('fit-map').onclick = () => fitFloor();
 $('zoom-in').onclick = () => zoom(camera.zoom * 1.3);
 $('zoom-out').onclick = () => zoom(camera.zoom / 1.3);
@@ -210,16 +236,17 @@ exportMenu.addEventListener('click',async event => {
   let result;
   try {
     if (button.id === 'export-image' || button.id === 'export-floors') {
-      const requestedFloor=floor;
+      const requestedFloor=floor, requestedLayer=activeLayer;
       const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=add26d7bc7a6bafe');
       await floorToolsReady;
-      if (!model || stage.dataset.state !== 'ready' || floor!==requestedFloor) throw Error(text('exportError'));
-      const floorLabel = text(floor === 'all' ? 'overview' : 'floor' + floor);
+      if (!model || stage.dataset.state !== 'ready' || floor!==requestedFloor || activeLayer!==requestedLayer) throw Error(text('exportError'));
+      const floorLabel = text(floor === 'all' ? 'overview' : 'floor' + floor) +
+        (activeLayer ? ' · '+sublayerPicker.selectedOptions[0].text : '');
       const floorPanels = button.id === 'export-floors' ? floors.map(id=>({id,label:id+'F · '+text('floor'+id)})) : null;
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=20261209-archive-refresh-1');
-      if (button.id === 'export-data') await data.exportMapData();
+      const data = await import('./darkwater-tactical-export-data.js?v=20261209-darkwater-sublayers-1');
+      if (button.id === 'export-data') await data.exportMapData(activeLayer);
       else await data.exportPersonalBackup();
     }
     result = text('downloaded');
@@ -238,7 +265,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261209-archive-refresh-1');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261209-darkwater-sublayers-1');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -504,6 +531,7 @@ function renderLabels() {
   }
   for (const layer of model.children) {
     for (const room of areaData?.floors?.[layer.userData.floor] || []) {
+      if (sliceBounds && !containsPosition(sliceBounds,room.position)) continue;
       const position = new THREE.Vector3(...room.position);
       position.y += layer.position.y;
       addLabel(room,position,false,layer.userData.floor);
@@ -539,7 +567,8 @@ function positionLabels(onlyFloor) {
 function assembleFloors(entries,overview) {
   const building = new THREE.Group();
   for (const data of entries) {
-    const layer = makeModel(data);
+    const scoped = sliceBounds ? {...data,meshes:data.meshes.map(mesh=>sliceMesh(mesh,sliceBounds)).filter(mesh=>mesh.indices.length)} : data;
+    const layer = makeModel(scoped);
     layer.userData.floor = data.floor;
     layer.position.y = (overview ? (data.floor-1)*125 : 0)-data.bounds[0][1];
     building.add(layer);
@@ -572,9 +601,12 @@ async function focusFromOverview(selected,signal) {
     requestAnimationFrame(advance);
   });
 }
-async function openFloor(number) {
+async function openFloor(number,id=null) {
   const canFocus = floor === 'all' && number !== 'all' && stage.dataset.state === 'ready' && model;
-  floor = number; stage.dataset.floor = String(floor);
+  floor = number; activeLayer=id; sliceBounds=null;
+  stage.dataset.floor = String(floor);
+  stage.dataset.layer=id || '';
+  syncSublayers();
   if (number !== 'all') focusedFloor = number;
   for (const el of document.querySelectorAll('#floor-switcher button')) el.setAttribute('aria-pressed',String(el.dataset.floor === String(floor)));
   updateLinks();
@@ -591,8 +623,14 @@ async function openFloor(number) {
       if (request !== own) return;
       removeModel();
     }
-    const entries = await Promise.all((number === 'all' ? floors : [number]).map(n => getFloorData(n,own.signal)));
+    const floorEntries = Promise.all((number === 'all' ? floors : [number]).map(n => getFloorData(n,own.signal)));
+    if (id) atlasRequest ??= fetch('research/darkwater-minimap-3.4.json').then(r=>{
+      if (!r.ok) throw Error('Minimap HTTP '+r.status);
+      return r.json();
+    }).catch(error=>{atlasRequest=null;throw error;});
+    const [entries,atlas] = await Promise.all([floorEntries,id && atlasRequest]);
     if (request !== own) return;
+    if (id) sliceBounds = modelBounds(atlas.layers.find(layer=>layer.id===id));
     model = assembleFloors(entries,number === 'all');
     scene.add(model); placeEnvironment(); fitFloor();
     controls.enabled = true; setStatus('ready'); renderLabels();
@@ -624,7 +662,7 @@ if (renderer) {
   controls.addEventListener('change',syncDragMode);
   controls.addEventListener('change',invalidate);
   const options = {
-    stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,
+    stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,getLayer:()=>activeLayer,
     getFloorLabel:number=>text('floor'+number),onSelectionChange:updateLinks,
     getFloorOffset:number => displayedFloor(number)?.position.y ?? 0,
     getFloorMesh:(number=floor) => displayedFloor(number)?.children.find(mesh => mesh.name === String(number).padStart(2,'0')),
@@ -663,7 +701,7 @@ async function openInitialFloor() {
       }
     } catch { /* The floor can still open while marker data is unavailable. */ }
   }
-  if (floor === 0) void openFloor(currentFloor());
+  if (floor === 0) void openFloor(currentFloor(),currentLayer());
 }
 void openInitialFloor();
 translate();

@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>黑水基地 · 立体地图 — DUKE</title>
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
-  <script src="resource-cache.js?v=pages-fc5171a39b022131" data-cache-build="fc5171a39b022131eac3ad31aa8e99a827571834495c6643752bae52ca57ef16"></script>
+  <script src="resource-cache.js?v=pages-173d2e51e6d25499" data-cache-build="173d2e51e6d25499c1033d83ad8d3d590e795d6aa5825f02790338ce82c293cd"></script>
   <script src="theme.js"></script>
   <script src="i18n.js?v=20261209-archive-refresh-1" defer></script>
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -18,10 +18,11 @@
   <script src="darkwater-regions.js?v=20261202-darkwater-tactical-1"></script>
   <link rel="stylesheet" href="interaction.css?v=1ba015c938490574">
   <script defer src="interaction.js?v=20261124-field-feedback-1"></script>
-  <link rel="stylesheet" href="darkwater-tactical.css?v=13565f89c945f502">
+  <link rel="stylesheet" href="darkwater-tactical.css?v=20261209-darkwater-sublayers-1">
+  <link rel="stylesheet" href="darkwater-author-guide.css?v=20261209-darkwater-sublayers-1">
   <link rel="stylesheet" href="darkwater-tactical-pois.css?v=7a2aa6b85f181e2c">
   <link rel="stylesheet" href="darkwater-tactical-personal.css?v=d6bb51f9c3c629a2">
-  <link rel="stylesheet" href="map-personal-colors.css?v=1eff39dd2696a135">
+  <link rel="stylesheet" href="map-personal-colors.css?v=20261209-darkwater-sublayers-1">
 <link rel="stylesheet" href="pages-test.css?v=20261202-pages-live34-1"><script src="pages-test.js?v=20261202-pages-live34-1" defer></script></head>
 <body data-map="darkwater" data-i18n-skip>
   <header class="site-header">
@@ -58,6 +59,9 @@
     </div>
     <div class="map-dock">
       <div id="tactical-actions">
+        <label class="tactical-sublayers" hidden><span data-label="submaps">子层</span>
+          <select id="tactical-sublayer"></select>
+        </label>
         <div class="tactical-personal-shortcuts" hidden></div>
         <details id="tactical-export">
           <summary class="map-button"><span aria-hidden="true">↓</span> <span data-label="exportTools">导出</span></summary>
@@ -88,6 +92,6 @@
     <div class="gesture-hint"><span class="desktop-hint" data-label="mouse">左键旋转 · 右键平移 · 滚轮缩放</span><span class="touch-hint" data-label="touch">单指旋转 · 双指平移或缩放</span></div>
   </main>
   <noscript>请启用 JavaScript 查看立体地图。 / Enable JavaScript to view the map.</noscript>
-  <script type="module" src="darkwater-tactical.js?v=20261209-archive-refresh-1"></script>
+  <script type="module" src="darkwater-tactical.js?v=20261209-darkwater-sublayers-1"></script>
 </body>
 </html>

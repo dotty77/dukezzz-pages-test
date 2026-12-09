@@ -1,12 +1,108 @@
 {
   "author": "@KELZERO",
   "albumUrl": "https://imgur.com/a/cTlwhvc",
-  "albumTitle": "ZZZ Operation Bagel Treasure Map (last updated 2026-11-11)",
-  "albumUpdatedDate": "2026-11-20",
-  "retrievedDate": "2026-11-28",
+  "albumTitle": "ZZZ Operation Bagel Maps (last updated 2026-12-09)",
+  "albumUpdatedDate": "2026-12-09",
+  "retrievedDate": "2026-12-09",
   "reviewStatus": "local_review",
   "gameVersionVerified": false,
   "images": [
+    {
+      "id": 44,
+      "map": "darkwater",
+      "title": "黑水基地 · 整合图",
+      "titleEn": "Darkwater · Integrated map",
+      "path": "assets/map-sources/kelzero-20261209/f7Nd3hw.png",
+      "url": "https://i.imgur.com/f7Nd3hw.png",
+      "date": "2026-12-07",
+      "width": 2658,
+      "height": 1676,
+      "originalName": "Darkwater Research Center Integrated v1.1.png",
+      "sha256": "ebbb2bfbb9d07a6aaac9b8cf9247bb55328c40c1787a75a56f98dea4b095eecd",
+      "author": "@KELZERO",
+      "albumIndex": 1,
+      "version": "1.1"
+    },
+    {
+      "id": 45,
+      "map": "darkwater",
+      "title": "黑水基地 · 保险箱与赭石首领",
+      "titleEn": "Darkwater · Strongboxes and hematite bosses",
+      "path": "assets/map-sources/kelzero-20261209/QAlNKor.png",
+      "url": "https://i.imgur.com/QAlNKor.png",
+      "date": "2026-12-09",
+      "width": 2658,
+      "height": 1676,
+      "originalName": "Darkwater Research Center Strongboxes v1.1.png",
+      "sha256": "427533216bc3f348fa15c8c1e8bea1bf42b541091ca1e4896085025127398cd2",
+      "author": "@KELZERO",
+      "albumIndex": 2,
+      "version": "1.1"
+    },
+    {
+      "id": 46,
+      "map": "darkwater",
+      "title": "黑水基地 · 存盘机柜、数据机箱与工程电脑",
+      "titleEn": "Darkwater · Server racks, data chassis and workstations",
+      "path": "assets/map-sources/kelzero-20261209/uG9fbtX.png",
+      "url": "https://i.imgur.com/uG9fbtX.png",
+      "date": "2026-12-09",
+      "width": 2658,
+      "height": 1676,
+      "originalName": "Darkwater Research Center Server Rack v1.1.png",
+      "sha256": "fcf2de34f8820a0153dde934f67a83474bef264a8008f4dcf0065c0d52e2b4d0",
+      "author": "@KELZERO",
+      "albumIndex": 3,
+      "version": "1.1"
+    },
+    {
+      "id": 47,
+      "map": "darkwater",
+      "title": "黑水基地 · 公文包、武备箱、垃圾桶与多佩冈亚",
+      "titleEn": "Darkwater · Briefcases, gear boxes, trashcans and doppelgangers",
+      "path": "assets/map-sources/kelzero-20261209/UnIRBJw.png",
+      "url": "https://i.imgur.com/UnIRBJw.png",
+      "date": "2026-12-08",
+      "width": 2658,
+      "height": 1676,
+      "originalName": "Darkwater Research Center Briefcase v1.png",
+      "sha256": "537d4f59d3e8d6fd8cbe5d0f40d3075e3e611c44cc2546a816c30c7892198966",
+      "author": "@KELZERO",
+      "albumIndex": 4,
+      "version": "1"
+    },
+    {
+      "id": 48,
+      "map": "darkwater",
+      "title": "黑水基地 · 门卡房",
+      "titleEn": "Darkwater · Access card rooms",
+      "path": "assets/map-sources/kelzero-20261209/PhrSpjw.png",
+      "url": "https://i.imgur.com/PhrSpjw.png",
+      "date": "2026-12-07",
+      "width": 2658,
+      "height": 1676,
+      "originalName": "Darkwater Research Center Access Cards v1.1.png",
+      "sha256": "050406571c8c4ef09dd98bd09c5458d3ba85a7554bfa7c41edd661b72cf74768",
+      "author": "@KELZERO",
+      "albumIndex": 5,
+      "version": "1.1"
+    },
+    {
+      "id": 49,
+      "map": "darkwater",
+      "title": "黑水基地 · 简图",
+      "titleEn": "Darkwater · Clean map",
+      "path": "assets/map-sources/kelzero-20261209/sJS3ksv.png",
+      "url": "https://i.imgur.com/sJS3ksv.png",
+      "date": "2026-12-09",
+      "width": 2658,
+      "height": 1676,
+      "originalName": "Darkwater Research Center Simple v1.1.png",
+      "sha256": "ba35de32b37e4b2d389a556e97de4428254d95128973699a0b21aaec43f6e120",
+      "author": "@KELZERO",
+      "albumIndex": 6,
+      "version": "1.1"
+    },
     {
       "id": 43,
       "map": "suburbs",
@@ -24,7 +120,7 @@
       "originalName": null,
       "sha256": "54b426b650bce706700c97c2290004159535b227aec7bd0c94a5fdbd5893260e",
       "author": "@KELZERO",
-      "albumIndex": 13,
+      "albumIndex": 19,
       "archived": false,
       "reusesEvidenceId": null,
       "eventVersion": "3.3",
@@ -51,7 +147,7 @@
       "originalName": null,
       "sha256": "172c97e10d00b9c3682eb9896a43fe6d6b197a63f5e515bd4a4a75ed6686d700",
       "author": "@KELZERO",
-      "albumIndex": 4,
+      "albumIndex": 10,
       "reusesEvidenceId": null,
       "archived": false,
       "supersedesEvidenceId": 26
@@ -70,7 +166,7 @@
       "originalName": null,
       "sha256": "074a4d081659bae356e6ba452a507e1135b5a3a48a85d1d9ee1a63f7f7a15190",
       "author": "@KELZERO",
-      "albumIndex": 5,
+      "albumIndex": 11,
       "reusesEvidenceId": null,
       "archived": false,
       "supersedesEvidenceId": 27
@@ -89,7 +185,7 @@
       "originalName": null,
       "sha256": "735e2a74728328df94f05fbafa6e30ec91464a6d6330e04b92a28066bc3f3569",
       "author": "@KELZERO",
-      "albumIndex": 10,
+      "albumIndex": 16,
       "reusesEvidenceId": null,
       "archived": false,
       "supersedesEvidenceId": 32
@@ -117,7 +213,7 @@
         "date": "2026-11-06",
         "sha256": "ba148803c4b1b999cd95ddaa0cb9b62e93b1322defccdcd6e3b8065b8b6ba0a4"
       },
-      "albumIndex": 14,
+      "albumIndex": 20,
       "reviewedDate": "2026-11-28"
     },
     {
@@ -134,7 +230,7 @@
       "originalName": "Suburbs Illusion Bosses Elites alt0 v6.png",
       "sha256": "0b90f685262487c29203b98ceb0b79740b80101c5b5ce1737becac2db474e2ad",
       "author": "@KELZERO",
-      "albumIndex": 1,
+      "albumIndex": 7,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -152,7 +248,7 @@
       "originalName": "Suburbs Illusion Bosses Elites alt1 v6.png",
       "sha256": "f33ea810a2e8630b9b782b48097369230793491dd309d439c1ad723473a15152",
       "author": "@KELZERO",
-      "albumIndex": 2,
+      "albumIndex": 8,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -170,7 +266,7 @@
       "originalName": "Suburbs Illusion Bosses Elites alt2 v6.png",
       "sha256": "dc0c86c12648c6e3466fe10a121d72bace199c5ac0e14ac009ae3721c5c22a8c",
       "author": "@KELZERO",
-      "albumIndex": 3,
+      "albumIndex": 9,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -226,7 +322,7 @@
       "originalName": "Janus Illusion Bosses Elites alt2 v5.1.png",
       "sha256": "4b0af850f5f2766ac3490a74ffa9089c0ad3c9c3a7ce82aa8358b1df27b6c7dc",
       "author": "@KELZERO",
-      "albumIndex": 6,
+      "albumIndex": 12,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -244,7 +340,7 @@
       "originalName": "Suburbs Illusion Strongboxes v10.png",
       "sha256": "d4c7fb79b3d76d3d5a9d22ab4543dc74fcc9c193f3ce89142ad74495cb6703bd",
       "author": "@KELZERO",
-      "albumIndex": 7,
+      "albumIndex": 13,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -262,7 +358,7 @@
       "originalName": "Janus Illusion Strongboxes v9.1.png",
       "sha256": "6e7b5e24922f8ba0232bea9a7961ae77b3015f2d16a3e11e79a44ae70ce6aa98",
       "author": "@KELZERO",
-      "albumIndex": 8,
+      "albumIndex": 14,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -280,7 +376,7 @@
       "originalName": "Suburbs Illusion Briefcase v11.png",
       "sha256": "72c53b09d62ba8379423a82852481e004fa5119fc7caa4fa7d3346350f2b61b5",
       "author": "@KELZERO",
-      "albumIndex": 9,
+      "albumIndex": 15,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -317,7 +413,7 @@
       "originalName": "Suburbs Illusion Access Cards v8.png",
       "sha256": "c4ac8ee0460c8b2cdabe7f7da2e0a3927dd729d27877256d41a69a72d239d944",
       "author": "@KELZERO",
-      "albumIndex": 11,
+      "albumIndex": 17,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -335,7 +431,7 @@
       "originalName": "Janus Illusion map Access Cards v7.1.png",
       "sha256": "8204c8417464dc58f9104ff866dba74ed4d8ed3783701168490aef421fb4d463",
       "author": "@KELZERO",
-      "albumIndex": 12,
+      "albumIndex": 18,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -353,7 +449,7 @@
       "originalName": "Suburbs Illusion Simple v3.png",
       "sha256": "c293b3bdbb3f6aa66b52fb894c90848356c74d1f7ed8be8ae0ab0bdcce49991c",
       "author": "@KELZERO",
-      "albumIndex": 13,
+      "albumIndex": 21,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -371,7 +467,7 @@
       "originalName": "Janus Illusion Simple v2.1.png",
       "sha256": "4a76d30f6685a4553cf2c45fc3b8e8fef6a91890ea738996db8c08fbced5b416",
       "author": "@KELZERO",
-      "albumIndex": 14,
+      "albumIndex": 22,
       "reusesEvidenceId": null,
       "archived": false
     },
@@ -389,7 +485,7 @@
       "originalName": "Suburbs Illusion RAW.png",
       "sha256": "60d4edeeeb7af8238aa6323e83a9101b2a0ad995075bd853d949cd4b6bb1e085",
       "author": "@KELZERO",
-      "albumIndex": 15,
+      "albumIndex": 23,
       "reusesEvidenceId": 21,
       "archived": false
     },
@@ -407,7 +503,7 @@
       "originalName": "Janus Illusion RAW.png",
       "sha256": "b9c735647cfd52af05a65eac8c62e69cb9c53f9ec610bc80132f8c41103b09f4",
       "author": "@KELZERO",
-      "albumIndex": 16,
+      "albumIndex": 24,
       "reusesEvidenceId": 22,
       "archived": false
     },
@@ -637,6 +733,7 @@
     }
   ],
   "summary": [
+    "12 月 6–9 日，作者加入并修订黑水基地六幅图。12 月 9 日相册更新收录三幅专题图；公文包图本身落款为 12 月 8 日。城郊与雅努斯的 18 幅现行原图内容未变。",
     "11 月 20 日，作者调整两张古怪卜卜箱参考图的背景配色，使标记更清楚。",
     "11 月 11 日相册新增双地图古怪卜卜箱图；城郊补充作者依据，雅努斯图与 11 月 6 日已收录图像素相同。仅适用 3.3 古怪试炼期间。",
     "作者 10 月 26 日修订雅努斯公文包；11 月 6 日补充古怪卜卜箱参考图。",
@@ -649,7 +746,7 @@
     "作者近期未见的敌人保留原记录与待核实状态，不据此认定客户端删除。"
   ],
   "reviewEvidence": "research/map-update-20261021.json",
-  "latestSupplementDate": "2026-11-20",
+  "latestSupplementDate": "2026-12-09",
   "authorReview20261111": {
     "map": "suburbs",
     "sourceImage": 43,
@@ -661,5 +758,13 @@
     "positionsChanged": 0,
     "floorReferencesAdded": 0,
     "runtimeValidated": false
+  },
+  "darkwaterReview": {
+    "source": "https://www.reddit.com/r/EnigmaLabyrinthZZZ/comments/1ydtfby/darkwater_research_center_integrated_map/",
+    "legendSource": "https://i.imgur.com/4Q3r9Qg.png",
+    "basis": "High-Risk, zero investment. Author map symbols and grouped rooms are not native game coordinates or guaranteed loot.",
+    "currentAlbumImages": 24,
+    "darkwaterImages": 6,
+    "unchangedJanusSuburbsImages": 18
   }
 }

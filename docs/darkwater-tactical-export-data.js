@@ -1,6 +1,7 @@
 import './map-personal-backup.js?v=5c0cb44ca84a7d22';
 import {normalizeSketches} from './map-sketch-data.js?v=9b77cb41ced1ff61';
-import {readPoints} from './darkwater-tactical-pois.js?v=20261209-archive-refresh-1';
+import {readPoints} from './darkwater-tactical-pois.js?v=20261209-darkwater-sublayers-1';
+import {regionsForLayer} from './darkwater-tactical-slices.js?v=20261209-darkwater-sublayers-1';
 
 const storageKey='bagel-atlas-local-v1';
 const tr=(zh,en)=>window.DUKE_I18N?.language==='en' ? en : zh;
@@ -31,7 +32,7 @@ export function exportPersonalBackup() {
     tr('DUKE-个人记录','DUKE-Personal-records'));
 }
 
-export async function exportMapData() {
+export async function exportMapData(layerId=null) {
   const load=async name=>{
     const res=await fetch('research/darkwater-'+name+'-3.4.json');
     if (!res.ok) throw Error('HTTP '+res.status);
@@ -42,16 +43,28 @@ export async function exportMapData() {
   catch { throw Error(tr('地图数据加载失败，请重试','Map data could not be loaded. Try again.')); }
   const layers=new Map(atlas.layers.map(layer=>[layer.id,layer]));
   // The old atlas export includes image-relative x/y as well as the world position.
-  const mapPoints=points.map(point=>{
+  const selected=layerId ? layers.get(layerId) : null;
+  if (layerId && !selected) throw Error(tr('无法读取所选子层','Selected submap unavailable.'));
+  const mapPoints=(selected ? points.filter(point=>point.layer===layerId) : points).map(point=>{
     const layer=layers.get(point.layer), pos=point.world;
     return {...point,map:'darkwater',label:point.name,labelEn:point.nameEn,worldPosition:pos,
       x:.5+(pos.x-layer.centerX)*layer.scale/layer.width, y:.5-(pos.z-layer.centerZ)*layer.scale/layer.height,
       floors:[point.floor],floorEvidence:'game-layer',status:'conditional',sourceKind:'darkwater'};
   });
-  const map={map:'darkwater',version:atlas.gameVersion,gameVersion:atlas.gameVersion,layers:atlas.layers,points:mapPoints,
-    rooms:regions.rooms,alert:regions.alert,burn:regions.burn};
-  download({schemaVersion:1,exportedAt:new Date().toISOString(),maps:{darkwater:map},personal:readPersonal()},
-    tr('DUKE-黑水基地点位与个人记录','DUKE-Darkwater-markers-and-records'));
+  const regionType=kind=>selected ? regionsForLayer(regions[kind],selected) : regions[kind];
+  const map={map:'darkwater',version:atlas.gameVersion,gameVersion:atlas.gameVersion,layers:selected?[selected]:atlas.layers,points:mapPoints,
+    rooms:regionType('rooms'),alert:regionType('alert'),burn:regionType('burn')};
+  let personal=readPersonal();
+  if (selected) {
+    const custom=personal.custom.filter(p=>p.map==='darkwater' && p.layer===layerId);
+    const ids=new Set([...mapPoints,...custom].map(p=>p.id));
+    const matchingNotes=entries=>Object.fromEntries(Object.entries(entries).filter(([id])=>ids.has(id)));
+    personal={custom,notes:matchingNotes(personal.notes),observations:matchingNotes(personal.observations),
+      sketches:personal.sketches.filter(s=>s.map==='darkwater' && s.layer===layerId),
+      routes:{darkwater:(personal.routes.darkwater || []).filter(id=>ids.has(id))}};
+  }
+  download({schemaVersion:1,exportedAt:new Date().toISOString(),maps:{darkwater:map},personal},
+    tr('DUKE-黑水基地点位与个人记录','DUKE-Darkwater-markers-and-records')+(selected ? '-'+layerId : ''));
 }
 
 export async function preparePersonalRestore(file) {

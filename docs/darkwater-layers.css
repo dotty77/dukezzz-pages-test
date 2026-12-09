@@ -30,6 +30,11 @@
 html[lang="en"] .dw-known-issue[lang="zh-CN"], html:not([lang="en"]) .dw-known-issue[lang="en"] { display: none; }
 .darkwater-guide:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .18em; }
 .darkwater-guide:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dw-roam-floors { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.dw-roam-floors .roam-layer-picker select { max-width: min(22vw, 150px); }
+@media (max-width: 720px) {
+  .dw-roam-floors .roam-layer-picker select { max-width: 36vw; min-height: 34px; }
+}
 @media (max-width: 680px) {
   .darkwater-guide { min-height: 44px; }
   .darkwater-guide small { display: none; }

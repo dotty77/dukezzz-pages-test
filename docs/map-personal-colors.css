@@ -1,7 +1,7 @@
 /* Shared by the reference map and the Darkwater tactical editor. */
 /* Wrapped tool rows leave large gaps on small screens. Keep the map draggable there. */
 #tactical-actions { pointer-events:none; }
-#tactical-actions :is(button,.tactical-ink,#tactical-export) { pointer-events:auto; }
+#tactical-actions :is(button,label,#tactical-export) { pointer-events:auto; }
 #map-marker-form .map-marker-grid { grid-template-columns:minmax(0,1fr); gap:0; }
 #map-marker-form .map-marker-grid>label { min-width:0; margin:0 0 10px; }
 @supports (appearance:base-select) {

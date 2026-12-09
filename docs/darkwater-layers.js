@@ -48,8 +48,11 @@
     }
   });
   function fromSearch(search) {
-    const id = new URLSearchParams(search).get('layer');
-    return valid(id) ? id : sections[0].layers[0];
+    const params = new URLSearchParams(search);
+    const id = params.get('layer');
+    const floor = params.get('floor');
+    if (valid(id)) return id;
+    return sections[/^[123]$/.test(floor) ? Number(floor)-1 : 0].layers[0];
   }
   function label(id, language) {
     const section = byLayer.get(id);
@@ -73,20 +76,51 @@
     syncTactical(visibleLayer, language);
   }
   const picker = document.getElementById('roam-map-layer');
+  const floorPicker = document.getElementById('roam-map-floor');
   function sync3D(language) {
     if (!picker) return;
-    picker.setAttribute('aria-label',language === 'en' ? 'Map layer' : '地图分层');
-    fillSelect(picker,fromSearch(location.search),language);
+    const selected = fromSearch(location.search);
+    if (!floorPicker) return fillSelect(picker,selected,language);
+    const en = language === 'en';
+    const section = byLayer.get(selected);
+    const floor = sections.indexOf(section)+1;
+    floorPicker.setAttribute('aria-label', en ? 'Main floor' : '主楼层');
+    picker.setAttribute('aria-label', en ? 'Map section' : '子层');
+    if (floorPicker.dataset.language !== language) {
+      floorPicker.replaceChildren(...sections.map((item,index) => new Option(
+        index === 2 ? (en ? 'Ata Manor' : '阿塔庄园') : item.name[Number(en)], String(index+1)
+      )));
+      floorPicker.dataset.language = language;
+    }
+    if (picker.dataset.language !== language || picker.dataset.floor !== String(floor)) {
+      picker.replaceChildren(...section.layers.map((id,index) => new Option(
+        en ? 'Section '+(index+1) : '分图 '+(index+1), id
+      )));
+      picker.dataset.language = language;
+      picker.dataset.floor = String(floor);
+    }
+    floorPicker.value = String(floor);
+    picker.value = selected;
+    syncGuide(selected,language);
+    syncTactical(selected,language);
+  }
+  function goToLayer(id) {
+    if (!valid(id)) return;
+    const url = new URL(location.href);
+    url.searchParams.set('floor', String(sections.indexOf(byLayer.get(id))+1));
+    url.searchParams.set('layer',id);
+    url.searchParams.set('lang',document.documentElement.lang);
+    url.searchParams.delete('point');
+    url.searchParams.delete('marker');
+    // Browsers store the current form values in this history entry when navigating.
+    sync3D(document.documentElement.lang);
+    location.assign(url.href);
   }
   if (picker) {
     sync3D(document.documentElement.lang);
-    picker.addEventListener('change', () => {
-      if (!valid(picker.value)) return;
-      const url = new URL(location.href);
-      url.searchParams.set('layer',picker.value);
-      url.searchParams.set('lang',document.documentElement.lang);
-      location.assign(url.href);
-    });
+    window.addEventListener('pageshow', () => requestAnimationFrame(() => sync3D(document.documentElement.lang)));
+    picker.addEventListener('change', () => goToLayer(picker.value));
+    floorPicker?.addEventListener('change', () => goToLayer(sections[Number(floorPicker.value)-1]?.layers[0]));
   }
   window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D};
 })();

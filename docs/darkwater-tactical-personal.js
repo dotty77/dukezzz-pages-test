@@ -65,7 +65,7 @@ function floorHeightLookup(mesh) {
   };
 }
 
-export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorOffset,selectFloor,canvas,invalidate}) {
+export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorOffset,getLayer,selectFloor,canvas,invalidate}) {
   const host = document.getElementById('tactical-personal-tools');
   const panel = element('details',host,{className:'tactical-notes'});
   const strings = [];
@@ -132,6 +132,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   button(actions,'cancel',()=>dialog.close());
   label(element('button',actions,{type:'submit'}),'save');
   let floor=null, slices=[], meta, load, editing=null, original=null, mode='', moving=null, draft=null, pointer=null, lastScreen=null;
+  const activeSlices=data=>floor==='all' ? data : data.filter(s=>s.group===floor && (!getLayer() || s.id===getLayer()));
+  const editScope=()=>getLayer() || floor;
   let pinDrag=null,markerTap=null,pendingMarkerClick=null;
   let markers=[], paths=[], pendingPin=null, painted=false, toolVersion=0;
   // Older saved drawings remain undoable on load. A new stroke from a sibling tab is its own edit.
@@ -180,14 +182,15 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   }
   function removeStrokes(all) {
     if(!Number.isInteger(floor))return;
-    const level=floor,stack=history(level);
+    const level=editScope(),stack=history(level);
     while(stack.at(-1)?.id&&!paths.some(p=>p.id===stack.at(-1).id))stack.pop();
     const latest=stack.at(-1);
     if(!all&&latest?.changes){stop();editStrokes(level,latest.changes,true);return;}
     const removable=all?paths:latest?paths.filter(p=>p.id===latest.id):paths.filter(stroke=>undoable.has(stroke.id)).slice(-1);
     const ids=new Set(removable.map(stroke=>stroke.id));if(!ids.size)return;
     if(all){
-      const name=document.querySelector('#floor-switcher [aria-pressed="true"]').textContent;
+      const name=[document.querySelector('#floor-switcher [aria-pressed="true"]').textContent,
+        getLayer() && document.querySelector('#tactical-sublayer option:checked')?.text].filter(Boolean).join(' · ');
       const prompt=getLanguage()==='en'
         ? `Remove all ${ids.size} drawing strokes on ${name}?`
         : `撤销「${name}」的全部 ${ids.size} 笔手绘？`;
@@ -270,7 +273,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       return;
     }
     if(version!==toolVersion)return;
-    slices=meta.filter(s=>s.group===floor);
+    slices=activeSlices(meta);
     if(matchMedia('(max-width: 700px)').matches)host.closest('details#tactical-filters')?.removeAttribute('open');
     overlay.classList.add('editing');
     setMessage(moving?'moveTap':modeHint[mode]);
@@ -336,7 +339,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       element('small',list,{textContent:paths.length+' '+unit});
     }
     if(!markers.length && !paths.length)element('small',list,{textContent:t('empty')});
-    undo.disabled=!history(floor).some(action=>action.changes||paths.some(s=>s.id===action.id))&&!paths.some(stroke=>undoable.has(stroke.id));clearButton.disabled=!paths.length;invalidate();
+    undo.disabled=!history(editScope()).some(action=>action.changes||paths.some(s=>s.id===action.id))&&!paths.some(stroke=>undoable.has(stroke.id));clearButton.disabled=!paths.length;invalidate();
   }
   function update(onlyFloor) {
     if(!painted && !pins.childElementCount && !paths.length && !draft && !eraser)return;
@@ -481,7 +484,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(points.length<2)return;
     const stroke={id:'D-'+crypto.randomUUID(),map:'darkwater',view:'tactical',layer:line.layer,coordinateSpace:'tactical-model-local',
       ...(line.shape?{shape:line.shape}:{}),color:line.color,width:line.width,points,createdAt:new Date().toISOString()};
-    const level=floor;
+    const level=editScope();
     withSketchWrite(()=>{
       if(commit(data=>{const all=[...(data.sketches||[]),stroke];normalizeSketches(all,{strict:true});data.sketches=all;})){
         undoable.add(stroke.id);record(level,{id:stroke.id});refresh();
@@ -502,7 +505,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   overlay.onpointerup=event=>{
     if(pointer!==event.pointerId)return;
     if(eraser){
-      eraseSample(event);const changes=eraser.changes(),level=floor;
+      eraseSample(event);const changes=eraser.changes(),level=editScope();
       eraser=null;pointer=null;
       if(overlay.hasPointerCapture(event.pointerId))overlay.releasePointerCapture(event.pointerId);
       if(changes.length)editStrokes(level,changes);
@@ -537,7 +540,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     shortcuts.hidden=!Number.isInteger(floor);panel.hidden=false;
     return layers().then(data=>{
       if(floor!==value)return;
-      slices=floor==='all' ? data : data.filter(s=>s.group===floor);
+      slices=activeSlices(data);
       refresh();
       if(pendingPin){
         const point=markers.find(p=>p.id===pendingPin.id);pendingPin=null;
