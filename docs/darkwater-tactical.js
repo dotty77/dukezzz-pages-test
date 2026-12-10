@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261209-darkwater-sublayers-1';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261209-darkwater-sublayers-1';
+import { createTacticalArrows } from './darkwater-tactical-arrows.js?v=20261210-map-update-1';
+import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261210-map-update-1';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261210-map-update-1';
 import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition} from './darkwater-tactical-slices.js?v=20261209-darkwater-sublayers-1';
+import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261210-map-update-1';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -10,15 +12,19 @@ const stage = $('tactical-map'), canvas = $('tactical-canvas'), labelLayer = $('
 const words = {
   tactical:['立体地图','Tactical map'], blackwater:['黑水基地','Darkwater Research Center'],
   overview:['总览','Overview'], game:['绝区零','Zenless Zone Zero'],
+  layers:['图层','Layers'], showFloors:['显示图层','Visible layers'], cameraView:['视角','Camera'],
+  liftLegend:['青色筒连接上下站，淡色环标出隐藏分图的站口。紫色虚线连接错位站口。','Teal shafts join vertical landings. A faded ring marks a hidden section. Purple dashes link offset stations.'],
   submaps:['子层','Submap'], wholeFloor:['整层','Full floor'], submap:['分图','Map'],
-  stitch:['拼接图','Stitched map'], stitchTitle:['能源层拼接图','Energy floor · Stitched map'],
-  stitchClose:['返回地图','Back to map'], stitchPins:['标出通行点','Show access points'],
-  stitchSave:['下载高清 PNG','Download PNG'], stitchLegend:['通行点图例','Access point legend'],
-  stitchHelp:['四张分图同向、同比例放置。点分图进入立体地图，点编号或图例定位通行点。','All four maps share a scale and orientation. Select a map to explore it in 3D, or select a numbered pin or legend entry to locate a point.'],
+  stitch:['拼接图','Stitched map'], switchStitchFloor:['切换拼接图楼层','Switch stitched map floor'],
+  stitchClose:['返回地图','Back to map'], stitchPins:['显示点位','Show markers'], stitchFilters:['点位筛选','Filter markers'],
+  stitchSave:['下载高清 PNG','Download PNG'], stitchLegend:['点位图例','Map legend'],
+  fitSheet:['适应窗口','Fit map'],
+  stitchHelp:['本层 {n} 张分图同向、同比例。拖动平移，滚轮或双指缩放。点图标可在立体地图定位。','The {n} maps share a scale and orientation. Drag to pan, scroll or pinch to zoom. Select an icon to locate it in 3D.'],
   stitchLoading:['正在加载拼接图…','Loading stitched map…'], stitchError:['拼接图加载失败','Could not load the stitched map'],
   floor1:['能源层','Energy Module Floor'], floor2:['实验层','Laboratory Floor'], floor3:['阿塔庄园','Ata Manor'],
+  energyTab:['能源层','Energy'], labTab:['实验层','Laboratory'],
   suburbs:['城郊幻境','Suburbs Illusion'], janus:['雅努斯幻境','Janus Illusion'], switchMap:['切换地图','Switch map'],
-  guide:['红卡顶层开箱攻略','Red keycard chest guide'], roam:['3D 漫游','3D roam'], labels:['区域名称','Area names'],
+  guide:['红卡顶层开箱攻略','Red keycard chest guide'], roam:['3D 漫游','3D roam'],
   reset:['复位','Reset'], retry:['重试','Retry'], floor:['楼层','Floors'], zoom:['缩放','Zoom'],
   closer:['放大','Zoom in'], farther:['缩小','Zoom out'], theme:['切换主题','Change theme'],
   loading:['正在加载楼层…','Loading floor…'], error:['楼层加载失败','Floor could not be loaded'],
@@ -46,9 +52,44 @@ const mapTools = [];
 const floors = [1,2,3], floorData = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
 let focusedFloor = 1;
-let labels = [], areaData, areaRequest, showLabels = true, frame = 0, span = 1, viewHeight = 1;
+let labels = [], areaData, areaRequest, frame = 0, span = 1, viewHeight = 1;
 let width = 0, height = 0;
 const scene = new THREE.Scene();
+const visibility = createLayerVisibility($('map-layer-visibility'),text,refreshLayerVisibility);
+const liftLinks = createLiftLinks(scene,number=>displayedFloor(number)?.position.y ?? 0,
+  p=>visibility.visible(p.floor,p.layer),p=>Boolean(mapPois?.isLiftEnabled(p)));
+let liftRequest;
+function syncLiftLinks() {
+  if (!model || stage.dataset.state!=='ready') return;
+  liftLinks.update();
+  if (!liftRequest) {
+    const own=request, number=floor;
+    liftRequest=readPoints().then(points=>{
+      if (request===own) {liftLinks.build(points,number);invalidate();}
+    }).catch(()=>{if (request===own) liftRequest=null;});
+  }
+  invalidate();
+  return liftRequest;
+}
+function refreshLayerVisibility() {
+  if (!model || stage.dataset.state!=='ready') return;
+  applyVisibility();
+  renderLabels();
+  mapPois?.refreshVisibility();
+  personalTools?.refreshVisibility();
+  syncImageExport();
+  invalidate();
+}
+function applyVisibility() {
+  for (const group of model.children) {
+    const level=group.userData.floor;
+    group.visible=visibility.visible(level);
+    if (floor!=='all' && !activeLayer) {
+      applySliceGeometry(group,floorData.get(level),visibility.partial() ? visibility.selectedBounds() : null);
+    }
+  }
+  renderer.shadowMap.needsUpdate=true;
+}
 scene.background = new THREE.Color(0xd2d1ce);
 const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,3000);
 const sun = new THREE.DirectionalLight(0xfffaf2, 1.6);
@@ -75,6 +116,18 @@ for (const mode of ['pan','rotate']) {
   dragSwitch.append(button);
 }
 $('zoom-out').before(dragSwitch);
+const cameraBar = dragSwitch.closest('.map-navigation');
+const compactDock = matchMedia('(max-width:760px)');
+function placeCameraBar() {
+  const section = $('map-camera-section');
+  const floors = $('floor-switcher'), actions = $('tactical-actions');
+  section.hidden = !compactDock.matches;
+  (compactDock.matches ? section : document.querySelector('.map-dock')).append(cameraBar);
+  if (compactDock.matches) actions.after(floors);
+  else actions.before(floors);
+}
+compactDock.addEventListener('change',placeCameraBar);
+placeCameraBar();
 
 // At close range, let the map follow the pointer. A manual choice lasts until reset.
 function syncDragMode() {
@@ -105,7 +158,7 @@ function currentLayer() {
 }
 const sublayerPicker = $('tactical-sublayer');
 const stitchDialog = $('energy-stitch');
-let stitchSheet, stitchRequest;
+let stitchFloor, stitchRequest, displayedSheet, stitchRevision = 0;
 function readAtlas() {
   return atlasRequest ??= fetch('research/darkwater-minimap-3.4.json').then(response => {
     if (!response.ok) throw Error('Minimap HTTP '+response.status);
@@ -113,24 +166,58 @@ function readAtlas() {
   }).catch(error => { atlasRequest=null; throw error; });
 }
 async function syncStitch() {
-  if (floor!==1 || new URL(location.href).searchParams.get('view')!=='stitch') {
+  const revision = ++stitchRevision;
+  if (!mapLayerCounts[floor] || new URL(location.href).searchParams.get('view')!=='stitch') {
+    displayedSheet?.destroy();
+    displayedSheet=null;
     if (stitchDialog.open) stitchDialog.close();
     return;
   }
   if (!stitchDialog.open) stitchDialog.showModal();
+  const number = floor;
   try {
-    stitchRequest ??= import('./darkwater-tactical-stitch.js?v=20261209-stitch-auction-1').then(module =>
-      module.createEnergySheet({readAtlas,readPoints,readLabels:()=>readJSON('labels.json'),getLanguage:()=>language})
-    ).catch(error => { stitchRequest=null; throw error; });
-    stitchSheet = await stitchRequest;
-    if (stitchDialog.open) stitchSheet.refresh();
+    if (stitchFloor!==number || !stitchRequest) {
+      displayedSheet?.destroy();
+      displayedSheet=null;
+      stitchFloor=number;
+      $('stitch-status').hidden=false;
+      $('stitch-status').textContent=text('stitchLoading');
+      $('stitch-retry').hidden=true;
+      $('stitch-scroll').hidden=true;
+      $('stitch-legend').hidden=true;
+      $('stitch-filters').open=false;
+      $('stitch-links').replaceChildren();
+      $('stitch-legend').querySelector('ol').replaceChildren();
+      stitchDialog.querySelector('.stitch-controls').hidden=true;
+      $('stitch-save').onclick=$('stitch-pins').onchange=$('stitch-zoom').onclick=null;
+      $('stitch-save').disabled=false;
+      $('stitch-canvas').width=$('stitch-canvas').height=1;
+      stitchRequest=import('./darkwater-tactical-stitch.js?v=20261210-map-update-1').then(module =>
+        module.loadFloorSheet({floor:number,readAtlas,readPoints,readLabels:readAreaLabels})
+      );
+    }
+    const sheet = await stitchRequest;
+    if (revision===stitchRevision) {
+      displayedSheet=sheet;
+      sheet.show(()=>language);
+    }
   } catch {
+    if (revision!==stitchRevision) return;
+    stitchRequest=null;
+    $('stitch-status').hidden=false;
     $('stitch-status').textContent=text('stitchError');
     $('stitch-retry').hidden=false;
   }
 }
-$('stitch-retry').onclick=()=>{
-  $('stitch-retry').hidden=true; $('stitch-status').textContent=text('stitchLoading'); void syncStitch();
+$('stitch-retry').onclick=()=>void syncStitch();
+$('stitch-floor').onchange=event=>{
+  const number=Number(event.target.value);
+  if (!mapLayerCounts[number] || number===floor) return;
+  const url=new URL(location.href);
+  url.searchParams.set('floor',number);
+  for (const key of ['layer','point','marker']) url.searchParams.delete(key);
+  history.pushState(null,'',url);
+  void openFloor(number);
 };
 $('open-energy-stitch').onclick=()=>{
   const url=new URL(location.href);
@@ -142,15 +229,29 @@ function closeStitch() {
   if (history.state?.energyStitch) { history.back(); return; }
   const url=new URL(location.href);
   url.searchParams.delete('view'); history.replaceState(null,'',url); void syncStitch();
-  $('open-energy-stitch').focus();
+  const layers = $('map-layer-visibility');
+  (layers.open ? $('open-energy-stitch') : layers.querySelector('summary')).focus();
 }
 $('close-energy-stitch').onclick=closeStitch;
-stitchDialog.addEventListener('cancel',event=>{ event.preventDefault(); closeStitch(); });
+stitchDialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  const filters=$('stitch-filters');
+  if (filters.open) {
+    filters.open=false;
+    filters.querySelector('summary').focus();
+  } else closeStitch();
+});
+stitchDialog.addEventListener('close',()=>{ $('stitch-filters').open=false; });
 function syncSublayers() {
   const visible = Number.isInteger(floor) && floor>0;
-  $('open-energy-stitch').hidden=floor!==1;
+  const openStitch=$('open-energy-stitch');
+  openStitch.hidden=!mapLayerCounts[floor];
   sublayerPicker.parentElement.hidden = !visible;
   if (!visible) return;
+  const floorName=text('floor'+floor);
+  openStitch.textContent=language==='en' ? floorName+' · '+text('stitch') : floorName+text('stitch');
+  $('stitch-floor').value=String(floor);
+  $('stitch-help').textContent=text('stitchHelp').replace('{n}',mapLayerCounts[floor]);
   sublayerPicker.replaceChildren(new Option(text('wholeFloor'),''));
   for (let n=1;n<=mapLayerCounts[floor];n++) sublayerPicker.add(new Option(text('submap')+' '+n,'layer0'+floor+'-'+n));
   sublayerPicker.value=activeLayer || '';
@@ -184,23 +285,33 @@ function setStatus(status) {
   $('status-message').textContent = hasMessage ? text(status) : '';
   $('retry-floor').hidden = status !== 'error';
   for (const item of document.querySelectorAll('.map-navigation button,.map-navigation input')) item.disabled = status !== 'ready';
-  $('export-image').disabled = exporting || status !== 'ready';
+  syncImageExport();
   $('export-floors').hidden = floor !== 'all';
-  $('export-floors').disabled = exporting || status !== 'ready';
+}
+function syncImageExport() {
+  const available=stage.dataset.state==='ready' && floors.some(number=>visibility.visible(number));
+  $('export-image').disabled=$('export-floors').disabled=exporting || !available;
 }
 function translate() {
   language = window.DUKE_I18N.language;
   document.documentElement.lang = language;
   document.title = text('blackwater') + ' · ' + text('tactical') + ' — DUKE';
   for (const el of document.querySelectorAll('[data-label]')) el.textContent = text(el.dataset.label);
+  for (const tab of $('floor-switcher').querySelectorAll('[data-floor]')) {
+    tab.title = tab.ariaLabel = text(tab.dataset.floor === 'all' ? 'overview' : 'floor' + tab.dataset.floor);
+  }
   dragSwitch.ariaLabel = text('dragMode');
-  for (const [id,key] of [['map-selector','switchMap'],['floor-switcher','floor'],['zoom-out','farther'],['zoom-in','closer'],['map-zoom','zoom']]) $(id).ariaLabel = text(key);
+  for (const [id,key] of [['map-selector','switchMap'],['floor-switcher','floor'],['stitch-floor','switchStitchFloor'],['zoom-out','farther'],['zoom-in','closer'],['map-zoom','zoom']]) $(id).ariaLabel = text(key);
+  for(const [id,key] of [['stitch-zoom','closer'],['stitch-zoom-out','farther']]) $(id).title=$(id).ariaLabel=text(key);
+  $('stitch-scroll').ariaLabel=text('stitch');
+  $('stitch-zoom').parentElement.ariaLabel=text('zoom');
   canvas.ariaLabel = text('blackwater') + ' · ' + text('tactical');
   document.querySelector('[data-theme-toggle]').ariaLabel = text('theme');
   document.querySelector('[data-theme-toggle]').title = text('theme');
   $('language-toggle').textContent = language === 'en' ? '中文' : 'EN';
   $('language-toggle').ariaLabel = language === 'en' ? '切换为中文' : 'Switch to English';
   syncSublayers();
+  visibility.update();
   updateLinks();
   setStatus(stage.dataset.state);
   for (const item of labels) item.title.textContent = item.record[language === 'en' ? 'en' : 'zh'];
@@ -247,12 +358,6 @@ $('fit-map').onclick = () => fitFloor();
 $('zoom-in').onclick = () => zoom(camera.zoom * 1.3);
 $('zoom-out').onclick = () => zoom(camera.zoom / 1.3);
 $('map-zoom').oninput = event => zoom(2 ** Number(event.target.value));
-$('labels-toggle').onclick = () => {
-  showLabels = !showLabels;
-  $('labels-toggle').setAttribute('aria-pressed',String(showLabels));
-  labelLayer.hidden = floor !== 'all' && !showLabels;
-  invalidate();
-};
 const exportMenu = $('tactical-export'), fileInput = $('restore-personal-file');
 function exportFeedback(message) {
   clearTimeout(feedbackTimer);
@@ -287,15 +392,16 @@ exportMenu.addEventListener('click',async event => {
   try {
     if (button.id === 'export-image' || button.id === 'export-floors') {
       const requestedFloor=floor, requestedLayer=activeLayer;
-      const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=add26d7bc7a6bafe');
+      const {exportTacticalImage} = await import('./darkwater-tactical-export-image.js?v=20261210-map-update-1');
       await floorToolsReady;
       if (!model || stage.dataset.state !== 'ready' || floor!==requestedFloor || activeLayer!==requestedLayer) throw Error(text('exportError'));
       const floorLabel = text(floor === 'all' ? 'overview' : 'floor' + floor) +
         (activeLayer ? ' · '+sublayerPicker.selectedOptions[0].text : '');
-      const floorPanels = button.id === 'export-floors' ? floors.map(id=>({id,label:id+'F · '+text('floor'+id)})) : null;
+      const floorPanels = button.id === 'export-floors' ? floors.filter(id=>visibility.visible(id)).map(id=>({id,label:id+'F · '+text('floor'+id)})) : null;
+      if (floorPanels && !floorPanels.length) throw Error(text('exportError'));
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=20261209-darkwater-sublayers-1');
+      const data = await import('./darkwater-tactical-export-data.js?v=20261210-map-update-1');
       if (button.id === 'export-data') await data.exportMapData(activeLayer);
       else await data.exportPersonalBackup();
     }
@@ -306,8 +412,7 @@ exportMenu.addEventListener('click',async event => {
   } finally {
     exporting = false;
     for (const item of exportMenu.querySelectorAll('button')) item.disabled = false;
-    $('export-image').disabled = stage.dataset.state !== 'ready';
-    $('export-floors').disabled = stage.dataset.state !== 'ready';
+    syncImageExport();
     exportFeedback(result);
   }
 });
@@ -315,7 +420,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261209-darkwater-sublayers-1');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261210-map-update-1');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -345,7 +450,7 @@ canvas.addEventListener('pointerup',event => {
   const rect = canvas.getBoundingClientRect();
   cursor.set(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height);
   picker.setFromCamera(cursor,camera);
-  const hit = picker.intersectObjects(model.children,true)[0];
+  const hit = picker.intersectObjects(model.children.filter(group=>group.visible),true)[0];
   if (hit) queueFloor(hit.object.parent.userData.floor);
 });
 canvas.addEventListener('keydown',event => {
@@ -379,6 +484,7 @@ function render() {
   paintMap();
 }
 function paintMap(onlyFloor) {
+  personalTools?.updateArrows(onlyFloor);
   renderer.render(scene,camera);
   $('map-zoom').value = Math.log2(camera.zoom);
   positionLabels(onlyFloor);
@@ -399,7 +505,7 @@ function frameFor(group,offset,origin) {
   const basis = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(offset,new THREE.Vector3(),camera.up));
   const inverse = basis.clone().invert(), projected = new THREE.Box3();
   group.updateWorldMatrix(true,true);
-  group.traverse(item => {
+  group.traverseVisible(item => {
     if (!item.isMesh) return;
     const positions = item.geometry.getAttribute('position');
     for (let index=0; index<positions.count; index++) {
@@ -407,6 +513,7 @@ function frameFor(group,offset,origin) {
       projected.expandByPoint(corner);
     }
   });
+  if (projected.isEmpty()) {origin.copy(controls.target);return viewHeight;}
   projected.getCenter(origin).applyQuaternion(basis);
   const size = projected.getSize(corner);
   return Math.max(size.x*height/width,size.y,1) * (width < 600 ? 1.22 : 1.18);
@@ -454,17 +561,19 @@ function withFullMapFrame(capture,onlyFloor) {
     camera.position.copy(origin).addScaledVector(direction,span*2.5);
     camera.lookAt(origin);
     camera.updateProjectionMatrix();
+    liftLinks.update(onlyFloor);
     paintMap(onlyFloor);
     return capture();
   } finally {
     for(const [object,visible] of visibility)object.visible=visible;
-    camera.copy(saved);paintMap();
+    liftLinks.update();camera.copy(saved);paintMap();
   }
 }
 function displayedFloor(number) {
   return model?.children.find(layer => layer.userData.floor === number);
 }
 function removeModel() {
+  liftRequest=null;liftLinks.clear();
   for (const tool of mapTools) tool.clear();
   if (model) {
     scene.remove(model);
@@ -472,6 +581,7 @@ function removeModel() {
     model.traverse(mesh => {
       if (!mesh.isMesh) return;
       mesh.geometry.dispose();
+      if (mesh.userData.nativeGeometry && mesh.userData.nativeGeometry!==mesh.geometry) mesh.userData.nativeGeometry.dispose();
       for (const material of [].concat(mesh.material)) materials.add(material);
     });
     for (const material of materials) material.dispose();
@@ -482,7 +592,6 @@ function removeModel() {
   }
   model = ground = grid = null;
   labels = []; labelLayer.replaceChildren();
-  $('labels-toggle').hidden = true;
   invalidate();
 }
 function placeEnvironment() {
@@ -554,6 +663,12 @@ async function readJSON(file,signal) {
   if (!response.ok) throw Error(file + ' ' + response.status);
   return response.json();
 }
+function readAreaLabels() {
+  return areaRequest ??= readJSON('labels.json').catch(error=>{
+    areaRequest=null;
+    throw error;
+  });
+}
 function renderLabels() {
   labelLayer.replaceChildren();
   const overview = floor === 'all';
@@ -576,40 +691,54 @@ function renderLabels() {
   }
   // Place floor selectors before room names so a nearby room cannot mask a floor.
   if (overview) for (const layer of model.children) {
+    if (!layer.visible) continue;
     const id = layer.userData.floor, [zh,en] = words['floor'+id];
     addLabel({id,zh,en},new THREE.Box3().setFromObject(layer).getCenter(new THREE.Vector3()),true);
   }
   for (const layer of model.children) {
+    if (!layer.visible) continue;
     for (const room of areaData?.floors?.[layer.userData.floor] || []) {
       if (sliceBounds && !containsPosition(sliceBounds,room.position)) continue;
+      if (!visibility.roomVisible(room.position)) continue;
       const position = new THREE.Vector3(...room.position);
       position.y += layer.position.y;
       addLabel(room,position,false,layer.userData.floor);
     }
   }
-  labelLayer.hidden = !overview && !showLabels;
-  labelLayer.setAttribute('aria-hidden',String(!overview));
-  $('labels-toggle').hidden = !labels.some(label => !label.isFloor);
   invalidate();
 }
 const projected = new THREE.Vector3();
 function positionLabels(onlyFloor) {
   if (labelLayer.hidden || !labels.length) return;
   const placed = [];
+  function fits(left,top,w,h) {
+    return left>=0 && top>=0 && left+w<=width && top+h<=height &&
+      !placed.some(p=>left<p.right+4 && left+w+4>p.left && top<p.bottom+3 && top+h+3>p.top);
+  }
   for (const {position,node,isFloor,level} of labels) {
     node.style.visibility = 'hidden';
     if (onlyFloor && (isFloor || onlyFloor!==level)) continue;
-    if (!isFloor && !showLabels) continue;
     projected.copy(position).project(camera);
     const x = (projected.x+1)*width/2, y = (1-projected.y)*height/2;
     if (projected.z < -1 || projected.z > 1) continue;
     const w = node.offsetWidth, h = node.offsetHeight;
-    const left = x-w/2, top = y-h, right = x+w/2, bottom = y;
-    if (left < 0 || right > width || top < 0 || bottom > height) continue;
-    if (placed.some(p => left < p.right+4 && right+4 > p.left && top < p.bottom+3 && bottom+3 > p.top)) continue;
+    let left=x-w/2, top=y-h;
+    if (!fits(left,top,w,h)) {
+      if (isFloor || floor!=='all' || x<0 || x>width || y<0 || y>height) continue;
+      // In the stacked overview, a floor button can cover the room directly below it.
+      // Keep the name next to its anchor, using the closest free edge of a nearby label.
+      const alternatives=[[left,y+3],[x+4,y-h/2],[x-w-4,y-h/2]];
+      for (const box of placed) {
+        alternatives.push([left,box.bottom+4],[left,box.top-h-4],[box.right+5,y-h/2],[box.left-w-5,y-h/2]);
+      }
+      const distance=([l,t])=>Math.hypot(Math.max(l-x,x-l-w,0),Math.max(t-y,y-t-h,0));
+      const choice=alternatives.filter(([l,t])=>fits(l,t,w,h)).sort((a,b)=>distance(a)-distance(b))[0];
+      if (!choice || distance(choice)>32) continue;
+      [left,top]=choice;
+    }
     node.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`;
     node.style.visibility = 'visible';
-    placed.push({left,right,top,bottom});
+    placed.push({left,right:left+w,top,bottom:top+h});
   }
 }
 // The game stores the floors hundreds of units apart. Preserve their X/Z registration
@@ -652,8 +781,10 @@ async function focusFromOverview(selected,signal) {
   });
 }
 async function openFloor(number,id=null) {
-  const canFocus = floor === 'all' && number !== 'all' && stage.dataset.state === 'ready' && model;
+  const canFocus = floor === 'all' && number !== 'all' && stage.dataset.state === 'ready' && displayedFloor(number)?.visible;
   floor = number; activeLayer=id; sliceBounds=null;
+  visibility.setScope(number,id);
+  liftLinks.clear();
   stage.dataset.floor = String(floor);
   stage.dataset.layer=id || '';
   syncSublayers();
@@ -675,18 +806,15 @@ async function openFloor(number,id=null) {
       removeModel();
     }
     const floorEntries = Promise.all((number === 'all' ? floors : [number]).map(n => getFloorData(n,own.signal)));
-    const [entries,atlas] = await Promise.all([floorEntries,id && readAtlas()]);
+    const [entries,atlas,names] = await Promise.all([floorEntries,number!=='all' && readAtlas(),readAreaLabels().catch(()=>null)]);
     if (request !== own) return;
+    areaData=names;
     if (id) sliceBounds = modelBounds(atlas.layers.find(layer=>layer.id===id));
+    if (atlas) visibility.setScope(number,id,atlas.layers);
     model = assembleFloors(entries,number === 'all');
-    scene.add(model); placeEnvironment(); fitFloor();
+    scene.add(model); placeEnvironment(); fitFloor(); applyVisibility();
     controls.enabled = true; setStatus('ready'); renderLabels();
-    floorToolsReady=Promise.all(mapTools.map(tool=>tool.setFloor(number,model.children[0].position.y)));
-    if (!areaData) {
-      areaRequest ??= readJSON('labels.json').then(value => {areaData = value;}).catch(() => {areaRequest = null;});
-      await areaRequest;
-      if (request === own) renderLabels();
-    }
+    floorToolsReady=Promise.all([...mapTools.map(tool=>tool.setFloor(number,model.children[0].position.y)),syncLiftLinks()]);
   } catch (error) {
     if (request !== own || own.signal.aborted) return;
     removeModel(); setStatus('error');
@@ -710,9 +838,15 @@ if (renderer) {
   controls.addEventListener('change',invalidate);
   const options = {
     stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,getLayer:()=>activeLayer,
+    arrows:createTacticalArrows(scene),
     getFloorLabel:number=>text('floor'+number),onSelectionChange:updateLinks,
+    isMapPartVisible:visibility.visible,onLiftVisibilityChange:syncLiftLinks,
     getFloorOffset:number => displayedFloor(number)?.position.y ?? 0,
-    getFloorMesh:(number=floor) => displayedFloor(number)?.children.find(mesh => mesh.name === String(number).padStart(2,'0')),
+    getFloorMesh:(number=floor) => displayedFloor(number)?.children.find(mesh => mesh.visible && mesh.name === String(number).padStart(2,'0')),
+    getFloorSurfaces(number=floor) {
+      const group=displayedFloor(number);
+      return group?.visible ? group.children.filter(mesh=>mesh.visible && mesh.isMesh) : [];
+    },
     focusPosition(position,detail) {
       if (!model) return;
       camera.position.add(position.clone().sub(controls.target));

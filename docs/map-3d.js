@@ -17,7 +17,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
-const POINTS_VERSION = MAP.id === 'darkwater' ? '20261209-darkwater-sublayers-1' : '20261107-refresh-launch-1';
+const POINTS_VERSION = MAP.id === 'darkwater' ? '20261210-map-update-1' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
@@ -166,7 +166,11 @@ function battleRoom(p) {
   const {x,y,z}=p.worldPosition;
   return window.darkwaterRegions.roomAt(x,y+.5,z,layerId);
 }
+function isHiddenMarker(p) {
+  return MAP.id==='darkwater' && !p.personal && window.DUKEPointVisibility.hidden('darkwater').has(p.id);
+}
 function matches(p,ignoreType=false) {
+  if(isHiddenMarker(p))return false;
   if(!ignoreType&&!state.types.has(p.type))return false;
   if(!state.statuses.has(p.status)||!state.layers.has(p.layer))return false;
   if(state.floor==='unknown'&&p.floors?.length)return false;
@@ -192,6 +196,7 @@ function updateFiltered(persist=true) {
   for(const [id,marker] of state.markers){const filtered=selectedIds.has(id),name=pointName(marker.point);if(!filtered&&!marker.hidden)marker.hidden=true;marker.dataset.filtered=String(filtered);marker.ariaLabel=name;marker.title=`${name} · ${localized(statusInfo(marker.point.status))}`;const label=marker.querySelector('.marker-label'),text=state.selected?.id===id?name:pointId(marker.point);if(label.textContent!==text)label.textContent=text;}
   if(state.selected&&!selectedIds.has(state.selected.id))closeDetail();
   else if(state.selected)showBattleNeighbors(state.selected);
+  if(layerId)window.DUKEPointVisibility.renderList($('roam-hidden-points'),'darkwater',state.points);
   for(const element of document.querySelectorAll('[data-count-type]')){const id=element.dataset.countType,total=state.points.filter(p=>p.type===id).length,shown=state.filtered.filter(p=>p.type===id).length;element.textContent=`${shown} / ${total}`;}
   $('filter-count').textContent=state.language==='en'?`${state.filtered.length} / ${state.points.length} markers`:`${state.filtered.length} / ${state.points.length} 个点位`;
   $('empty-points').hidden=!state.points.length||state.filtered.length!==0||!state.sceneReady;
@@ -234,6 +239,7 @@ function hasTacticalLink(point) {
 function syncTacticalLink(p) {
   if(!layerId)return;
   const back=$('dw-tactical-entry'),url=new URL(location.href),returnUrl=new URL(back.href);
+  url.searchParams.delete('marker');returnUrl.searchParams.delete('marker');
   if(hasTacticalLink(p)){
     url.searchParams.set('point',p.id);returnUrl.searchParams.set('point',p.id);
   }else{
@@ -244,6 +250,7 @@ function syncTacticalLink(p) {
 }
 function closeDetail() { clearSelectedMarker();state.selected=null;state.markerRevision++;$('point-detail').hidden=true;syncTacticalLink(null);requestRender(); }
 function selectPoint(p,focus=false) {
+  if(isHiddenMarker(p))return;
   clearSelectedMarker();state.selected=p;state.markerRevision++;const marker=state.markers.get(p.id);marker?.classList.add('selected');if(marker)marker.querySelector('.marker-label').textContent=pointName(p);showDetail(p);
   if(focus){focusPoint(p);setFiltersOpen(false);}requestRender();
 }
@@ -272,6 +279,9 @@ function showDetail(p) {
   const content=$('detail-content');content.replaceChildren();const type=node('div','detail-type'),symbol=node('span','type-symbol');symbol.append(icon(p.type,pointColor(p),p));type.append(symbol,node('span','',localized(typeInfo(p.type))));content.append(type,node('h2','',pointName(p)),node('div','detail-id',pointId(p)));
   const badges=node('div','detail-badges');badges.append(node('span','',localized(statusInfo(p.status))));if(isCandidate(p))badges.append(node('span','candidate-badge',t('candidate')));if(p.approximate)badges.append(node('span','',t('approximate')));content.append(badges);
   if(hasTacticalLink(p)&&validPosition(p.position)){
+    const hide=node('button','text-button',state.language==='en'?'Hide this marker':'隐藏此点');
+    hide.type='button';hide.dataset.hidePoint=p.id;
+    hide.onclick=()=>window.DUKEPointVisibility.hide('darkwater',p.id);content.append(hide);
     content.append(node('div','battle-neighbors'));
     showBattleNeighbors(p);
   }
@@ -563,13 +573,17 @@ async function start() {
       configureMapLighting();
       if (!viewChosen) {
         overview();
-        const requested=layerId&&new URLSearchParams(location.search).get('point');
+        const params=new URLSearchParams(location.search);
+        const requested=layerId&&(params.get('point') || params.get('marker'));
         const target=requested&&state.points.find(p=>p.id===requested&&hasTacticalLink(p));
-        if(target){
+        if(target && !isHiddenMarker(target)){
           state.types.add(target.type);state.statuses.add(target.status);state.layers.add(target.layer);
           if(!matches(target))state.floor='all';
           buildFilters();updateFiltered(false);selectPoint(target,true);
-        }else void beginRoam(manifest?.camera?.roamHeading);
+        }else {
+          if(requested && window.DUKEPointVisibility.hidden('darkwater').has(requested))syncTacticalLink(null);
+          void beginRoam(manifest?.camera?.roamHeading);
+        }
       }
       $('empty-points').hidden = !state.points.length || state.filtered.length !== 0;
       $('loading-panel').classList.add('compact');
@@ -729,6 +743,9 @@ $('close-detail').addEventListener('click',closeDetail);$('open-filters').addEve
 $('retry-load').addEventListener('click',()=>location.reload());
 $('language-toggle').addEventListener('click',async()=>{const next=state.language==='en'?'zh-CN':'en';if(window.DUKE_I18N){const success=await window.DUKE_I18N.setLanguage(next);if(!success)return;}state.language=next;try{localStorage.setItem(LANGUAGE_KEY,state.language);}catch{/* This tab can still switch languages. */}applyLanguage();});
 window.addEventListener('storage',event=>{if(event.key===LANGUAGE_KEY){state.language=event.newValue==='en'?'en':'zh-CN';applyLanguage();}});
+if(layerId)window.addEventListener('mapvisibilitychange',({detail})=>{
+  if((!detail || detail==='darkwater') && state.data)updateFiltered(false);
+});
 window.addEventListener('keydown',event=>{if(event.key==='Escape'){stopRoam();closeDetail();setFiltersOpen(false);}});
 const mapApi={getState:()=>({mapId:MAP.id,layerId,placedCount:state.points.filter(p=>validPosition(p.position)).length,unplacedCount:state.points.filter(p=>!validPosition(p.position)).length,ready:state.ready,loadingStage:state.loading.kind,quality:state.quality,pixelRatio:renderer?.getPixelRatio()||0,totalPoints:state.points.length,filteredCount:state.filtered.length,renderedMarkerCount:state.onScreen,selectedId:state.selected?.id||null,typeCounts:Object.fromEntries((state.data?.types||[]).map(type=>[type.id,{total:state.points.filter(p=>p.type===type.id).length,shown:state.filtered.filter(p=>p.type===type.id).length}])),enabledTypes:[...state.types],statusFilters:[...state.statuses],enabledLayers:[...state.layers],roam:roam?.getState()||{active:false,mode:'run'},model:{meshes:state.modelStats?.meshes || model?.children.length || 0,triangles:renderer?.info.render.triangles||0,drawCalls:renderer?.info.render.calls||0,textureCount:state.modelStats?.textures||0},cameraPosition:camera?.position.toArray(),target:controls?.target.toArray(),errors:[...(state.error?[state.error]:[]),...state.textureFailures]}),enterRoam:beginRoam,exitRoam:stopRoam,setRoamMode,getPoint:id=>state.points.find(p=>p.id===id),focusPoint:id=>{const p=state.points.find(p=>p.id===id);if(p)selectPoint(p,true);},setView:view=>{if(view==='top')topView();else if(['close','beach'].includes(view)&&validPosition(manifest?.camera?.position)&&validPosition(manifest?.camera?.target)){closeView();}else overview();}};
 window.dukeMap3D=mapApi;window[MAP.apiName]=mapApi;

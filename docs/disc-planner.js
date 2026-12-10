@@ -1028,9 +1028,9 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261209-archive-refresh-1','agent-equipment.json?v=222e4b1bc4ab9a33','agent-details.json?v=20261202-pages-live34-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
+  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261210-map-update-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261210-map-update-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
-  const abilities=read('team-abilities.json?v=20261202-pages-live34-1').catch(()=>null);
+  const abilities=read('team-abilities.json?v=20261210-map-update-1').catch(()=>null);
   const pending=paths.map(p=>p.startsWith('agent-graduation.json')
     ?read(p).then(v=>v?.agents?v:{agents:{}}).catch(()=>({agents:{}})):read(p));
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...pending,abilities]);

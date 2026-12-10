@@ -114,7 +114,7 @@
     return hasZones;
   }
   function data() {
-    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=20261209-darkwater-sublayers-1'),read('research/darkwater-minimap-3.4.json')])
+    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=20261210-map-update-1'),read('research/darkwater-minimap-3.4.json')])
       .then(([config,atlas])=>{
         all=atlas.layers;
         const points=config.points.map(p=>{

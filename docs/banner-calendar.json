@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-08",
+ "updatedAt": "2026-12-10",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1169,6 +1169,40 @@
     "end": "2027-01-13 05:59:59",
     "afterUpdate": true,
     "timezone": 8
+   },
+   {
+    "id": "v34-city-fund-sales",
+    "title": "丽都城募 · 购买与升级",
+    "titleEn": "New Eridu City Fund · Plan purchases",
+    "text": "1 月 11 日 02:59（服务器时间）关闭成长计划、典藏计划和计划升级的购买。",
+    "textEn": "Purchases of the Growth Plan, Premium Plan and Plan Upgrade close Jan 11 at 02:59 (server time).",
+    "end": "2027-01-11 02:59:59",
+    "afterUpdate": true,
+    "sources": [
+     {
+      "title": "官方说明",
+      "titleEn": "Official details",
+      "url": "https://zenless.hoyoverse.com/zh-cn/news/167534",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167534"
+     }
+    ]
+   },
+   {
+    "id": "v34-city-fund-rewards",
+    "title": "丽都城募 · 任务与领奖",
+    "titleEn": "New Eridu City Fund · Tasks and rewards",
+    "text": "购买截止后仍有一小时可完成成长任务、领取城募奖励。1 月 11 日 03:59（服务器时间）结束。",
+    "textEn": "Complete Expansion Tasks and claim Fund rewards until Jan 11 at 03:59 (server time), one hour after purchases close.",
+    "end": "2027-01-11 03:59:59",
+    "afterUpdate": true,
+    "sources": [
+     {
+      "title": "官方说明",
+      "titleEn": "Official details",
+      "url": "https://zenless.hoyoverse.com/zh-cn/news/167534",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167534"
+     }
+    ]
    },
    {
     "id": "v34-tea-party",

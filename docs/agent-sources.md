@@ -1,8 +1,8 @@
 # 代理人资料来源
 
-## 3.4 正式服 · D/R 20966653
+## 3.4 正式服 · 代理人与装备修订
 
-65 位代理人的中英文档案、技能、潜能、核心与影画采用同一正式服修订。挽昼、知更鸟、卡芙卡的图鉴提供逐级技能倍率。每位角色的开放时间单独列在角色介绍中。[正式代理人](https://zzz.gachabase.net/agents/release/3.4.0/20966653/20966653?lang=zh-CN) · [3.4 官方更新公告](https://zenless.hoyoverse.com/en-us/news/167503)
+3.4 正式服以 D/R 20966653 为基础。卡芙卡中英文档案于 12 月 10 日核至 D21131851 / R21180279，「暮夜猎曲·狂想」简述改为点按强化特殊技发动斩击并进入「狩猎序曲」。[卡芙卡正式技能](https://zzz.gachabase.net/agents/1651/kafka/release/3.4.0/21131851/21180279?lang=zh-CN)。挽昼、知更鸟、卡芙卡的图鉴提供逐级技能倍率。每位角色的开放时间单独列在角色介绍中。[正式代理人](https://zzz.gachabase.net/agents/release/3.4.0/20966653/20966653?lang=zh-CN) · [3.4 官方更新公告](https://zenless.hoyoverse.com/en-us/news/167503)
 
 106 件音擎的五阶效果、32 套驱动盘的二件套与四件套效果已同步。塞西莉亚另列于 3.5 测试资料。[正式音擎](https://zzz.gachabase.net/w-engines/release/3.4.0/20966653/20966653?lang=zh-CN) · [正式驱动盘](https://zzz.gachabase.net/drive-discs/release/3.4.0/20966653/20966653?lang=zh-CN)
 

@@ -115,7 +115,7 @@ function slicePoints(points,lo,hi){
   return [at(lo),...points.slice(Math.floor(lo)+1,Math.ceil(hi)),at(hi)];
 }
 
-export function createSketchEraser(entries){
+export function createSketchEraser(entries,canEraseArrow){
   const shapes=entries.map(({stroke,screen})=>{
     let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
     for(const p of screen){left=Math.min(left,p.x);right=Math.max(right,p.x);top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);}
@@ -137,6 +137,7 @@ export function createSketchEraser(entries){
           if(!cut)continue;
           const begin=Math.max(from,i+cut[0]),end=Math.min(hi,i+cut[1]);
           if(end<=begin+1e-8)continue;
+          if(s.stroke.shape==='arrow' && canEraseArrow && !canEraseArrow(s.stroke.id,begin,end))continue;
           hit=true;
           if(s.stroke.shape==='arrow')break;
           if(begin>from+1e-8)kept.push([from,begin]);

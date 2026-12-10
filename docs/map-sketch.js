@@ -1,4 +1,4 @@
-import {normalizeSketches,simplifySketchPoints,drawSketchArrow,createSketchEraser,applySketchErase,drawEraserCursor,withSketchWrite,SKETCH_LIMITS} from './map-sketch-data.js?v=9b77cb41ced1ff61';
+import {normalizeSketches,simplifySketchPoints,drawSketchArrow,createSketchEraser,applySketchErase,drawEraserCursor,withSketchWrite,SKETCH_LIMITS} from './map-sketch-data.js?v=20261210-map-update-1';
 
 // Personal sketches describe drawing positions, never traversable game paths.
 const atlas=window.atlas,$=id=>document.getElementById(id),workspace=document.querySelector('.workspace');

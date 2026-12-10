@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6fb">
   <title>代理人资料 · DUKE</title>
-  <script src="resource-cache.js?v=pages-2c838403b40a4eb2" data-cache-build="2c838403b40a4eb280c61270a11146072d57bd495b469d756c2724bd5cbd4e38"></script>
+  <script src="resource-cache.js?v=pages-4b649e90738cddee" data-cache-build="4b649e90738cddeecc82adc77e434fffd7a1e671e336a1af58f8425b682c8c1c"></script>
   <script src="theme.js?v=20260909-version-3-2-1"></script>
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png?v=20261009-logo-1" type="image/png">
   <link rel="stylesheet" href="site-ui.css?v=20260909-version-3-2-1">
@@ -75,7 +75,7 @@
     const onLanguage=()=>{if(issue)showIssue(issue);};
     window.addEventListener('dukelanguagechange',onLanguage);
     const timer=setTimeout(()=>showIssue('slow'),20000);
-    import('./agents.js?v=20261209-archive-refresh-1').then(()=>{
+    import('./agents.js?v=20261210-map-update-1').then(()=>{
       clearTimeout(timer);
       if(!window.agentArchive?.getState().ready){showIssue('failed');return;}
       finished=true;window.removeEventListener('dukelanguagechange',onLanguage);

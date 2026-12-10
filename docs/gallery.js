@@ -1,3 +1,4 @@
+import {auctionQueryKeys, readAuctionFilters, writeAuctionFilters, splitAuctionQuery} from './auction-filters.js?v=20261210-map-update-1';
 import {createSpritePlayer, prefetchAnimation} from './gallery-media.js?v=20261202-native-R20975646';
 import {renderItemSources} from './item-sources.js?v=20261202-pages-live34-1';
 
@@ -111,13 +112,15 @@ function renderCategories() {
   $('category-tabs').innerHTML = ['all',...categories()].map(category => `<button type="button" data-category="${escape(category)}" aria-pressed="${state.category === category}">${escape(category === 'all' ? (auctionMode() ? localized('全部藏品','All collectibles') : '全部物资') : auctionMode() ? auctionCategory(state.items.find(i=>i.category === category)) : category)}<span>${state.items.filter(i=>categoryMatches(i,category)).length}</span></button>`).join('');
 }
 function updateFilters() {
+  const query = auctionMode() ? splitAuctionQuery(state.search) : {size:null, text:state.search};
   state.filtered = state.items.filter(item =>
     categoryMatches(item,state.category) &&
     (state.rarity === 'all' || String(item.rarity) === state.rarity) &&
     (state.cells === 'all' || item.cells === Number(state.cells)) &&
     (state.motion === 'all' || motionStatus(item) === state.motion) &&
     (!state.favoritesOnly || favorites.has(favoriteKey(item.id))) &&
-    (!state.search || window.DUKE_I18N.matches([item.name,item.nameEn,item.description,item.descriptionEn,item.id,item.category,item.categoryEn,item.variantLabel,item.variantLabelEn,...(item.tags||[])],state.search))
+    (!query.size || item.size === query.size) &&
+    (!query.text || window.DUKE_I18N.matches([item.name,item.nameEn,item.description,item.descriptionEn,item.id,item.category,item.categoryEn,item.variantLabel,item.variantLabelEn,...(item.tags||[])],query.text))
   );
   const byName = (a,b) => itemName(a).localeCompare(itemName(b),window.DUKE_I18N.language) || a.id.localeCompare(b.id);
   state.filtered.sort(state.sort === 'name' ? byName : state.sort === 'price-desc' ? (a,b) => (b.price ?? -1) - (a.price ?? -1) || byName(a,b) : state.sort === 'price-asc' ? (a,b) => (a.price ?? Infinity) - (b.price ?? Infinity) || byName(a,b) : (a,b) => b.rarity - a.rarity || (b.price ?? -1) - (a.price ?? -1) || byName(a,b));
@@ -143,7 +146,7 @@ function filterSeasonNotes() {
 }
 
 function hasActiveFilters() {
-  return Boolean(state.search || state.category !== 'all' || state.rarity !== 'all' || state.cells !== 'all' || state.motion !== 'all' || state.favoritesOnly);
+  return Boolean(state.search || state.category !== 'all' || state.rarity !== 'all' || state.cells !== 'all' || state.motion !== 'all' || state.favoritesOnly || (auctionMode() && state.sort !== 'quality'));
 }
 function renderResultCount(showSeasonMatch = filterSeasonNotes()) {
   const count = state.filtered.length;
@@ -178,14 +181,17 @@ function renderGrid() {
   $('favorites-only').setAttribute('aria-pressed', String(state.favoritesOnly));
   $('favorites-only').textContent = `${state.favoritesOnly ? '★' : '☆'} 收藏${state.favoritesOnly ? ` ${state.items.filter(item => favorites.has(favoriteKey(item.id))).length}` : ''}`;
 }
-function syncAuctionFiltersURL() {
+let editingSearch = false;
+function syncAuctionFiltersURL(replace = false) {
   if (!auctionMode()) return;
   const url = new URL(location.href);
-  if (state.category === 'all') url.searchParams.delete('category'); else url.searchParams.set('category', state.category);
-  if (state.cells === 'all') url.searchParams.delete('cells'); else url.searchParams.set('cells', state.cells);
-  if (url.href !== location.href) history.replaceState(history.state, '', url);
+  writeAuctionFilters(url.searchParams, state);
+  if (url.href === location.href) return;
+  if (replace) history.replaceState(history.state, '', url);
+  else history.pushState(null, '', url);
 }
 function resetFilters() {
+  if (auctionMode()) state.sort = $('sort-order').value = 'quality';
   Object.assign(state, {category:'all',rarity:'all',cells:'all',motion:'all',search:'',favoritesOnly:false,shown:72});
   $('auction-cells-filter').value = 'all';
   $('item-search').value='';$('rarity-filter').value='all';$('motion-filter').value='all';renderCategories();updateFilters();
@@ -282,7 +288,7 @@ function showItem(id, {updateURL=true} = {}) {
   counterpart.hidden = !(auction && item.linkedItemId);
   if (!counterpart.hidden) {
     const url = new URL(location.href);
-    for (const param of ['collection','category','version','show']) url.searchParams.delete(param);
+    for (const param of ['collection','version','show',...auctionQueryKeys]) url.searchParams.delete(param);
     url.hash = 'item=' + encodeURIComponent(item.linkedItemId);
     counterpart.href = url.href;
   } else counterpart.removeAttribute('href');
@@ -444,7 +450,7 @@ function renderCatalogHeading() {
   const auction = auctionMode();
   renderAuctionNotice(auction ? meta.notice : null);
   const search = $('item-search');
-  search.placeholder = auction ? localized('搜索藏品名称、说明或编号','Search collectible names, descriptions, or IDs') : localized('搜索物资名称、说明或编号', 'Search item names, descriptions, or IDs');
+  search.placeholder = auction ? localized('搜索藏品、编号或宽×高（如 2×1）','Search collectibles, IDs, or width × height (e.g. 2×1)') : localized('搜索物资名称、说明或编号', 'Search item names, descriptions, or IDs');
   search.setAttribute('aria-label', auction ? localized('搜索拍卖藏品','Search auction collectibles') : localized('搜索物资','Search items'));
   $('total-count').textContent = String(count);
   if (auction) {
@@ -593,15 +599,24 @@ for(const [id,delta] of [['previous-item',-1],['next-item',1]]) {
   $(id).addEventListener('pointerleave',()=>clearTimeout(intentTimer));
   $(id).addEventListener('focus',warmNext);
 }
-$('item-search').addEventListener('input',()=>{state.search=$('item-search').value.trim();state.shown=72;updateFilters();});
+$('item-search').addEventListener('blur',()=>{editingSearch=false;});
+$('item-search').addEventListener('input',()=>{
+  const next = $('item-search').value.trim();
+  if (auctionMode() && next !== state.search) {
+    state.search = next;
+    syncAuctionFiltersURL(editingSearch);
+    editingSearch = true;
+  } else state.search = next;
+  state.shown=72;updateFilters();
+});
 $('auction-cells-filter').addEventListener('change',event=>{
   state.cells = event.target.value;
   state.shown = 72;
   syncAuctionFiltersURL();
   updateFilters();
 });
-for(const [id,key] of [['rarity-filter','rarity'],['motion-filter','motion'],['sort-order','sort']])$(id).addEventListener('change',()=>{state[key]=$(id).value;state.shown=72;updateFilters();});
-$('favorites-only').addEventListener('click',()=>{state.favoritesOnly=!state.favoritesOnly;state.shown=72;updateFilters();});
+for(const [id,key] of [['rarity-filter','rarity'],['motion-filter','motion'],['sort-order','sort']])$(id).addEventListener('change',()=>{state[key]=$(id).value;syncAuctionFiltersURL();state.shown=72;updateFilters();});
+$('favorites-only').addEventListener('click',()=>{state.favoritesOnly=!state.favoritesOnly;syncAuctionFiltersURL();state.shown=72;updateFilters();});
 for(const id of ['clear-filters','reset-empty']) $(id).addEventListener('click',()=>{resetFilters();syncAuctionFiltersURL();});
 $('load-more').addEventListener('click',()=>{state.shown+=72;renderGrid();});
 $('favorite-item').addEventListener('click',()=>{if(!state.selected)return;const id=favoriteKey(state.selected.id);if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
@@ -678,20 +693,19 @@ async function syncItemFromURL() {
     }
   }
   const versionChanged = version !== state.version;
-  let auctionFilters;
-  if (auction) {
-    const items = collections.auction.items;
-    const category = url.searchParams.get('category'), cells = url.searchParams.get('cells');
-    auctionFilters = {
-      category: items.some(item => item.category === category) ? category : 'all',
-      cells: cells && items.some(item => item.cells !== null && String(item.cells) === cells) ? cells : 'all'
-    };
-  }
+  const auctionFilters = auction ? readAuctionFilters(url.searchParams, collections.auction.items) : null;
   setCollection(version, auctionFilters);
-  if (auction && !versionChanged && (state.category !== auctionFilters.category || state.cells !== auctionFilters.cells)) {
-    Object.assign(state, auctionFilters, {shown:72});
-    $('auction-cells-filter').value = state.cells;
-    renderCategories(); updateFilters();
+  if (auction) {
+    if (!versionChanged && Object.entries(auctionFilters).some(([key,value]) => state[key] !== value)) {
+      Object.assign(state, auctionFilters, {shown:72});
+      $('auction-cells-filter').value = state.cells;
+      $('rarity-filter').value = state.rarity;
+      $('item-search').value = state.search;
+      $('sort-order').value = state.sort;
+      renderCategories(); updateFilters();
+    }
+    editingSearch = false;
+    syncAuctionFiltersURL(true);
   }
   if (id && state.items.some(item => item.id === id)) {
     if (versionChanged || !$('item-dialog').open || state.selected?.id !== id) showItem(id, {updateURL:false});

@@ -1,3 +1,11 @@
+#roam-hidden-points button {
+  display: block;
+  width: 100%;
+  margin-block: .4rem;
+  padding: .45rem .6rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
 .darkwater-guide {
   display: flex;
   align-items: center;

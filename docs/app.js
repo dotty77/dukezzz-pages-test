@@ -459,7 +459,7 @@ function renderSources(){
   const maps=state.authorSources.filter(s=>s.map==='darkwater'&&!s.archived);
   $('source-links').innerHTML='<a href="darkwater-tactical.html#kelzero-bosses" data-i18n-en="KELZERO · interactive boss reference">KELZERO · 首领对照图</a>'+
     maps.map(s=>`<button class="source-button" data-source="${s.id}" data-i18n-en="${esc(s.titleEn)} · ${esc(s.date)}">${esc(s.title)} · ${esc(s.date)} ↗</button>`).join('')+
-    '<a href="research/darkwater-3.4.json?v=20261209-darkwater-sublayers-1" target="_blank" rel="noopener" data-i18n-en="Darkwater game configuration ↗">黑水基地点位配置 ↗</a>';
+    '<a href="research/darkwater-3.4.json?v=20261210-map-update-1" target="_blank" rel="noopener" data-i18n-en="Darkwater game configuration ↗">黑水基地点位配置 ↗</a>';
   return;
  }
  const current=state.authorSources.filter(s=>s.map===state.map&&!s.archived);const archived=state.authorSources.filter(s=>s.map===state.map&&s.archived);

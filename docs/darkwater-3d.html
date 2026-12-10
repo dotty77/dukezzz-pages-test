@@ -7,11 +7,12 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
   <title>黑水基地 · 3D 地图 — DUKE</title>
-  <script src="resource-cache.js?v=pages-2c838403b40a4eb2" data-cache-build="2c838403b40a4eb280c61270a11146072d57bd495b469d756c2724bd5cbd4e38"></script>
+  <script src="resource-cache.js?v=pages-4b649e90738cddee" data-cache-build="4b649e90738cddeecc82adc77e434fffd7a1e671e336a1af58f8425b682c8c1c"></script>
   <script src="theme.js"></script>
   <script src="i18n.js?v=20261209-archive-refresh-1" defer></script>
+  <script src="map-point-visibility.js?v=bce5b63601bfa401"></script>
   <link rel="stylesheet" href="map-3d.css?v=926bc048e2535a85">
-  <link rel="stylesheet" href="map-3d-roam.css?v=20261202-darkwater-zones-1"><link rel="stylesheet" href="darkwater-layers.css?v=20261209-darkwater-sublayers-1">
+  <link rel="stylesheet" href="map-3d-roam.css?v=20261202-darkwater-zones-1"><link rel="stylesheet" href="darkwater-layers.css?v=20261210-map-update-1">
   <link rel="stylesheet" href="darkwater-author-guide.css?v=20261209-darkwater-sublayers-1">
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="tool-directory.css?v=20261202-catalog-parity-1"><script defer blocking="render" src="tool-directory.js?v=20261202-catalog-parity-1"></script>
@@ -34,13 +35,14 @@
     <aside id="filter-panel" class="filter-panel" aria-label="点位筛选">
       <div class="panel-heading"><div><h1 data-ui="pointsTitle">黑水点位</h1></div><button id="close-filters" class="icon-button mobile-only" type="button" aria-label="关闭筛选">×</button></div>
       <label class="search-field"><span aria-hidden="true">⌕</span><input id="point-search" type="search" autocomplete="off" placeholder="搜索名称、编号、备注" aria-label="搜索点位"></label>
+      <details class="filter-more" id="roam-hidden-points" hidden></details>
       <div class="filter-summary"><span id="filter-count" role="status">读取点位中…</span><button id="reset-filters" class="text-button" type="button" data-ui="resetFilters">重置筛选</button></div>
       <section class="filter-section" aria-labelledby="types-title"><div class="section-heading"><h2 id="types-title" data-ui="types">点位类型</h2><div class="small-actions"><button id="types-all" class="text-button" type="button" data-ui="selectAll">全选</button><button id="types-none" class="text-button" type="button" data-ui="clearAll">清空</button></div></div><div id="type-filters" class="type-filters"></div></section>
       <section class="filter-section" aria-labelledby="status-title"><div class="section-heading"><h2 id="status-title" data-ui="statuses">刷新分类</h2></div><div id="status-filters" class="chip-filters"></div></section>
       <details class="filter-more"><summary data-ui="sourcesFloors">图层来源与楼层</summary><div id="layer-filters" class="layer-filters"></div><label class="floor-field"><span data-ui="floor">楼层标记</span><select id="floor-filter"><option value="all" data-ui="allFloors">全部楼层</option><option value="unknown" data-ui="unknownFloor">楼层未注明</option><option value="1">1F</option><option value="2">2F</option><option value="3">3F</option><option value="-1">B1</option></select></label></details>
       <section id="results-section" class="results-section" hidden><div class="section-heading"><h2 id="results-title" data-ui="searchResults">搜索结果</h2><span id="result-count" class="muted"></span></div><div id="search-results"></div></section>
       <div id="dw-author-guide"></div>
-      <details class="map-notes"><summary data-ui="readMap">地图说明</summary><p data-ui="pointCaveat">标记不保证每局刷新或掉落。</p><p class="dw-known-issue" lang="zh-CN">官方 12 月 8 日确认，在黑水基地高危难度的拉力调查模式中，即使满足条件，成就「梭哈是一种智慧」也可能未解锁。官方将于后续修复。 <a href="https://www.miyoushe.com/zzz/article/79947635" target="_blank" rel="noopener noreferrer">官方公告 ↗</a></p><p class="dw-known-issue" lang="en">Known issue reported Dec 8. In High-Risk Rally Exploration at Darkwater Research Center, “Going All In Is a Kind of Wisdom” can fail to unlock after you meet its conditions. A fix is planned. <a href="https://www.hoyolab.com/article/47628017" target="_blank" rel="noopener noreferrer">Official notice ↗</a></p><p class="mouse-help" data-ui="controls">左键旋转 · 右键平移 · 滚轮缩放</p><p class="touch-help" data-ui="touchControls">单指旋转 · 双指缩放 / 平移</p><p class="credits">© 游戏资源归原权利方所有<br><span>HoYoverse</span></p></details>
+      <details class="map-notes"><summary data-ui="readMap">地图说明</summary><p data-ui="pointCaveat">标记不保证每局刷新或掉落。</p><p class="dw-known-issue" lang="zh-CN">12 月 9 日更新已修复黑水基地高危拉力调查中，满足条件后成就「梭哈是一种智慧」有时仍不解锁的问题。 <a href="https://www.miyoushe.com/zzz/article/79947635" target="_blank" rel="noopener noreferrer">官方公告 ↗</a></p><p class="dw-known-issue" lang="en">The Dec 9 update fixed an issue that could prevent “Going All In Is a Kind of Wisdom” from unlocking after its requirements were met in High-Risk Rally Exploration at Darkwater Research Center. <a href="https://www.hoyolab.com/article/47628017" target="_blank" rel="noopener noreferrer">Official notice ↗</a></p><p class="mouse-help" data-ui="controls">左键旋转 · 右键平移 · 滚轮缩放</p><p class="touch-help" data-ui="touchControls">单指旋转 · 双指缩放 / 平移</p><p class="credits">© 游戏资源归原权利方所有<br><span>HoYoverse</span></p></details>
     </aside>
     <section class="workspace" aria-label="3D 地图">
       <div class="view-toolbar"><div class="toolbar-start"><button id="open-filters" class="mobile-only" type="button" aria-expanded="false" aria-controls="filter-panel" data-ui="filters">筛选</button><div class="dw-roam-floors"><label class="map-selector roam-layer-picker"><select id="roam-map-floor" aria-label="主楼层"></select></label><label class="map-selector roam-layer-picker"><select id="roam-map-layer" aria-label="子层"></select></label></div></div><div class="view-actions"><button id="roam-toggle" class="roam-toggle" type="button" aria-pressed="false" aria-controls="roam-panel" data-ui="roamEnter" disabled>漫游</button><button id="quality-toggle" class="quality-toggle" type="button" aria-pressed="true" aria-label="画质：清晰，切换为流畅">清晰</button><button id="toggle-labels" type="button" aria-pressed="false" data-ui="labels">编号</button><button id="top-view" type="button" aria-pressed="false" data-ui="top">俯视</button><button id="reset-view" type="button" data-ui="overview">总览</button></div></div>
@@ -77,6 +79,6 @@
   <noscript><div class="no-script">此地图需要启用 JavaScript / JavaScript is required.</div></noscript>
   <script src="darkwater-regions.js?v=20261202-darkwater-tactical-1"></script><script src="darkwater-layers.js?v=20261209-darkwater-sublayers-1"></script>
   <script type="module" src="darkwater-author-guide.js?v=20261209-darkwater-sublayers-1"></script>
-  <script type="module" src="map-3d.js?v=20261209-darkwater-sublayers-1"></script>
+  <script type="module" src="map-3d.js?v=20261210-map-update-1"></script>
 </body>
 </html>

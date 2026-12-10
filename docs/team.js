@@ -177,7 +177,7 @@ function render() {
 
 async function main() {
   try {
-    const data = await loadJSON('team-abilities.json?v=20261202-pages-live34-1');
+    const data = await loadJSON('team-abilities.json?v=20261210-map-update-1');
     const order = {released: 0, announced: 0, beta: 1};
     roster = [...data.agents].sort((a, b) => (order[b.status] - order[a.status]) || Number(b.id) - Number(a.id));
     byId = Object.fromEntries(roster.map(agent => [agent.id, agent]));

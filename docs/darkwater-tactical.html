@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>黑水基地 · 立体地图 — DUKE</title>
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
-  <script src="resource-cache.js?v=pages-2c838403b40a4eb2" data-cache-build="2c838403b40a4eb280c61270a11146072d57bd495b469d756c2724bd5cbd4e38"></script>
+  <script src="resource-cache.js?v=pages-4b649e90738cddee" data-cache-build="4b649e90738cddeecc82adc77e434fffd7a1e671e336a1af58f8425b682c8c1c"></script>
   <script src="theme.js"></script>
   <script src="i18n.js?v=20261209-archive-refresh-1" defer></script>
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
@@ -18,10 +18,10 @@
   <script src="darkwater-regions.js?v=20261202-darkwater-tactical-1"></script>
   <link rel="stylesheet" href="interaction.css?v=1ba015c938490574">
   <script defer src="interaction.js?v=20261124-field-feedback-1"></script>
-  <link rel="stylesheet" href="darkwater-tactical.css?v=20261209-stitch-auction-1">
+  <link rel="stylesheet" href="darkwater-tactical.css?v=20261210-map-update-1">
   <link rel="stylesheet" href="darkwater-author-guide.css?v=20261209-darkwater-sublayers-1">
-  <link rel="stylesheet" href="darkwater-tactical-pois.css?v=7a2aa6b85f181e2c">
-  <link rel="stylesheet" href="darkwater-tactical-personal.css?v=d6bb51f9c3c629a2">
+  <link rel="stylesheet" href="darkwater-tactical-pois.css?v=20261210-map-update-1">
+  <link rel="stylesheet" href="darkwater-tactical-personal.css?v=20261210-map-update-1">
   <link rel="stylesheet" href="map-personal-colors.css?v=20261209-darkwater-sublayers-1">
 <link rel="stylesheet" href="pages-test.css?v=20261202-pages-live34-1"><script src="pages-test.js?v=20261202-pages-live34-1" defer></script></head>
 <body data-map="darkwater" data-i18n-skip>
@@ -43,28 +43,43 @@
   </header>
   <main id="tactical-map" data-state="loading">
     <canvas id="tactical-canvas" tabindex="0" aria-label="黑水基地立体地图"></canvas>
-    <div id="tactical-labels" aria-hidden="true"></div>
+    <div id="tactical-labels"></div>
     <div class="map-heading">
       <h1 data-label="blackwater">黑水基地</h1>
       <a id="red-keycard-guide" href="https://www.taptap.cn/moment/877231776076925895" target="_blank" rel="noopener noreferrer" hidden>
         <span data-label="guide">红卡顶层开箱攻略</span> <span aria-hidden="true">↗</span>
       </a>
     </div>
-    <div id="tactical-tools">
-      <button id="labels-toggle" class="map-button labels-toggle" type="button" aria-pressed="true" hidden data-label="labels">区域名称</button>
-    </div>
+    <div id="tactical-tools"></div>
     <div id="tactical-status" role="status" aria-live="polite">
       <span id="status-message">正在加载楼层…</span>
       <button id="retry-floor" type="button" hidden data-label="retry">重试</button>
     </div>
     <div class="map-dock">
+      <div id="floor-switcher" class="floor-switcher" role="group" aria-label="楼层">
+        <button type="button" data-floor="all" aria-pressed="true" data-label="overview">总览</button>
+        <button type="button" data-floor="1" aria-pressed="false" data-label="energyTab">能源层</button>
+        <button type="button" data-floor="2" aria-pressed="false" data-label="labTab">实验层</button>
+        <button type="button" data-floor="3" aria-pressed="false" data-label="floor3">阿塔庄园</button>
+      </div>
       <div id="tactical-actions">
-        <label class="tactical-sublayers" hidden><span data-label="submaps">子层</span>
-          <select id="tactical-sublayer"></select>
-        </label>
-        <button type="button" id="open-energy-stitch" class="map-button" data-label="stitch" aria-haspopup="dialog" hidden>拼接图</button>
+        <details id="map-layer-visibility" name="darkwater-map-panels" hidden>
+          <summary class="map-button" data-label="layers">图层</summary>
+          <div class="map-layer-panel">
+            <label class="tactical-sublayers" hidden><span data-label="submaps">子层</span>
+              <select id="tactical-sublayer"></select>
+            </label>
+            <fieldset class="map-visible-layers">
+              <legend data-label="showFloors">显示图层</legend>
+              <div class="map-layer-options"></div>
+              <small data-label="liftLegend">青色筒连接上下站，淡色环标出隐藏分图的站口。紫色虚线连接错位站口。</small>
+            </fieldset>
+            <button type="button" id="open-energy-stitch" aria-haspopup="dialog" hidden>拼接图</button>
+            <fieldset id="map-camera-section" hidden><legend data-label="cameraView">视角</legend></fieldset>
+          </div>
+        </details>
         <div class="tactical-personal-shortcuts" hidden></div>
-        <details id="tactical-export">
+        <details id="tactical-export" name="darkwater-map-panels">
           <summary class="map-button"><span aria-hidden="true">↓</span> <span data-label="exportTools">导出</span></summary>
           <div class="tactical-export-menu">
             <button type="button" id="export-image"><span data-label="exportImage">导出高清全图</span><small>PNG</small></button>
@@ -74,12 +89,6 @@
             <button type="button" id="restore-personal" data-label="restorePersonal">恢复个人记录…</button>
           </div>
         </details>
-      </div>
-      <div id="floor-switcher" class="floor-switcher" role="group" aria-label="楼层">
-        <button type="button" data-floor="all" aria-pressed="true" data-label="overview">总览</button>
-        <button type="button" data-floor="1" aria-pressed="false" data-label="floor1">能源层</button>
-        <button type="button" data-floor="2" aria-pressed="false" data-label="floor2">实验层</button>
-        <button type="button" data-floor="3" aria-pressed="false" data-label="floor3">阿塔庄园</button>
       </div>
       <div class="map-navigation">
         <button class="map-button" id="zoom-out" type="button" aria-label="缩小">−</button>
@@ -94,23 +103,39 @@
   </main>
   <dialog id="energy-stitch" aria-labelledby="stitch-title" data-i18n-skip>
     <header class="stitch-head">
-      <h2 id="stitch-title" data-label="stitchTitle">能源层拼接图</h2>
+      <div class="stitch-floor-picker">
+        <h2 id="stitch-title" data-label="stitch">拼接图</h2>
+        <select id="stitch-floor" aria-label="切换拼接图楼层">
+          <option value="1" data-label="floor1">能源层</option>
+          <option value="2" data-label="floor2">实验层</option>
+          <option value="3" data-label="floor3">阿塔庄园</option>
+        </select>
+      </div>
       <button id="close-energy-stitch" type="button" data-label="stitchClose" autofocus>返回地图</button>
     </header>
-    <p id="stitch-help" data-label="stitchHelp">四张分图同向、同比例放置。点分图进入立体地图，点编号或图例定位通行点。</p>
+    <p id="stitch-help"></p>
     <div class="stitch-controls" hidden>
-      <button type="button" id="stitch-zoom" aria-pressed="false" data-label="closer">放大</button>
-      <label><input type="checkbox" id="stitch-pins" checked> <span data-label="stitchPins">标出通行点</span></label>
+      <div class="stitch-navigation" role="group" aria-label="地图缩放">
+        <button type="button" id="stitch-zoom-out" aria-label="缩小" title="缩小">−</button>
+        <span id="stitch-scale" dir="ltr">100%</span>
+        <button type="button" id="stitch-zoom" aria-label="放大" title="放大">+</button>
+        <button type="button" id="stitch-fit" data-label="fitSheet">适应窗口</button>
+      </div>
+      <label><input type="checkbox" id="stitch-pins" checked> <span data-label="stitchPins">显示点位</span></label>
+      <details id="stitch-filters">
+        <summary data-label="stitchFilters">点位筛选</summary>
+        <div class="stitch-filter-panel"><div id="stitch-filter-options"></div></div>
+      </details>
       <button type="button" id="stitch-save" data-label="stitchSave">下载高清 PNG</button>
     </div>
     <p role="status" id="stitch-status" data-label="stitchLoading">正在加载拼接图…</p>
     <button type="button" id="stitch-retry" hidden data-label="retry">重试</button>
-    <div id="stitch-scroll" hidden>
+    <div id="stitch-scroll" tabindex="0" role="region" aria-label="拼接图" aria-describedby="stitch-help" hidden>
       <div id="stitch-board"><canvas id="stitch-canvas" aria-hidden="true"></canvas><div id="stitch-links"></div></div>
     </div>
-    <details id="stitch-legend" hidden><summary data-label="stitchLegend">通行点图例</summary><ol></ol></details>
+    <details id="stitch-legend" hidden><summary data-label="stitchLegend">点位图例</summary><ol></ol></details>
   </dialog>
   <noscript>请启用 JavaScript 查看立体地图。 / Enable JavaScript to view the map.</noscript>
-  <script type="module" src="darkwater-tactical.js?v=20261209-stitch-auction-1"></script>
+  <script type="module" src="darkwater-tactical.js?v=20261210-map-update-1"></script>
 </body>
 </html>

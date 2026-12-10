@@ -27,10 +27,10 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261209-archive-refresh-1',
-  details:'agent-details.json?v=20261202-pages-live34-1',
-  equipment:'agent-equipment.json?v=222e4b1bc4ab9a33',
-  builds:'agent-builds.json?v=20261209-archive-refresh-1',
+  directory:'agent-previews.json?v=20261210-map-update-1',
+  details:'agent-details.json?v=20261210-map-update-1',
+  equipment:'agent-equipment.json?v=20261210-map-update-1',
+  builds:'agent-builds.json?v=20261210-map-update-1',
   graduation:'agent-graduation.json?v=20261209-archive-refresh-1',
   beta:'agent-beta.json?v=9042b4edba001732',
 };

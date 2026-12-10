@@ -3,25 +3,9 @@ import {mountAuthorGuide} from './darkwater-author-guide.js?v=20261209-darkwater
 import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
 import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261209-darkwater-sublayers-1';
 
-const groups = {
-  spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],
-  portal:['传送','Portals'], elevator:['电梯','Elevators'], door:['门禁','Doors'], container:['容器','Containers'],
-  facility:['设施与事件','Facilities & events'], ...bossGroups,
-  alert:['警戒区','Alert zones'], burn:['燃烧区','Burn zones']
-};
-const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
-const extraTypes = window.DUKEMapSymbols.darkwaterTypes;
-const labelsFor = kind => Object.fromEntries(Object.entries(extraTypes)
-  .filter(([,v])=>v[3]===kind).map(([k,v])=>[k,v.slice(0,2)]));
-const facilityTypes = labelsFor('facility'), extraBoxes = labelsFor('container');
-const boxTypes = {
-  electronic:['电子保险箱','Electronic strongboxes'], mechanical:['机械保险箱','Mechanical strongboxes'],
-  briefcase:['公文包','Briefcases'], gear:['武备箱','Gear Box'],
-  data_chassis:['数据机箱','Data Chassis'], server_rack:['存盘机柜','Server Rack'],
-  dw_spooky:['古怪卜卜箱','Spooky boxes'], ...extraBoxes, container:['其他容器','Other containers']
-};
+import {groups,filterSections,containerIcons,extraTypes,boxTypes,extraBoxes,facilityTypes,doorTypes,pointSubtype} from './darkwater-poi-types.js?v=20261210-map-update-1';
+
 const zoneColors = {alert:0x8055da,burn:0xeb742d};
-const doorTypes = {reader:['刷卡处','Card readers'],keyed:['刷卡器关联门','Doors linked to card readers'],breakable:['可破坏门','Destructible doors'],other:['其他门与通道','Other doors and passages']};
 const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v3';
 const choose = (zh,en) => window.DUKE_I18N.language === 'en' ? en : zh;
 function preference(key,fallback,allowed) {
@@ -35,7 +19,7 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=20261209-darkwater-sublayers-1' : 'research/' + name + '-3.4.json';
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=20261210-map-update-1' : 'research/' + name + '-3.4.json';
   const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();
@@ -140,31 +124,40 @@ function pointJournal(host) {
   };
 }
 
-export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,getLayer=()=>null,onSelectionChange}) {
+export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,getLayer=()=>null,isMapPartVisible=()=>true,onLiftVisibilityChange,onSelectionChange}) {
   const tools = document.getElementById('tactical-tools');
   const filters = document.createElement('details');
   filters.id = 'tactical-filters';
+  filters.setAttribute('name','darkwater-map-panels');
   const narrow = matchMedia('(max-width:640px)');
-  filters.open = !narrow.matches;
-  filters.innerHTML = '<summary class="map-button"></summary><div class="poi-filter-panel"><input type="search" class="poi-search"><div class="poi-results"></div><div class="poi-options"></div><details class="poi-container-types"><summary></summary><div class="poi-options"></div></details><div class="poi-load-state" role="status" hidden></div><div id="tactical-personal-tools"></div></div>';
+  filters.innerHTML = '<summary class="map-button"></summary><div class="poi-filter-panel"><div class="poi-search-wrap"><input type="search" class="poi-search"></div><div class="poi-results"></div><div class="poi-load-state" role="status" hidden></div><div class="poi-categories"></div><details class="poi-references"><summary></summary><div class="poi-guide-host"></div></details></div>';
   tools.append(filters);
   const summary = filters.querySelector('summary'), search = filters.querySelector('input[type=search]');
-  const guideHost = document.createElement('div');
-  search.before(guideHost);
+  const references=filters.querySelector('.poi-references'), guideHost=references.querySelector('.poi-guide-host');
   let guideLanguage;
-  const results = filters.querySelector('.poi-results'), options = filters.querySelector('.poi-options');
+  const results = filters.querySelector('.poi-results'), categories=filters.querySelector('.poi-categories');
+  const sections={};
+  for (const [id,section] of Object.entries(filterSections)) {
+    const panel=document.createElement('details');
+    panel.className='poi-category'; panel.dataset.category=id; panel.setAttribute('name','tactical-poi-category');
+    panel.innerHTML='<summary><span></span><small></small></summary><div class="poi-options"></div>';
+    categories.append(panel);
+    sections[id]={...section,panel};
+  }
   const loadState = filters.querySelector('.poi-load-state');
-  const doorPanel=document.createElement('details');
-  doorPanel.className='poi-door-types';
-  doorPanel.innerHTML='<summary></summary><div class="poi-options"></div>';
-  const facilityPanel=doorPanel.cloneNode(true);
-  facilityPanel.className='poi-facility-types';
+  function typePanel(kind) {
+    const panel=document.createElement('details');
+    panel.className='poi-subtypes poi-'+kind+'-types';
+    panel.innerHTML='<summary></summary><div class="poi-options"></div>';
+    return panel;
+  }
+  const doorPanel=typePanel('door'), facilityPanel=typePanel('facility'), boxPanel=typePanel('container');
   const hiddenPanel=document.createElement('details');
   hiddenPanel.className='poi-hidden-points';hiddenPanel.hidden=true;
   const rallyIssue=document.createElement('details');
-  rallyIssue.className='poi-door-types';
+  rallyIssue.className='poi-rally-notice';
   rallyIssue.innerHTML='<summary></summary><p></p><a target="_blank" rel="noopener noreferrer"></a>';
-  loadState.before(doorPanel,facilityPanel,hiddenPanel,rallyIssue);
+  references.before(hiddenPanel);references.append(rallyIssue);
   const pins = document.createElement('div'), detail = document.createElement('section');
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
   detail.id='tactical-poi-detail'; detail.hidden=true;
@@ -210,14 +203,14 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const facilities=preference(facilityKey,facilityKinds,facilityKinds);
   const doorKey='duke.darkwater.tactical-door-types.v1';
   const doors=preference(doorKey,Object.keys(doorTypes),Object.keys(doorTypes));
-  const boxPanel=filters.querySelector('.poi-container-types');
   const subfilters={
-    facility:{panel:facilityPanel, labels:facilityTypes, active:facilities, key:facilityKey, controls:{}, type:p=>p.type},
-    container:{panel:boxPanel, labels:boxTypes, active:boxes, key:boxKey, controls:{}, type:p=>p.type},
-    door:{panel:doorPanel, labels:doorTypes, active:doors, key:doorKey, controls:{}, type:p=>p.doorSubtype||'other'}
+    facility:{panel:facilityPanel, labels:facilityTypes, active:facilities, key:facilityKey, controls:{}, type:pointSubtype},
+    container:{panel:boxPanel, labels:boxTypes, active:boxes, key:boxKey, controls:{}, type:pointSubtype},
+    door:{panel:doorPanel, labels:doorTypes, active:doors, key:doorKey, controls:{}, type:pointSubtype}
   };
   const checks = {}, markers = [], volumes = new Map();
   const visibleFloors = new Map();
+  const pointById = new Map();
   let floor = null, activeLayer = null, offset = 0, data, pending, selected = null, lastFocus = null, epoch = 0;
   const vector = new THREE.Vector3();
   const pointName = p => getLanguage()==='en' ? p.nameEn : p.name;
@@ -253,7 +246,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     detail.querySelector('.poi-battle-evidence')?.remove();
     const source=battleEvidence(p,getLanguage());
     if (source) note.after(source);
-    detail.querySelector('.poi-room').textContent = [p.floor+'F · '+getFloorLabel(p.floor),roomName(p)].filter(Boolean).join(' · ');
+    const section=p.kind==='elevator' ? choose('分图 ','Map ')+p.layer.split('-')[1] : '';
+    detail.querySelector('.poi-room').textContent = [p.floor+'F · '+getFloorLabel(p.floor),section,roomName(p)].filter(Boolean).join(' · ');
     if(!bossDetail.hidden){
       bossDetail.querySelector('.boss-investment').textContent=choose(...investmentCondition);
       bossDetail.querySelector('b').textContent=choose(...shardDropStatus);
@@ -262,12 +256,12 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
     detail.querySelector('.poi-coords').textContent = (p.approximate ? choose('区域参考点 · ','Area reference · ') : '')+'X '+x.toFixed(1)+' · Y '+y.toFixed(1)+' · Z '+z.toFixed(1);
     detail.querySelector('button').ariaLabel = choose('关闭点位','Close marker');
-    const other=p.pairId && data.find(candidate=>candidate.id===p.pairId);
+    const other=pointById.get(p.pairId);
     pair.hidden=!other || window.DUKEPointVisibility.hidden('darkwater').has(other.id);
     if (!pair.hidden) {
       const action=p.canDepart===false ? choose('查看出发点','View departure') :
         other.canDepart===false ? choose('查看到达口','View arrival') : choose('查看另一端','View other end');
-      pair.textContent=action+' · '+other.floor+'F '+pointName(other);
+      pair.textContent=action+' · '+other.floor+'F '+choose('分图 ','Map ')+other.layer.split('-')[1]+' · '+pointName(other);
       pair.onclick=()=>select(other,true);
     } else pair.onclick=null;
     if (detail.dataset.point!==p.id || detail.hidden) {
@@ -280,9 +274,10 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   }
   function select(point,focus=false) {
     if (narrow.matches) filters.open=false;
-    if (point.floor !== floor || (activeLayer && point.layer !== activeLayer)) {
+    const hiddenByView=!isMapPartVisible(point.floor,point.layer);
+    if (point.floor !== floor || (activeLayer && point.layer !== activeLayer) || hiddenByView) {
       writePoint(point.id);
-      selectFloor(point.floor,{keepPoint:true,layer:activeLayer ? point.layer : null});
+      selectFloor(point.floor,{keepPoint:true,layer:activeLayer || hiddenByView ? point.layer : null});
       return;
     }
     selected = point; writePoint(point.id);
@@ -334,6 +329,19 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       neighbors.append(btn);
     }
   }
+  function isLiftEnabled(point) {
+    return !window.DUKEPointVisibility.hidden('darkwater').has(point.id) &&
+      (enabled.has('elevator') || selected?.id===point.id || selected?.pairId===point.id);
+  }
+  const isLiftVisible=point=>isMapPartVisible(point.floor,point.layer) && isLiftEnabled(point);
+  function landingLabel(point) {
+    const other=pointById.get(point.pairId);
+    if (!other) return '';
+    if (other.floor!==point.floor) return point.floor+'F';
+    const letter=point.nameEn?.match(/\b(?:Platform|Elevator) ([A-Z])\b/)?.[1];
+    if (!letter) return '';
+    return letter+(point.world.y>other.world.y ? choose('上',' HI') : choose('下',' LO'));
+  }
   function updateMarkers() {
     pins.replaceChildren(); markers.length=0;
     if (!data || !visibleFloors.size) return;
@@ -342,12 +350,18 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       if(window.DUKEPointVisibility.hidden('darkwater').has(p.id))continue;
       const group=subfilters[p.kind];
       const visible=enabled.has(p.kind) && (!group || group.active.has(group.type(p)));
-      if (!visibleFloors.has(p.floor) || (activeLayer && p.layer!==activeLayer) || (!visible && p.id!==selected?.id)) continue;
+      if (!visibleFloors.has(p.floor) || (activeLayer && p.layer!==activeLayer) || !isMapPartVisible(p.floor,p.layer) ||
+          (!visible && p.id!==selected?.id && !(p.kind==='elevator' && p.id===selected?.pairId))) continue;
       const node=document.createElement('button');
       node.type='button'; node.className='tactical-poi'; node.dataset.id=p.id; node.dataset.floor=p.floor;
       node.ariaLabel=node.title=floor==='all' ? pointName(p)+' · '+p.floor+'F' : pointName(p);
       node.setAttribute('aria-pressed',String(p.id===selected?.id));
-      node.innerHTML=window.DUKEMapSymbols.svg(p.type,p);
+      const tag=p.kind==='elevator' && landingLabel(p);
+      if (tag) {
+        node.textContent=tag;
+        node.dataset.landing=tag;
+        node.title=node.ariaLabel=pointName(p)+' · '+p.floor+'F · '+choose('分图 ','Map ')+p.layer.split('-')[1];
+      } else node.innerHTML=window.DUKEMapSymbols.svg(p.type,p);
       const color=markerColor(p);
       node.dataset.kind=p.kind;
       node.dataset.type=p.type;
@@ -357,6 +371,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       markers.push({node,point:p,position:new THREE.Vector3(-p.world.x,p.world.y*1.5+visibleFloors.get(p.floor),p.world.z)});
     }
     pins.append(exits);
+    onLiftVisibilityChange?.();
     invalidate();
   }
   function update(onlyFloor) {
@@ -383,9 +398,10 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     volumes.clear();
   }
   function visibleZones(kind, level) {
+    if (!isMapPartVisible(level)) return [];
     const zones = window.darkwaterRegions.zoneShapes(kind,level);
-    if (!activeLayer) return zones;
-    return zones.map(zone=>({...zone,shapes:zone.shapes.filter(shape=>shape.layers.includes(activeLayer))}))
+    return zones.map(zone=>({...zone,shapes:zone.shapes.filter(shape=>shape.layers.some(
+      id=>(!activeLayer || id===activeLayer) && isMapPartVisible(level,id)))}))
       .filter(zone=>zone.shapes.length);
   }
   function updateZones() {
@@ -407,8 +423,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   function searchResults() {
     results.replaceChildren();
     const query=search.value.trim().toLowerCase();
+    filters.classList.toggle('poi-searching',Boolean(query));
     if (!query || !data) return;
-    const found=data.filter(p=>(!activeLayer || p.layer===activeLayer) && !window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id, ...(extraTypes[p.type]?.slice(0,2)||[]),
+    const found=data.filter(p=>(!activeLayer || p.layer===activeLayer) && (floor!=='all' && p.floor!==floor || isMapPartVisible(p.floor,p.layer)) && !window.DUKEPointVisibility.hidden('darkwater').has(p.id) && [p.name,p.nameEn,p.id, ...(extraTypes[p.type]?.slice(0,2)||[]),
       ...(p.mapIconId===160716?['助战秘藏','Support Stash']:[]),
       ...(Object.hasOwn(bossGroups,p.kind)?[...bossGroups[p.kind],p.note,p.noteEn,roomName(p),p.sourceLabel,p.sourceLabelEn,
         ...(p.variants||[]).flatMap(v=>[v.name,v.nameEn]),
@@ -433,7 +450,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
   }
   function updateOptions() {
-    const floorPoints=data?.filter(p=>visibleFloors.has(p.floor) && (!activeLayer || activeLayer===p.layer));
+    const hidden=window.DUKEPointVisibility.hidden('darkwater');
+    const floorPoints=data?.filter(p=>!hidden.has(p.id) && visibleFloors.has(p.floor) && (!activeLayer || activeLayer===p.layer) && isMapPartVisible(p.floor,p.layer));
     for (const [kind,check] of Object.entries(checks)) {
       const isZone=kind in zoneColors;
       const count=isZone
@@ -453,6 +471,12 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       }
       checks[kind].input.indeterminate=enabled.has(kind) && group.active.size!==Object.keys(group.labels).length;
     }
+    for (const section of Object.values(sections)) {
+      const available=section.kinds.map(kind=>checks[kind].input).filter(input=>!input.disabled);
+      const checked=available.filter(input=>input.checked).length;
+      section.panel.querySelector('summary small').textContent=!data ? '…' : !available.length ? choose('本层无','None here') :
+        choose('已选 '+checked+'/'+available.length,checked+'/'+available.length+' on');
+    }
     window.DUKEPointVisibility.renderList(hiddenPanel,'darkwater',data||[]);
   }
   function appendFilterLabel(row,input,label,count,type) {
@@ -460,12 +484,16 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     if (Object.hasOwn(bossGroups,type)||type==='elevator'||extraTypes[type]||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
     row.append(label,count);
   }
-  for (const kind of Object.keys(groups)) {
+  for (const section of Object.values(sections)) for (const kind of section.kinds) {
     const row=document.createElement('label'), input=document.createElement('input'), label=document.createElement('span'), count=document.createElement('small');
     input.type='checkbox'; input.value=kind;
-    if(Object.hasOwn(bossGroups,kind))row.className='poi-boss-filter';
-    if(kind==='facility')row.className='poi-wide-filter';
-    appendFilterLabel(row,input,label,count,kind); options.append(row); checks[kind]={input,label,count};
+    const options=section.panel.querySelector('.poi-options'), sub=subfilters[kind];
+    appendFilterLabel(row,input,label,count,kind);
+    if (sub) {
+      const line=document.createElement('div');line.className='poi-with-types';
+      line.append(row,sub.panel);options.append(line);
+    } else options.append(row);
+    checks[kind]={input,label,count};
     input.onchange=()=>{
       const zone=kind in zoneColors, set=zone?enabledZones:enabled;
       if (input.checked) set.add(kind); else set.delete(kind);
@@ -514,14 +542,18 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       guideLanguage = lang;
     }
     summary.textContent=choose('点位筛选','Map markers');
-    rallyIssue.querySelector('summary').textContent=choose('高危拉力调查 · 成就异常','High-Risk Rally · achievement issue');
-    rallyIssue.querySelector('p').textContent=choose('官方 12 月 8 日确认，在黑水基地高危难度的拉力调查模式中，即使满足条件，成就「梭哈是一种智慧」也可能未解锁。官方将于后续修复。','Known issue reported Dec 8. In High-Risk Rally Exploration at Darkwater Research Center, “Going All In Is a Kind of Wisdom” can fail to unlock after you meet its conditions. A fix is planned.');
+    references.querySelector('summary').textContent=choose('攻略与公告','Guides & notices');
+    for (const section of Object.values(sections)) section.panel.querySelector('summary span').textContent=choose(...section.title);
+    rallyIssue.querySelector('summary').textContent=choose('高危拉力调查 · 成就修复','High-Risk Rally · achievement fix');
+    rallyIssue.querySelector('p').textContent=choose('12 月 9 日更新已修复黑水基地高危拉力调查中，满足条件后成就「梭哈是一种智慧」有时仍不解锁的问题。','The Dec 9 update fixed an issue that could prevent “Going All In Is a Kind of Wisdom” from unlocking after its requirements were met in High-Risk Rally Exploration at Darkwater Research Center.');
     const issueSource=rallyIssue.querySelector('a');
     issueSource.textContent=choose('官方公告 ↗','Official notice ↗');issueSource.href=choose('https://www.miyoushe.com/zzz/article/79947635','https://www.hoyolab.com/article/47628017');
-    facilityPanel.querySelector('summary').textContent=choose('设施与事件细分','Facility & event types');
-    doorPanel.querySelector('summary').textContent=choose('门禁细分','Door types');
+    for (const [kind,group] of Object.entries(subfilters)) {
+      const toggle=group.panel.querySelector('summary');
+      toggle.textContent=choose('细分','Types');
+      toggle.ariaLabel=toggle.title=choose(groups[kind][0]+'细分',groups[kind][1]+' by type');
+    }
     hide.textContent=choose('隐藏此点位','Hide this marker');
-    boxPanel.querySelector('summary').textContent=choose('容器细分','Container types');
     search.placeholder=search.ariaLabel=choose('搜索点位','Search markers');
     if (!loadState.hidden) loadState.querySelector('button').textContent=choose('重新加载点位','Retry markers');
     updateOptions(); searchResults(); showDetail(); updateMarkers();
@@ -551,6 +583,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
         .then(([points])=>points).catch(error=>{pending=null; throw error;});
       data=await pending;
       if (version!==epoch) return;
+      if (!pointById.size) for (const point of data) pointById.set(point.id,point);
       updateOptions(); updateMarkers(); updateZones(); searchResults(); restoreSelection();
     } catch {
       if (version!==epoch) return;
@@ -562,8 +595,16 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   }
   search.addEventListener('input',searchResults);
   filters.addEventListener('keydown',event=>{
-    if (event.key==='Escape') {filters.open=false; summary.focus();}
+    if (event.key==='Escape' && !event.defaultPrevented && !event.target.closest('dialog[open]')) {
+      event.preventDefault();event.stopPropagation();
+      if (search.value && event.target===search) {search.value='';searchResults();}
+      else {filters.open=false;summary.focus();}
+    }
   });
   clear(); setLanguage();
-  return {clear,setFloor,update,setLanguage,restoreSelection,get selected(){return selected;}};
+  function refreshVisibility() {
+    if (selected && !isMapPartVisible(selected.floor,selected.layer)) closeDetails();
+    clearZones(); updateZones(); updateOptions(); updateMarkers(); searchResults(); showDetail();
+  }
+  return {clear,setFloor,update,setLanguage,restoreSelection,refreshVisibility,isLiftVisible,isLiftEnabled,get selected(){return selected;}};
 }

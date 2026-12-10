@@ -49,6 +49,11 @@ function drawPin(context, node, box) {
     context.strokeStyle = '#fbf38f';
     context.stroke();
   }
+  if (node.dataset.landing) {
+    context.save(); setFont(context,style); context.textAlign='center';
+    context.fillText(node.dataset.landing,box.x+box.width/2,box.y+box.height/2);
+    context.restore(); return;
+  }
   const sprite = node.querySelector('img.map-native-symbol');
   if (sprite) {
     const icon = sprite.getBoundingClientRect();

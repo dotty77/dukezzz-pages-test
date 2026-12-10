@@ -1,19 +1,22 @@
 import * as THREE from 'three';
-import {drawSketchArrow, normalizeSketches, simplifySketchPoints, createSketchEraser, applySketchErase, drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=9b77cb41ced1ff61';
+import {normalizeSketches, simplifySketchPoints, createSketchEraser, applySketchErase, drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=20261210-map-update-1';
 
 const store = 'bagel-atlas-local-v1';
 const inkPreference='duke.darkwater.drawing-color.v1';
 const safeColor = value => /^#[\da-f]{6}$/i.test(value) ? value : '#ffb65e';
 const symbols=window.DUKEMapSymbols;
 const words = {
-  title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], drawingTools:['绘图工具','Drawing'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
+  title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], drawingTools:['标注与绘图','Draw & mark'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
+  chooseFloor:['进入楼层后可添加标记和绘制路线。','Open a floor to place markers and draw routes.'], showSection:['勾选至少一张分图后可绘制。','Show at least one section to draw.'],
   empty:['暂无个人记录','No personal records yet'], strokes:['笔手绘','strokes'],
-  undo:['撤销','Undo'], clear:['全部撤销','Undo all'], cancel:['取消','Cancel'], save:['保存','Save'], remove:['删除','Delete'],
+  undo:['撤销','Undo'], clear:['全部撤销','Undo all'], cancel:['取消','Cancel'], finish:['完成','Done'], save:['保存','Save'], remove:['删除','Delete'],
   marker:['个人标记','Personal marker'], name:['名称','Name'], note:['备注','Note'], color:['颜色','Color'], type:['类型','Type'],
   ink:['路线颜色','Line color'], moveTap:['点选本层的新位置，然后保存','Tap a new position on this floor, then save'],
   pinHint:['点击编辑，拖动可在本层移动','Select to edit or drag to move on this floor'],
-  move:['移动位置','Move marker'], tap:['点击地图放置标记','Tap the map to place the marker'], stroke:['按住拖动绘制，松开保存','Drag to draw, release to save'],
-  dragArrow:['从起点拖到箭头指向的位置','Drag from the start to the arrow tip'],
+  move:['移动位置','Move marker'], tap:['点击地图放置标记','Tap the map to place the marker'], stroke:['拖动绘制路线，松开后可继续画下一笔','Drag to draw a route. Release to save, then draw the next one.'],
+  dragArrow:['在同一分图的表面拖出箭头，松开后可继续画下一支','Drag across a surface in one map section. Release to save, then draw another.'],
+  arrowStart:['请在可见分图的地面或平台上起笔','Start on a visible floor or platform.'],
+  arrowEnd:['请在起点所在分图的地面或平台上松开','Release on a floor or platform in the same section as the start.'],
   erase:['橡皮擦','Eraser'],eraseHint:['点按或拖动擦除局部路线，碰到直线箭头会擦除整支','Tap or drag to erase part of a route. Touch an arrow to erase it.'],
   changed:['路线已在其他页面更改','This route changed in another tab'],
   failed:['无法保存个人记录','Could not save personal data'], loading:['无法读取楼层坐标，点按钮重试','Floor coordinates unavailable. Select the tool to retry.']
@@ -65,9 +68,9 @@ function floorHeightLookup(mesh) {
   };
 }
 
-export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorOffset,getLayer,selectFloor,canvas,invalidate}) {
-  const host = document.getElementById('tactical-personal-tools');
-  const panel = element('details',host,{className:'tactical-notes'});
+export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorSurfaces,getFloorOffset,getLayer,isMapPartVisible,selectFloor,canvas,invalidate,arrows}) {
+  const shortcuts=document.querySelector('#tactical-actions .tactical-personal-shortcuts');
+  const menu=element('details',shortcuts,{id:'tactical-drawing-menu',name:'darkwater-map-panels'});
   const strings = [];
   const t = key => words[key][getLanguage()==='en' ? 1 : 0];
   const label = (node,key) => {strings.push([node,key]);node.textContent=t(key);return node;};
@@ -75,33 +78,41 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     const node=label(element('button',parent,{type:'button'}),key);
     node.addEventListener('click',fn);return node;
   };
-  label(element('summary',panel),'title');
-  const shortcuts=document.querySelector('#tactical-actions .tactical-personal-shortcuts');
-  const markerTool=button(shortcuts,'add',()=>toggleMode('marker'));
-  const drawingTools=button(shortcuts,'drawingTools',()=>{
-    const open=drawingTools.getAttribute('aria-expanded')==='true';
-    if(open && mode && mode!=='marker') stop();
-    drawingTools.setAttribute('aria-expanded',String(!open));
-  });
-  drawingTools.className='drawing-toggle';
-  drawingTools.setAttribute('aria-expanded','false');
-  const routeTool=button(shortcuts,'draw',()=>toggleMode('draw'));
-  const arrowTool=button(shortcuts,'arrow',()=>toggleMode('arrow'));
-  const eraseTool=button(shortcuts,'erase',()=>toggleMode('erase'));
+  const trigger=label(element('summary',menu,{className:'map-button'}),'drawingTools');
+  const panel=element('div',menu,{className:'tactical-drawing-panel'});
+  const tools=element('div',panel,{className:'tactical-drawing-grid'});
+  const markerTool=button(tools,'add',()=>toggleMode('marker'));
+  const routeTool=button(tools,'draw',()=>toggleMode('draw'));
+  const arrowTool=button(tools,'arrow',()=>toggleMode('arrow'));
+  const eraseTool=button(tools,'erase',()=>toggleMode('erase'));
   eraseTool.dataset.tool='erase';
-  const inkLabel=element('label',shortcuts,{className:'tactical-ink'});
+  const inkLabel=element('label',tools,{className:'tactical-ink'});
   const ink=element('input',inkLabel,{type:'color',value:safeColor(null)});
   label(element('span',inkLabel),'ink');
   try{ink.value=safeColor(localStorage.getItem(inkPreference));}catch{/* The current color also works without storage. */}
   ink.onchange=()=>{try{localStorage.setItem(inkPreference,ink.value);}catch{/* Keep using the selected color in this tab. */}};
-  const undo=button(shortcuts,'undo',()=>removeStrokes(false));
-  const clearButton=button(shortcuts,'clear',()=>removeStrokes(true));
+  const undo=button(tools,'undo',()=>removeStrokes(false));
+  const clearButton=button(tools,'clear',()=>removeStrokes(true));
   for(const [node,tool] of [[markerTool,'marker'],[routeTool,'draw'],[arrowTool,'arrow'],[undo,'undo'],[clearButton,'clear']])node.dataset.tool=tool;
+  const floorHint=element('p',panel,{className:'tactical-drawing-hint'});
+  label(element('h3',panel),'title');
   const list=element('div',panel,{className:'tactical-note-list'});
+  function placeMenu() {
+    if(!menu.open)return;
+    const anchor=panel.offsetParent?.getBoundingClientRect(), area=stage.getBoundingClientRect();
+    if(!anchor)return;
+    const viewportLeft=Math.max(area.left+8,Math.min(anchor.left,area.right-8-panel.offsetWidth));
+    panel.style.left=(viewportLeft-anchor.left)+'px';panel.style.maxHeight=Math.max(76,anchor.top-area.top-12)+'px';
+  }
+  menu.addEventListener('toggle',placeMenu);
+  new ResizeObserver(placeMenu).observe(shortcuts.parentElement);
+  window.addEventListener('resize',placeMenu);
+  document.addEventListener('pointerdown',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;},true);
+  menu.addEventListener('focusout',event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))menu.open=false;});
   const message=element('div',stage,{className:'tactical-note-message',hidden:true});
   message.setAttribute('role','status');
   const status=element('span',message);
-  button(message,'cancel',cancelMode);
+  const exitTool=button(message,'cancel',cancelMode);
 
   const overlay=element('canvas',stage,{className:'tactical-note-canvas'});
   overlay.setAttribute('aria-hidden','true');
@@ -132,8 +143,9 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   button(actions,'cancel',()=>dialog.close());
   label(element('button',actions,{type:'submit'}),'save');
   let floor=null, slices=[], meta, load, editing=null, original=null, mode='', moving=null, draft=null, pointer=null, lastScreen=null;
-  const activeSlices=data=>floor==='all' ? data : data.filter(s=>s.group===floor && (!getLayer() || s.id===getLayer()));
-  const editScope=()=>getLayer() || floor;
+  const activeSlices=data=>data.filter(s=>isMapPartVisible(s.group,s.id));
+  const editScope=()=>getLayer() || (Number.isInteger(floor) && meta && slices.length<meta.filter(s=>s.group===floor).length
+    ? slices.map(s=>s.id).join('+') : floor);
   let pinDrag=null,markerTap=null,pendingMarkerClick=null;
   let markers=[], paths=[], pendingPin=null, painted=false, toolVersion=0;
   // Older saved drawings remain undoable on load. A new stroke from a sibling tab is its own edit.
@@ -153,28 +165,52 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   rememberSavedStrokes();
   const positions=new Map(), heights=new Map();
   const ray=new THREE.Raycaster(), clip=new THREE.Vector2(), projected=new THREE.Vector3();
-  function setMessage(key) {message.hidden=!key;status.textContent=key ? t(key) : '';}
+  const down=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0),0,.04);
+  const surfaceNormals=new Map();
+  function normalAt(point,level) {
+    const key=[level,point.x,point.y,point.z].join('/');
+    if(!surfaceNormals.has(key)){
+      down.ray.origin.copy(point);down.ray.origin.y+=.02;
+      const hit=down.intersectObjects(getFloorSurfaces(level),false).find(hit=>hit.face.normal.y>.2);
+      surfaceNormals.set(key,hit?.face.normal.clone());
+    }
+    return surfaceNormals.get(key);
+  }
+  function arrowNormal(start,end) {
+    return start&&end ? start.clone().add(end).normalize() : start||end;
+  }
+  function drawing() {return mode==='draw' || mode==='arrow';}
+  function setMessage(key) {
+    message.hidden=!key;
+    const hint=key ? t(key) : '';
+    if(status.textContent!==hint)status.textContent=hint;
+    exitTool.textContent=t(drawing()?'finish':'cancel');
+  }
   const modeHint={marker:'tap',draw:'stroke',arrow:'dragArrow',erase:'eraseHint'};
   function syncToolButtons() {
+    trigger.classList.toggle('drawing-active',Boolean(mode));
     markerTool.setAttribute('aria-pressed',String(mode==='marker'));
     routeTool.setAttribute('aria-pressed',String(mode==='draw'));
     arrowTool.setAttribute('aria-pressed',String(mode==='arrow'));
     eraseTool.setAttribute('aria-pressed',String(mode==='erase'));
   }
   function toggleMode(next) {
+    menu.open=false;trigger.focus({preventScroll:true});
     if(mode===next)stop();
     else void begin(next);
   }
   function cancelMode() {
-    const previous={marker:markerTool,draw:routeTool,arrow:arrowTool,erase:eraseTool}[mode] || markerTool;
     const point=moving;stop();
-    if(point){open(point,original);move.focus();}else previous.focus({preventScroll:true});
+    if(point){open(point,original);move.focus();}else trigger.focus({preventScroll:true});
+  }
+  function clearGesture() {
+    const owned=pointer;pointer=null;markerTap=null;
+    if(owned!==null && overlay.hasPointerCapture(owned))overlay.releasePointerCapture(owned);
+    eraser=null;draft=null;lastScreen=null;invalidate();
   }
   function stop() {
     toolVersion++;
-    const owned=pointer;pointer=null;markerTap=null;pendingMarkerClick=null;
-    if(owned!==null && overlay.hasPointerCapture(owned))overlay.releasePointerCapture(owned);
-    eraser=null;draft=null;lastScreen=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();invalidate();
+    clearGesture();pendingMarkerClick=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();
   }
   function commit(fn) {
     try {const data=readStore();fn(data);localStorage.setItem(store,JSON.stringify(data));return true;}
@@ -185,7 +221,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     const level=editScope(),stack=history(level);
     while(stack.at(-1)?.id&&!paths.some(p=>p.id===stack.at(-1).id))stack.pop();
     const latest=stack.at(-1);
-    if(!all&&latest?.changes){stop();editStrokes(level,latest.changes,true);return;}
+    if(!all&&latest?.changes){if(!drawing())stop();editStrokes(level,latest.changes,true);return;}
     const removable=all?paths:latest?paths.filter(p=>p.id===latest.id):paths.filter(stroke=>undoable.has(stroke.id)).slice(-1);
     const ids=new Set(removable.map(stroke=>stroke.id));if(!ids.size)return;
     if(all){
@@ -197,7 +233,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       if(!window.confirm(prompt))return;
     }
     const layersOnFloor=new Set(slices.map(slice=>slice.id));
-    stop();
+    if(!drawing())stop();
     withSketchWrite(()=>{
       if(commit(data=>{
         data.sketches=(data.sketches||[]).filter(s=>
@@ -235,7 +271,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     });
   }
   function open(point,saved=point) {
-    stop();editing=point;original=saved;
+    menu.open=false;stop();editing=point;original=saved;
     name.value=point.label||'';note.value=point.note||'';color.value=safeColor(point.color);
     type.querySelector('[data-legacy]')?.remove();
     if(point.type && !Object.hasOwn(symbols.personalKinds,point.type)){
@@ -266,7 +302,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   async function begin(next,point=null) {
     if(!Number.isInteger(floor))return;
     stop();mode=next;moving=point;syncToolButtons();
-    if (next==='marker') drawingTools.setAttribute('aria-expanded','false');
+    menu.open=false;
     const version=toolVersion;
     try {await layers();} catch {
       if(version===toolVersion){stop();setMessage('loading');}
@@ -274,7 +310,6 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     }
     if(version!==toolVersion)return;
     slices=activeSlices(meta);
-    if(matchMedia('(max-width: 700px)').matches)host.closest('details#tactical-filters')?.removeAttribute('open');
     overlay.classList.add('editing');
     setMessage(moving?'moveTap':modeHint[mode]);
   }
@@ -304,7 +339,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       paths=normalizeSketches(data.sketches).filter(s=>s.map==='darkwater' && records.has(s.layer)).map(s=>{
         const slice=records.get(s.layer),offset=getFloorOffset(slice.group);
         const points=s.view==='tactical' ? s.points.map(p=>new THREE.Vector3(p.x,p.y+offset,p.z)) : s.points.map(p=>mapPosition(p,slice));
-        return {id:s.id,stroke:s,floor:slice.group,color:s.color,width:s.width,shape:s.shape,points};
+        const normal=s.shape==='arrow' ? arrowNormal(normalAt(points[0],slice.group),normalAt(points[1],slice.group)) : null;
+        return {id:s.id,stroke:s,floor:slice.group,color:s.color,width:s.width,shape:s.shape,points,normal};
       });
     } catch {setMessage('failed');}
     for(const point of markers){
@@ -341,6 +377,12 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(!markers.length && !paths.length)element('small',list,{textContent:t('empty')});
     undo.disabled=!history(editScope()).some(action=>action.changes||paths.some(s=>s.id===action.id))&&!paths.some(stroke=>undoable.has(stroke.id));clearButton.disabled=!paths.length;invalidate();
   }
+  function updateArrows(onlyFloor) {
+    const visible=paths.filter(path=>path.shape==='arrow' && (!onlyFloor || path.floor===onlyFloor)
+      && (onlyFloor || !eraser?.pieces(path.id,path.points)));
+    if(!onlyFloor && draft?.shape==='arrow' && draft.points.length===2)visible.push(draft);
+    arrows.update(visible,camera,canvas.clientHeight);
+  }
   function update(onlyFloor) {
     if(!painted && !pins.childElementCount && !paths.length && !draft && !eraser)return;
     if(overlay.width!==canvas.clientWidth)overlay.width=canvas.clientWidth;
@@ -362,10 +404,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     }
     for(const path of draft ? [...paths,draft] : paths){
       if(onlyFloor && path.floor!==onlyFloor)continue;
-      if(path.shape==='arrow'){
-        if(path.points.length===2&&!preview?.pieces(path.id,path.points))drawSketchArrow(context,project(path.points[0]),project(path.points[1]),path.color,path.width);
-        continue;
-      }
+      if(path.shape==='arrow')continue;
       context.beginPath();context.lineWidth=path.width;context.strokeStyle=path.color;context.lineJoin=context.lineCap='round';
       for(const piece of preview?.pieces(path.id,path.points)||[path.points]){
         piece.forEach((p,i)=>{const {x,y}=project(p);if(i)context.lineTo(x,y);else context.moveTo(x,y);});
@@ -374,21 +413,40 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     }
     if(preview)drawEraserCursor(context,preview.point);
   }
-  function surfacePoint(event,level=floor) {
-    const rect=overlay.getBoundingClientRect(),mesh=getFloorMesh(level);if(!mesh)return;
+  function setPointerRay(event) {
+    const rect=canvas.getBoundingClientRect();
     clip.set((event.clientX-rect.left)/rect.width*2-1,1-(event.clientY-rect.top)/rect.height*2);
+    camera.updateMatrixWorld();
     ray.setFromCamera(clip,camera);
+  }
+  function surfacePoint(event,level=floor) {
+    setPointerRay(event);
+    const mesh=getFloorMesh(level);if(!mesh)return;
     return ray.intersectObject(mesh,false).find(h=>h.face?.normal.y>.2)?.point;
   }
-  function sourceLocation(point,level=floor) {
+  function sourceLocation(point,level=floor,heightTolerance=.35) {
     if(!point)return;
     const y=(point.y-getFloorOffset(level))/1.5;
     for(const slice of slices){
       if(slice.group!==level)continue;
-      if(y<slice.minY-.35||y>slice.maxY+.35)continue;
+      if(y<slice.minY-heightTolerance||y>slice.maxY+heightTolerance)continue;
       const coord=sublayerPoint(slice,point.x,point.z);
-      if(coord.x>=0 && coord.x<=1 && coord.y>=0 && coord.y<=1)return {slice,coord,point};
+      const epsilon=1e-7; // The GPU mesh stores single-precision vertices at the slice boundary.
+      if(coord.x>=-epsilon && coord.x<=1+epsilon && coord.y>=-epsilon && coord.y<=1+epsilon){
+        coord.x=THREE.MathUtils.clamp(coord.x,0,1);coord.y=THREE.MathUtils.clamp(coord.y,0,1);
+        return {slice,coord,point};
+      }
     }
+  }
+  function arrowLocation(event) {
+    setPointerRay(event);
+    if(Math.abs(clip.x)>1 || Math.abs(clip.y)>1)return;
+    // Take the frontmost visible solid, including platforms and buildings. A wall
+    // blocks the gesture just as it blocks the view of the floor behind it.
+    const hit=ray.intersectObjects(getFloorSurfaces(floor),false)[0];
+    if(!hit || hit.face.normal.y<=.2)return;
+    const location=sourceLocation(hit.point,floor,1e-4);
+    if(location)return {...location,normal:hit.face.normal};
   }
   function markerPosition(event,level) {
     const at=sourceLocation(surfacePoint(event,level),level);
@@ -436,19 +494,30 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(drag.location&&saveMarker(drag.id,drag.location))refresh();
   };
   pins.onpointercancel=pins.onlostpointercapture=event=>{if(pinDrag?.pointerId===event.pointerId)releasePin();};
-  function sample(event,final=false) {
-    if(lastScreen && !(final && mode==='arrow') && Math.hypot(event.clientX-lastScreen.x,event.clientY-lastScreen.y)<2)return true;
+  function sampleArrow(event) {
+    const hit=arrowLocation(event);
+    if(!hit || (draft && hit.slice.id!==draft.layer)){
+      if(draft)draft.points.length=1;
+      setMessage(draft?'arrowEnd':'arrowStart');invalidate();return false;
+    }
+    if(draft){
+      draft.points[1]=hit.point;draft.normal=arrowNormal(draft.startNormal,hit.normal);
+    }else draft={shape:'arrow',layer:hit.slice.id,points:[hit.point],startNormal:hit.normal,width:4,color:ink.value,startX:event.clientX,startY:event.clientY};
+    setMessage('dragArrow');invalidate();return true;
+  }
+  function sample(event) {
+    if(mode==='arrow')return sampleArrow(event);
+    if(lastScreen && Math.hypot(event.clientX-lastScreen.x,event.clientY-lastScreen.y)<2)return true;
     if(!slices.length)return false;
     let point=surfacePoint(event);
     if(!point){
       // Continue across holes and beyond the model on a horizontal plane at the last sample.
-      const start=slices[0],anchor=draft?.points.at(mode==='arrow'?0:-1);
+      const start=slices[0],anchor=draft?.points.at(-1);
       const y=anchor?.y ?? ((start.minY+start.maxY)*.75+getFloorOffset(floor));
       point=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());
       if(!point)return false;
     }
-    if(!draft)draft={points:[],layer:(sourceLocation(point)?.slice||slices[0]).id,color:ink.value,width:4,
-      shape:mode==='arrow'?'arrow':undefined,startX:event.clientX,startY:event.clientY};
+    if(!draft)draft={points:[],layer:(sourceLocation(point)?.slice||slices[0]).id,color:ink.value,width:4};
     if(draft.points.length===SKETCH_LIMITS.maxPointsPerSketch){
       // Retain the gesture and its endpoints when a long drag fills the sampling buffer.
       const plain=draft.points.map(({x,y,z})=>({x,y,z}));
@@ -460,23 +529,61 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       draft.points=reduced.map(({x,y,z})=>new THREE.Vector3(x,y,z));
     }
     lastScreen={x:event.clientX,y:event.clientY};
-    if(draft.shape==='arrow' && draft.points.length)draft.points[1]=point;
-    else draft.points.push(point);
+    draft.points.push(point);
     invalidate();return true;
+  }
+  // The canvas eraser intersects the projected shaft. A tactical arrow is only
+  // actionable where that part of the shaft is in front of the visible terrain.
+  function beginEraser() {
+    const rect=overlay.getBoundingClientRect(),surfaces=getFloorSurfaces(floor);
+    const entries=[],arrowsById=new Map(),pick=new THREE.Raycaster(),sample=new THREE.Vector3();
+    const ndc=new THREE.Vector2(),hits=[];
+    for(const path of paths) {
+      const screen=path.points.map(p=>{
+        projected.copy(p).project(camera);
+        return {x:(projected.x+1)*rect.width/2,y:(1-projected.y)*rect.height/2};
+      });
+      entries.push({stroke:path.stroke,screen});
+      if(path.shape==='arrow') {
+        const [a,b]=screen;
+        arrowsById.set(path.id,{points:path.points,length:Math.hypot(b.x-a.x,b.y-a.y)});
+      }
+    }
+    function visibleAt(points,t) {
+      sample.lerpVectors(points[0],points[1],t);projected.copy(sample).project(camera);
+      if(Math.max(Math.abs(projected.x),Math.abs(projected.y),Math.abs(projected.z))>1)return false;
+      ndc.set(projected.x,projected.y);pick.setFromCamera(ndc,camera);
+      // A coplanar decal passes the depth test, as it does on the WebGL arrow mesh.
+      pick.near=camera.near;
+      pick.far=sample.sub(pick.ray.origin).dot(pick.ray.direction)-.005;
+      for(const mesh of surfaces) {
+        hits.length=0;pick.intersectObject(mesh,false,hits);
+        if(hits.length)return false;
+      }
+      return true;
+    }
+    return createSketchEraser(entries,(id,begin,end)=>{
+      const {points,length}=arrowsById.get(id);
+      if(length<.5)return false;
+      if(visibleAt(points,(begin+end)/2))return true;
+      // A sweep can span both a roof and exposed floor. Test the part actually
+      // touched by the brush, including its ends and narrow visible gaps.
+      const steps=Math.max(1,Math.ceil((end-begin)*length/2));
+      for(let i=0;i<=steps;i++)if(visibleAt(points,begin+(end-begin)*i/steps))return true;
+      return false;
+    });
   }
   overlay.onpointerdown=event=>{
     if(!mode||!event.isPrimary||event.button!==0||pointer!==null)return;
     if(mode==='erase'){
-      const rect=overlay.getBoundingClientRect();
-      const screen=p=>{projected.copy(p).project(camera);return {x:(projected.x+1)*rect.width/2,y:(1-projected.y)*rect.height/2};};
-      eraser=createSketchEraser(paths.map(p=>({stroke:p.stroke,screen:p.points.map(screen)})));
+      eraser=beginEraser();
       eraseSample(event);
     }else if(mode==='marker')markerTap={x:event.clientX,y:event.clientY};
     else if(!sample(event))return;
     pointer=event.pointerId;overlay.setPointerCapture(pointer);
   };
   function endStroke(event) {
-    const line=draft;stop();
+    const line=draft;clearGesture();
     if(!line||line.points.length<2)return;
     if(line.shape==='arrow' && Math.hypot(event.clientX-line.startX,event.clientY-line.startY)<3)return;
     const offset=getFloorOffset(floor);
@@ -496,6 +603,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     for(const p of samples?.length?samples:[event])eraser.move({x:p.clientX-rect.left,y:p.clientY-rect.top});
     invalidate();
   }
+  // Marker placement uses the tap's click; drawing consumes the entire touch gesture.
+  overlay.addEventListener('touchstart',event=>{if(mode && mode!=='marker')event.preventDefault();},{passive:false});
   overlay.onpointermove=event=>{
     if(pointer!==event.pointerId)return;
     if(eraser)eraseSample(event);
@@ -511,7 +620,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       if(changes.length)editStrokes(level,changes);
       invalidate();return;
     }
-    if(mode!=='marker'){sample(event,true);endStroke(event);return;}
+    if(mode!=='marker'){sample(event);endStroke(event);return;}
     pointer=null;const tap=markerTap;markerTap=null;
     if(!tap||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>8)return;
     const location=markerPosition(event,floor);if(!location)return;
@@ -521,26 +630,34 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   };
   overlay.onpointercancel=overlay.onlostpointercapture=event=>{
     if(pointer!==event.pointerId)return;
-    if(mode==='marker'){pointer=null;markerTap=null;}else stop();
+    if(mode==='erase')stop();else clearGesture();
   };
   for(const event of ['blur','resize'])window.addEventListener(event,()=>{if(eraser)stop();});
   window.addEventListener('keydown',event=>{
-    if(event.key!=='Escape')return;
+    if(event.key!=='Escape'||dialog.open)return;
+    if(menu.open){menu.open=false;trigger.focus({preventScroll:true});event.preventDefault();return;}
     if(pinDrag){releasePin();event.preventDefault();}else if(mode){cancelMode();event.preventDefault();}
   });
   window.addEventListener('storage',event=>{if(event.key===store||event.key===null)refresh();});
   window.addEventListener('atlaspersonalrestore',()=>{rememberSavedStrokes();refresh();});
   function clear() {
-    releasePin();floor=null;slices=[];positions.clear();heights.clear();stop();if(dialog.open)dialog.close();drawingTools.setAttribute('aria-expanded','false');shortcuts.hidden=panel.hidden=true;refresh();
+    releasePin();floor=null;slices=[];positions.clear();heights.clear();surfaceNormals.clear();stop();if(dialog.open)dialog.close();menu.open=false;shortcuts.hidden=true;refresh();
+  }
+  function syncDrawingMenu() {
+    tools.hidden=!Number.isInteger(floor) || (Boolean(meta)&&!slices.length);
+    floorHint.hidden=!tools.hidden;
+    floorHint.textContent=t(Number.isInteger(floor)?'showSection':'chooseFloor');
+    placeMenu();
   }
   function setFloor(value) {
     clear();
     floor=value;
     if(pendingPin && pendingPin.floor!==floor)pendingPin=null;
-    shortcuts.hidden=!Number.isInteger(floor);panel.hidden=false;
+    shortcuts.hidden=false;syncDrawingMenu();
     return layers().then(data=>{
       if(floor!==value)return;
       slices=activeSlices(data);
+      syncDrawingMenu();
       refresh();
       if(pendingPin){
         const point=markers.find(p=>p.id===pendingPin.id);pendingPin=null;
@@ -553,9 +670,17 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     undo.title=getLanguage()==='en'?'Undo the last drawing edit on this floor':'撤销本层最近一次手绘编辑';
     clearButton.title=getLanguage()==='en'?'Remove every drawing on this floor':'撤销当前楼层的全部手绘';
     kindPicker.language(getLanguage()==='en');
+    syncDrawingMenu();
     refresh();
     if(mode)setMessage(moving?'moveTap':modeHint[mode]);
   }
+  function refreshVisibility() {
+    if (!meta || !floor) return;
+    releasePin();stop();positions.clear();heights.clear();surfaceNormals.clear();
+    slices=activeSlices(meta);
+    syncDrawingMenu();
+    refresh();
+  }
   clear();setLanguage();
-  return {clear,setFloor,update,setLanguage,stop};
+  return {clear,setFloor,update,updateArrows,setLanguage,stop,refreshVisibility};
 }
