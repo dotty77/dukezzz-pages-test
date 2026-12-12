@@ -3,8 +3,15 @@
 <head><base href="/dukezzz-pages-test/">
   <meta charset="utf-8">
   <meta name="robots" content="noindex,nofollow">
-  <meta http-equiv="refresh" content="0; url=banners.html#target-expectation">
+  <noscript><meta http-equiv="refresh" content="0; url=banners.html#target-expectation"></noscript>
   <title>卡池日历 · DUKE</title>
 </head>
-<body><a href="banners.html#target-expectation">前往卡池日历 · 抽卡期望</a></body>
+<body>
+  <a id="calendar" href="banners.html#target-expectation">前往卡池日历 · 抽卡期望 / Pull estimates</a>
+  <script>
+    const link = document.getElementById('calendar');
+    link.search = location.search;
+    location.replace(link.href);
+  </script>
+</body>
 </html>

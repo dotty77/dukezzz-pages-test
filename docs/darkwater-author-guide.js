@@ -1,4 +1,4 @@
-import { albumURL, authorPost, sourcePath, sources, floors, types, points, rooms } from "./darkwater-author-data.js?v=20261209-darkwater-sublayers-1";
+import { albumURL, authorPost, authorUpdate, bossMapURL, sourcePath, sources, floors, types, points, rooms } from "./darkwater-author-data.js?v=20261212-planner-1";
 
 const mounted = new WeakMap();
 const source = name => new URL(sourcePath + name, import.meta.url).href;
@@ -99,14 +99,16 @@ export function mountAuthorGuide(host, lang) {
     element("p", t("顶层专用电梯卡价值 120,000，供通往庄园。进「魂龛」主机区还需对应的房卡。普通房间的随机箱数以作者图中的范围为参考。", "The 120,000 Gear Coin private elevator card grants access to the manor. The Soul Shrine mainframe room takes its own card. For ordinary rooms, the author gives ranges for random boxes.")));
   panel.append(cards);
   const refs = section(t("六张作者原图与日期", "Six original maps and dates"));
-  refs.append(element("p", t("12 月 6 日首发黑水地图，7 日补上铁轨、黑市出口、事件信标和第 5 个出生点，并修订部分箱子和首领。9 日的相册更新收录三张专题图。下列日期取自图上落款。", "The map debuted December 6. The December 7 update added rails, black-market exits, event beacons and a fifth spawn, and revised some boxes and bosses. The December 9 album update added three focused maps. Dates below are printed on the images.")));
+  refs.append(element("p", t("12 月 11 日更新了整合图和保险箱与赭石首领图。两图均用虚线标出轨道，事件信标图标见右上角图例。日期取自原图落款。", "KELZERO updated the integrated and strongbox maps on December 11. Dashed lines mark railways on both maps. See the top-right legend for the event beacon symbol. Dates are printed on the maps.")));
   const refList = element("ul");
   sources.forEach(([key, zh, english, version, date]) => {
     const li = element("li");
     li.append(link(t(zh,english) + " ↗", source(key + ".png")), element("small", "v" + version + " · 2026-12-" + date));
     refList.append(li);
   });
-  refs.append(refList, link(t("作者相册 ↗", "Creator's album ↗"), albumURL), document.createTextNode(" · "), link(t("作者实测说明 ↗", "Field notes ↗"), authorPost));
+  refs.append(refList, link(t("作者相册 ↗", "Creator's album ↗"), albumURL), document.createTextNode(" · "),
+    link(t("12 月 11 日更新 ↗", "Dec 11 update ↗"), authorUpdate), document.createTextNode(" · "),
+    link(t("作者实测说明 ↗", "Field notes ↗"), authorPost));
   panel.append(refs);
   host.append(panel);
   let modal, active = saved?.active || points[0], openFloor = saved?.floor || "", openType = saved?.type || "";
@@ -140,7 +142,7 @@ export function mountAuthorGuide(host, lang) {
     const viewport = element("div", "", "kz-viewport"), sheet = element("div", "", "kz-sheet"), map = element("img");
     viewport.tabIndex = 0; viewport.setAttribute("aria-label", t("可滚动的作者地图", "Scrollable author map"));
     map.alt = t("KELZERO 黑水保险箱与赭石首领原图", "KELZERO's Darkwater strongbox and hematite boss map");
-    map.src = source("QAlNKor.png"); sheet.append(map); viewport.append(sheet);
+    map.src = bossMapURL; sheet.append(map); viewport.append(sheet);
     const status = element("p", "", "kz-point-status"); status.setAttribute("aria-live", "polite");
     const note = element("small", t("编号按本对照图排列。点击标记或从点位列表选择；放大后可滚动地图。", "Numbers refer to this reference map. Select a marker or use the location list. Scroll to pan when zoomed in."));
     const markers = new Map(); let factor = 1, visible = points;

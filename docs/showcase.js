@@ -39,6 +39,11 @@ function agentPanel(agent,panel){
 function localized(tag,zh,en,cls=''){
   const node=el(tag,cls,zh);node.dataset.i18nEn=en;return node;
 }
+function weaponName(tag,weapon){
+  const entry=equipment.engines?.[weapon.id];
+  const zh=entry?.name||weapon.name||weapon.nameEn||String(weapon.id);
+  return localized(tag,zh,entry?.nameEn||weapon.nameEn||zh);
+}
 function personalTargets(agent,guide,reference,config,values){
   const entry=graduation?.agents?.[config.id];
   const profile=Array.isArray(entry?.stats)?entry:null,out={profile,rows:[],contributions:{}};
@@ -137,7 +142,7 @@ function graduationOverview(agent,targets,counts,score,hasCore,fitScores){
   const strengths=el('div');strengths.append(localized('span',`影画 ${agent.mindscape} · 核心 ${core||'基础'}`,`M${agent.mindscape} · Core ${core||'Base'}`));
   if(skills.length)strengths.append(' · ',localized('span',`基础 12 级技能 ${maxed}/${skills.length}`,`Base Lv. 12 skills ${maxed}/${skills.length}`));
   const engine=el('div');
-  if(agent.weapon){engine.append(el('span','',agent.weapon.name),' · ',localized('span',`${agent.weapon.level} 级 · 叠影 ${agent.weapon.refinement}`,`Lv. ${agent.weapon.level} · R${agent.weapon.refinement}`));}
+  if(agent.weapon){engine.append(weaponName('span',agent.weapon),' · ',localized('span',`${agent.weapon.level} 级 · 叠影 ${agent.weapon.refinement}`,`Lv. ${agent.weapon.level} · R${agent.weapon.refinement}`));}
   else engine.append(localized('span','未装备音擎','No W-Engine equipped'));
   const rolls=el('div');rolls.append(localized('span',`驱动盘 ${score.presentDiscCount}/6`,`Discs ${score.presentDiscCount}/6`));
   if(counts.confirmedDiscs&&hasCore){
@@ -310,7 +315,7 @@ function renderResult({agentChanged=false}={}){
   const overview=graduationOverview(agent,targets,counts,score,hasCore,fitScores);
   const columns=el('div','showcase-columns'),panel=agentPanel(agent,currentPanel);
   const weaponPanel=section('音擎');
-  if(agent.weapon){const w=agent.weapon,head=el('div','showcase-weapon'),copy=el('div');copy.append(el('h4','',w.name),el('p','',`${w.rank} 级 · Lv. ${w.level} · 叠影 ${w.refinement} 阶`));head.append(img(['14160','14165','14166'].includes(String(w.id)) ? equipment.engines?.[w.id]?.icon || w.icon : w.icon),copy);weaponPanel.append(head,statRows(w.stats,'showcase-weapon-stats'));}
+  if(agent.weapon){const w=agent.weapon,head=el('div','showcase-weapon'),copy=el('div');copy.append(weaponName('h4',w),el('p','',`${w.rank} 级 · Lv. ${w.level} · 叠影 ${w.refinement} 阶`));head.append(img(['14160','14165','14166'].includes(String(w.id)) ? equipment.engines?.[w.id]?.icon || w.icon : w.icon),copy);weaponPanel.append(head,statRows(w.stats,'showcase-weapon-stats'));}
   else weaponPanel.append(el('p','section-note','没有读取到已收录的音擎。'));
   columns.append(panel,weaponPanel);
   const skills=section('技能等级','普通技能含影画带来的等级加成；核心强化按基础及 A–F 展示。'),skillGrid=el('div','showcase-skill-row');

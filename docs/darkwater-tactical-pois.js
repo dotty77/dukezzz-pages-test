@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {mountAuthorGuide} from './darkwater-author-guide.js?v=20261209-darkwater-sublayers-1';
+import {mountAuthorGuide} from './darkwater-author-guide.js?v=20261212-planner-1';
 import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
-import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261209-darkwater-sublayers-1';
+import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261212-planner-1';
 
-import {groups,filterSections,containerIcons,extraTypes,boxTypes,extraBoxes,facilityTypes,doorTypes,pointSubtype} from './darkwater-poi-types.js?v=20261210-map-update-1';
+import {groups,filterSections,containerIcons,extraTypes,boxTypes,extraBoxes,facilityTypes,doorTypes,pointSubtype} from './darkwater-poi-types.js?v=20261212-planner-1';
 
 const zoneColors = {alert:0x8055da,burn:0xeb742d};
 const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v3';

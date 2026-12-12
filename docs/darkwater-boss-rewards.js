@@ -1,3 +1,5 @@
+import {bossMapURL} from './darkwater-author-data.js?v=20261212-planner-1';
+
 export const bossRewardTitle=['赭石碎片怪（候选）','Hematite Shard candidates'];
 export const bossGroups={
   boss_reward:bossRewardTitle,
@@ -52,7 +54,7 @@ export function battleEvidence(point, language) {
     svg.setAttribute('viewBox', '2267 622 56 44');
     svg.setAttribute('aria-hidden', 'true');
     const source = document.createElementNS(ns, 'image');
-    source.setAttribute('href', 'assets/map-sources/kelzero-20261209/QAlNKor.png');
+    source.setAttribute('href', bossMapURL);
     source.setAttribute('width', '2658'); source.setAttribute('height', '1676');
     svg.append(source);
     link.append(svg, document.createTextNode(en ? 'KELZERO · Manor boss with downgrade arrows' : 'KELZERO 原图 · 庄园首领与降阶箭头'));

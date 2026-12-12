@@ -1,9 +1,12 @@
 export const albumURL = "https://imgur.com/a/cTlwhvc";
 export const authorPost = "https://www.reddit.com/r/EnigmaLabyrinthZZZ/comments/1ydtfby/darkwater_research_center_integrated_map/";
+export const authorUpdate = "https://www.reddit.com/r/EnigmaLabyrinthZZZ/comments/1yhvgsu/darkwater_research_center_updated_20261211/";
 export const sourcePath = "assets/map-sources/kelzero-20261209/";
+const bossMapKey = "2vKi0Gj";
+export const bossMapURL = new URL(sourcePath + bossMapKey + ".png", import.meta.url).href;
 export const sources = [
-  ["f7Nd3hw", "整合图", "Integrated map", "1.1", "07"],
-  ["QAlNKor", "保险箱与赭石首领", "Strongboxes and hematite bosses", "1.1", "09"],
+  ["AnJXi0G", "整合图", "Integrated map", "1.3", "11"],
+  [bossMapKey, "保险箱与赭石首领", "Strongboxes and hematite bosses", "1.2", "11"],
   ["uG9fbtX", "存盘机柜、数据机箱与工程电脑", "Server racks, data chassis and workstations", "1.1", "09"],
   ["UnIRBJw", "公文包、武备箱、垃圾桶与多佩冈亚", "Briefcases, gear boxes, trashcans and doppelgangers", "1", "08"],
   ["PhrSpjw", "门卡房", "Access card rooms", "1.1", "07"],

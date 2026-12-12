@@ -1,4 +1,4 @@
-import {groups,filterSections,subtypeLabels,pointSubtype} from './darkwater-poi-types.js?v=20261210-map-update-1';
+import {groups,filterSections,subtypeLabels,pointSubtype} from './darkwater-poi-types.js?v=20261212-planner-1';
 
 const defaults=['exit','elevator','power','portal'];
 const storageKey='duke.darkwater.stitch-filters.v1';

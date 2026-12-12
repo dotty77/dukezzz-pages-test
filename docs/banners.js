@@ -315,6 +315,12 @@ function renderSeasonSchedule() {
     groups.push(details);
   }
   const assault = section('season-assault', en ? 'Deadly Assault · Phases I–III' : '危局强袭战 · 三期敌人');
+  const note = season.assaultNote;
+  if (note) {
+    const text = el('p', 'planner-muted');
+    text.append(el('strong', '', localized(note, 'title')), ' · ', localized(note, 'text'), ' ', sourceLink(note.source));
+    assault.append(text);
+  }
   season.assault.forEach((stage, index) => {
     const row = el('div', 'season-row');
     const names = el('div');
@@ -346,7 +352,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261210-map-update-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261212-planner-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');

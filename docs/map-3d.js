@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
 import './map-symbols.js?v=3929714aed838739';
-import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261209-darkwater-sublayers-1';
+import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261212-planner-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';

@@ -1,2 +1,2 @@
 // Legacy entry retained for saved links and integrations.
-import './map-3d.js?v=20261210-map-update-1';
+import './map-3d.js?v=20261212-planner-1';

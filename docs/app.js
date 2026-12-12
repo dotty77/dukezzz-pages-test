@@ -145,7 +145,7 @@ async function loadCommunityBoss(){
  state.communityBoss=await communityBossModule.loadCommunityBossPoints();
 }
 async function loadAuthorUpdate(){
- const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20261209-darkwater-sublayers-1','research/kelzero-enemies-20261011.json?v=20261021-map-launch-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
+ const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20261212-planner-1','research/kelzero-enemies-20261011.json?v=20261021-map-launch-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
  state.authorSources=manifest.images;
  for(const map of ['janus','suburbs']){
   const points=layer.maps[map].points;

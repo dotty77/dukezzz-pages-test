@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-10",
+ "updatedAt": "2026-12-12",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1225,10 +1225,18 @@
     "id": "v34-area-patrol",
     "title": "先遣赏金 · 区域巡防",
     "titleEn": "Advanced Bounty · Area Patrol",
-    "text": "区域巡防挑战奖励双倍。",
-    "textEn": "Earn double Area Patrol challenge rewards.",
+    "text": "每天前 2 次通关可获双倍奖励，服务器时间 04:00 重置。需绳网等级达到 21 级，完成「绳之道 I」并解锁区域巡防。",
+    "textEn": "Earn double rewards for your first 2 clears each day. Resets at 04:00 server time. Reach Inter-Knot Lv. 21, complete Path of the Proxy I and unlock Area Patrol.",
     "end": "2026-12-19 03:59:59",
-    "begin": "2026-12-14 04:00:00"
+    "begin": "2026-12-14 04:00:00",
+    "sources": [
+     {
+      "title": "活动公告",
+      "titleEn": "Event details",
+      "url": "https://zenless.hoyoverse.com/zh-cn/news/168277",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/168277"
+     }
+    ]
    },
    {
     "id": "v34-heart",
@@ -1338,6 +1346,17 @@
     "adversity": "异构·基塔布鲁·滞变畸兽",
     "adversityEn": "Integrated - Girtablullu - Stagnant Aberrant"
    }
-  ]
+  ],
+  "assaultNote": {
+   "title": "第一、二期 · 新生之结",
+   "titleEn": "Phases I and II · Newborn Chain",
+   "text": "12 月 10 日已修复击破分裂体后，本体侵蚀壁垒有时被额外削减的问题。",
+   "textEn": "Fixed Dec 10. Defeating a split clone could remove too much of the main enemy’s Corruptive Barrier.",
+   "source": {
+    "title": "修复记录",
+    "titleEn": "Patch notes",
+    "url": "https://www.hoyolab.com/article/47628017"
+   }
+  }
  }
 }
