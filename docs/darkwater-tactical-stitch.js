@@ -56,34 +56,125 @@ function marker(ctx,x,y,point) {
   ctx.fillStyle='#152532';ctx.beginPath();ctx.roundRect(x-w/2,y+19,w,26,6);ctx.fill();
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';label(ctx,point.index,x,y+32,24,'#f9fbff',800,w-5);ctx.restore();
 }
-function stopTag(ctx,point,panel,en,placed) {
-  if (!point.other) return;
-  const [px,py]=panel.badges.get(point.id);
-  let name;
+// Stop tags are laid out in board units. Screen geometry and PNG geometry
+// use the same obstacles, with independent sizes and no DOM hit targets.
+const overlaps=(a,b)=>a[0]<b[2] && a[2]>b[0] && a[1]<b[3] && a[3]>b[1];
+function stopNames(point,en) {
+  if (!point.other) {
+    const end=point.partnerHidden&&point.name.match(/(?:升降台|电梯)\s*([A-Z])\s*·\s*([上下])站/);
+    return end?[end[1]+(end[2]==='上'?tr(en,' 上',' HI'):tr(en,' 下',' LO'))]:[];
+  }
   if (['local','platform'].includes(point.elevatorSubtype)) {
     const letter=point.name.match(/(?:升降台|电梯)\s*([A-Z])/i)?.[1];
-    if (!letter) return;
+    if (!letter) return [];
     const high=point.world.y>point.other.world.y;
-    name=letter+(high?tr(en,' 上',' HI'):tr(en,' 下',' LO'));
-  } else if (point.other.floor!==point.floor) {
-    if (point.canDepart===false) name=tr(en,'仅到达','Arrival only');
-    else if (point.canDepart===true || point.other.canDepart===false) name=tr(en,'前往','To ')+names[point.other.floor][+en];
-    else name=names[point.floor][+en]+tr(en,'到站',' stop');
-  } else return;
-  ctx.save();ctx.font='700 38px '+font;
-  const w=Math.ceil(ctx.measureText(name).width)+26;
-  const scale=panel.badgeScales.get(point.id),radius=32*scale,side=radius+10;
-  const left=[px-side-w,py],right=[px+side,py];
-  const options=[...(point.second?[right,left]:[left,right]),[px-w/2,py+45*scale+30],[px-w/2,py-radius-30]];
-  const pos=options.find(([x,y])=>x>=panel.x+4 && x+w<=panel.x+panel.w-4 && y>=panel.y+118 && y<=panel.y+panel.h-27 &&
-    !placed.some(b=>x<b[2] && x+w>b[0] && y-25<b[3] && y+25>b[1]));
-  if(pos) {
-    const [x,y]=pos;placed.push([x,y-25,x+w,y+25]);
-    ctx.fillStyle='#182532';ctx.fillRect(x,y-24,w,49);
-    ctx.strokeStyle=point.color;ctx.lineWidth=3;ctx.strokeRect(x,y-24,w,49);
-    ctx.textAlign='center';ctx.textBaseline='middle';label(ctx,name,x+w/2,y,38,point.color,700);
+    return [letter+(high?tr(en,' 上',' HI'):tr(en,' 下',' LO'))];
   }
+  if (point.floor===point.other.floor) return [];
+  if (point.canDepart===false) return [tr(en,'仅到达','Arrival only'),tr(en,'到达','Arrival')];
+  const depart=point.canDepart===true || point.other.canDepart===false;
+  const floor=depart?point.other.floor:point.floor;
+  const short=[null,'Energy','Lab','Manor'][floor];
+  return depart ? [tr(en,'前往','To ')+names[floor][+en],tr(en,'至'+names[floor][0],'To '+short)] :
+    [names[floor][+en]+tr(en,'到站',' stop'),tr(en,'到站',short+' stop')];
+}
+function stopTags(ctx,panel,en,units,occupied,routeRects) {
+  const gap=Math.max(7,units*1.4);
+  const tags=[];
+  if (panel.inset) occupied.push([panel.x,panel.y+93,panel.x+panel.w,panel.y+160]);
+  for (const p of panel.points) {
+    const [x,y]=panel.badges.get(p.id),s=panel.badgeScales.get(p.id);
+    const [nx,ny]=pixel(panel,p.world.x,p.world.z);
+    occupied.push([x-36*s-gap,y-36*s-gap,x+36*s+gap,y+45*s+gap]);
+    if (x!==nx || y!==ny)
+      occupied.push([Math.min(nx,x)-gap,Math.min(ny,y)-gap,Math.max(nx,x)+gap,Math.max(ny,y)+gap]);
+  }
+  // Tangent positions on either side of every obstacle cover diagonal and
+  // edge-clamped placements as well as the four sides of a stop.
+  function locate(p,name,size) {
+    const [px,py]=panel.badges.get(p.id);
+    ctx.font='700 '+size+'px '+font;
+    const w=Math.ceil(ctx.measureText(name).width+size*.64),h=Math.ceil(size*1.35);
+    const left=panel.x+gap, right=panel.x+panel.w-gap-w;
+    const top=panel.y+92+gap, bottom=panel.y+panel.h-gap-h;
+    if (left>right || top>bottom) return;
+    const xs=[px-w/2,left,right],ys=[py-h/2,top,bottom];
+    for (const [l,t,r,b] of occupied) {xs.push(l-w,r);ys.push(t-h,b);}
+    let best,limit=Infinity;
+    for(const x of xs) for(const y of ys) {
+      if(x<left || x>right || y<top || y>bottom)continue;
+      const dx=x+w/2-px,dy=y+h/2-py;
+      let cost=Math.hypot(dx,dy);
+      if(cost>=limit)continue;
+      const box=[x,y,x+w,y+h];
+      if(occupied.some(b=>overlaps(b,box)))continue;
+      if(routeRects.some(b=>overlaps(b,box)))cost+=size*.85;
+      if(cost<limit) {limit=cost;best={p,name,size,box,x,y,w,h,px,py};}
+    }
+    return best;
+  }
+  const stops=panel.points.filter(p=>p.other);
+  for(const p of stops) {
+    const words=stopNames(p,en);
+    if (!words.length)continue;
+    const size=Math.max(38,Math.round(units*9.5));
+    let tag;
+    for (const scale of [1,.86,.72,.6]) {
+      for (const name of words) {
+        tag=locate(p,name,Math.max(32,Math.round(size*scale)));
+        if(tag)break;
+      }
+      if(tag)break;
+    }
+    if(!tag)continue;
+    const {x,y,w,h}=tag;
+    occupied.push([x-gap,y-gap,x+w+gap,y+h+gap]);
+    tags.push(tag);
+  }
+  return tags;
+}
+function paintStopTag(ctx,tag,units,active) {
+  const {p,name,size,x,y,w,h}=tag;
+  const color=pointColor(p);
+  ctx.save();
+  ctx.fillStyle='#132432';ctx.strokeStyle=active?'#fff':color;
+  ctx.lineWidth=Math.max(3,units*(active?1.7:1));
+  ctx.beginPath();ctx.roundRect(x,y,w,h,size*.22);ctx.fill();ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';label(ctx,name,x+w/2,y+h/2,size,color,700);
   ctx.restore();
+}
+function avoidStopTags(sheet,tags) {
+  if(!tags.length || !sheet.clusters.length)return [];
+  const scale=sheet.extraBadgeScale;
+  const boxes=tags.map(tag=>tag.box);
+  const pinned=sheet.points.map(p=>{
+    const [x,y]=sheet.badges.get(p.id),s=sheet.badgeScales.get(p.id);
+    return [x-36*s,y-36*s,x+36*s,y+45*s];
+  });
+  const bounds=(group,[x,y])=>{
+    const r=(group.representatives.length===1?20:31)*scale;
+    return [x-r,y-19*scale,x+r,y+29*scale];
+  };
+  const occupied=sheet.clusters.map(group=>bounds(group,group.badge));
+  for(const [index,group] of sheet.clusters.entries()) {
+    if(!boxes.some(b=>overlaps(b,occupied[index])))continue;
+    let best,limit=Infinity;
+    for(let step=0;step<=6;step++) {
+      const radius=step*scale*29;
+      for (let a=0;a<12;a++) {
+        const pos=[group.x+Math.cos(a*Math.PI/6)*radius,group.y+Math.sin(a*Math.PI/6)*radius];
+        const b=bounds(group,pos);
+        if(b[0]<sheet.x || b[1]<sheet.y+92 || b[2]>sheet.x+sheet.w || b[3]>sheet.y+sheet.h ||
+          boxes.some(t=>overlaps(t,b)))continue;
+        const cost=step+(pinned.some(t=>overlaps(t,b))?16:0)+
+          (occupied.some((t,i)=>i!==index&&overlaps(t,b))?8:0);
+        if(cost<limit){limit=cost;best=pos;}
+      }
+      if(limit<=step)break;
+    }
+    if(best){group.badge=best;occupied[index]=bounds(group,best);}
+  }
+  return occupied;
 }
 function pointName(point,en) {
   return (en && point.nameEn) || point.name;
@@ -111,13 +202,23 @@ function drawField(ctx,panel,en) {
     label(ctx,tr(en,'实验层 · 分图 ','Lab · Map ')+layer.id.slice(-1),x+25,y+59,48,'#ffd198');
     label(ctx,tr(en,'电梯附近','Lift area'),x+25,y+146,38,'#c9d7e2');
   } else {
-    label(ctx,tr(en,'分图 ','Map ')+layer.id.slice(-1),x+32,y+63,54);
+    const wide=w>=1000;
+    label(ctx,submapLabel(layer.id,en),x+26,y+62,wide?51:42,'#edf4fa',650,w-(wide?385:52));
+    if(wide){
     ctx.save(); ctx.textAlign='right';
-    label(ctx,'Y '+layer.minY.toFixed(1)+' – '+layer.maxY.toFixed(1),x+w-32,y+62,42,'#bbd4e3',500);ctx.restore();
+    label(ctx,'Y '+layer.minY.toFixed(1)+' – '+layer.maxY.toFixed(1),x+w-32,y+62,42,'#bbd4e3',500);ctx.restore();}
   }
   const [cx,cy,cw,ch]=crop;
   ctx.globalAlpha=.92; ctx.drawImage(base,cx,cy,cw,ch,ox+cx,oy+cy,cw,ch);
   ctx.globalAlpha=1; ctx.drawImage(relief,cx,cy,cw,ch,ox+cx,oy+cy,cw,ch);
+}
+function areaBounds(ctx,panel,en) {
+  ctx.font='600 35px '+font;
+  return panel.areas.map(area=>{
+    const [x,y]=pixel(panel,-area.position[0],area.position[2]);
+    const r=Math.ceil(ctx.measureText(en?area.en:area.zh).width)/2+13;
+    return [x-r,y-26,x+r,y+24];
+  });
 }
 function drawAreaTags(ctx,panel,en) {
   for (const area of panel.areas) {
@@ -191,58 +292,104 @@ function drawExtraPins(ctx,sheet) {
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';label(ctx,group.text,x,tagY+scale,12*scale,'#11212c',800,tagWidth-2*scale);ctx.restore();
   }
 }
-function drawTransfer(ctx,from,to,sheets,layout,lane) {
+function transferPath(from,to,sheets,layout,lane,lineWidth) {
   const a=sheets.find(s=>s.id===from.layer), b=sheets.find(s=>s.id===to.layer);
   if (!a || !b || !b.badges.has(to.id)) return;
   const start=pixel(a,from.world.x,from.world.z), end=pixel(b,to.world.x,to.world.z);
   const nodes=[start];
-  // Route through the gutter when endpoints occupy separate columns and rows.
   if (a!==b && a.x!==b.x && (a.y!==b.y || from.floor===3)) {
     const first=a.x<b.x?a:b, second=first===a?b:a;
-    const gutter=layout.gutterX+((from.routeIndex%7)-3)*Math.min(14,(second.x-first.x-first.w)/9);
+    const middle=(first.x+first.w+second.x)/2;
+    const spacing=Math.min(30,Math.max(23,lineWidth*2.2));
+    // Three Energy lifts share a narrow vertical seam. Keep their tracks
+    // distinct at phone width, even if a filter hides one of the lifts.
+    let gutter=from.elevatorSubtype==='platform' ? middle+((from.routeIndex%3)-1)*spacing : layout.gutterX;
     if (lane) {
+      // Send the outside track around the bend, without crossing its neighbour.
+      gutter=middle-Math.sign(lane*(end[1]-start[1])*(end[0]-start[0]))*spacing;
       const sx=Math.sign(gutter-start[0]), ex=Math.sign(gutter-end[0]);
       nodes.push([start[0]+46*sx,start[1]+lane],[gutter,start[1]+lane],
         [gutter,end[1]+lane],[end[0]+46*ex,end[1]+lane]);
     } else nodes.push([gutter,start[1]],[gutter,end[1]]);
   }
   nodes.push(end);
+  return {from,to,nodes};
+}
+function drawTransfer(ctx,route,lineWidth,selected,focused,obstacles) {
+  const {from,to,nodes}=route;
+  const width=lineWidth*(selected?1.6:1);
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(...start);for(const vertex of nodes.slice(1)) ctx.lineTo(...vertex);
-  ctx.strokeStyle='#172331';ctx.lineWidth=16;ctx.stroke();
-  ctx.setLineDash([24,16]);ctx.strokeStyle=from.color;ctx.lineWidth=8;ctx.stroke();ctx.setLineDash([]);
-  // Arrowheads only indicate a departure confirmed in the game data.
-  function arrow(prev,tip) {
-    const dx=tip[0]-prev[0],dy=tip[1]-prev[1],dist=Math.hypot(dx,dy);
-    if (dist<88) return;
-    const ux=dx/dist,uy=dy/dist,x=tip[0]-44*ux,y=tip[1]-44*uy;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-27*ux-14*uy,y-27*uy+14*ux);
-    ctx.lineTo(x-27*ux+14*uy,y-27*uy-14*ux);ctx.closePath();
-    ctx.strokeStyle='#172331';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle=from.color;ctx.fill();
+  if(focused&&!selected)ctx.globalAlpha=.26;
+  ctx.beginPath();ctx.moveTo(...nodes[0]);for(const vertex of nodes.slice(1))ctx.lineTo(...vertex);
+  if(selected){ctx.strokeStyle='#f5f9ffbf';ctx.lineWidth=width*2.35;ctx.stroke();}
+  ctx.strokeStyle='#142331';ctx.lineWidth=width*1.85;ctx.stroke();
+  ctx.setLineDash([width*3,width*2]);ctx.strokeStyle=from.color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([]);
+  // Place each confirmed direction on the first clear segment near its stop.
+  // Short segments can disappear behind the enlarged mobile badges.
+  function arrow(path) {
+    const r=width*1.95;
+    for(let i=0;i<path.length-1;i++) {
+      const [x,y]=path[i],dx=path[i+1][0]-x,dy=path[i+1][1]-y,d=Math.hypot(dx,dy);
+      if(d<2*r)continue;
+      const ux=-dx/d,uy=-dy/d;
+      for(let offset=r;offset<d-r;offset+=r*.7) {
+        const cx=x-offset*ux,cy=y-offset*uy;
+        const box=[cx-r,cy-r,cx+r,cy+r];
+        if(obstacles.some(b=>overlaps(b,box)))continue;
+        obstacles.push(box);
+        ctx.beginPath();ctx.moveTo(cx+r*ux,cy+r*uy);
+        ctx.lineTo(cx-r*ux-r*uy,cy-r*uy+r*ux);
+        ctx.lineTo(cx-r*ux+r*uy,cy-r*uy-r*ux);ctx.closePath();
+        ctx.strokeStyle='#142331';ctx.lineWidth=width*.6;ctx.stroke();ctx.fillStyle=from.color;ctx.fill();
+        return;
+      }
+    }
   }
-  if (from.canDepart===true || to.canDepart===false) arrow(nodes[nodes.length-2],end);
-  if (to.canDepart===true || from.canDepart===false) arrow(nodes[1],start);
+  if (from.canDepart===true || to.canDepart===false) arrow([...nodes].reverse());
+  if (to.canDepart===true || from.canDepart===false) arrow(nodes);
   ctx.restore();
 }
-function drawBoard(ctx,sheets,en,withPins,layout,floor) {
+function drawBoard(ctx,sheets,en,withPins,layout,floor,selectedLift=null) {
   const {width,height,key}=layout;
   ctx.fillStyle='#14212d';ctx.fillRect(0,0,width,height);
   for (const panel of sheets) drawField(ctx,panel,en);
-  if (withPins) {
-    const pairs=sheets.flatMap(panel=>panel.points).filter(p=>p.other&&!p.second);
-    for (const p of pairs) {
-      // Level A/B have nearly identical Z on both sheets. Separate any such
-      // parallel paths while retaining their exact landing coordinates.
-      const parallel=pairs.filter(q=>p.layer===q.layer && p.other.layer===q.other.layer &&
-        Math.abs(p.world.z-q.world.z)<6 && Math.abs(p.other.world.z-q.other.world.z)<6);
-      const lane=(parallel.indexOf(p)-(parallel.length-1)/2)*84;
-      drawTransfer(ctx,p,p.other,sheets,layout,lane);
-    }
+  const points=withPins?sheets.flatMap(panel=>panel.points):[];
+  const focused=!!selectedLift && points.some(p=>p.id===selectedLift && p.other);
+  const selected=p=>focused && (p.id===selectedLift || p.other?.id===selectedLift);
+  // The detached export canvas has no CSS box. Preserve its native geometry.
+  const screenWidth=ctx.canvas.getBoundingClientRect().width;
+  const units=screenWidth ? width/screenWidth : 1;
+  const lineWidth=screenWidth ? Math.max(Math.min(8,units*2.4),units*1.4) : 8;
+  const pairs=points.filter(p=>p.other&&!p.second);
+  const routes=pairs.map(p=>{
+    const parallel=pairs.filter(q=>p.layer===q.layer && p.other.layer===q.other.layer &&
+      Math.abs(p.world.z-q.world.z)<6 && Math.abs(p.other.world.z-q.other.world.z)<6);
+    const lane=(parallel.indexOf(p)-(parallel.length-1)/2)*Math.max(84,4.5*lineWidth);
+    return transferPath(p,p.other,sheets,layout,lane,lineWidth);
+  }).filter(Boolean).sort((a,b)=>Number(selected(a.from))-Number(selected(b.from)));
+  const corridors=routes.flatMap(({nodes})=>nodes.slice(1).map(([x,y],i)=>{
+    const [a,b]=nodes[i],m=lineWidth;
+    return [Math.min(a,x)-m,Math.min(b,y)-m,Math.max(a,x)+m,Math.max(b,y)+m];
+  }));
+  const tags=new Map(),obstacles=[];
+  if (withPins) for(const panel of sheets) {
+    const occupied=areaBounds(ctx,panel,en);
+    const stops=stopTags(ctx,panel,en,units,occupied,corridors);
+    tags.set(panel,stops);
+    obstacles.push(...occupied,...avoidStopTags(panel,stops));
   }
+  for(const route of routes)drawTransfer(ctx,route,lineWidth,selected(route.from),focused,obstacles);
   for(const panel of sheets) drawAreaTags(ctx,panel,en);
   if (withPins) {
     for (const panel of sheets) {
       drawExtraPins(ctx,panel);
+      for(const tag of tags.get(panel)) {
+        const {px,py,x,y,w,h,p}=tag;
+        const ex=Math.max(x,Math.min(x+w,px)),ey=Math.max(y,Math.min(y+h,py));
+        if(Math.hypot(ex-px,ey-py)<=panel.badgeScales.get(p.id)*46+units*2)continue;
+        ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ex,ey);
+        ctx.lineWidth=Math.max(3,units);ctx.strokeStyle=pointColor(p);ctx.stroke();
+      }
       for (const p of panel.points) {
         const [x,y]=pixel(panel,p.world.x,p.world.z),[px,py]=panel.badges.get(p.id);
         if (x===px && y===py) continue;
@@ -250,17 +397,27 @@ function drawBoard(ctx,sheets,en,withPins,layout,floor) {
         ctx.strokeStyle=p.color||colors[p.kind];ctx.lineWidth=4;ctx.stroke();
         ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill();
       }
-      const placed=[];
       for (const p of panel.points) {
         const scale=panel.badgeScales.get(p.id);
         const [x,y]=panel.badges.get(p.id);
-        const [nx,ny]=pixel(panel,p.world.x,p.world.z);
-        if(x!==nx || y!==ny) placed.push([Math.min(nx,x)-8,Math.min(ny,y)-8,Math.max(nx,x)+8,Math.max(ny,y)+8]);
-        ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);marker(ctx,0,0,p);ctx.restore();
-        placed.push([x-36*scale,y-36*scale,x+36*scale,y+45*scale]);
+        ctx.save();ctx.translate(x,y);
+        if(selected(p)) {
+          ctx.beginPath();ctx.arc(0,0,36*scale+lineWidth*.7,0,Math.PI*2);
+          ctx.strokeStyle='#fff';ctx.lineWidth=lineWidth*.8;ctx.stroke();
+        } else if(focused&&p.other)ctx.globalAlpha=.67;
+        ctx.scale(scale,scale);marker(ctx,0,0,p);ctx.restore();
       }
-      for (const p of panel.points) stopTag(ctx,p,panel,en,placed);
+      for(const tag of tags.get(panel))paintStopTag(ctx,tag,units,selected(tag.p));
     }
+  }
+  // Keep the same orientation and scale for exports that follow a cutaway.
+  for(const box of layout.panels){
+    if(box.inset||sheets.some(s=>s.id===box.id))continue;
+    ctx.save();ctx.fillStyle='#1b2936';ctx.fillRect(box.x,box.y,box.w,box.h);
+    ctx.setLineDash([20,18]);ctx.strokeStyle='#425366';ctx.lineWidth=3;ctx.strokeRect(box.x+4,box.y+4,box.w-8,box.h-8);
+    ctx.textAlign='center';
+    label(ctx,submapLabel(box.id,en),box.x+box.w/2,box.y+box.h/2-14,43,'#94acbe',500,box.w-44);
+    label(ctx,tr(en,'已隐藏','Hidden'),box.x+box.w/2,box.y+box.h/2+52,40,'#94acbe');ctx.restore();
   }
   const {x,y}=key,available=key.maxWidth || width-x-24;
   label(ctx,tr(en,'比例尺','Scale'),x,y+15,46,'#d2e2ec');
@@ -280,6 +437,8 @@ function drawBoard(ctx,sheets,en,withPins,layout,floor) {
       'Use switch '+master.index+', then take lift '+lift.index+' to the Laboratory.'),x,y+285,40,'#b9c9d7',500,available);
   }
 }
+import {mountSheetInk} from './darkwater-sheet-ink.js?v=20261212-darkwater-1';
+import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 function legendItems(sheets) {
   const points=sheets.flatMap(sheet=>sheet.matches);
   if (points.length<=detailedLegendLimit) return points.slice().sort((a,b)=>a.index.localeCompare(b.index,'en',{numeric:true}));
@@ -303,7 +462,7 @@ function legendRows(ctx,items,en,{width,height}) {
     if (routeNote(p,en)) label(ctx,routeNote(p,en),x+52,y+61,34,'#ffd198',500,width/2-154);
   });
 }
-async function download(sheets,en,pins,layout,floor) {
+async function download(sheets,en,pins,layout,floor,tools,selected) {
   const {width,height}=layout;
   const output=document.createElement('canvas');
   const items=pins?legendItems(sheets):[],rows=Math.ceil(items.length/2);
@@ -315,7 +474,7 @@ async function download(sheets,en,pins,layout,floor) {
   ctx.fillStyle='#14212d';ctx.fillRect(0,0,width,fullHeight);
   label(ctx,tr(en,'黑水基地 · '+names[floor][0]+'拼接图','Darkwater Research Center · '+names[floor][1]),36,90,72,'#edf4fa',600,width-280);
   ctx.save();ctx.textAlign='right';label(ctx,'DUKE',width-36,87,49,'#b6d4e5');ctx.restore();
-  ctx.save();ctx.translate(0,135);drawBoard(ctx,sheets,en,pins,layout,floor);ctx.restore();
+  ctx.save();ctx.translate(0,135);drawBoard(ctx,sheets,en,pins,layout,floor,selected);tools.drawExport(ctx);ctx.restore();
   if(pins) legendRows(ctx,items,en,layout);
   const blob=await new Promise((resolve,reject)=>output.toBlob(value=>value?resolve(value):reject(Error('PNG')),'image/png'));
   output.width=1;output.height=1;
@@ -456,7 +615,7 @@ function showCluster(legend,list,cluster,trigger,lang,en) {
   }
   list.prepend(host);legend.open=true;close.focus({preventScroll:true});host.scrollIntoView({block:'nearest'});
 }
-export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels}) {
+export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels,isLayerVisible=()=>true}) {
   floor=Number(floor);
   const layout=getStitchLayout(floor);
   if (!layout) throw RangeError('Unknown floor '+floor);
@@ -482,9 +641,12 @@ export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels}) {
     return sheet;
   }));
   let scale=1, filters, resize, applySelection, stopNavigation, redrawTimer, visibilityListener;
+  let ui=null,allLayers=false;
+  const activeSheets=()=>sheets.filter(s=>allLayers||(s.inset?isLayerVisible('layer01-4'):isLayerVisible(s.id)));
   const candidates=sheets.flatMap(s=>[...s.points,...s.extras]);
   const visiblePoint=p=>!window.DUKEPointVisibility.hidden('darkwater').has(p.id);
   function destroy() {
+    ui?.();ui=null;allLayers=false;
     window.removeEventListener('mapvisibilitychange',visibilityListener);
     resize?.disconnect();resize=null;filters?.destroy();filters=null;applySelection=null;
     stopNavigation?.();stopNavigation=null;clearTimeout(redrawTimer);scale=1;
@@ -495,11 +657,60 @@ export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels}) {
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     scroll.style.setProperty('--sheet-ratio',String(width/height));
     const showPins=$('stitch-pins'), save=$('stitch-save'), status=$('stitch-status'), legend=$('stitch-legend');
-    let lastWidth=0,gestureActive=false;
+    let lastWidth=0,gestureActive=false,selected=null,current=[];
+    ui?.();
+    const controls=dialog.querySelector('.stitch-controls'), linksHost=$('stitch-links');
+    const life=new AbortController(), signal=life.signal;
+    const en=getLanguage()==='en', t=(zh,eng)=>tr(en,zh,eng);
+    const layerSwitch=document.createElement('button');
+    layerSwitch.type='button';layerSwitch.id='sheet-follow';save.before(layerSwitch);
+    const panel=document.createElement('div');panel.id='sheet-lift';panel.hidden=true;
+    controls.append(panel);
+    const tools=mountSheetInk({board,controls,save,sheets:activeSheets,width,height,en,onEdit:()=>focusLift(null)});
+    ui=()=>{life.abort();panel.remove();layerSwitch.remove();tools.destroy();};
+    function updateFilter(){
+      const total=sheets.filter(s=>!s.inset).length;
+      const count=sheets.filter(s=>!s.inset&&isLayerVisible(s.id)).length;
+      layerSwitch.hidden=count===total;
+      layerSwitch.textContent=allLayers?t('跟随图层','Match 3D'):t('显示全部分图','Show all maps')+' · '+count+'/'+total;
+      layerSwitch.setAttribute('aria-pressed',String(allLayers));
+    }
+    layerSwitch.onclick=()=>{allLayers=!allLayers;refresh();tools.sync();focusVisible();};
+    window.addEventListener('darkwaterlayerschange',()=>{allLayers=false;refresh();tools.sync();},{signal});
+    function paintBoard(){
+      drawBoard(canvas.getContext('2d'),current,en,showPins.checked&&current.some(s=>s.matches.length),layout,floor,selected);
+    }
+    function focusLift(id,redraw=true){
+      const p=id&&showPins.checked&&current.flatMap(s=>s.points).find(p=>p.id===id);
+      selected=p?p.id:null;
+      panel.hidden=!p;panel.replaceChildren();
+      if(p){
+        const title=document.createElement('strong');title.textContent=p.index+' · '+pointName(p,en);
+        title.style.color=pointColor(p);panel.append(title);
+        const note=document.createElement('span');
+        note.textContent=routeNote(p,en);panel.append(note);
+        const link=(label,dest)=>{
+          const a=document.createElement('a');a.textContent=label;
+          a.href=mapUrl(dest.layer,getLanguage(),dest.id);panel.append(a);
+        };
+        link(t('3D 定位','Locate in 3D'),p);
+        if(p.other)link(p.canDepart===false?t('查看出发点','View departure'):t('查看另一端','Other stop'),p.other);
+        const clear=document.createElement('button');clear.type='button';clear.textContent='×';
+        clear.ariaLabel=t('取消高亮','Clear highlight');
+        clear.onclick=()=>{focusLift(null);scroll.focus({preventScroll:true});};
+        panel.append(clear);
+      }
+      if(redraw)paintBoard();
+    }
+    linksHost.addEventListener('click',e=>{
+      const pin=e.target.closest('a[data-kind="elevator"]');
+      if(!pin||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+      e.preventDefault();tools.collapse();focusLift(selected===pin.dataset.point?null:pin.dataset.point);
+    },{signal});
     function layoutMarkers(displayWidth) {
       const unitsPerPixel=width/displayWidth, threshold=Math.max(45,Math.min(410,unitsPerPixel*25));
-      return sheets.map(full=>{
-        const points=full.points.filter(filters.matches).map(p=>p.other && !visiblePoint(p.other)
+      return activeSheets().map(full=>{
+        const points=full.points.filter(filters.matches).map(p=>p.other && (!visiblePoint(p.other)||(!allLayers&&p.other.floor===floor&&!isLayerVisible(p.other.layer)))
           ? {...p,other:null,partnerHidden:true} : p);
         const extras=full.extras.filter(filters.matches);
         const sheet={...full,points,extras,matches:[...points,...extras],extraBadgeScale:Math.max(.85,Math.min(5.5,threshold/70))};
@@ -519,11 +730,14 @@ export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels}) {
       links.replaceChildren();
       if(geometryOnly)list.querySelector('.stitch-cluster-list')?.remove();
       else list.replaceChildren();
-      drawBoard(canvas.getContext('2d'),visibleSheets,en,showPins.checked && count>0,layout,floor);
+      current=visibleSheets;updateFilter();
+      if(!geometryOnly)focusLift(selected,false);
+      paintBoard();
       for (const s of visibleSheets) {
         const a=document.createElement('a');a.href=mapUrl(s.id,lang);a.dataset.layer=s.id;
         if (s.inset) a.dataset.inset='true';
         a.ariaLabel=s.inset ? tr(en,'打开实验层分图 ','Open Laboratory map ')+s.id.slice(-1) : tr(en,'打开分图 ','Open map ')+s.id.slice(-1);
+        if(!s.inset)a.title=a.ariaLabel=submapLabel(s.id,en);
         a.style.cssText='left:'+100*s.x/width+'%;top:'+100*s.y/height+'%;width:'+100*s.w/width+'%;height:'+100*s.h/height+'%';
         links.append(a);
         if(!showPins.checked)continue;
@@ -611,10 +825,22 @@ export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels}) {
     });
     resize=new ResizeObserver(()=>{if(dialog.open && !scroll.hidden)zoomBy(1);});
     resize.observe(scroll);
+    // Match the height to the actual control rows, including wrapped translated labels.
+    const sizeLimit=()=>{
+      if(!dialog.open||scroll.hidden)return;
+      if(!matchMedia('(min-width:800px)').matches){dialog.style.removeProperty('--sheet-height');return;}
+      const h=dialog.getBoundingClientRect(),t=scroll.getBoundingClientRect().top-h.top;
+      const room=Math.max(205,Math.min(660,Math.floor(innerHeight*.94-t-24)));
+      dialog.style.setProperty('--sheet-height',room+'px');
+    };
+    const headSize=new ResizeObserver(sizeLimit);
+    [controls,dialog.querySelector('.stitch-head'),$('stitch-help')].forEach(n=>headSize.observe(n));
+    signal.addEventListener('abort',()=>{headSize.disconnect();dialog.style.removeProperty('--sheet-height');});
+    window.addEventListener('resize',sizeLimit,{signal});
     showPins.onchange=()=>refresh();
     const saveFile=async ()=>{
       save.disabled=true;
-      try { await download(layoutMarkers(width),getLanguage()==='en',showPins.checked,layout,floor); }
+      try { await download(layoutMarkers(width),getLanguage()==='en',showPins.checked,layout,floor,tools,selected); }
       catch {if(save.onclick===saveFile && dialog.open) {status.hidden=false; status.textContent=tr(getLanguage()==='en','下载失败，请重试。','Download failed. Please try again.');}}
       finally {if(save.onclick===saveFile) save.disabled=false;}
     };
@@ -623,7 +849,20 @@ export async function loadFloorSheet({floor,readAtlas,readPoints,readLabels}) {
       legend.open=window.matchMedia('(min-width: 800px)').matches;legend.dataset.sheet=String(floor);
       scroll.scrollTo(0,0);
     }
-    scroll.hidden=false;sizeBoard();refresh();
+    scroll.hidden=false;sizeBoard();refresh();sizeLimit();sizeBoard();
+    // Centre a selected slice immediately. A user can still zoom out to see its position.
+    function focusVisible(){
+      const list=activeSheets();
+      if(list.length===sheets.length||!list.length){fitMap();return;}
+      const left=Math.min(...list.map(s=>s.x)),right=Math.max(...list.map(s=>s.x+s.w));
+      const top=Math.min(...list.map(s=>s.y)),bottom=Math.max(...list.map(s=>s.y+s.h));
+      const ratio=Math.min(scroll.clientWidth/(right-left+48),scroll.clientHeight/(bottom-top+48));
+      zoomBy(ratio*width/board.getBoundingClientRect().width);
+      const r=board.getBoundingClientRect(),v=scroll.getBoundingClientRect();
+      scrollToPosition(scroll.scrollLeft+r.left-v.left+(left+right)*r.width/(2*width)-v.width/2,
+        scroll.scrollTop+r.top-v.top+(top+bottom)*r.height/(2*height)-v.height/2);
+    }
+    if(activeSheets().length!==sheets.length)focusVisible();
   }
   return {show,destroy};
 }

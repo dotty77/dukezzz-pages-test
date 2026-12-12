@@ -1,0 +1,29 @@
+.poi-searching .poi-routes { display:none; }
+.poi-routes.poi-category { --section-color:#167f95; }
+.poi-routes > div { padding:0 3px 6px; }
+.poi-routes strong { display:block; margin:12px 0 4px; font-size:13px; line-height:1.4; }
+.poi-routes p { margin:0 0 4px; font-size:12px; line-height:1.5; opacity:.82; }
+.poi-routes button, .poi-route-nav button {
+  background:transparent; color:inherit; border:0; padding:6px; min-height:34px;
+  line-height:1.3; font-size:13px; text-align:start; border-radius:6px;
+}
+.poi-routes button { display:block; width:100%; }
+.poi-routes button:enabled:hover { background:var(--panel-alt); }
+.poi-routes button:disabled, .poi-route-nav button:disabled { opacity:.62; cursor:default; }
+.poi-route-nav:not([hidden]) {
+  display:flex; gap:4px; align-items:center; justify-content:space-between;
+  font-size:12px; font-weight:650; margin-top:7px; font-variant-numeric:tabular-nums;
+}
+.poi-route-nav button { border:1px solid var(--overlay-line); color:#104964; background:#e8f8fc; }
+.poi-route-nav button:enabled:hover { border-color:currentColor; }
+.poi-lift-mode { margin-top:6px; font-size:13px; font-weight:650; color:#075454; }
+#tactical-pins:has([data-lift-focus]) { z-index:1; }
+.tactical-poi[data-lift-focus=muted]:not(:hover,:focus-visible) { opacity:.32; }
+.tactical-poi:is([data-lift-focus=selected],[data-lift-focus=paired]) {
+  z-index:2; background:#074f55; color:#fff; border-color:#83fef1;
+  box-shadow:0 0 0 2px #063e44,0 2px 8px #12131e70;
+}
+.tactical-poi[data-lift-focus=selected] { z-index:3; outline-color:#ffec73; }
+@media (pointer:coarse) {
+  .poi-routes button,.poi-route-nav button { min-height:39px; }
+}

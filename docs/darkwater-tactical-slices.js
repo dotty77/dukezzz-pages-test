@@ -1,5 +1,24 @@
 // Native atlas coordinates are world X/Z. The tactical model mirrors X and stretches Y.
 export const mapLayerCounts = [0,4,3,2];
+
+// Landmarks from the registered POIs and room labels, not alternate layer IDs.
+const landmarks = {
+  'layer01-1':['仓储区','Storage Area'],
+  'layer01-2':['设备检修站','Maintenance Station'],
+  'layer01-3':['总控电闸 / 黑市','Power Switch / Black Market'],
+  'layer01-4':['跨层电梯口','Interfloor Elevator'],
+  'layer02-1':['安保中心 / 样本收押区','Security / Containment'],
+  'layer02-2':['研究区 / 供电中心','Research / Power Center'],
+  'layer02-3':['顶层专用梯厅','Top-Floor Elevator Hall'],
+  'layer03-1':['电梯 F 下站 / 存盘机柜','Lower Lift F / Server Racks'],
+  'layer03-2':['庄园大门 / 魂龛主机区','Manor Gate / Soul Shrine']
+};
+export function submapLabel(id,en) {
+  if (!floorOfLayer(id)) return '';
+  const name = landmarks[id]?.[en ? 1 : 0];
+  return (en ? 'Map ' : '分图 ') + id.split('-')[1] + (name ? ' · '+name : '');
+}
+
 export function floorOfLayer(id) {
   const match = /^layer0([1-3])-([1-4])$/.exec(id || '');
   return match && Number(match[2]) <= mapLayerCounts[Number(match[1])] ? Number(match[1]) : null;

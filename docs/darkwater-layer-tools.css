@@ -1,0 +1,61 @@
+/* Keep the floor picker, per-layer visibility and undo action together on narrow screens. */
+#map-layer-visibility .map-layer-panel {
+  width:min(338px, calc(100vw - 26px));
+  font-size:.875rem;
+}
+#map-layer-visibility summary[data-filtered] { position:relative; }
+#map-layer-visibility summary[data-filtered]::before {
+  content:"";
+  position:absolute; inset:5px 5px auto auto;
+  width:6px; height:6px;
+  border-radius:50%; background:var(--accent);
+}
+#map-layer-visibility .tactical-sublayers { gap:8px; }
+#map-layer-visibility .tactical-sublayers span { flex:none; }
+#map-layer-visibility #tactical-sublayer {
+  flex:1; min-width:0; width:0;
+  text-overflow:ellipsis;
+}
+.map-visible-layers legend {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:4px; width:100%;
+}
+.map-visible-layers .map-layer-options {
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:2px 6px;
+}
+.map-visible-layers .map-layer-options input {
+  width:16px; height:16px; flex:none;
+}
+.map-visible-layers .map-layer-options label { gap:8px; }
+.map-visible-layers .map-layer-options label:has(input:disabled) {
+  background:var(--accent-soft); border-radius:6px; font-weight:650; cursor:default;
+}
+.map-visible-layers .map-layer-options input:disabled { opacity:1; }
+.map-visible-layers button {
+  min-width:52px; min-height:30px; padding:3px 9px;
+  border:0; border-radius:7px; background:var(--panel-alt);
+  font-size:.83rem; font-weight:650; color:var(--ink); white-space:nowrap;
+}
+.map-visible-layers button:disabled {
+  background:transparent; color:var(--muted); cursor:default;
+}
+.map-visible-layers button:not(:disabled):is(:hover,:focus-visible),
+.map-visible-layers .map-layer-all:not(:disabled) { background:var(--accent-soft); }
+.map-visible-layers .map-layer-all:not(:disabled):hover { text-decoration:underline; }
+.map-visible-layers small { margin-top:5px; }
+@media (pointer:coarse) {
+  .map-visible-layers .map-layer-options { gap:0 6px; }
+  .map-visible-layers button { min-height:44px; }
+  .map-visible-layers .map-layer-only { background:transparent; }
+}
+@media (max-width:760px) {
+  #tactical-actions #map-layer-visibility .map-layer-panel {
+    max-height:min(66dvh, max(78px, calc(100dvh - var(--dock-height,100px) - 105px)));
+  }
+}
+@media (max-width:374px) {
+  :lang(en) #map-layer-visibility .tactical-sublayers { flex-wrap:wrap; gap:2px; }
+  :lang(en) #map-layer-visibility #tactical-sublayer { flex-basis:100%; }
+}

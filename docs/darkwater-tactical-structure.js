@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {containsPosition, modelBounds, sliceMesh} from './darkwater-tactical-slices.js?v=f3692e7755f1c416';
+import {containsPosition, modelBounds, sliceMesh, submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 
 export function createLayerVisibility(menu, text, changed) {
   const list = menu.querySelector('.map-layer-options');
@@ -22,21 +22,57 @@ export function createLayerVisibility(menu, text, changed) {
     list.replaceChildren();
     menu.hidden = !scope;
     if (menu.hidden) { menu.open = false; return; }
-    const choices = single ? [] : scope === 'all' ? [1,2,3].map(id => [id,id+'F · '+text('floor'+id)]) :
-      floorLayers().map(layer => [layer.id,text('submap')+' '+layer.id.split('-')[1]]);
-    list.closest('fieldset').hidden = choices.length === 0;
-    const hidden = scope === 'all' ? hiddenFloors : hiddenSlices;
-    for (const [id,title] of choices) {
-      const row=document.createElement('label'), input=document.createElement('input');
-      input.type='checkbox'; input.value=String(id); input.checked=!hidden.has(id);
-      input.onchange=() => {
-        if (input.checked) hidden.delete(id); else hidden.add(id);
-        changed();
-      };
-      row.append(input,title); list.append(row);
+    const overview = scope === 'all';
+    const choices = overview ? [1,2,3].map(id => [id,id+'F · '+text('floor'+id)]) :
+      floorLayers().map(layer => [layer.id,submapLabel(layer.id,document.documentElement.lang==='en')]);
+    const field = list.closest('fieldset'), summary = menu.querySelector('summary');
+    field.hidden = !choices.length;
+    const hidden = overview ? hiddenFloors : hiddenSlices;
+    const counter = document.createElement('span'), showAll = document.createElement('button');
+    counter.setAttribute('role','status');
+    showAll.type='button'; showAll.className='map-layer-all';
+    showAll.textContent=text('showAllLayers');
+    field.querySelector('legend').replaceChildren(counter,showAll);
+    const rows = choices.map(([id,title]) => {
+      const label=document.createElement('label'), input=document.createElement('input'), only=document.createElement('button');
+      input.type='checkbox'; input.value=String(id);
+      input.onchange=()=>commit(rows.filter(row=>row.input.checked).map(row=>row.id));
+      only.type='button'; only.className='map-layer-only';
+      only.textContent=text('onlyLayer');
+      only.ariaLabel=only.title=text('onlyLayer')+' · '+title;
+      only.onclick=()=>commit([id]);
+      label.append(input,title); list.append(label,only);
+      return {id,input,label,only};
+    });
+    function sync() {
+      const shown=rows.filter(({id})=>single ? id===single : !hidden.has(id));
+      const count=shown.length, filtered=count<rows.length;
+      showAll.disabled=!filtered;
+      counter.textContent=text('showFloors')+' '+count+'/'+rows.length;
+      summary.toggleAttribute('data-filtered',filtered);
+      summary.ariaLabel=summary.title=filtered ? text('layers')+' · '+counter.textContent : text('layers');
+      for (const row of rows) {
+        const last=count===1 && shown[0]===row;
+        row.input.checked=shown.includes(row);
+        row.input.disabled=row.only.disabled=last;
+        row.label.title=last ? text('keepOneLayer') : '';
+      }
     }
+    function commit(ids) {
+      // The independent checkboxes take over from a framed, single-section URL.
+      // Seed them from what is on screen, leaving the other floors untouched.
+      if (!ids.length) { sync(); return; }
+      for (const [id] of choices) {
+        if (ids.includes(id)) hidden.delete(id); else hidden.add(id);
+      }
+      if (!single) sync();
+      changed();
+      window.dispatchEvent(new CustomEvent('darkwaterlayerschange',{detail:{floor:scope,visible:ids}}));
+    }
+    showAll.onclick=()=>commit(rows.map(row=>row.id));
+    sync();
   }
-  document.addEventListener('click',event => {if (menu.open && !menu.contains(event.target)) menu.open=false;});
+  document.addEventListener('click',event => {if (menu.open && !event.composedPath().includes(menu)) menu.open=false;});
   menu.addEventListener('keydown',event => {
     if (menu.open && event.key==='Escape') {menu.open=false;menu.querySelector('summary').focus();}
   });
@@ -75,13 +111,18 @@ export function applySliceGeometry(group, data, boxes) {
   }
 }
 
-export function createLiftLinks(scene, getOffset, inView, isEnabled) {
+export function createLiftLinks(scene, getOffset, inView, isEnabled, getSelected=()=>null) {
   const root = new THREE.Group(), up = new THREE.Vector3(0,1,0);
   root.name='Darkwater elevator connections'; scene.add(root);
   const railMaterial = new THREE.MeshBasicMaterial({color:0x08696e});
   const ghostMaterial = new THREE.MeshBasicMaterial({color:0x08696e,transparent:true,opacity:.36,depthWrite:false});
   const glassMaterial = new THREE.MeshBasicMaterial({color:0x57e6da,transparent:true,opacity:.35,depthWrite:false});
   const transferMaterial = new THREE.LineDashedMaterial({color:0x673e8a,dashSize:2,gapSize:1.5});
+  const muted = new THREE.MeshBasicMaterial({color:0x08696e,transparent:true,opacity:.12,depthWrite:false});
+  const mutedTransfer = transferMaterial.clone();
+  Object.assign(mutedTransfer,{transparent:true,opacity:.2,depthWrite:false});
+  const highlight = new THREE.MeshBasicMaterial({color:0x006a73,transparent:true,depthTest:false,depthWrite:false});
+  const core = new THREE.MeshBasicMaterial({color:0x82fff2,transparent:true,depthTest:false,depthWrite:false});
   const ring = new THREE.TorusGeometry(1.45,.26,7,16);
   const tube = new THREE.CylinderGeometry(1,1,1,12,1,true);
   function clear() {
@@ -97,6 +138,18 @@ export function createLiftLinks(scene, getOffset, inView, isEnabled) {
     const mesh = new THREE.Mesh(tube,material);
     mesh.position.copy(from).lerp(to,.5);mesh.scale.set(radius,length,radius);
     mesh.quaternion.setFromUnitVectors(up,axis.normalize());parent.add(mesh);
+    mesh.renderOrder=material===core ? 12 : material===highlight ? 11 : 0;
+  }
+  function focusGuide(from,to,vertical) {
+    const overlay=new THREE.Group();
+    // Displaced stops show a dashed relationship, never a physical path.
+    const n=vertical ? 1 : Math.min(26,Math.ceil(from.distanceTo(to)/5));
+    for (let i=0;i<n;i++) {
+      const start=from.clone().lerp(to,i/n), end=from.clone().lerp(to,vertical?1:(i+.65)/n);
+      cylinder(overlay,start,end,.86,highlight);
+      cylinder(overlay,start,end,.41,core);
+    }
+    return overlay;
   }
   function build(points,number) {
     clear();
@@ -118,18 +171,32 @@ export function createLiftLinks(scene, getOffset, inView, isEnabled) {
       for (const end of [from,to]) {
         const cap=new THREE.Mesh(ring,railMaterial);cap.position.copy(end);cap.rotation.x=-Math.PI/2;link.add(cap);link.userData.rings.push(cap);
       }
+      const guide=focusGuide(from,to,link.userData.vertical);
+      link.userData.guide=guide;link.add(guide);
       root.add(link);
     }
     update();
   }
   function update(onlyFloor) {
+    const selected=getSelected();
+    const focus=selected?.kind==='elevator' ? selected.id : null;
     let count=0;
     for (const link of root.children) {
       const {ends,vertical,rings}=link.userData;
       const visible=ends.map(p=>(!onlyFloor || p.floor===onlyFloor) && inView(p));
       link.visible=ends.every(isEnabled) && (vertical ? visible.some(Boolean) : visible.every(Boolean));
-      if (link.visible) rings.forEach((cap,i)=>{cap.material=visible[i]?railMaterial:ghostMaterial;});
-      if (link.visible) count++;
+      if (!link.visible) continue;
+      const active=ends.some(p=>p.id===focus), faded=focus && !active;
+      link.userData.guide.visible=active && visible.every(Boolean);
+      for (const part of link.children) {
+        if (part.isLine) part.material=faded ? mutedTransfer : transferMaterial;
+        if (part.geometry===tube) part.material=faded ? muted : part.scale.x>1 ? glassMaterial : railMaterial;
+      }
+      rings.forEach((cap,i)=>{
+        cap.material=faded ? muted : !visible[i] ? ghostMaterial : active ? core : railMaterial;
+        cap.renderOrder=active ? 13 : 0;
+      });
+      count++;
     }
     return count;
   }

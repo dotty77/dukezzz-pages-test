@@ -639,6 +639,14 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(pinDrag){releasePin();event.preventDefault();}else if(mode){cancelMode();event.preventDefault();}
   });
   window.addEventListener('storage',event=>{if(event.key===store||event.key===null)refresh();});
+  window.addEventListener('darkwatersheetwrite',event=>{
+    const added=event.detail?.added;
+    if(added)undoable.add(added);
+    // A 2D edit changes the ordering of the shared stroke list. Invalidate
+    // cached eraser edits for the current scope, not unrelated floors.
+    if(floor)editHistory.delete(editScope());
+    refresh();
+  });
   window.addEventListener('atlaspersonalrestore',()=>{rememberSavedStrokes();refresh();});
   function clear() {
     releasePin();floor=null;slices=[];positions.clear();heights.clear();surfaceNormals.clear();stop();if(dialog.open)dialog.close();menu.open=false;shortcuts.hidden=true;refresh();

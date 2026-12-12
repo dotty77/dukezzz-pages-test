@@ -1,0 +1,52 @@
+/* Controls stay in the map dialog. The board keeps its native aspect ratio. */
+#sheet-draw,#sheet-lift {
+  flex:1 0 100%; box-sizing:border-box; min-width:0; display:flex; align-items:center;
+  flex-wrap:wrap; gap:5px; padding:7px; border-radius:8px; background:#0f1b26; color:#dfeef8;
+}
+#sheet-draw label { display:flex; align-items:center; font-size:.83rem; gap:3px; min-height:32px; cursor:pointer; }
+#sheet-draw input[type=color],.sheet-marker-form input[type=color] {
+  padding:1px; background:transparent; border:1px solid #587184; border-radius:5px; height:32px; width:36px; cursor:pointer;
+}
+#sheet-draw input[type=checkbox] { accent-color:#6cddd2; width:16px; height:16px; }
+#energy-stitch #sheet-draw button { font-size:.85rem; padding:6px 10px; min-height:32px; }
+#energy-stitch #sheet-draw button[aria-pressed=true], #energy-stitch #sheet-tools[aria-expanded=true],
+#energy-stitch #sheet-draw .sheet-done, #energy-stitch .sheet-marker-form button[type=submit] {
+  background:#93e9de; border-color:#93e9de; color:#0e2833;
+}
+#energy-stitch #sheet-draw button:disabled { opacity:.48; cursor:default; }
+#sheet-draw .sheet-done { margin-left:auto; }
+.sheet-draw-hint { flex-basis:100%; color:#bed2df; font-size:.82rem; }
+.sheet-ink-layer,.sheet-ink,.sheet-pin-labels { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.sheet-ink-layer { z-index:2; overflow:hidden; }
+.sheet-ink-layer:not([data-tool=""]) .sheet-ink { pointer-events:auto; touch-action:none; cursor:crosshair; }
+#energy-stitch .sheet-ink-layer:not([data-tool=""]) .sheet-pin-labels button { pointer-events:none; }
+#energy-stitch .sheet-pin-labels button {
+  pointer-events:auto; position:absolute; max-width:min(132px,36%); min-height:22px;
+  padding:3px 6px; border:1.5px solid var(--pin); transform:translate(var(--dx),calc(-100% - 6px));
+  background:#0c1c2ef5; color:#fff; border-radius:5px; overflow:hidden; white-space:nowrap;
+  font:600 12px/1.25 system-ui,sans-serif; text-overflow:ellipsis;
+}
+#energy-stitch .sheet-pin-labels button:hover { background:#284458; }
+.sheet-marker-form { color-scheme:dark; padding:18px; background:#15212c; color:#fff; border:1px solid #587184;
+  border-radius:12px; width:min(335px,85vw); max-height:85dvh; box-sizing:border-box; }
+.sheet-marker-form::backdrop { background:#07121dd4; }
+.sheet-marker-form form,.sheet-marker-form label { display:grid; gap:6px; }
+.sheet-marker-form form { gap:12px; font-size:.9rem; }
+.sheet-marker-form h3 { margin:0; }
+.sheet-marker-form :is(input:not([type=color]),textarea,select) { font:inherit; border:1px solid #536876;
+  border-radius:6px; background:#0d1b27; color:#f5f9ff; padding:8px; width:100%; box-sizing:border-box; }
+.sheet-marker-form small:empty { display:none; }
+.sheet-marker-form footer { display:flex; justify-content:flex-end; gap:6px; }
+#energy-stitch .sheet-marker-form .sheet-delete { margin-right:auto; color:#ffbdba; }
+#sheet-lift { font-size:.87rem; gap:6px 12px; }
+#sheet-lift span { flex:1 1 155px; color:#cedeea; }
+#sheet-lift a { color:#a3edeb; text-decoration:underline; text-underline-offset:3px; padding:6px 2px; }
+#energy-stitch #sheet-lift button { padding:2px 9px; font-size:1.2rem; }
+@media(max-width:799px) {
+  #sheet-lift strong { flex-basis:100%; }
+  #sheet-lift span { flex-basis:100%; }
+  #sheet-lift button { margin-left:auto; }
+  #energy-stitch #sheet-draw button { padding:5px 8px; font-size:.82rem; }
+  #energy-stitch #sheet-tools { flex-grow:1; }
+  #energy-stitch:has(#sheet-draw:not([hidden])) #stitch-help { display:none; }
+}

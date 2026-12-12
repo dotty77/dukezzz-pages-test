@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createTacticalArrows } from './darkwater-tactical-arrows.js?v=20261210-map-update-1';
-import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261212-planner-1';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261210-map-update-1';
-import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition} from './darkwater-tactical-slices.js?v=20261209-darkwater-sublayers-1';
-import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261210-map-update-1';
+import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261212-darkwater-1';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261212-darkwater-1';
+import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition,submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
+import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261212-darkwater-1';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -14,12 +14,13 @@ const words = {
   overview:['总览','Overview'], game:['绝区零','Zenless Zone Zero'],
   layers:['图层','Layers'], showFloors:['显示图层','Visible layers'], cameraView:['视角','Camera'],
   liftLegend:['青色筒连接上下站，淡色环标出隐藏分图的站口。紫色虚线连接错位站口。','Teal shafts join vertical landings. A faded ring marks a hidden section. Purple dashes link offset stations.'],
-  submaps:['子层','Submap'], wholeFloor:['整层','Full floor'], submap:['分图','Map'],
+  submaps:['子层','Submap'], wholeFloor:['整层','Full floor'],
+  showAllLayers:['全部显示','Show all'], onlyLayer:['只看','Only'], keepOneLayer:['至少保留一层','Keep one layer visible'],
   stitch:['拼接图','Stitched map'], switchStitchFloor:['切换拼接图楼层','Switch stitched map floor'],
   stitchClose:['返回地图','Back to map'], stitchPins:['显示点位','Show markers'], stitchFilters:['点位筛选','Filter markers'],
   stitchSave:['下载高清 PNG','Download PNG'], stitchLegend:['点位图例','Map legend'],
   fitSheet:['适应窗口','Fit map'],
-  stitchHelp:['本层 {n} 张分图同向、同比例。拖动平移，滚轮或双指缩放。点图标可在立体地图定位。','The {n} maps share a scale and orientation. Drag to pan, scroll or pinch to zoom. Select an icon to locate it in 3D.'],
+  stitchHelp:['本层共 {n} 张分图。点电梯看两端，点其他图标进入立体地图。滚轮或双指缩放。','This floor has {n} maps. Select a lift to see both stops or another icon to open 3D. Scroll or pinch to zoom.'],
   stitchLoading:['正在加载拼接图…','Loading stitched map…'], stitchError:['拼接图加载失败','Could not load the stitched map'],
   floor1:['能源层','Energy Module Floor'], floor2:['实验层','Laboratory Floor'], floor3:['阿塔庄园','Ata Manor'],
   energyTab:['能源层','Energy'], labTab:['实验层','Laboratory'],
@@ -57,7 +58,7 @@ let width = 0, height = 0;
 const scene = new THREE.Scene();
 const visibility = createLayerVisibility($('map-layer-visibility'),text,refreshLayerVisibility);
 const liftLinks = createLiftLinks(scene,number=>displayedFloor(number)?.position.y ?? 0,
-  p=>visibility.visible(p.floor,p.layer),p=>Boolean(mapPois?.isLiftEnabled(p)));
+  p=>visibility.visible(p.floor,p.layer),p=>Boolean(mapPois?.isLiftEnabled(p)),()=>mapPois?.selected);
 let liftRequest;
 function syncLiftLinks() {
   if (!model || stage.dataset.state!=='ready') return;
@@ -72,6 +73,8 @@ function syncLiftLinks() {
   return liftRequest;
 }
 function refreshLayerVisibility() {
+  if (activeLayer) { queueFloor(floor); return; }
+  updateLinks();
   if (!model || stage.dataset.state!=='ready') return;
   applyVisibility();
   renderLabels();
@@ -192,8 +195,8 @@ async function syncStitch() {
       $('stitch-save').onclick=$('stitch-pins').onchange=$('stitch-zoom').onclick=null;
       $('stitch-save').disabled=false;
       $('stitch-canvas').width=$('stitch-canvas').height=1;
-      stitchRequest=import('./darkwater-tactical-stitch.js?v=20261212-planner-1').then(module =>
-        module.loadFloorSheet({floor:number,readAtlas,readPoints,readLabels:readAreaLabels})
+      stitchRequest=import('./darkwater-tactical-stitch.js?v=20261212-darkwater-1').then(module =>
+        module.loadFloorSheet({floor:number,readAtlas,readPoints,readLabels:readAreaLabels,isLayerVisible:id=>visibility.visible(number,id)})
       );
     }
     const sheet = await stitchRequest;
@@ -253,7 +256,10 @@ function syncSublayers() {
   $('stitch-floor').value=String(floor);
   $('stitch-help').textContent=text('stitchHelp').replace('{n}',mapLayerCounts[floor]);
   sublayerPicker.replaceChildren(new Option(text('wholeFloor'),''));
-  for (let n=1;n<=mapLayerCounts[floor];n++) sublayerPicker.add(new Option(text('submap')+' '+n,'layer0'+floor+'-'+n));
+  for (let n=1;n<=mapLayerCounts[floor];n++) {
+    const id='layer0'+floor+'-'+n;
+    sublayerPicker.add(new Option(submapLabel(id,language==='en'),id));
+  }
   sublayerPicker.value=activeLayer || '';
 }
 sublayerPicker.onchange = () => queueFloor(floor,{layer:sublayerPicker.value || null});
@@ -270,8 +276,15 @@ sublayerPicker.addEventListener('keydown',event => {
 function updateLinks() {
   const params = new URLSearchParams(location.search);
   const selected=mapPois?.selected;
-  const destination = selected && selected.id === params.get('point') ? selected : null;
-  const layer = activeLayer || destination?.layer || 'layer0' + focusedFloor + '-1';
+  const destination = selected && selected.id===params.get('point') && visibility.visible(selected.floor,selected.layer) ? selected : null;
+  // Roaming loads one native map at a time. Never send the player to a hidden section.
+  const level = visibility.visible(focusedFloor) ? focusedFloor : floors.find(id=>visibility.visible(id)) || 1;
+  const prefix = 'layer0'+level+'-';
+  let layer = activeLayer || destination?.layer;
+  for (let n=1;!layer && n<=mapLayerCounts[level];n++) {
+    if (visibility.visible(level,prefix+n)) layer=prefix+n;
+  }
+  layer ||= prefix+'1';
   const search = new URLSearchParams({layer, lang:language});
   if (destination) search.set('point', destination.id);
   $('to-roam').href = 'darkwater-3d.html?' + search;
@@ -293,6 +306,7 @@ function syncImageExport() {
   $('export-image').disabled=$('export-floors').disabled=exporting || !available;
 }
 function translate() {
+  const languageChanged=language!==window.DUKE_I18N.language;
   language = window.DUKE_I18N.language;
   document.documentElement.lang = language;
   document.title = text('blackwater') + ' · ' + text('tactical') + ' — DUKE';
@@ -316,7 +330,7 @@ function translate() {
   setStatus(stage.dataset.state);
   for (const item of labels) item.title.textContent = item.record[language === 'en' ? 'en' : 'zh'];
   for (const tool of mapTools) tool.setLanguage(language);
-  if (stitchDialog.open) void syncStitch();
+  if (stitchDialog.open && languageChanged) void syncStitch();
   invalidate();
 }
 function queueFloor(next, {keepPoint = false,layer = null} = {}) {
@@ -401,7 +415,7 @@ exportMenu.addEventListener('click',async event => {
       if (floorPanels && !floorPanels.length) throw Error(text('exportError'));
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=20261212-planner-1');
+      const data = await import('./darkwater-tactical-export-data.js?v=20261212-darkwater-1');
       if (button.id === 'export-data') await data.exportMapData(activeLayer);
       else await data.exportPersonalBackup();
     }
@@ -420,7 +434,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261212-planner-1');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261212-darkwater-1');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -847,12 +861,12 @@ if (renderer) {
       const group=displayedFloor(number);
       return group?.visible ? group.children.filter(mesh=>mesh.visible && mesh.isMesh) : [];
     },
-    focusPosition(position,detail) {
+    focusPosition(position,detail,maxZoom=Infinity) {
       if (!model) return;
       camera.position.add(position.clone().sub(controls.target));
       controls.target.copy(position);
       controls.update();
-      zoom(Math.max(camera.zoom,2));
+      zoom(Math.min(maxZoom,Math.max(camera.zoom,2)));
       // On a phone, aim at the area between the header and the detail sheet.
       if (detail) {
         const top = $('tactical-tools').getBoundingClientRect().bottom;
