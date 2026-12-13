@@ -1,8 +1,7 @@
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
-import {mountMiyousheBrowserSync} from './mys-browser-sync.js?v=20261114-canonical-sync-1';
-import {mountHoyolabSync} from './hoyolab-sync.js?v=20261114-canonical-sync-1';
+import {mountExtensionSync} from './disc-extension-sync.js?v=20261213-sync-1';
 import {officialToConfiguration} from './official-equipment.js?v=20261209-archive-refresh-1';
 import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261209-archive-refresh-1';
 import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261209-archive-refresh-1';
@@ -46,9 +45,10 @@ function setImportOptions(open){
 }
 importToggle.addEventListener('click',()=>setImportOptions(importOptions.hidden));
 function followImportLink(){
-  if(/^#(?:disc-(?:visible-import|hoyolab-sync|cn-sync|global-sync|mys-browser-sync|import-options)|(?:miyoushe|hoyolab)-sync=[0-9a-f]{32})$/.test(location.hash))setImportOptions(true);
-  if(/^#(?:disc-(?:global-sync|hoyolab-sync)|hoyolab-sync=)/.test(location.hash))$('disc-global-sync').open=true;
-  if(/^#(?:disc-(?:cn-sync|mys-browser-sync)|miyoushe-sync=)/.test(location.hash))$('disc-cn-sync').open=true;
+  const section=location.hash;
+  if(/^#disc-(visible-import|hoyolab-sync|cn-sync|global-sync|mys-browser-sync|import-options)$/.test(section))setImportOptions(true);
+  if(/^#disc-(global-sync|hoyolab-sync)$/.test(section))$('disc-global-sync').open=true;
+  if(/^#disc-(cn-sync|mys-browser-sync)$/.test(section))$('disc-cn-sync').open=true;
 }
 followImportLink();
 window.addEventListener('hashchange',followImportLink);
@@ -1458,6 +1458,9 @@ try{
   let transferred=false;
   try{const raw=sessionStorage.getItem('bagel-disc-planner-handoff');if(raw){sessionStorage.removeItem('bagel-disc-planner-handoff');const a=JSON.parse(raw);if(data.agents[String(a.id)]){tier=['usable','small','large'].includes(a.planningTier)?a.planningTier:'small';loadSingleAgent(normalizedToConfiguration(a,data),['已载入展柜配装。','Showcase build loaded.']);transferred=true;}}}catch{}
   planStorageReady=true;if(transferred||Object.hasOwn(data.agents,requested))saveCurrentPlan();
+  // A quick-sync click applies only to the build on screen when the guide opened.
+  // This snapshot stays in this tab. It never goes to the extension or the guide.
+  const planSnapshot=()=>JSON.stringify(config);
   // Official sync sources mount.
   const importOfficial=(agent,meta)=>{
     const imported=maximumPlanningLevels(officialToConfiguration(agent,data));
@@ -1467,14 +1470,9 @@ try{
     const provider=meta.source==='hoyolab'?'HoYoLAB':'米游社',providerEn=meta.source==='hoyolab'?'HoYoLAB':'Miyoushe';
     loadSingleAgent(imported,[`已同步${provider}配装。`,`${providerEn} build synced.`]);
   };
-  if(/^#(?:hoyolab-sync=[0-9a-f]{32}|disc-hoyolab-sync)$/.test(location.hash))$('disc-global-sync').open=true;
-  mountHoyolabSync($('disc-hoyolab-sync'),{getAgentId:()=>config.id,getAgentName:id=>details.agents[id]?.name||'',onImport:importOfficial,restoredBuild:!!restore&&!transferred});
-  const chinaSection=$('disc-cn-sync');let chinaMounted=false;
-  const chinaOptions=()=>({getAgentId:()=>config.id,getAgentName:id=>details.agents[id]?.name||'',onImport:importOfficial,restoredBuild:!!restore&&!transferred});
-  const mountChina=()=>{if(chinaSection?.open&&!chinaMounted){chinaMounted=true;mountMiyousheBrowserSync($('disc-mys-browser-sync'),chinaOptions());}};
-  chinaSection?.addEventListener('toggle',mountChina);
-  if(/^#miyoushe-sync=[0-9a-f]{32}$/.test(location.hash)&&chinaSection)chinaSection.open=true;
-  mountChina();
+  const syncOptions={getAgentId:()=>config.id,getAgentName:id=>details.agents[id]?.name||'',onImport:importOfficial,planSnapshot};
+  mountExtensionSync($('disc-hoyolab-sync'),'global',syncOptions);
+  mountExtensionSync($('disc-mys-browser-sync'),'cn',syncOptions);
   mountBuildSettings();
   // End official sync sources mount.
   window.discPlanner={
