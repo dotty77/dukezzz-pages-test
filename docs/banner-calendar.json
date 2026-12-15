@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12",
+ "updatedAt": "2026-12-15",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1242,10 +1242,18 @@
     "id": "v34-heart",
     "title": "心意不可思议！",
     "titleEn": "Unbelievable Heart!",
-    "text": "查看心笺留言可领菲林、邦布券和养成材料。",
-    "textEn": "Read the love notes for Polychromes, Boopons, and upgrade materials.",
+    "text": "绳网等级达到 20 级并完成主线第一章·幕间后，到奥蕾莉亚学院找「策划活动的女学生」。共 14 封心笺留言，每天登录可读 1 封，当天首次消耗电量可得 1 张心意卡，用卡再读 1 封。奖励包括菲林、邦布券和养成材料。",
+    "textEn": "Reach Inter-Knot Lv. 20 and finish the Chapter 1 Intermission, then talk to the Event-Planning Schoolgirl at Aurelia Academy. Log in each day to read 1 of 14 love notes. The first time you spend Battery Charge each day, you earn a Heart Card to read 1 more. Rewards include Polychromes, Boopons, and upgrade materials.",
     "end": "2027-01-04 03:59:59",
-    "begin": "2026-12-16 10:00:00"
+    "begin": "2026-12-16 10:00:00",
+    "sources": [
+     {
+      "title": "活动公告",
+      "titleEn": "Event details",
+      "url": "https://zenless.hoyoverse.com/zh-cn/news/168282",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/168282"
+     }
+    ]
    },
    {
     "id": "v34-starbound",

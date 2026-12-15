@@ -1334,7 +1334,9 @@ function fillsSavedShowcase(agent,incoming,currentKey){
   const original=normalizedToConfiguration({...agent,discs:oldDiscs},data);
   return equipmentKey(original)===currentKey;
 }
-function planningInputsKey(){return JSON.stringify([config,team,alternative,tier,planIndex]);}
+function planningInputsKey(){
+  return JSON.stringify([config,team,alternative,tier,planIndex,trialDialog.open,Boolean(activeImport?.demo)]);
+}
 function returnFromDemo(){
   const plan=activeImport?.demo;
   if(!plan)return;
@@ -1460,7 +1462,7 @@ try{
   planStorageReady=true;if(transferred||Object.hasOwn(data.agents,requested))saveCurrentPlan();
   // A quick-sync click applies only to the build on screen when the guide opened.
   // This snapshot stays in this tab. It never goes to the extension or the guide.
-  const planSnapshot=()=>JSON.stringify(config);
+  const planSnapshot=planningInputsKey;
   // Official sync sources mount.
   const importOfficial=(agent,meta)=>{
     const imported=maximumPlanningLevels(officialToConfiguration(agent,data));
@@ -1468,12 +1470,40 @@ try{
     const errors=validateConfiguration(imported,data);if(errors.length)throw Error(errors.join('；'));
     cancelImport();
     const provider=meta.source==='hoyolab'?'HoYoLAB':'米游社',providerEn=meta.source==='hoyolab'?'HoYoLAB':'Miyoushe';
-    loadSingleAgent(imported,[`已同步${provider}配装。`,`${providerEn} build synced.`]);
+    const sameAgent=!activeImport?.demo&&String(config.id)===String(imported.id);
+    const customPlan=team.some(Boolean)||alternative||tier!=='small'||planIndex!==equippedPlanIndex(config);
+    const settings=sameAgent&&customPlan?{team:[...team],alternative,tier,planIndex}:null;
+    loadSingleAgent(imported,[`已同步${provider}配装。`,`${providerEn} build synced.`],settings);
   };
   const syncOptions={getAgentId:()=>config.id,getAgentName:id=>details.agents[id]?.name||'',onImport:importOfficial,planSnapshot};
   mountExtensionSync($('disc-hoyolab-sync'),'global',syncOptions);
   mountExtensionSync($('disc-mys-browser-sync'),'cn',syncOptions);
   mountBuildSettings();
+  // Extension UI v2 retires its observers on pagehide. A new document restarts them.
+  // Only reload a recoverable plan, never interrupt a trial, demo, import or undo.
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return;
+    const retired=document.querySelectorAll('.duke-ext[data-extension-ui="2"]');
+    if(!retired.length)return;
+    const current=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex});
+    const stored=readSavedPlan(new URL(location.href).searchParams.get('agent'));
+    const pristine=!stored&&!activeImport&&!preferredAgentId&&String(config.id)==='1611'
+      &&!team.some(Boolean)&&!alternative&&tier==='small'&&planIndex===equippedPlanIndex(config)
+      &&equipmentKey(config)===equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data));
+    const editing=$('disc-uid').value.trim()!==lastPublicUid||document.querySelector('dialog[open]')||!swapReceipt.hidden;
+    if(!busy&&!editing&&!activeImport?.demo&&!activeImport?.uid&&
+      (pristine||(current&&JSON.stringify(current)===JSON.stringify(stored)))){
+      location.reload();
+      return;
+    }
+    for(const row of retired){
+      const note=uiText('p','当前编辑已保留。完成编辑后请刷新页面，重新连接同步助手。',
+        'Your edits are intact. Finish editing, then refresh the page to reconnect the extension.','disc-note');
+      row.hidden=false;
+      row.removeAttribute('data-i18n-skip');
+      row.replaceChildren(note);
+    }
+  });
   // End official sync sources mount.
   window.discPlanner={
     getState:()=>({ready:true,agentId:config.id,tier,alternative,busy,scope:planningScope,team:[...team],searching:farmResult.status==='calculating',farmingStatus:farmResult.status}),

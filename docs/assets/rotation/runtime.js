@@ -525,6 +525,29 @@ add('158100007','常规路线不要求普攻：接战、浮晖120，放特殊技
   }
 }
 
+// Personal practice follows the clip. The player's resources and Stun timing are manual.
+function sunbringerPhase(lesson, rank, route, knowledge, actionNames, B) {
+  const match = /^(16|19)-(single|double|triple)(-plus)?$/.exec(route || '');
+  const window = match?.[1] || '16';
+  const kind = match?.[2] === 'triple' && rank !== 6 ? 'single' : match?.[2] || (rank === 6 ? 'triple' : 'single');
+  const extraAllowed = kind === 'triple' || (kind === 'double' && window === '19');
+  const extra = extraAllowed && Boolean(match?.[3]);
+  const key = (kind === 'triple' ? kind : window + '-' + kind) + (extra ? '-plus' : '');
+  const plan = lesson.plans[key];
+  const steps = plan.keys.map((name, n) => {
+    const raw = lesson.steps[name], skill = knowledge.dedicatedActions[raw.skillRef];
+    const actionId = 'agent-1601-' + raw.skillRef;
+    actionNames.set(actionId, {id:actionId, label:B(skill.name,skill.nameEn)});
+    const step = {...raw, ...plan.patches[name], actorId:'1601', actionId, id:'sun-' + key + '-' + n,
+      sourceRefs:['agent-1601',raw.skillRef,'sun-stun-video'], evidence:'author-video', background:[]};
+    if (rank === 6 && name === 'finish') step.warning = lesson.m6Finish;
+    return step;
+  });
+  return {id:'sun-stun', label:B('挽昼失衡轴','Sunbringer Stun'), steps,
+    stun:{rank, window, kind, extra, extraAllowed, plan, rankNote:lesson.rankNotes[rank],
+      route:window + '-' + kind + (extra ? '-plus' : '')}};
+}
+
 function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compileExpertRotation,compileDedicatedRotation) {
   const config=rotationConfiguration(rawConfig,knowledge);
   if(!config)throw Error('Invalid rotation configuration');
@@ -706,6 +729,18 @@ function compileRotationGuide(team,rawConfig,knowledge,abilityResults=[],compile
   }else if(dedicated?.hint){conditions.push(dedicated.hint);}
   if(positionKind==='adapted'){coverage=B('站位适配 · 机制推导','Formation variant · mechanics-derived');coverageDescription=B('保留本队的资源和输出依赖，按当前站位改写接棒；不同于原作者原站位教学，未实测最优伤害。','Retains this team’s resource and damage dependencies while adapting its handoffs to the current slots. This differs from the authored formation and is not a tested optimum.');}
   if(positionKind==='foundation') applyFoundationBasics(phases,knowledge,config);
+  const sun = profiles.find(p => p.id === '1601')?.stunLesson;
+  if (sun) {
+    const rank = rotationBuild(config,'1601').mindscape;
+    const practice = sunbringerPhase(sun,rank,rawConfig?.stun,knowledge,actionNames,B);
+    const example = phases.findIndex(p => p.id === 'kusarikku-burst');
+    phases.splice(example < 0 ? phases.length : example,0,practice);
+    if (dedicated?.eligible) {
+      const opening = phases.find(p => p.id === 'opening')?.steps.find(s => s.key === 'build-gash');
+      if (opening) opening.trigger = sun.rankNotes[rank];
+    }
+    addSource('sun-stun-video',B('喳雀 · 后摇与失衡流程（作者实测）','喳雀 · Recovery and Stun (creator tests)'),sun.url);
+  }
   const usedActionIds=new Set(phases.flatMap(p=>p.steps.map(s=>s.actionId)));
   view.actions=[...actionNames.values()].filter(a=>usedActionIds.has(a.id));
   addSource('tutorial-main',B('凯诺 · 合轴与排轴教程','Kaino · action overlap and rotation tutorial'),'https://www.bilibili.com/video/BV1i5KU6UES9/');

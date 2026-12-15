@@ -359,7 +359,7 @@ function mountAgentPicker() {
 
 function prepareBeta(beta) {
   if (!beta?.agents || !Object.keys(beta.agents).length || !beta.items || !beta.weapons) throw new Error('Incomplete beta materials');
-  if (beta.gameVersion !== '3.5.1' || !beta.requiredItemIds?.length) throw new Error('Unexpected beta revision');
+  if (beta.gameVersion !== '3.5.2' || !beta.requiredItemIds?.length) throw new Error('Unexpected beta revision');
   const weapons = Object.fromEntries(Object.entries(beta.weapons).map(([id, weapon]) => [id, {...weapon, id, status: 'beta'}]));
   const agents = Object.fromEntries(Object.entries(beta.agents).map(([id, agent]) => [id, {...agent, id, status: 'beta',
     weapon: agent.weapon && weapons[String(agent.weapon)] ? String(agent.weapon) : null}]));
@@ -383,7 +383,7 @@ async function switchMode(next, updateUrl = true) {
   modeLoading = next === 'beta' && !betaData; renderModeControls();
   try {
     if (next === 'beta' && !betaData) {
-      betaRequest ||= loadJSON('cultivation-beta.json?v=20261209-archive-refresh-1').then(prepareBeta).finally(() => { betaRequest = null; });
+      betaRequest ||= loadJSON('cultivation-beta.json?v=20261215-beta352-1').then(prepareBeta).finally(() => { betaRequest = null; });
       const loaded = await betaRequest;
       if (request !== modeRequest) return;
       betaData = loaded;
@@ -436,6 +436,6 @@ window.addEventListener('dukelanguagechange', () => {
   if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
 });
 main();
-loadJSON('banner-calendar.json?v=20261212-planner-1')
+loadJSON('banner-calendar.json?v=20261215-beta352-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

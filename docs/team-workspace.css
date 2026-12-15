@@ -40,3 +40,40 @@
 }
 .rotation-practice-links { scroll-margin-top:100px; }
 @media (max-width:760px) { .rotation-practice-links { scroll-margin-top:130px; } }
+
+
+/* Sunbringer personal practice. Keep the squad lanes available under the compact sequence. */
+.sun-lab { margin-block: 16px 6px; scroll-margin-top: 112px; color: var(--text); overflow-wrap: anywhere; }
+.sun-lab ~ .rotation-practice { scroll-margin-top: 136px; }
+.sun-lab-top, .sun-lab-fields, .sun-step-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sun-lab-top { justify-content: space-between; margin-bottom: 12px; }
+.sun-lab-top h4 { margin: 0; font-size: 18px; }
+.sun-lab-top a, .sun-lab-info a, .rotation-step-meta a { font-size: 13px; color: var(--accent); text-underline-offset: 3px; }
+.sun-lab-fields { align-items: end; gap: 10px; }
+.sun-lab-fields .rotation-field { flex: 0 1 172px; }
+.sun-lab-fields .rotation-field select { width: 100%; min-height: 38px; }
+.rotation-guide .rotation-button:is(.sun-lab-extra,.sun-start) { min-height: 38px; font-weight: 600; }
+.rotation-guide .sun-lab-extra::before { content: "＋"; margin-inline-end: 5px; }
+.rotation-guide .sun-lab-extra[aria-pressed="true"]::before { content: "✓"; }
+.rotation-guide :is(.sun-lab-extra[aria-pressed="true"],.sun-start) { background: var(--theme-accent-bg); color: var(--accent); }
+.sun-lab p { margin: 7px 0; font-size: 14px; line-height: 1.65; }
+.sun-lab .sun-rank-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+.sun-prep strong, .sun-caution { color: var(--accent); }
+.sun-lab-info, .sun-team { font-size: 13px; margin: 8px 0; }
+.sun-lab-info summary, .sun-team summary { cursor: pointer; color: var(--muted); padding-block: 6px; }
+.sun-chapters div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(225px,100%),1fr)); gap: 8px 14px; }
+.sun-chapters a { padding-block: 6px; }
+.sun-step-strip { margin-top: 10px; gap: 6px; }
+.rotation-guide .sun-action { display: inline-flex; align-items: center; text-align: start; font-size: 13px; padding: 7px 10px; gap: 6px; min-height: 40px; }
+.sun-action span { color: var(--muted); font: 600 12px/1 ui-monospace, monospace; }
+.rotation-guide .sun-action[aria-current="step"], .rotation-guide .sun-lab-extra[aria-pressed="true"] {
+  color: var(--accent); border-color: var(--accent); background: var(--theme-accent-bg);
+}
+.sun-action[aria-current="step"] span { color: inherit; }
+@media (max-width: 640px) {
+  .sun-lab { scroll-margin-top: 135px; }
+  .sun-lab-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .sun-lab-extra { grid-column: 1 / -1; }
+  .sun-step-strip { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .rotation-guide .sun-action { padding: 7px 5px; font-size: 12px; line-height: 1.3; min-width: 0; height: 100%; white-space: normal; }
+}
