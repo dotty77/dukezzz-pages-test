@@ -24,6 +24,29 @@ const routes=[
   }
 ];
 
+// Use exactly the same verified stops as the built-in guides. Only the
+// player can insert a suggestion. Do not infer a reverse trip.
+export function routeConnections(from,to,choose) {
+  if (!from || !to || from.floor>=to.floor) return [];
+  const [energy,manor]=routes;
+  const usesManor=to.floor===3;
+  const entries=usesManor ? manor.steps[0] : [null];
+  const suggestions=[];
+  for (const entrance of entries) {
+    if (from.floor===2 && entries.some(option=>option[0]===from.id) && entrance[0]!==from.id) continue;
+    const path=[];
+    if (from.floor===1) path.push(...energy.steps.map(step=>step[0][0]));
+    if (usesManor) path.push(entrance[0],...manor.steps.slice(1).map(step=>step[0][0]));
+    const end=path.indexOf(to.id);
+    const ids=path.slice(path.indexOf(from.id)+1,end<0?undefined:end);
+    if (!ids.length || suggestions.some(s=>s.ids.join('|')===ids.join('|'))) continue;
+    const via=entrance && ids.includes(entrance[0]) ? choose(entrance[1],entrance[2]) :
+      (usesManor ? choose('顶层专用电梯','Private elevator') : choose('跨层电梯','Interfloor elevator'));
+    suggestions.push({ids,via});
+  }
+  return suggestions;
+}
+
 function liftInfo(p,other,choose) {
   if (p?.kind!=='elevator' || !other || other.pairId!==p.id) return '';
   if (p.canDepart===false || other.canDepart===false) {

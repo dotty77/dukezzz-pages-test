@@ -27,3 +27,32 @@
 @media (pointer:coarse) {
   .poi-routes button,.poi-route-nav button { min-height:39px; }
 }
+
+/* Screen-space order hints for the current Darkwater route. */
+.dw-route-overlay, .dw-route-badges {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+}
+.dw-route-overlay svg { display:block; fill:none; stroke:#86ffed; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.dw-route-overlay :is(.leg,.transfer,.current):not(.halo) { stroke-dasharray:6 7; }
+.dw-route-overlay .leader { stroke-width:1.5; stroke:#f8fcff; }
+.dw-route-overlay .transfer { stroke:#dbbdff; }
+.dw-route-overlay .current { stroke:#ffeb61; }
+.dw-route-overlay .arrow { stroke:#faffff; stroke-width:3; }
+.dw-route-overlay .anchor { stroke:#b4fcf0; stroke-width:7; }
+.dw-route-overlay .halo { stroke:#0a2634; stroke-width:5.5; opacity:.92; }
+.dw-route-overlay .leader.halo { stroke-width:3; }
+.dw-route-overlay .anchor.halo { stroke-width:11; }
+.dw-route-badges { z-index:1; }
+.dw-route-stop {
+  position:absolute; left:0; top:0; padding:0; width:28px; height:28px;
+  background:#09384a; border:2px solid #92fcea; border-radius:16px; color:#fff;
+  font:750 13px/1 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 1px #132537,0 2px 4px #06142166; pointer-events:auto;
+}
+.dw-route-stop[data-edge] { width:44px; font-size:12px; background:#95f9e8; color:#092d3a; }
+.dw-route-stop[data-edge=end] { background:#f1faff; border-color:#f1faff; }
+.dw-route-stop[aria-current=step] {
+  z-index:1; background:#ffed68; border-color:#ffed68; color:#202028;
+  box-shadow:0 0 0 2px #182332,0 0 0 4px #ffe97077,0 3px 5px #06142166;
+}
+.dw-route-stop:is(:hover,:focus-visible) { background:#fff; color:#0a2634; border-color:#0a2634; outline:2px solid #fff; outline-offset:0; }

@@ -1,5 +1,6 @@
+import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261216-routes-1';
 import * as THREE from 'three';
-import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261212-darkwater-1';
+import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261216-routes-1';
 import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 import {mountAuthorGuide} from './darkwater-author-guide.js?v=20261212-planner-1';
 import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
@@ -218,6 +219,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const pointName = p => getLanguage()==='en' ? p.nameEn : p.name;
   const routes=createRouteGuide({categories,filters,detail,pointById,choose,select});
   const submap=p=>submapLabel(p.layer,getLanguage()==='en');
+  const planner=mountRoutePlanner({tools,detail,markers,stage,camera,pointById,visibleFloors,isMapPartVisible,
+    select:(p,focus)=>{lastFocus=null;routes.reset();select(p,focus);},choose,pointName,roomName,submap,invalidate});
   const urlPoint = () => {
     const params = new URLSearchParams(location.search);
     return params.get('point') || params.get('marker') || '';
@@ -277,6 +280,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
     showTint(p); journal(p.id);
     detail.dataset.point=p.id; detail.hidden=false;
+    planner.select(p);
   }
   function select(point,focus=false) {
     if (narrow.matches) filters.open=false;
@@ -398,7 +402,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     invalidate();
   }
   function update(onlyFloor) {
-    if (!markers.length) return;
+    if (!markers.length) {planner.update(onlyFloor);return;}
     const w=stage.clientWidth,h=stage.clientHeight;
     let center;
     for (const marker of markers) {
@@ -411,6 +415,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       node.style.transform='translate('+marker.x+'px,'+marker.y+'px) translate(-50%,-50%)';
       if (marker.point===selected) center=marker;
     }
+    planner.update(onlyFloor);
     if (selected && !onlyFloor) showNeighbors(center);
   }
   function clearZones() {
@@ -557,7 +562,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   window.addEventListener('mapvisibilitychange',({detail:map})=>{
     if(map && map!=='darkwater')return;
     if(selected && window.DUKEPointVisibility.hidden('darkwater').has(selected.id))closeDetails();
-    updateMarkers();updateOptions();searchResults();showDetail();
+    updateMarkers();updateOptions();searchResults();showDetail();planner.refresh();
   });
   function setLanguage() {
     const lang = getLanguage();
@@ -568,8 +573,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     summary.textContent=choose('点位筛选','Map markers');
     references.querySelector('summary').textContent=choose('攻略与公告','Guides & notices');
     for (const section of Object.values(sections)) section.panel.querySelector('summary span').textContent=choose(...section.title);
-    rallyIssue.querySelector('summary').textContent=choose('高危拉力调查 · 成就修复','High-Risk Rally · achievement fix');
-    rallyIssue.querySelector('p').textContent=choose('12 月 9 日更新已修复黑水基地高危拉力调查中，满足条件后成就「梭哈是一种智慧」有时仍不解锁的问题。','The Dec 9 update fixed an issue that could prevent “Going All In Is a Kind of Wisdom” from unlocking after its requirements were met in High-Risk Rally Exploration at Darkwater Research Center.');
+    rallyIssue.querySelector('summary').textContent=choose('黑水基地 · 12 月 16 日修复','Darkwater · Dec 16 fixes');
+    rallyIssue.querySelector('p').textContent=choose('12 月 16 日已修复黑水基地开局异常受击、委托「中层7号样本收押区」钥匙卡用后未消耗、恶噪迷障未消除和使用异体技后传送错位的问题。高危拉力调查成就「梭哈是一种智慧」达标后不解锁的问题已于 12 月 9 日修复。','The Dec 16 update fixed unexpected attacks at the start of a Darkwater run, the unconsumed Sample Containment Area 7 commission keycard, lingering Cacophony barriers and incorrect teleports after Alter Skills. The High-Risk Rally Exploration achievement “Going All In Is a Kind of Wisdom” was fixed on Dec 9.');
     const issueSource=rallyIssue.querySelector('a');
     issueSource.textContent=choose('官方公告 ↗','Official notice ↗');issueSource.href=choose('https://www.miyoushe.com/zzz/article/79947635','https://www.hoyolab.com/article/47628017');
     for (const [kind,group] of Object.entries(subfilters)) {
@@ -580,11 +585,11 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     hide.textContent=choose('隐藏此点位','Hide this marker');
     search.placeholder=search.ariaLabel=choose('搜索点位','Search markers');
     if (!loadState.hidden) loadState.querySelector('button').textContent=choose('重新加载点位','Retry markers');
-    updateOptions(); searchResults(); showDetail(); updateMarkers();
+    updateOptions(); searchResults(); showDetail(); updateMarkers(); planner.refresh();
   }
   function clear() {
     epoch++; floor=null; activeLayer=null; selected=null; lastFocus=null;
-    visibleFloors.clear();
+    visibleFloors.clear();planner.clear();
     filters.hidden=true; detail.hidden=true; pins.replaceChildren(); markers.length=0;
     clearZones();
   }
@@ -609,6 +614,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       if (version!==epoch) return;
       if (!pointById.size) for (const point of data) pointById.set(point.id,point);
       updateOptions(); updateMarkers(); updateZones(); searchResults(); restoreSelection();
+      planner.ready();
     } catch {
       if (version!==epoch) return;
       const retry=document.createElement('button');

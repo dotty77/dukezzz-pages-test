@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-15",
+ "updatedAt": "2026-12-16",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -269,6 +269,17 @@
    {
     "text": "活动期间登录领 S 级知更鸟、升至 40 级的养成材料和一套推荐主属性驱动盘。",
     "textEn": "Log in during the event for S-Rank Robin, materials to raise her to Lv. 40, and a Drive Disc set with recommended main stats."
+   },
+   {
+    "id": "v34-genesis-flare-notice",
+    "region": "prod_gf_cn",
+    "text": "12 月 16 日国服公告提到，部分代理人的「燎源」异常伤害结算有误。修复后 24 小时内将通过游戏邮件发放 300 菲林，修复时间待公布。",
+    "textEn": "The Dec 16 China server notice reports incorrect Genesis Flare Anomaly damage for some Agents. The fix date is pending. Players will receive 300 Polychromes by in-game mail within 24 hours after the fix.",
+    "source": {
+     "title": "补偿公告",
+     "titleEn": "Compensation notice (Chinese)",
+     "url": "https://www.miyoushe.com/zzz/article/79947635"
+    }
    },
    {
     "text": "12 月 2 日 05:59（UTC+8）前完成网页预约与活动玩法，更新后登录可领 160 菲林和纪念名片。",
