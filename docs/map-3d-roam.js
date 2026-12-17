@@ -136,6 +136,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   const forward=new THREE.Vector3(),right=new THREE.Vector3(),safeCamera=new THREE.Vector3();
   let active=false,fastFlight=false,mode='run',snapshot=null,navLocation=null,yaw=0,pitch=.24,facing=0,gait=0,limbAmount=0,elapsed=0,guardAt=-Infinity,navCameraAt=-Infinity,guardDistance=9,navCameraDistance=9;
   let pointerId=null,lastPointerX=0,lastPointerY=0,disposed=false,guard=null,grounded=false,lastReason=null,lastMoved=0;
+  let landingOrigin=null;
   let poseRevision=0,guardRevision=-1,navCameraRevision=-1;
   const followDistance=9,runSpeed=16,flySpeed=7,fastFlySpeed=16,eyeHeight=1.43;
   const navOptions={radius:.15,maxStep:.75};
@@ -168,7 +169,8 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     snapshot=capture();controls.enabled=false;clearInput();fastFlight=false;
     const direction=snapshot.position.clone().sub(snapshot.target);yaw=Number.isFinite(options.heading)?options.heading:Math.atan2(direction.x,direction.z);pitch=.24;facing=yaw;mode=requested;navLocation=start;
     if(start)position.copy(asPosition(start.position));else position.copy(preferred);
-    if(mode==='fly')position.y+=1.5;
+    if(mode==='fly')position.y+=options.inLift ? .45 : 1.5;
+    landingOrigin=options.inLift ? position.clone() : null;
     grounded=mode==='run';lastReason=null;active=true;gait=0;limbAmount=0;elapsed=0;guardAt=-Infinity;navCameraAt=-Infinity;guardDistance=followDistance;navCameraDistance=followDistance;
     if(!guard)guard=makeCameraGuard(collisionMeshes);
     explorer.root.visible=true;explorer.shadow.visible=grounded;camera.fov=58;camera.near=.08;camera.updateProjectionMatrix();setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
@@ -208,7 +210,11 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     if(instant||(guardRevision!==poseRevision&&elapsed-guardAt>=.1)){
       guardRevision=poseRevision;guardAt=elapsed;guardDistance=guard?.distance(lookTarget,desiredCamera)??followDistance;
     }
-    const distance=Math.min(followDistance,guardDistance,mode==='run'?navCameraDistance:followDistance);
+    // After a map transfer, the normal boom can extend through the back of
+    // a small lift. Ease it back to full length as we walk away from the door.
+    const limit=landingOrigin ? 3.95+position.distanceTo(landingOrigin) : followDistance;
+    if(limit>=followDistance)landingOrigin=null;
+    const distance=Math.min(limit,followDistance,guardDistance,mode==='run'?navCameraDistance:followDistance);
     safeCamera.copy(lookTarget).addScaledVector(cameraOffset,distance);
     // Pull in immediately at a nearby obstacle; easing only the outward motion
     // avoids deliberately interpolating a camera through the detected surface.

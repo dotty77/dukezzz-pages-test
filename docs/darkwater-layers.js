@@ -104,11 +104,78 @@
     syncGuide(selected,language);
     syncTactical(selected,language);
   }
-  function goToLayer(id) {
+  // Only reciprocal public stops in the per-layer 3D data. The landing's
+  // coordinates always come from the destination page, never from the URL.
+  const stops = new Map();
+  // Each view is [heading, offset bearing, offset in metres]. Angles use π/8.
+  for (const [lower,upper,a,b,lowView,highView] of [
+    ['layer01-1','layer01-3','173200071:201','173200071:201:upper',[15,15,2],[3,0.5,5]],
+    ['layer01-1','layer01-3','173200083:201','173200083:201:upper',[7.5,7.5,2],[6.5,0,5]],
+    ['layer01-1','layer01-4','173200081:201','173200081:201:upper',[1,8,4.75],[0.5,2.5,5]],
+    ['layer01-4','layer02-1','173200070:201','173200070:202',[7,0,0],[7.5,0,0]],
+    ['layer02-1','layer02-2','173200073:201','173200073:202',[8.5,0,0],[8,0,0]],
+    ['layer02-1','layer02-2','173200074:201','173200074:202',[7.5,0,0],[6.5,0,0]],
+    ['layer02-1','layer02-2','173200080:201','173200080:202',[0.5,0,0],[4,0,0]],
+    ['layer02-1','layer02-2','173200085:201','173200085:202',[10.5,10.5,0.5],[12,0,0]],
+    ['layer02-1','layer02-2','173200086:201','173200086:202',[9,8,4.5],[7,0,0]],
+    ['layer02-1','layer02-3','173200099:203','173200099:302',[3.5,4,5],[0,0,4]],
+    ['layer02-2','layer02-3','173200096:203','173200096:302',[10,11,4.5],[0,0,4]],
+    ['layer02-3','layer03-2','173200256:202','173200256:201',[8,8,1.5],[0,0,0]],
+    ['layer03-1','layer03-2','173200298:201','173200298:202',[7,7,1],[9,9,1]]
+  ]) {
+    stops.set(a,{layer:lower,other:upper,pair:b,arrow:'↑',view:lowView});
+    stops.set(b,{layer:upper,other:lower,pair:a,arrow:'↓',view:highView});
+  }
+  function stopFor(point,layer) {
+    if (!point || point.personal || point.layer!=='config' ||
+        !['elevator','portal'].includes(point.type)) return null;
+    const stop=stops.get(point.id);
+    return stop?.layer===layer && stop.pair===point.pairId ? stop : null;
+  }
+  function departure(point,layer) {
+    const stop=stopFor(point,layer);
+    return point.canDepart===false ? null : stop;
+  }
+  function arrival(points,layer) {
+    if (!location.hash.startsWith('#stop=')) return null;
+    const params=new URLSearchParams(location.hash.slice(1));
+    const point=points.find(p=>p.id===params.get('stop'));
+    if (!stopFor(point,layer)) return null;
+    const flight=params.get('flight');
+    return {point,mode:flight==='fly'||flight==='fast'?'fly':'run',fast:flight==='fast'};
+  }
+  function travel(point,pose) {
+    const stop=departure(point,fromSearch(location.search));
+    if (!stop) return;
+    const flight=pose.mode==='fly' ? (pose.fastFlight?'&flight=fast':'&flight=fly') : '';
+    // Restoring a previous 3D page rebuilds its WebGL context. Resume by the
+    // original door instead of at the default spawn when the player goes back.
+    const origin=new URL(location.href);
+    origin.searchParams.delete('marker');
+    origin.searchParams.delete('point');
+    origin.searchParams.set('lang',document.documentElement.lang);
+    origin.hash='stop='+point.id+flight;
+    history.replaceState(history.state,'',origin);
+    goToLayer(stop.other,'stop='+stop.pair+flight);
+  }
+  function landing(nav,point) {
+    const [x,y,z]=point.position;
+    const [yaw,bearing,distance]=stops.get(point.id).view;
+    const angle=bearing*Math.PI/8;
+    // Require a walkable surface on this floor. getSpawn alone may substitute
+    // a completely unrelated default spawn for an open lift shaft.
+    const hit=nav.findGround({x:x-Math.sin(angle)*distance,y,z:z-Math.cos(angle)*distance},
+      {maxDrop:.55,maxRise:.55,radius:.15});
+    if (!hit) return null;
+    const p=hit.position;
+    return {position:[p.x,p.y,p.z],heading:yaw*Math.PI/8};
+  }
+  function goToLayer(id,hash='') {
     if (!valid(id)) return;
     const url = new URL(location.href);
     url.searchParams.set('floor', String(sections.indexOf(byLayer.get(id))+1));
     url.searchParams.set('layer',id);
+    if (hash || url.hash.startsWith('#stop=')) url.hash=hash;
     url.searchParams.set('lang',document.documentElement.lang);
     url.searchParams.delete('point');
     url.searchParams.delete('marker');
@@ -122,5 +189,5 @@
     picker.addEventListener('change', () => goToLayer(picker.value));
     floorPicker?.addEventListener('change', () => goToLayer(sections[Number(floorPicker.value)-1]?.layers[0]));
   }
-  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D};
+  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,departure,travel,arrival,landing};
 })();

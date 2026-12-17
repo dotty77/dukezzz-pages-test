@@ -47,3 +47,69 @@ html[lang="en"] .dw-known-issue[lang="zh-CN"], html:not([lang="en"]) .dw-known-i
   .darkwater-guide { min-height: 44px; }
   .darkwater-guide small { display: none; }
 }
+
+/* Keep normal orbit pins and ID labels unchanged outside of roam. */
+.lift-arrow, .lift-destination, .lift-search { display:none }
+body[data-roaming=true] .lift-search { display:block; font-weight:650; color:var(--accent) }
+body[data-roaming=true] .lift-stop { z-index:9!important }
+body[data-roaming=true] .lift-stop .marker-icon {
+  border: 1.5px solid #8cf3ff;
+  box-shadow: 0 0 0 2px #163758, 0 2px 6px #10182f80;
+}
+body[data-roaming=true] .lift-stop .point-status { display:none }
+body[data-roaming=true] .lift-arrow {
+  position:absolute;
+  bottom:calc(100% - 3px);
+  display:block;
+  border:1px solid #1d3658;
+  border-radius:5px;
+  padding:1px 3px;
+  min-width:20px;
+  background:#92f4ff;
+  color:#0d2840;
+  font:800 11px/14px system-ui,sans-serif;
+  white-space:nowrap;
+  box-shadow:0 1px 4px #0006;
+}
+body[data-roaming=true] .lift-stop .marker-label { bottom:47px }
+body[data-roaming=true] .lift-stop:is(:hover,:focus-visible) { z-index:16!important }
+body[data-roaming=true] .lift-stop:is(:hover,:focus-visible) .marker-label { display:none }
+body[data-roaming=true] .lift-stop:is(:hover,:focus-visible) .lift-destination {
+  display:block;
+  position:absolute;
+  bottom:47px;
+  padding:5px 9px;
+  border-radius:7px;
+  color:white;
+  background:#101d37f5;
+  font-size:11px;
+  white-space:nowrap;
+  pointer-events:none;
+}
+body[data-map=darkwater][data-roaming=true] .toast {
+  pointer-events:none;
+  bottom:auto;
+  top:24%;
+  width:max-content;
+  max-width:min(70vw,360px);
+  border:1px solid #9ad0ff55;
+}
+@media (min-width:721px) {
+  body[data-map=darkwater][data-roaming=true] .toast { left:calc(50% + 139px) }
+}
+@media (max-width:720px), (any-pointer:coarse) {
+  body[data-map=darkwater][data-roaming=true] .toast {
+    top:auto;
+    bottom:196px;
+    padding:7px 11px;
+    font-size:11px;
+  }
+}
+@media (max-width:540px) {
+  body[data-map=darkwater] .site-header .page-title { flex:1 1 0; min-width:0 }
+  body[data-map=darkwater] .site-header .map-selector,
+  body[data-map=darkwater] .site-header #map-selector { width:100%; min-width:0; text-overflow:ellipsis }
+  body[data-map=darkwater] .header-actions .back-link { font-size:0 }
+  body[data-map=darkwater] .header-actions #dw-tactical-entry::after { content:'地图'; font-size:12px }
+  html[lang=en] body[data-map=darkwater] .header-actions #dw-tactical-entry::after { content:'Map' }
+}
