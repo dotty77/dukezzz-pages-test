@@ -1,5 +1,5 @@
 import {routeConnections} from './darkwater-tactical-routes.js?v=20261216-routes-1';
-import {createRouteData, ROUTE_KEY, ROUTE_LIMITS} from './darkwater-route-data.js?v=20261217-resume-1';
+import {createRouteData, ROUTE_KEY, ROUTE_LIMITS} from './darkwater-route-data.js?v=20261217-resume-2';
 import {createRouteOverlay} from './darkwater-route-overlay.js?v=20261216-routes-1';
 
 const labels={
@@ -124,7 +124,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       if (preview && state.copy) copy=data.record(state.copy);
     } catch { preview=copy=null; return; }
     if (hash) {
-      if (!location.hash) history.replaceState(history.state,'',hash);
+      if (!location.hash) history.replaceState(history.state,'',new URL(hash, location.href));
       lastHash=hash;
     }
     // Repeated visits to the same marker are distinct stops. Never infer the
