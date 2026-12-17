@@ -1,4 +1,4 @@
-import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261216-routes-1';
+import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261217-resume-1';
 import * as THREE from 'three';
 import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261216-routes-1';
 import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';

@@ -5,7 +5,7 @@ import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyConta
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261217-roam-1';
+import { createRoamController } from './map-3d-roam.js?v=20261217-resume-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
 
 const VERSION = '20261202-map-data-34';
@@ -743,10 +743,11 @@ async function beginRoam(initialHeading,arrival=null) {
       toast(state.language==='en'?'No safe landing nearby. Showing the stop.':'附近没有可站立的位置，已定位到站点。');
       return false;
     }
+    const resume=Boolean(layerId&&!arrival&&!state.selected&&!Number.isFinite(initialHeading));
     const preferred=validPosition(state.selected?.position)?state.selected.position:manifest?.camera?.target;
     closeDetail();setFiltersOpen(false);lastFrameTime=0;
     const result=roam.enter({
-      mode:arrival?.mode||'run',position:landing?.position||preferred,
+      resume,mode:arrival?.mode||'run',position:landing?.position||preferred,
       heading:landing?.heading??initialHeading,inLift:arrival?.point.elevatorSubtype==='local'
     });
     if(result?.ok===false){toast(t('roamNoSpawn'));return false;}
@@ -763,7 +764,7 @@ async function beginRoam(initialHeading,arrival=null) {
 }
 function stopRoam() {
   roamGeneration++;roamBusy=false;
-  if(roam?.getState().active)roam.exit();
+  if(roam?.getState().active)roam.exit({remember:Boolean(layerId)});
   resetRoamTouch();
   lastFrameTime=0;renderRoamUi();
 }

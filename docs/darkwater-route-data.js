@@ -59,18 +59,18 @@ function readCode(input) {
 }
 
 export function createRouteData(pointById, storage) {
-  function validate(route) {
+  function validate(route,draft=false) {
     if (!route || typeof route!=='object' || Array.isArray(route) ||
         Object.keys(route).some(key=>!savedFields.includes(key)) ||
         !fields.every(key=>Object.hasOwn(route,key))) fail('invalid');
     const {name,note,tags,points} = route;
-    if (typeof name!=='string' || !name.trim() || name.length>ROUTE_LIMITS.name ||
+    if (typeof name!=='string' || (!draft && !name.trim()) || name.length>ROUTE_LIMITS.name ||
         /[\x00-\x1f\x7f-\x9f\uD800-\uDFFF]/u.test(name)) fail('name');
     if (typeof note!=='string' || note.length>ROUTE_LIMITS.note ||
         /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\uD800-\uDFFF]/u.test(note)) fail('note');
     if (!Array.isArray(tags) || tags.length>allowedTags.size || new Set(tags).size!==tags.length ||
         !Array.from(tags).every(t=>allowedTags.has(t))) fail('tags');
-    if (!Array.isArray(points) || !points.length || points.length>ROUTE_LIMITS.points) fail('points');
+    if (!Array.isArray(points) || (!draft && !points.length) || points.length>ROUTE_LIMITS.points) fail('points');
     for (const id of points) {
       if (typeof id!=='string' || !pointById.has(id) || !pointCode(id)) fail('unknown');
     }
@@ -95,6 +95,13 @@ export function createRouteData(pointById, storage) {
     return validate({name,note,tags,points});
   }
 
+  function record(row) {
+    const clean=validate(row);
+    const {id,revision}=row;
+    if (![id,revision].every(v=>typeof v==='string' && /^[a-f0-9]{24}$/.test(v))) fail('corrupt');
+    return {...clean,id,revision};
+  }
+
   function list() {
     let raw;
     try { raw = (storage ?? localStorage).getItem(ROUTE_KEY); } catch { fail('storage'); }
@@ -105,11 +112,10 @@ export function createRouteData(pointById, storage) {
       if (!Array.isArray(rows) || rows.length>ROUTE_LIMITS.saved) fail('corrupt');
       const used = new Set();
       return rows.map(row=>{
-        const clean = validate(row);
-        const {id,revision} = row;
-        if (used.has(id) || ![id,revision].every(v=>typeof v==='string' && /^[a-f0-9]{24}$/.test(v))) fail('corrupt');
-        used.add(id);
-        return {...clean,id,revision};
+        const clean=record(row);
+        if (used.has(clean.id)) fail('corrupt');
+        used.add(clean.id);
+        return clean;
       });
     } catch { fail('corrupt'); }
   }
@@ -138,5 +144,5 @@ export function createRouteData(pointById, storage) {
   function remove(original) {
     write(withoutOriginal(original));
   }
-  return {encode,decode,list,save,remove};
+  return {encode,decode,list,save,remove,record,readDraft:route=>validate(route,true)};
 }

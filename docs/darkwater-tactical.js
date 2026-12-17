@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createTacticalArrows } from './darkwater-tactical-arrows.js?v=20261210-map-update-1';
-import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261216-routes-1';
+import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261217-resume-1';
 import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261212-darkwater-1';
 import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition,submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261212-darkwater-1';
@@ -415,7 +415,7 @@ exportMenu.addEventListener('click',async event => {
       if (floorPanels && !floorPanels.length) throw Error(text('exportError'));
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=20261216-routes-1');
+      const data = await import('./darkwater-tactical-export-data.js?v=20261217-resume-1');
       if (button.id === 'export-data') await data.exportMapData(activeLayer);
       else await data.exportPersonalBackup();
     }
@@ -434,7 +434,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261216-routes-1');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261217-resume-1');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16",
+ "updatedAt": "2026-12-17",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -272,13 +272,13 @@
    },
    {
     "id": "v34-genesis-flare-notice",
-    "region": "prod_gf_cn",
-    "text": "12 月 16 日国服公告提到，部分代理人的「燎源」异常伤害结算有误。修复后 24 小时内将通过游戏邮件发放 300 菲林，修复时间待公布。",
-    "textEn": "The Dec 16 China server notice reports incorrect Genesis Flare Anomaly damage for some Agents. The fix date is pending. Players will receive 300 Polychromes by in-game mail within 24 hours after the fix.",
+    "text": "12 月 16 日公告确认，部分代理人的「燎源」异常伤害结算有误。300 菲林补偿待发，将在修复后 24 小时内通过游戏邮件发放。修复时间待公布。",
+    "textEn": "The Dec 16 notice confirms a Genesis Flare Anomaly damage issue affecting some Agents. Compensation is pending. Players will receive 300 Polychromes by in-game mail within 24 hours after the fix. The fix date has not been announced.",
     "source": {
      "title": "补偿公告",
-     "titleEn": "Compensation notice (Chinese)",
-     "url": "https://www.miyoushe.com/zzz/article/79947635"
+     "titleEn": "Compensation notice",
+     "url": "https://www.miyoushe.com/zzz/article/79947635",
+     "urlEn": "https://www.hoyolab.com/article/47628017"
     }
    },
    {

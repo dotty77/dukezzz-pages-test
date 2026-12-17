@@ -1,5 +1,5 @@
 import {routeConnections} from './darkwater-tactical-routes.js?v=20261216-routes-1';
-import {createRouteData, ROUTE_KEY, ROUTE_LIMITS} from './darkwater-route-data.js?v=20261216-routes-1';
+import {createRouteData, ROUTE_KEY, ROUTE_LIMITS} from './darkwater-route-data.js?v=20261217-resume-1';
 import {createRouteOverlay} from './darkwater-route-overlay.js?v=20261216-routes-1';
 
 const labels={
@@ -36,6 +36,7 @@ function input(tag,id,label,limit) {
   return el;
 }
 const narrow=matchMedia('(max-width:760px)');
+const sessionKey='duke.darkwater.route-session.v1';
 const blank=()=>({name:'',note:'',tags:[],points:[]});
 const fields=({name,note,tags,points})=>({name,note,tags:[...tags],points:[...points]});
 const same=(a,b)=>JSON.stringify(fields(a))===JSON.stringify(fields(b));
@@ -60,7 +61,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   detailRow.append(addBtn,viewBtn); detail.querySelector('.poi-room').after(detailRow);
 
   // The editor, shared preview and saved snapshot never share mutable lists.
-  let draft=blank(), saved=null, preview=null, copy=null, selected=null;
+  let draft=blank(), saved=null, preview=null, copy=null, selected=null, roaming=false;
   let mode='edit', following=false, index=-1, drawn=true, metaOpen=false, incoming='', query='', lastHash='';
   const active=()=>preview||draft;
   const dirty=()=>!same(draft,saved||blank());
@@ -71,6 +72,75 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     notice.hidden=!text; notice.textContent=text||''; notice.classList.toggle('dw-error',error);
   }
   function problem(err) { announce(t(...(problems[err.code]||problems.invalid)),true); }
+  // A single temporary workspace for this tab. Keep the original revision with
+  // edits so a return from 3D cannot turn a stale update into an overwrite.
+  function warnOnLeave(e) {
+    e.preventDefault(); e.returnValue=true;
+  }
+  function remember() {
+    if (planner.hidden) return;
+    const unsaved=dirty();
+    window.removeEventListener('beforeunload',warnOnLeave);
+    try {
+      if (!saved && !preview && !unsaved) {
+        sessionStorage.removeItem(sessionKey);
+        return;
+      }
+      const params=new URLSearchParams(location.search);
+      sessionStorage.setItem(sessionKey,JSON.stringify({
+        draft:data.readDraft(draft),saved,copy,code:preview?data.encode(preview):'',
+        linked:!!preview && location.hash.startsWith('#route='),
+        selected:params.get('point')||params.get('marker'),
+        index,following,drawn,metaOpen,open:planner.open,mode,roaming
+      }));
+    } catch {
+      // Don't resurrect an older checkpoint after a quota error or a reset.
+      try { sessionStorage.removeItem(sessionKey); } catch {}
+      if (unsaved) window.addEventListener('beforeunload',warnOnLeave);
+    }
+  }
+  function resume() {
+    let state;
+    try {
+      const raw=sessionStorage.getItem(sessionKey);
+      if (!raw || raw.length>32768) return;
+      state=JSON.parse(raw);
+      draft=data.readDraft(state.draft);
+      saved=state.saved?data.record(state.saved):null;
+    } catch { return; }
+    const type=performance.getEntriesByType('navigation')[0]?.type;
+    const params=new URLSearchParams(location.search);
+    // The 3D page sends no referrer. Match our outbound click and its
+    // floor/layer return link, without putting any route data in that URL.
+    const fromRoam=type==='navigate' && state.roaming===true && !location.hash &&
+      params.has('floor') && params.has('layer');
+    // A fresh link gets its own preview. Only a reload, history return, or
+    // the map's own 3D return link can continue a guide in progress.
+    if (!fromRoam && type!=='reload' && type!=='back_forward') return;
+    const hash=state.linked && state.code ? '#route='+state.code : '';
+    if (location.hash!==hash && !(fromRoam && !location.hash)) return;
+    try {
+      if (state.code) preview=data.decode(state.code);
+      if (preview && state.copy) copy=data.record(state.copy);
+    } catch { preview=copy=null; return; }
+    if (hash) {
+      if (!location.hash) history.replaceState(history.state,'',hash);
+      lastHash=hash;
+    }
+    // Repeated visits to the same marker are distinct stops. Never infer the
+    // ordinal from the selected point, which may also be off the route.
+    if (Number.isInteger(state.index) && point(state.index)) index=state.index;
+    following=state.following===true && index>=0;
+    drawn=state.drawn!==false; metaOpen=state.metaOpen===true;
+    mode=preview?'preview':'edit';
+    if (!following && ['library','import'].includes(state.mode)) mode=state.mode;
+    if (!preview && state.mode==='share' && draft.name.trim() && draft.points.length) mode='share';
+    planner.open=state.open===true && !following;
+    const previous=pointById.get(state.selected);
+    if (fromRoam && !params.has('point') && !params.has('marker') && previous &&
+        previous.layer===params.get('layer') && !hidden(previous.id) &&
+        isMapPartVisible(previous.floor,previous.layer)) select(previous,true);
+  }
   function headline() {
     const n=active().points.length;
     caption.textContent=t('路线','Routes'); count.hidden=!n; count.textContent=n;
@@ -86,6 +156,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     headline();
     overlay.set(drawn ? active().points : [],index);
     invalidate();
+    remember();
   }
   function clearHash() {
     if (!location.hash.startsWith('#route=')) return;
@@ -195,6 +266,9 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   function start() {
     if (!active().points.length) return;
     planner.open=false; following=true;
+    // An expanded notes or bridge section inside the closed editor would
+    // otherwise count as an open map panel and hide the guide.
+    body.replaceChildren();
     jump(0);
   }
   function suggest(row,i) {
@@ -307,24 +381,24 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   function editor() {
     const title=input('input','dw-name',t('路线名称','Route name'),ROUTE_LIMITS.name);
     title.value=draft.name;
-    title.oninput=()=>{draft.name=title.value;};
+    title.oninput=()=>{draft.name=title.value;remember();};
     const meta=node('details','dw-meta');
     const heading=node('summary'), tags=node('div','dw-tags');
     function updateHeading() {
       heading.textContent=draft.tags.map(k=>t(...labels[k])).join(' · ')||t('添加标签和说明','Tags and notes');
     }
     updateHeading(); meta.open=metaOpen;
-    meta.ontoggle=()=>{if(meta.isConnected)metaOpen=meta.open;};
+    meta.ontoggle=()=>{if(meta.isConnected && metaOpen!==meta.open){metaOpen=meta.open;remember();}};
     for (const [key,words] of Object.entries(labels)) {
       const tag=button('tag',t(...words),()=>{
         if (draft.tags.includes(key)) draft.tags=draft.tags.filter(k=>k!==key); else draft.tags.push(key);
-        tag.setAttribute('aria-pressed',String(draft.tags.includes(key))); updateHeading();
+        tag.setAttribute('aria-pressed',String(draft.tags.includes(key))); updateHeading(); remember();
       });
       tag.dataset.tag=key;
       tag.setAttribute('aria-pressed',String(draft.tags.includes(key))); tags.append(tag);
     }
     const note=input('textarea','dw-note',t('路线说明，分享时会一起发出','Notes are included when sharing'),ROUTE_LIMITS.note);
-    note.value=draft.note; note.rows=3; note.oninput=()=>{draft.note=note.value;};
+    note.value=draft.note; note.rows=3; note.oninput=()=>{draft.note=note.value;remember();};
     meta.append(heading,tags,note);
     const row=node('div','dw-title');
     row.append(title,button('new',t('＋ 新建','＋ New'),()=>load(null),'dw-text'));
@@ -378,7 +452,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       preview=parsed; copy=null; drawn=true;
       incoming=''; open('preview');
     } catch (e) {
-      if (fromHash) {clearHash();open('import');}
+      if (fromHash) {preview=copy=null;clearHash();open('import');}
       problem(e);
     }
   }
@@ -466,6 +540,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     else if (preview) edit();
   }
   planner.addEventListener('toggle',()=>{
+    remember();
     if (!planner.open) return;
     if (following) open(preview?'preview':'edit',true);
     else if (mode==='library') render();
@@ -481,12 +556,17 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       (narrow.matches || e.target.closest('.map-dock,#tactical-filters'))) planner.open=false;
   });
   window.addEventListener('hashchange',readLink);
+  document.getElementById('to-roam')?.addEventListener('click',e=>{
+    roaming=!e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+  });
+  window.addEventListener('pageshow',()=>{roaming=false;});
+  window.addEventListener('pagehide',remember);
   window.addEventListener('storage',e=>{
     if (e.key===ROUTE_KEY && mode==='library' && planner.open) render();
   });
   return {
     ready() {
-      if (planner.hidden) {planner.hidden=false;render();readLink();}
+      if (planner.hidden) {resume();planner.hidden=false;render();readLink();}
     },
     select(p) {
       selected=p;headline();syncSelected();
