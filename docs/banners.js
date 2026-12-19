@@ -376,7 +376,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261219-beta353-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261220-events-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -393,11 +393,53 @@ async function main() {
     if (calendar.trainingEvent?.id !== calendar.seasonSchedule?.trainingEventId || !calendar.seasonSchedule) {
       updateEvents.push(mountServerEvent(training, calendar, () => region, calendar.trainingEvent));
     }
-    select.addEventListener('change', () => { region = select.value; try { localStorage.setItem(REGION_STORAGE, region); } catch { /* not saved */ } updateEvents.forEach(update => update()); render(); });
+    // Keep the selector, reminders and schedule on the same server, even after a tab resumes.
+    let localOnly = false;
+    function showRegion(next) {
+      select.value = next;
+      if (region === next) return;
+      region = next;
+      updateEvents.forEach(update => update());
+      render();
+    }
+    function syncRegion() {
+      if (!localOnly) showRegion(preferredRegion(calendar.regions));
+    }
+    select.addEventListener('change', () => {
+      const next = select.value;
+      try {
+        localStorage.setItem(REGION_STORAGE, next);
+        localOnly = false;
+      } catch { localOnly = true; }
+      showRegion(next);
+    });
+    window.addEventListener('storage', event => {
+      if (event.key !== REGION_STORAGE && event.key !== null) return;
+      if (event.storageArea !== localStorage) return;
+      localOnly = false;
+      syncRegion();
+    });
+    window.addEventListener('pageshow', syncRegion);
     render();
-    if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
+    function revealSection() {
+      if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
+      if (location.hash === '#upcoming-events') {
+        const upcoming = $('upcoming-events');
+        if (!upcoming) return;
+        upcoming.open = true;
+        const target = $('ongoing-events')?.open ? upcoming : $('season-schedule');
+        target.scrollIntoView({block:'start'});
+      }
+    }
+    revealSection();
+    window.addEventListener('hashchange', revealSection);
     setInterval(() => { if (!document.hidden) render(); }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      const previous = region;
+      syncRegion();
+      if (region === previous) render();
+    });
   } catch (error) {
     $('banner-status').textContent = '资料读取失败，请刷新重试。';
     console.error(error);

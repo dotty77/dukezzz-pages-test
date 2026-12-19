@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-19",
+ "updatedAt": "2026-12-20",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -178,14 +178,24 @@
  ],
  "trainingEvent": {
   "id": "v34-combat-simulation",
-  "title": "数据悬赏 · 实战模拟双倍",
-  "titleEn": "Data Bounty · Double Combat Simulation Rewards",
-  "text": "实战模拟室挑战奖励双倍。",
-  "textEn": "Earn double Combat Simulation challenge rewards.",
+  "title": "数据悬赏-实战模拟",
+  "titleEn": "Data Bounty: Combat Simulation",
+  "text": "在主线第一章「猫的失物」中解锁「实战模拟室」后，活动期间挑战实战模拟室可获得双倍奖励。",
+  "textEn": "Unlock Combat Simulation in Chapter 1, “Cat’s Lost & Found”. Earn double rewards from Combat Simulation challenges during the event.",
   "end": "2027-01-12 03:59:59",
   "begin": "2027-01-07 04:00:00",
-  "url": "https://www.taptap.cn/moment/876883340051874263",
-  "urlEn": "https://www.hoyolab.com/article/47627486"
+  "url": "https://zzz.mihoyo.com/news/167568",
+  "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559",
+  "sources": [
+   {
+    "title": "3.4 版本公告",
+    "titleEn": "Version 3.4 Update Details",
+    "url": "https://zzz.mihoyo.com/news/167568",
+    "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+   }
+  ],
+  "linkLabel": "3.4 版本公告",
+  "linkLabelEn": "Version 3.4 Update Details"
  },
  "upcoming": {
   "version": "3.4",
@@ -1100,8 +1110,8 @@
   "source": {
    "title": "版本公告",
    "titleEn": "Update notes",
-   "url": "https://www.taptap.cn/moment/876883340051874263",
-   "urlEn": "https://www.hoyolab.com/article/47627486"
+   "url": "https://zzz.mihoyo.com/news/167568",
+   "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
   },
   "events": [
    {
@@ -1273,46 +1283,86 @@
     "id": "v34-starbound",
     "title": "星途赴约",
     "titleEn": "Starbound Rendezvous",
-    "text": "累计登录 7 天可领 240 菲林和「帕姆」趴趴配饰。",
-    "textEn": "Log in on 7 days for 240 Polychromes and the Pom-Pom Plush accessory.",
+    "text": "绳网等级达到 5 级，完成主线序章「兔与绳」并解锁「活动」后，累计登录 7 天可领取 240 菲林和绳匠配饰「帕姆」趴趴。",
+    "textEn": "Reach Inter-Knot Lv. 5, complete the Prologue “The Hare and the Proxy” and unlock Events. Log in on 7 days to claim 240 Polychromes and the “Pom-Pom Plush” Proxy Accessory.",
     "end": "2027-01-12 03:59:59",
-    "begin": "2026-12-23 10:00:00"
+    "begin": "2026-12-23 10:00:00",
+    "sources": [
+     {
+      "title": "3.4 版本公告",
+      "titleEn": "Version 3.4 Update Details",
+      "url": "https://zzz.mihoyo.com/news/167568",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+     }
+    ]
    },
    {
     "id": "v34-boopons",
     "title": "「嗯呢」从天降",
     "titleEn": "“En-Nah” Into Your Lap",
-    "text": "累计登录 7 天可领 10 张邦布券。",
-    "textEn": "Log in on 7 days to claim 10 Boopons.",
+    "text": "绳网等级达到 5 级，完成主线序章「兔与绳」并解锁「活动」后，累计登录 7 天可领取 10 张邦布券。",
+    "textEn": "Reach Inter-Knot Lv. 5, complete the Prologue “The Hare and the Proxy” and unlock Events. Log in on 7 days to claim 10 Boopons.",
     "end": "2027-01-12 03:59:59",
-    "begin": "2026-12-23 10:00:00"
+    "begin": "2026-12-23 10:00:00",
+    "sources": [
+     {
+      "title": "3.4 版本公告",
+      "titleEn": "Version 3.4 Update Details",
+      "url": "https://zzz.mihoyo.com/news/167568",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+     }
+    ]
    },
    {
     "id": "v34-decibels",
     "title": "满格音浪大作战",
     "titleEn": "Operation Maximum Decibels",
-    "text": "活动奖励含菲林、邦布券和养成材料。",
-    "textEn": "Rewards include Polychromes, Boopons, and upgrade materials.",
+    "text": "绳网等级达到 20 级并完成主线第一章·幕间后，参与活动可获得菲林、邦布券和养成材料。",
+    "textEn": "Reach Inter-Knot Lv. 20 and complete Chapter 1 – Intermission. Take part in the event to earn Polychromes, Boopons and upgrade materials.",
     "end": "2027-01-12 03:59:59",
-    "begin": "2026-12-23 10:00:00"
+    "begin": "2026-12-23 10:00:00",
+    "sources": [
+     {
+      "title": "3.4 版本公告",
+      "titleEn": "Version 3.4 Update Details",
+      "url": "https://zzz.mihoyo.com/news/167568",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+     }
+    ]
    },
    {
     "id": "v34-surprises",
     "title": "惊喜派送中",
     "titleEn": "Surprises Are on the Way",
-    "text": "累计登录 7 天可领 1,600 菲林。",
-    "textEn": "Log in on 7 days to claim 1,600 Polychromes.",
+    "text": "绳网等级达到 5 级，完成主线序章「兔与绳」并解锁「活动」后，累计登录 7 天可领取 1,600 菲林。",
+    "textEn": "Reach Inter-Knot Lv. 5, complete the Prologue “The Hare and the Proxy” and unlock Events. Log in on 7 days to claim 1,600 Polychromes.",
     "end": "2027-01-12 03:59:59",
-    "begin": "2027-01-01 10:00:00"
+    "begin": "2027-01-01 10:00:00",
+    "sources": [
+     {
+      "title": "3.4 版本公告",
+      "titleEn": "Version 3.4 Update Details",
+      "url": "https://zzz.mihoyo.com/news/167568",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+     }
+    ]
    },
    {
     "id": "v34-hot-topics",
     "title": "咔嚓！热点追踪！",
     "titleEn": "Snap! Tracking Hot Topics!",
-    "text": "完成活动可领调律校音器、菲林和邦布券。",
-    "textEn": "Complete the event for a Tuning Calibrator, Polychromes, and Boopons.",
+    "text": "绳网等级达到 20 级并完成主线第一章·幕间后，完成系列活动可获得调律校音器、菲林和邦布券。",
+    "textEn": "Reach Inter-Knot Lv. 20 and complete Chapter 1 – Intermission. Complete the event series to earn a Tuning Calibrator, Polychromes and Boopons.",
     "end": "2027-01-12 03:59:59",
-    "begin": "2027-01-01 10:00:00"
+    "begin": "2027-01-01 10:00:00",
+    "sources": [
+     {
+      "title": "3.4 版本公告",
+      "titleEn": "Version 3.4 Update Details",
+      "url": "https://zzz.mihoyo.com/news/167568",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+     }
+    ]
    },
    {
     "id": "v34-freeze-frame",

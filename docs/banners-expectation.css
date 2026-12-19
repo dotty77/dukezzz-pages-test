@@ -1,8 +1,10 @@
+.target-expectation, .season-schedule, #upcoming-events {
+  scroll-margin-top: calc(var(--site-header-height, 80px) + 20px);
+}
 .target-expectation {
   min-width: 0;
   margin: 0;
   padding: clamp(15px, 1.4vw, 22px);
-  scroll-margin-top: calc(var(--site-header-height, 80px) + 20px);
   font-variant-numeric: tabular-nums;
 }
 #expectation-title { font-size: 18px; line-height: 1.25; margin: 0; }
@@ -96,4 +98,8 @@
 .season-group { border-top: 1px solid var(--line); margin-top: 10px; }
 .season-group summary { padding-top: 10px; cursor: pointer; font-weight: 650; }
 .season-row { margin: 10px 0; }
+@media (min-width: 820px) {
+  .season-row[data-event] { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .season-row[data-event] small { font-variant-numeric: tabular-nums; }
+}
 .season-row p, .season-row small { font-size: .875rem; }
