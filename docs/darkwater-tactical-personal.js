@@ -19,6 +19,7 @@ const words = {
   arrowEnd:['请在起点所在分图的地面或平台上松开','Release on a floor or platform in the same section as the start.'],
   erase:['橡皮擦','Eraser'],eraseHint:['点按或拖动擦除局部路线，碰到直线箭头会擦除整支','Tap or drag to erase part of a route. Touch an arrow to erase it.'],
   changed:['路线已在其他页面更改','This route changed in another tab'],
+  markerChanged:['其他页面已更改或删除这个标记，本次未保存。请先复制需要保留的内容，再重新打开标记。','This marker changed or was deleted in another tab. Your edits were not saved. Copy what you need, then reopen the marker.'],
   failed:['无法保存个人记录','Could not save personal data'], loading:['无法读取楼层坐标，点按钮重试','Floor coordinates unavailable. Select the tool to retry.']
 };
 function element(tag, parent, attributes={}) {
@@ -127,17 +128,10 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   const name=field('name','input',{maxLength:80,required:true}), note=field('note','textarea',{maxLength:2000});
   const type=field('type','select'), color=element('input',form,{type:'color'});
   const kindPicker=symbols.personalKindPicker(type,color);
+  const feedback=element('small',form,{role:'alert'});
   const actions=element('div',form,{className:'tactical-note-actions'});
   const remove=button(actions,'remove',()=>{
-    if (!editing) return;
-    const {id}=editing;
-    if(!commit(data=>{
-      data.custom=(data.custom||[]).filter(p=>p.id!==id);
-      if(data.notes) delete data.notes[id];
-      if(data.observations) delete data.observations[id];
-      if(data.routes?.darkwater) data.routes.darkwater=data.routes.darkwater.filter(p=>p!==id);
-    })) return;
-    dialog.close();refresh();
+    if(original)saveMarker(editing.id,null,original);
   });
   const move=button(actions,'move',()=>{const point=edited();dialog.close();void begin('marker',point);});
   button(actions,'cancel',()=>dialog.close());
@@ -213,7 +207,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     clearGesture();pendingMarkerClick=null;moving=null;mode='';syncToolButtons();overlay.classList.remove('editing');setMessage();
   }
   function commit(fn) {
-    try {const data=readStore();fn(data);localStorage.setItem(store,JSON.stringify(data));return true;}
+    try {const data=readStore();if(fn(data)===false)return false;localStorage.setItem(store,JSON.stringify(data));return true;}
     catch {setMessage('failed');return false;}
   }
   function removeStrokes(all) {
@@ -260,18 +254,52 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     if(!original||type.value!==(original.type||'custom'))point.useTypeIcon=true;
     return point;
   }
-  function saveMarker(id,changes,create=false) {
-    return commit(data=>{
-      data.custom||=[];
-      const previous=data.custom.find(p=>p.id===id);
-      if(previous)Object.assign(previous,changes);
-      else if(create)data.custom.push({...changes,id});
-      else throw Error('Marker no longer exists');
-      if(Object.hasOwn(changes,'note'))(data.notes||={})[id]=changes.note;
+  function markerFields(p,note=p.note) {
+    return {...p,note:note||'',color:safeColor(p.color),type:p.type||'custom'};
+  }
+  function saveMarker(id,changes,saved,drag=false) {
+    // Serialize with drawings and sheet edits, which share this storage record.
+    const source=editing;
+    withSketchWrite(()=>{
+      if(!drag&&(!dialog.open||editing!==source))return;
+      let conflict=false;
+      const ok=commit(data=>{
+        const all=data.custom??=[],previous=all.find(p=>p.id===id);
+        if(!saved)conflict=!!previous;
+        else if(!previous||previous.map!==saved.map)conflict=true;
+        else{
+          const before=markerFields(saved),now=markerFields(previous,data.notes?.[id]??previous.note);
+          if(!changes)conflict=JSON.stringify(now)!==JSON.stringify(before);
+          else{
+            // Other fields may be merged. A position is a single edit, even on a different layer.
+            const position=['x','y','layer','coordinateSpace'];
+            const moved=position.some(k=>Object.hasOwn(changes,k));
+            const keys=moved?[...Object.keys(changes),...position]:Object.keys(changes);
+            conflict=keys.some(k=>now[k]!==before[k]&&now[k]!==changes[k]);
+          }
+        }
+        if(conflict)return false;
+        if(!changes){
+          data.custom=all.filter(p=>p.id!==id);
+          if(data.notes)delete data.notes[id];
+          if(data.observations)delete data.observations[id];
+          if(data.routes?.darkwater)data.routes.darkwater=data.routes.darkwater.filter(p=>p!==id);
+        }else{
+          if(previous)Object.assign(previous,changes);else all.push({...changes,id});
+          if(Object.hasOwn(changes,'note'))(data.notes||={})[id]=changes.note;
+        }
+      });
+      if(!ok){
+        const key=conflict?'markerChanged':'failed';
+        if(drag)setMessage(key);else feedback.textContent=t(key);
+        return;
+      }
+      if(!drag)dialog.close();
+      refresh();
     });
   }
   function open(point,saved=point) {
-    menu.open=false;stop();editing=point;original=saved;
+    menu.open=false;stop();editing=point;original=saved;feedback.textContent='';
     name.value=point.label||'';note.value=point.note||'';color.value=safeColor(point.color);
     type.querySelector('[data-legacy]')?.remove();
     if(point.type && !Object.hasOwn(symbols.personalKinds,point.type)){
@@ -288,11 +316,10 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     let changes=point;
     if(original){
       // Apply only this edit, including for older records without explicit colors or notes.
-      const before={...original,color:safeColor(original.color),note:original.note||'',type:original.type||'custom'};
+      const before=markerFields(original);
       changes=Object.fromEntries(Object.entries(point).filter(([key,value])=>value!==before[key]));
     }
-    if(!saveMarker(point.id,changes,!original))return;
-    dialog.close();refresh();
+    saveMarker(point.id,changes,original);
   };
   async function layers() {
     if(!load)load=fetch('research/darkwater-minimap-3.4.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
@@ -469,7 +496,9 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     const pin=event.target.closest('.personal-map-pin');
     if(!pin||pinDrag||!event.isPrimary||event.button!==0)return;
     const box=pin.getBoundingClientRect();
-    pinDrag={id:pin.dataset.markerId,floor:Number(pin.dataset.floor),pointerId:event.pointerId,
+    const saved=markers.find(p=>p.id===pin.dataset.markerId);
+    if(!saved)return;
+    pinDrag={saved,id:pin.dataset.markerId,floor:Number(pin.dataset.floor),pointerId:event.pointerId,
       startX:event.clientX,startY:event.clientY,offsetX:box.left+box.width/2-event.clientX,offsetY:box.bottom-event.clientY,moved:false};
     pins.setPointerCapture(event.pointerId);event.preventDefault();
   };
@@ -491,7 +520,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       pendingMarkerClick=()=>Array.from(pins.children).find(node=>node.dataset.markerId===drag.id)?.click();
       return;
     }
-    if(drag.location&&saveMarker(drag.id,drag.location))refresh();
+    if(drag.location)saveMarker(drag.id,drag.location,drag.saved,true);
   };
   pins.onpointercancel=pins.onlostpointercapture=event=>{if(pinDrag?.pointerId===event.pointerId)releasePin();};
   function sampleArrow(event) {

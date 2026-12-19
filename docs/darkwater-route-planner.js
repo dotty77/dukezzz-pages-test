@@ -235,7 +235,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   function jump(i) {
     const p=point(i);
     if (!p) return;
-    index=i; drawn=true;
+    index=i;
     if (following) showFollow();
     else {
       if (narrow.matches && !hidden(p.id)) planner.open=false;

@@ -2,8 +2,12 @@ import {normalizeSketches, simplifySketchPoints, createSketchEraser, applySketch
         drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=20261210-map-update-1';
 
 const visibilityKey='duke.darkwater.sheet-personal.v1';
-let showMine=true;
-try{showMine=localStorage.getItem(visibilityKey)!=='off';}catch{}
+// A closed sheet misses storage events. Recheck both on mount and at export.
+let unsavedHidden=false;
+function readVisibility(){
+  if(unsavedHidden)return false;
+  try{return localStorage.getItem(visibilityKey)!=='off';}catch{return false;}
+}
 const store='bagel-atlas-local-v1', inkKey='duke.darkwater.drawing-color.v1';
 const safeColor=c=>/^#[\da-f]{6}$/i.test(c)?c:'#ffb65e';
 const node=(tag,parent,props={})=>{const n=Object.assign(document.createElement(tag),props);parent.append(n);return n;};
@@ -78,12 +82,12 @@ export function mountSheetInk({board,controls,save,sheets,width,height,en,onEdit
   try{color.value=safeColor(localStorage.getItem(inkKey));}catch{}
   color.onchange=()=>{try{localStorage.setItem(inkKey,color.value);}catch{}};
   const undo=btn(bar,tr('撤销','Undo'),undoLast);undo.id='sheet-undo';
-  const check=node('label',bar), show=node('input',check,{type:'checkbox',checked:showMine,id:'sheet-show-mine'});
+  const check=node('label',bar), show=node('input',check,{type:'checkbox',checked:readVisibility(),id:'sheet-show-mine'});
   check.append(tr('显示并导出我的标注','Show & export my marks'));
   show.onchange=()=>{
-    showMine=show.checked;
-    try{localStorage.setItem(visibilityKey,showMine?'on':'off');}catch{}
-    if(!showMine)setMode('');
+    try{localStorage.setItem(visibilityKey,show.checked?'on':'off');unsavedHidden=false;}
+    catch{unsavedHidden=!show.checked;}
+    if(!show.checked)setMode('');
     sync();
   };
   const done=btn(bar,tr('完成','Done'),()=>expand(false));done.className='sheet-done';
@@ -227,13 +231,16 @@ export function mountSheetInk({board,controls,save,sheets,width,height,en,onEdit
     const feedback=node('small',form,{role:'status'});
     const row=node('footer',form);
     function update(remove){
+      if(remove&&!confirm(tr('删除这个个人标记？','Delete this personal marker?')))return;
+      withSketchWrite(()=>{if(dlg.open)writeMarker(remove);});
+    }
+    function writeMarker(remove){
       try{
         const d=read(),all=d.custom??=[],found=all.find(v=>v.id===item.id);
         if(original?(!found||JSON.stringify({...found,note:d.notes?.[item.id]??found.note??''})!==JSON.stringify(original)):!!found){
           feedback.textContent=conflict;return;
         }
         if(remove){
-          if(!confirm(tr('删除这个个人标记？','Delete this personal marker?')))return;
           d.custom=all.filter(v=>v.id!==item.id);
           if(d.notes)delete d.notes[item.id];
           if(d.observations)delete d.observations[item.id];
@@ -315,10 +322,14 @@ export function mountSheetInk({board,controls,save,sheets,width,height,en,onEdit
   ink.onpointercancel=ink.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)cancel();};
   ink.addEventListener('wheel',e=>{if(gesture){e.preventDefault();e.stopPropagation();}},{passive:false});
   window.addEventListener('blur',cancel,{signal});
+  function refreshVisibility(){
+    const visible=readVisibility();
+    if(show.checked===visible)return;
+    show.checked=visible;setMode('');sync();
+  }
+  window.addEventListener('pageshow',refreshVisibility,{signal});
   window.addEventListener('storage',e=>{
-    if(e.key===visibilityKey){
-      show.checked=showMine=e.newValue!=='off';setMode('');sync();
-    }
+    if(e.key===visibilityKey||e.key===null)refreshVisibility();
     if(e.key===store||e.key===null){cancel();history.length=0;sync();}
   },{signal});
   window.addEventListener('atlaspersonalrestore',()=>{history.length=0;sync();},{signal});
@@ -330,7 +341,12 @@ export function mountSheetInk({board,controls,save,sheets,width,height,en,onEdit
   return {
     sync,
     collapse:()=>{if(!bar.hidden)expand(false);},
-    drawExport:ctx=>draw(ctx,2.8,true),
+    drawExport(ctx){
+      // A delayed event must never make a hidden layer appear in the PNG.
+      if(!show.checked)return;
+      refreshVisibility();
+      draw(ctx,2.8,true);
+    },
     destroy(){
       life.abort();resize.disconnect();cancelAnimationFrame(renderFrame);cancel();
       if(editor){editor.close();editor.remove();}

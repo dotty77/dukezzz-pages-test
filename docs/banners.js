@@ -327,7 +327,17 @@ function renderSeasonSchedule() {
     names.append(el('strong', '', en ? `Phase ${index + 1}` : `第${['一', '二', '三'][index]}期`),
       el('p', '', (en ? 'Trial · ' : '试炼 · ') + localized(stage, 'trial').join(en ? ', ' : '、')),
       el('p', '', (en ? 'Adversity · ' : '绝境 · ') + localized(stage, 'adversity')));
-    const date = stage.begin ? local(serverInstant(stage.begin, season.timezone)) : (en ? 'Start to be announced' : '开放时间待公布');
+    if (stage.note) {
+      const detail = el('p', 'planner-muted', localized(stage.note, 'text'));
+      detail.append(' ', sourceLink(stage.note.source, region !== 'prod_gf_cn'));
+      names.append(detail);
+    }
+    let date = en ? 'Start to be announced' : '开放时间待公布';
+    if (stage.begin) date = local(serverInstant(stage.begin, season.timezone));
+    else if (stage.observations) {
+      const observation = stage.observations[region];
+      date = observation ? localized(observation, 'text') : (en ? 'Check in-game for dates' : '开放时间以游戏内为准');
+    }
     row.append(names, el('small', '', date));
     assault.append(row);
   });
@@ -352,7 +362,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261217-resume-2'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261219-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');

@@ -1445,7 +1445,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261210-map-update-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261210-map-update-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
+  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261219-refresh-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261210-map-update-1').catch(()=>null);
   const pending=paths.map(p=>p.startsWith('agent-graduation.json')

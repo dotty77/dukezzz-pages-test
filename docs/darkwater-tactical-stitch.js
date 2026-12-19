@@ -437,7 +437,7 @@ function drawBoard(ctx,sheets,en,withPins,layout,floor,selectedLift=null) {
       'Use switch '+master.index+', then take lift '+lift.index+' to the Laboratory.'),x,y+285,40,'#b9c9d7',500,available);
   }
 }
-import {mountSheetInk} from './darkwater-sheet-ink.js?v=20261212-darkwater-1';
+import {mountSheetInk} from './darkwater-sheet-ink.js?v=20261219-refresh-1';
 import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 function legendItems(sheets) {
   const points=sheets.flatMap(sheet=>sheet.matches);

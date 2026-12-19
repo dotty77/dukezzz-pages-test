@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17",
+ "updatedAt": "2026-12-19",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -160,6 +160,18 @@
    "end": "2026-11-30 03:59:59",
    "url": "https://zenless.hoyoverse.com/zh-cn/news/167413",
    "urlEn": "https://zenless.hoyoverse.com/en-us/news/167413"
+  },
+  {
+   "id": "v34-genesis-flare-notice",
+   "title": "燎源修复补偿 · 300 菲林",
+   "titleEn": "Genesis Flare fix · 300 Polychromes",
+   "text": "12 月 18 日游戏内公告确认修复，补偿按公告在 24 小时内发放。当日 18:30（UTC+8）前达到绳网 4 级可领。请在截止前收信，邮件收取后 30 天有效。",
+   "textEn": "The Dec 18 in-game notice confirmed the fix and announced compensation by mail within 24 hours. You qualify if you reached Inter-Knot Lv. 4 before Dec 18 at 18:30 (UTC+8). Collect the mail by the deadline. It expires 30 days after receipt.",
+   "noticeDate": "2026-12-18",
+   "end": "2027-01-17 23:59:59",
+   "timezone": 8,
+   "url": "https://www.miyoushe.com/zzz/article/79947635",
+   "urlEn": "https://www.hoyolab.com/article/47628017"
   }
  ],
  "trainingEvent": {
@@ -269,17 +281,6 @@
    {
     "text": "活动期间登录领 S 级知更鸟、升至 40 级的养成材料和一套推荐主属性驱动盘。",
     "textEn": "Log in during the event for S-Rank Robin, materials to raise her to Lv. 40, and a Drive Disc set with recommended main stats."
-   },
-   {
-    "id": "v34-genesis-flare-notice",
-    "text": "12 月 16 日公告确认，部分代理人的「燎源」异常伤害结算有误。300 菲林补偿待发，将在修复后 24 小时内通过游戏邮件发放。修复时间待公布。",
-    "textEn": "The Dec 16 notice confirms a Genesis Flare Anomaly damage issue affecting some Agents. Compensation is pending. Players will receive 300 Polychromes by in-game mail within 24 hours after the fix. The fix date has not been announced.",
-    "source": {
-     "title": "补偿公告",
-     "titleEn": "Compensation notice",
-     "url": "https://www.miyoushe.com/zzz/article/79947635",
-     "urlEn": "https://www.hoyolab.com/article/47628017"
-    }
    },
    {
     "text": "12 月 2 日 05:59（UTC+8）前完成网页预约与活动玩法，更新后登录可领 160 菲林和纪念名片。",
@@ -1349,7 +1350,23 @@
      "Girtablullu"
     ],
     "adversity": "异构·基塔布鲁·滞变畸兽",
-    "adversityEn": "Integrated - Girtablullu - Stagnant Aberrant"
+    "adversityEn": "Integrated - Girtablullu - Stagnant Aberrant",
+    "observations": {
+     "prod_gf_cn": {
+      "text": "12 月 18 日已确认开放",
+      "textEn": "Confirmed open on Dec 18"
+     }
+    },
+    "note": {
+     "text": "12 月 18 日游戏内公告确认，「魇缚者·叶释渊」的失衡值降低效果已恢复正常。",
+     "textEn": "The Dec 18 in-game notice confirmed that Daze reduction for Ye Shiyuan the Thrall now works correctly.",
+     "source": {
+      "title": "问题公告",
+      "titleEn": "Issue notice",
+      "url": "https://www.miyoushe.com/zzz/article/79947635",
+      "urlEn": "https://www.hoyolab.com/article/47628017"
+     }
+    }
    },
    {
     "trial": [
