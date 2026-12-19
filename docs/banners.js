@@ -1,5 +1,5 @@
 import {$, el, picture, loadJSON} from './agent-picker.js?v=20261107-refresh-launch-1';
-import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261128-official-agents-launch-1';
+import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261219-beta353-1';
 
 import {mountExpectation} from './banners-expectation.js?v=20261202-site-motion-1';
 let calendar, catalog, region;
@@ -253,12 +253,14 @@ function renderHistory(state) {
   }) : [el('p', 'planner-empty', '暂无往期记录')]));
 }
 
-let scheduleKey;
+let scheduleKey, scheduleTimer;
 function renderSeasonSchedule() {
   const season = calendar.seasonSchedule;
   const panel = $('season-schedule');
   const now = Date.now();
-  panel.hidden = !season || now > serverInstant(season.end, season.timezone) + 999;
+  clearTimeout(scheduleTimer);
+  const seasonEnd = season && serverInstant(season.end, season.timezone) + 1000;
+  panel.hidden = !Number.isFinite(seasonEnd) || now >= seasonEnd;
   if (panel.hidden) return;
   const en = english();
   const selected = calendar.regions.find(r => r.id === region);
@@ -267,8 +269,12 @@ function renderSeasonSchedule() {
   if (calendar.trainingEvent?.id === season.trainingEventId) events.push(calendar.trainingEvent);
   const rows = events.map(event => {
     const timezone = event.timezone ?? selected.timezone;
-    return {event, start: serverInstant(event.begin, timezone), end: serverInstant(event.end, timezone)};
+    const start = event.publishedAt ? Date.parse(event.publishedAt) : serverInstant(event.begin, timezone);
+    return {event, start, end: serverInstant(event.end, timezone)};
   }).filter(row => now < row.end + 1000);
+  // Switch at the exact boundary, even if the 30-second countdown just refreshed.
+  const nextChange = Math.min(seasonEnd, ...rows.map(row => row.start > now ? row.start : row.end + 1000));
+  scheduleTimer = setTimeout(renderSeasonSchedule, Math.min(nextChange - now, 2147483647));
   const key = JSON.stringify([en, region, rows.map(row => [row.event.id, row.start > now])]);
   if (scheduleKey === key) return;
   scheduleKey = key;
@@ -284,16 +290,21 @@ function renderSeasonSchedule() {
   const heading = el('div', 'season-heading');
   heading.append(el('h2', '', en ? `Version ${season.version} events` : `${season.version} 活动日历`),
     sourceLink(season.source, region !== 'prod_gf_cn'));
-  const live = rows.filter(row => !(row.start > now)).sort((a, b) => a.end - b.end);
-  const upcoming = rows.filter(row => row.start > now).sort((a, b) => a.start - b.start);
+  const game = rows.filter(row => row.event.category !== 'giveaway');
+  const live = game.filter(row => !(row.start > now)).sort((a, b) => a.end - b.end);
+  const upcoming = game.filter(row => row.start > now).sort((a, b) => a.start - b.start);
+  const giveaways = rows.filter(row => row.event.category === 'giveaway' && row.start <= now).sort((a, b) => a.end - b.end);
   const groups = [];
   for (const [id, members, title] of [
     ['ongoing-events', live, en ? 'Ongoing' : '进行中'],
     ['upcoming-events', upcoming, en ? 'Upcoming' : '即将开始'],
+    ['community-giveaways', giveaways, en ? 'Community giveaways' : '社区抽奖'],
   ]) {
     if (!members.length) continue;
     const next = members[0];
-    const label = id === 'upcoming-events' ? ` · ${local(next.start).slice(5, 10)} ${localized(next.event, 'title')}` : '';
+    let label = '';
+    if (id === 'upcoming-events') label = ` · ${local(next.start).slice(5, 10)} ${localized(next.event, 'title')}`;
+    if (id === 'community-giveaways') label = ` · ${localized(next.event, 'title')}`;
     const details = section(id, `${title} (${members.length})${label}`);
     for (const {event, start, end} of members) {
       const row = el('div', 'season-row');
@@ -309,7 +320,10 @@ function renderSeasonSchedule() {
         name.append(links);
       }
       const begin = event.afterUpdate ? (en ? 'After update' : '版本更新后') : local(start);
-      row.append(name, el('small', '', `${begin} – ${local(end)}`));
+      const time = event.publishedAt
+        ? (en ? `Ends ${local(end)}` : `${local(end)} 截止`)
+        : `${begin} – ${local(end)}`;
+      row.append(name, el('small', '', time));
       details.append(row);
     }
     groups.push(details);
@@ -362,7 +376,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261219-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261219-beta353-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');

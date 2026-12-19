@@ -94,7 +94,10 @@ export function mountServerEvent(box, calendar, regionId, event) {
       : `${region.label} ${deadline} 截止。`);
     group.append(title, details);
     box.replaceChildren(group);
-    if (event.url) box.append(sourceLink(event, en ? 'Event details ↗' : '活动公告 ↗'));
+    if (event.url) {
+      const label = en ? event.linkLabelEn || 'Event details' : event.linkLabel || '活动公告';
+      box.append(sourceLink(event, `${label} ↗`));
+    }
   }
   window.addEventListener('dukelanguagechange', render);
   window.addEventListener('storage', e => { if (e.key === REGION_STORAGE || e.key === null) render(); });

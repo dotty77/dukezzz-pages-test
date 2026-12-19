@@ -1,6 +1,6 @@
 import {$, el, picture, toast, loadJSON, mountPicker, availabilityBadge, availabilityLabel, elementBase} from './agent-picker.js?v=20261107-refresh-launch-1';
 import {BREAKPOINTS, MAX_LEVEL, MAX_SKILL, MAX_CORE, defaultPlan, normalizePlan, planCost, totalCost} from './cultivation-core.js?v=20261107-refresh-launch-1';
-import {preferredRegion, mountTrainingEvent} from './banner-core.js?v=20261128-official-agents-launch-1';
+import {preferredRegion, mountTrainingEvent} from './banner-core.js?v=20261219-beta353-1';
 
 const STORE_PLANS = 'duke-cultivation-plans-v1';
 const STORE_BETA_PLANS = 'duke-cultivation-beta-plans-v1';
@@ -359,7 +359,17 @@ function mountAgentPicker() {
 
 function prepareBeta(beta) {
   if (!beta?.agents || !Object.keys(beta.agents).length || !beta.items || !beta.weapons) throw new Error('Incomplete beta materials');
-  if (beta.gameVersion !== '3.5.2' || !beta.requiredItemIds?.length) throw new Error('Unexpected beta revision');
+  // Check one coherent beta snapshot without pinning a client-side patch number.
+  const source = beta.source;
+  if (beta.version !== 1 || !/^\d+\.\d+\.\d+$/.test(beta.gameVersion) || source?.branch !== 'beta' ||
+      source.version !== beta.gameVersion || !Number.isSafeInteger(source.revision) ||
+      !Number.isSafeInteger(source.resourceRevision) || !Array.isArray(beta.requiredItemIds) || !beta.requiredItemIds.length)
+    throw new Error('Unexpected beta revision');
+  for (const record of [...Object.values(beta.agents), ...Object.values(beta.weapons)]) {
+    if (record.beta !== true || record.source?.branch !== 'beta' || record.source.version !== beta.gameVersion ||
+        record.source.revision !== source.revision || record.source.resourceRevision !== source.resourceRevision)
+      throw new Error('Mixed beta data');
+  }
   const weapons = Object.fromEntries(Object.entries(beta.weapons).map(([id, weapon]) => [id, {...weapon, id, status: 'beta'}]));
   const agents = Object.fromEntries(Object.entries(beta.agents).map(([id, agent]) => [id, {...agent, id, status: 'beta',
     weapon: agent.weapon && weapons[String(agent.weapon)] ? String(agent.weapon) : null}]));
@@ -383,7 +393,7 @@ async function switchMode(next, updateUrl = true) {
   modeLoading = next === 'beta' && !betaData; renderModeControls();
   try {
     if (next === 'beta' && !betaData) {
-      betaRequest ||= loadJSON('cultivation-beta.json?v=20261215-beta352-1').then(prepareBeta).finally(() => { betaRequest = null; });
+      betaRequest ||= loadJSON('cultivation-beta.json?v=20261219-beta353-1').then(prepareBeta).finally(() => { betaRequest = null; });
       const loaded = await betaRequest;
       if (request !== modeRequest) return;
       betaData = loaded;
@@ -436,6 +446,6 @@ window.addEventListener('dukelanguagechange', () => {
   if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
 });
 main();
-loadJSON('banner-calendar.json?v=20261219-refresh-1')
+loadJSON('banner-calendar.json?v=20261219-beta353-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

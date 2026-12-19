@@ -28,6 +28,7 @@ function image(src) {
 function mapUrl(id,lang,point) {
   const url=new URL(location.href);
   url.searchParams.delete('view'); url.searchParams.delete('point'); url.searchParams.delete('marker');
+  url.searchParams.delete('landing');
   url.searchParams.set('floor',String(Number(id.slice(5,7)))); url.searchParams.set('layer',id); url.searchParams.set('lang',lang);
   if (point) url.searchParams.set('point',point);
   return url;

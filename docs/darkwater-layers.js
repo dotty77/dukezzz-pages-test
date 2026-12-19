@@ -7,6 +7,20 @@
   const byLayer = new Map(sections.flatMap(section => section.layers.map(id => [id,section])));
   const valid = id => byLayer.has(id);
   const tacticalEntry = document.getElementById('dw-tactical-entry');
+  // A completed transfer is independent of the detail panel, which can close
+  // when re-entering roam. A new selection always supersedes that arrival.
+  let tacticalPoint=null, landingMode='';
+  function setTacticalPoint(point, mode='') {
+    if (!point && landingMode) return;
+    tacticalPoint=point?.layer==='config' && !point.personal ? point : null;
+    landingMode=mode;
+    syncTactical(fromSearch(location.search),document.documentElement.lang);
+  }
+  function syncLandingMode(pose) {
+    if (!landingMode) return;
+    const mode=pose.mode==='fly' ? (pose.fastFlight?'fast':'fly') : 'run';
+    if (mode!==landingMode) setTacticalPoint(tacticalPoint,mode);
+  }
   function syncTactical(layer, language) {
     if (!tacticalEntry) return;
     tacticalEntry.hidden = !valid(layer);
@@ -16,6 +30,10 @@
     url.searchParams.set('floor', floor);
     url.searchParams.set('layer', layer);
     url.searchParams.set('lang', language === 'en' ? 'en' : 'zh-CN');
+    if (tacticalPoint && (!landingMode || stopFor(tacticalPoint,layer))) {
+      url.searchParams.set('point',tacticalPoint.id);
+      if (landingMode) url.searchParams.set('landing',landingMode);
+    }
     tacticalEntry.href = url.href;
   }
   let guide;
@@ -189,5 +207,5 @@
     picker.addEventListener('change', () => goToLayer(picker.value));
     floorPicker?.addEventListener('change', () => goToLayer(sections[Number(floorPicker.value)-1]?.layers[0]));
   }
-  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,departure,travel,arrival,landing};
+  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,setTacticalPoint,syncLandingMode,departure,travel,arrival,landing};
 })();

@@ -62,8 +62,9 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
 
   // The editor, shared preview and saved snapshot never share mutable lists.
   let draft=blank(), saved=null, preview=null, copy=null, selected=null, roaming=false;
-  let mode='edit', following=false, index=-1, drawn=true, metaOpen=false, incoming='', query='', lastHash='';
+  let mode='edit', following=false, index=-1, drawn=true, previewDrawn=true, metaOpen=false, incoming='', query='', lastHash='';
   const active=()=>preview||draft;
+  const pathVisible=()=>preview?previewDrawn:drawn;
   const dirty=()=>!same(draft,saved||blank());
   const hidden=id=>window.DUKEPointVisibility.hidden('darkwater').has(id);
   const describe=p=>[p.floor+'F',roomName(p)||submap(p)].filter(Boolean).join(' · ');
@@ -91,7 +92,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
         draft:data.readDraft(draft),saved,copy,code:preview?data.encode(preview):'',
         linked:!!preview && location.hash.startsWith('#route='),
         selected:params.get('point')||params.get('marker'),
-        index,following,drawn,metaOpen,open:planner.open,mode,roaming
+        index,following,drawn:pathVisible(),draftDrawn:drawn,metaOpen,open:planner.open,mode,roaming
       }));
     } catch {
       // Don't resurrect an older checkpoint after a quota error or a reset.
@@ -107,6 +108,8 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       state=JSON.parse(raw);
       draft=data.readDraft(state.draft);
       saved=state.saved?data.record(state.saved):null;
+      // Older checkpoints only recorded the currently displayed route.
+      drawn=(state.draftDrawn ?? (state.code ? true : state.drawn))!==false;
     } catch { return; }
     const type=performance.getEntriesByType('navigation')[0]?.type;
     const params=new URLSearchParams(location.search);
@@ -131,7 +134,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     // ordinal from the selected point, which may also be off the route.
     if (Number.isInteger(state.index) && point(state.index)) index=state.index;
     following=state.following===true && index>=0;
-    drawn=state.drawn!==false; metaOpen=state.metaOpen===true;
+    previewDrawn=state.drawn!==false; metaOpen=state.metaOpen===true;
     mode=preview?'preview':'edit';
     if (!following && ['library','import'].includes(state.mode)) mode=state.mode;
     if (!preview && state.mode==='share' && draft.name.trim() && draft.points.length) mode='share';
@@ -154,7 +157,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   }
   function paint() {
     headline();
-    overlay.set(drawn ? active().points : [],index);
+    overlay.set(pathVisible() ? active().points : [],index);
     invalidate();
     remember();
   }
@@ -178,7 +181,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   function load(record) {
     if (!mayReplace()) return;
     saved=record; draft=record?fields(record):blank();
-    drawn=true; metaOpen=false; query=''; edit();
+    drawn=record && record===copy ? previewDrawn : true; metaOpen=false; query=''; edit();
   }
   function save(asCopy=false) {
     try {
@@ -205,7 +208,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       draft.name=start.length<=ROUTE_LIMITS.name ? start : t('黑水基地路线','Darkwater run');
     }
     draft.points.push(p.id);
-    query=''; mode='edit'; index=draft.points.length-1; drawn=true;
+    query=''; mode='edit'; index=draft.points.length-1;
     if (!narrow.matches || draft.points.length===ROUTE_LIMITS.points) planner.open=true;
     render();
     if (planner.open) {
@@ -282,7 +285,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       const b=button('bridge','',()=>{
         const top=body.scrollTop;
         draft.points.splice(i+1,0,...ids);
-        index=i+1; drawn=true;
+        index=i+1;
         render();body.scrollTop=top;
         announce(t('已加入 '+ids.length+' 个途经点。',ids.length+' stops inserted.'));
         notice.append(button('undo-bridge',t('撤销','Undo'),()=>{
@@ -326,10 +329,12 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   }
 
   function actionBar() {
-    const visible=button('visibility',drawn?t('隐藏连线','Hide path'):t('显示连线','Show path'),()=>{
-      drawn=!drawn; const top=body.scrollTop; render(); body.scrollTop=top;
+    const shown=pathVisible();
+    const visible=button('visibility',shown?t('隐藏连线','Hide path'):t('显示连线','Show path'),()=>{
+      if (preview) previewDrawn=!shown; else drawn=!shown;
+      const top=body.scrollTop; render(); body.scrollTop=top;
     },'dw-text');
-    visible.setAttribute('aria-pressed',String(drawn));
+    visible.setAttribute('aria-pressed',String(shown));
     const row=node('div','dw-section');
     const floors=[...new Set(active().points.map(id=>pointById.get(id).floor))];
     row.append(node('b','',t(active().points.length+' 个点位',active().points.length+' stops')+
@@ -449,7 +454,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     try {
       const parsed=data.decode(value);
       if (!fromHash) clearHash();
-      preview=parsed; copy=null; drawn=true;
+      preview=parsed; copy=null; previewDrawn=true;
       incoming=''; open('preview');
     } catch (e) {
       if (fromHash) {preview=copy=null;clearHash();open('import');}

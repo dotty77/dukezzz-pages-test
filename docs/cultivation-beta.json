@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "gameVersion": "3.5.2",
-  "builtAt": "2026-12-15",
+  "gameVersion": "3.5.3",
+  "builtAt": "2026-12-19",
   "source": {
     "provider": "Gachabase",
     "branch": "beta",
-    "version": "3.5.2",
-    "revision": 21262118,
-    "resourceRevision": 21262118,
-    "checkedAt": "2026-12-15",
+    "version": "3.5.3",
+    "revision": 21437789,
+    "resourceRevision": 21437789,
+    "checkedAt": "2026-12-19",
     "url": "https://zzz.gachabase.net/changelog/beta?lang=zh-CN",
     "urlEn": "https://zzz.gachabase.net/changelog/beta?lang=en"
   },
@@ -387,12 +387,12 @@
       "source": {
         "provider": "Gachabase",
         "branch": "beta",
-        "version": "3.5.2",
-        "revision": 21262118,
-        "resourceRevision": 21262118,
-        "checkedAt": "2026-12-15",
-        "url": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.2/21262118/21262118?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.2/21262118/21262118?lang=en"
+        "version": "3.5.3",
+        "revision": 21437789,
+        "resourceRevision": 21437789,
+        "checkedAt": "2026-12-19",
+        "url": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.3/21437789/21437789?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.3/21437789/21437789?lang=en"
       }
     },
     "hugie": {
@@ -723,12 +723,12 @@
       "source": {
         "provider": "Gachabase",
         "branch": "beta",
-        "version": "3.5.2",
-        "revision": 21262118,
-        "resourceRevision": 21262118,
-        "checkedAt": "2026-12-15",
-        "url": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.2/21262118/21262118?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.2/21262118/21262118?lang=en"
+        "version": "3.5.3",
+        "revision": 21437789,
+        "resourceRevision": 21437789,
+        "checkedAt": "2026-12-19",
+        "url": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.3/21437789/21437789?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.3/21437789/21437789?lang=en"
       }
     }
   },
@@ -800,12 +800,12 @@
       "source": {
         "provider": "Gachabase",
         "branch": "beta",
-        "version": "3.5.2",
-        "revision": 21262118,
-        "resourceRevision": 21262118,
-        "checkedAt": "2026-12-15",
-        "url": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.2/21262118/21262118?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.2/21262118/21262118?lang=en"
+        "version": "3.5.3",
+        "revision": 21437789,
+        "resourceRevision": 21437789,
+        "checkedAt": "2026-12-19",
+        "url": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.3/21437789/21437789?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.3/21437789/21437789?lang=en"
       }
     },
     "beta-14169": {
@@ -875,12 +875,12 @@
       "source": {
         "provider": "Gachabase",
         "branch": "beta",
-        "version": "3.5.2",
-        "revision": 21262118,
-        "resourceRevision": 21262118,
-        "checkedAt": "2026-12-15",
-        "url": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.2/21262118/21262118?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.2/21262118/21262118?lang=en"
+        "version": "3.5.3",
+        "revision": 21437789,
+        "resourceRevision": 21437789,
+        "checkedAt": "2026-12-19",
+        "url": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.3/21437789/21437789?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.3/21437789/21437789?lang=en"
       }
     },
     "beta-13024": {
@@ -950,12 +950,12 @@
       "source": {
         "provider": "Gachabase",
         "branch": "beta",
-        "version": "3.5.2",
-        "revision": 21262118,
-        "resourceRevision": 21262118,
-        "checkedAt": "2026-12-15",
-        "url": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.2/21262118/21262118?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.2/21262118/21262118?lang=en"
+        "version": "3.5.3",
+        "revision": 21437789,
+        "resourceRevision": 21437789,
+        "checkedAt": "2026-12-19",
+        "url": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.3/21437789/21437789?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.3/21437789/21437789?lang=en"
       }
     }
   }

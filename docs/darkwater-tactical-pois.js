@@ -1,4 +1,4 @@
-import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261219-refresh-1';
+import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261219-beta353-1';
 import * as THREE from 'three';
 import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261216-routes-1';
 import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
@@ -228,6 +228,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   function writePoint(id) {
     const url = new URL(location.href);
     url.searchParams.delete('marker');
+    if (!id || url.searchParams.get('point')!==id) url.searchParams.delete('landing');
     if (id) url.searchParams.set('point',id); else url.searchParams.delete('point');
     history.replaceState(history.state,'',url);
     onSelectionChange();

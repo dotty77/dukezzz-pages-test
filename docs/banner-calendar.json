@@ -165,13 +165,15 @@
    "id": "v34-genesis-flare-notice",
    "title": "燎源修复补偿 · 300 菲林",
    "titleEn": "Genesis Flare fix · 300 Polychromes",
-   "text": "12 月 18 日游戏内公告确认修复，补偿按公告在 24 小时内发放。当日 18:30（UTC+8）前达到绳网 4 级可领。请在截止前收信，邮件收取后 30 天有效。",
-   "textEn": "The Dec 18 in-game notice confirmed the fix and announced compensation by mail within 24 hours. You qualify if you reached Inter-Knot Lv. 4 before Dec 18 at 18:30 (UTC+8). Collect the mail by the deadline. It expires 30 days after receipt.",
+   "text": "12 月 18 日游戏内《已知问题及游戏优化说明》确认修复，补偿按公告在 24 小时内发放。当日 18:30（UTC+8）前达到绳网 4 级可领。请在截止前收信，邮件收取后 30 天有效。",
+   "textEn": "The Dec 18 in-game notice “Known Issues & Game Optimizations” confirmed the fix and announced compensation by mail within 24 hours. You qualify if you reached Inter-Knot Lv. 4 before Dec 18 at 18:30 (UTC+8). Collect the mail by the deadline. It expires 30 days after receipt.",
    "noticeDate": "2026-12-18",
    "end": "2027-01-17 23:59:59",
    "timezone": 8,
    "url": "https://www.miyoushe.com/zzz/article/79947635",
-   "urlEn": "https://www.hoyolab.com/article/47628017"
+   "urlEn": "https://www.hoyolab.com/article/47628017",
+   "linkLabel": "问题原帖",
+   "linkLabelEn": "Original issue post"
   }
  ],
  "trainingEvent": {
@@ -1311,6 +1313,24 @@
     "textEn": "Complete the event for a Tuning Calibrator, Polychromes, and Boopons.",
     "end": "2027-01-12 03:59:59",
     "begin": "2027-01-01 10:00:00"
+   },
+   {
+    "id": "v34-freeze-frame",
+    "category": "giveaway",
+    "title": "HoYoLAB · 趣味定格帧",
+    "titleEn": "HoYoLAB · Freeze Frame Fun",
+    "text": "关注《绝区零》官方账号，把原帖 GIF 的截图发在评论区。全平台共随机抽取 60 人，每人最多获得 1 份《崩坏：星穹铁道》联动周边礼包。参与即同意公开 HoYoLAB ID。",
+    "textEn": "Follow the official Zenless Zone Zero account and comment on the post with a screenshot of its GIF. Across all platforms, 60 randomly selected winners will each receive one Honkai: Star Rail crossover merchandise bundle. By entering, you agree to make your HoYoLAB ID public.",
+    "publishedAt": "2026-12-19T18:00:06+08:00",
+    "end": "2026-12-26 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "查看活动原帖",
+      "titleEn": "View the giveaway",
+      "url": "https://www.hoyolab.com/article/47871431"
+     }
+    ]
    }
   ],
   "trainingEventId": "v34-combat-simulation",
@@ -1361,8 +1381,8 @@
      "text": "12 月 18 日游戏内公告确认，「魇缚者·叶释渊」的失衡值降低效果已恢复正常。",
      "textEn": "The Dec 18 in-game notice confirmed that Daze reduction for Ye Shiyuan the Thrall now works correctly.",
      "source": {
-      "title": "问题公告",
-      "titleEn": "Issue notice",
+      "title": "问题原帖",
+      "titleEn": "Original issue post",
       "url": "https://www.miyoushe.com/zzz/article/79947635",
       "urlEn": "https://www.hoyolab.com/article/47628017"
      }

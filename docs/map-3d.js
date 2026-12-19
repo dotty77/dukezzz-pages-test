@@ -278,15 +278,12 @@ function hasTacticalLink(point) {
 }
 function syncTacticalLink(p) {
   if(!layerId)return;
-  const back=$('dw-tactical-entry'),url=new URL(location.href),returnUrl=new URL(back.href);
-  url.searchParams.delete('marker');returnUrl.searchParams.delete('marker');
-  if(hasTacticalLink(p)){
-    url.searchParams.set('point',p.id);returnUrl.searchParams.set('point',p.id);
-  }else{
-    url.searchParams.delete('point');returnUrl.searchParams.delete('point');
-  }
+  const url=new URL(location.href);
+  url.searchParams.delete('marker');
+  if(hasTacticalLink(p))url.searchParams.set('point',p.id);
+  else url.searchParams.delete('point');
   if(url.href!==location.href)history.replaceState(history.state,'',url);
-  back.href=returnUrl.href;
+  dwLayers.setTacticalPoint(p);
 }
 function closeDetail() { clearSelectedMarker();state.selected=null;state.markerRevision++;$('point-detail').hidden=true;syncTacticalLink(null);requestRender(); }
 function selectPoint(p,focus=false) {
@@ -705,6 +702,7 @@ function updateRoamPose(x, z, heading, y) {
 function renderRoamUi() {
   const current=roam?.getState(),active=Boolean(current?.active),flying=current?.mode==='fly';
   updateViewDistance(active,flying);
+  if(active && layerId)dwLayers.syncLandingMode(current);
   if(active)updateRoamPose(current.position[0],current.position[2],current.heading,current.position[1]);
   else minimap?.hide();
   const setText=(element,text)=>{if(element.textContent!==text)element.textContent=text;};
@@ -755,6 +753,7 @@ async function beginRoam(initialHeading,arrival=null) {
       if(arrival.fast)roam.setInput('fast',true);
       const en=state.language==='en';
       const stop=arrival.point;
+      dwLayers.setTacticalPoint(stop,arrival.fast?'fast':arrival.mode);
       const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
       toast((en?'Arrived · ':'已到达 · ')+title+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
     }
