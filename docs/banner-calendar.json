@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-20",
+ "updatedAt": "2026-12-21",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1289,10 +1289,10 @@
     "begin": "2026-12-23 10:00:00",
     "sources": [
      {
-      "title": "3.4 版本公告",
-      "titleEn": "Version 3.4 Update Details",
-      "url": "https://zzz.mihoyo.com/news/167568",
-      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+      "title": "活动公告",
+      "titleEn": "Event details",
+      "url": "https://zzz.mihoyo.com/news/168436",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/168414"
      }
     ]
    },
@@ -1306,10 +1306,10 @@
     "begin": "2026-12-23 10:00:00",
     "sources": [
      {
-      "title": "3.4 版本公告",
-      "titleEn": "Version 3.4 Update Details",
-      "url": "https://zzz.mihoyo.com/news/167568",
-      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+      "title": "活动公告",
+      "titleEn": "Event details",
+      "url": "https://zzz.mihoyo.com/news/168434",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/168413"
      }
     ]
    },
@@ -1317,16 +1317,16 @@
     "id": "v34-decibels",
     "title": "满格音浪大作战",
     "titleEn": "Operation Maximum Decibels",
-    "text": "绳网等级达到 20 级并完成主线第一章·幕间后，参与活动可获得菲林、邦布券和养成材料。",
-    "textEn": "Reach Inter-Knot Lv. 20 and complete Chapter 1 – Intermission. Take part in the event to earn Polychromes, Boopons and upgrade materials.",
+    "text": "绳网等级达到 20 级并完成主线第一章·幕间后，前往绮梦度假村与邦布对话，跟随节奏完成演出。共 5 首歌曲，逐日解锁，每首均有「简单」和「困难」两种模式。完成活动可获得菲林、邦布券和养成材料。",
+    "textEn": "Reach Inter-Knot Lv. 20 and complete Chapter 1 – Intermission. Talk to the Bangboo at Fantasy Resort and perform to the beat. The 5 songs unlock one day at a time, each with Easy and Hard modes. Complete the event to earn Polychromes, Boopons and upgrade materials.",
     "end": "2027-01-12 03:59:59",
     "begin": "2026-12-23 10:00:00",
     "sources": [
      {
-      "title": "3.4 版本公告",
-      "titleEn": "Version 3.4 Update Details",
-      "url": "https://zzz.mihoyo.com/news/167568",
-      "urlEn": "https://zenless.hoyoverse.com/en-us/news/167559"
+      "title": "活动公告",
+      "titleEn": "Event details",
+      "url": "https://zzz.mihoyo.com/news/168437",
+      "urlEn": "https://zenless.hoyoverse.com/en-us/news/168415"
      }
     ]
    },

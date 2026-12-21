@@ -27,12 +27,12 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261219-beta353-1',
+  directory:'agent-previews.json?v=20261221-refresh-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
   builds:'agent-builds.json?v=20261219-refresh-1',
   graduation:'agent-graduation.json?v=20261209-archive-refresh-1',
-  beta:'agent-beta.json?v=20261219-beta353-1',
+  beta:'agent-beta.json?v=20261221-refresh-1',
 };
 const downloads = new Map(), failures = new Set();
 const dialog = $('agent-dialog');
@@ -245,6 +245,22 @@ function renderGrid() {
   $('agents-status').hidden = filtered.length > 0;
   if(!filtered.length) $('agents-status').textContent = roster.length ? '没有符合条件的代理人，试试调整筛选。' : '代理人目录读取失败，请刷新页面重试。';
 }
+function writeVersionFilter() {
+  const url = new URL(location.href);
+  const value = $('agent-version').value;
+  if (value) url.searchParams.set('version', value);
+  else url.searchParams.delete('version');
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+function restoreVersionFilter() {
+  const input = $('agent-version');
+  const requested = new URL(location.href).searchParams.get('version');
+  const value = debutVersion(requested) || requested || '';
+  const next = Array.from(input.options).some(option => option.value === value) ? value : '';
+  if (input.value === next) return false;
+  input.value = next;
+  return true;
+}
 function setFilters() {
   for(const [id,key] of [['agent-element','elementKey'],['agent-specialty','specialty']]) {
     const entries = [...new Set(roster.map(a=>a[key]).filter(Boolean))];
@@ -269,9 +285,13 @@ function setFilters() {
     $('agent-version').append(option);
   }
   $('agent-search').addEventListener('input',renderGrid);
-  for(const id of filterIds) $(id).addEventListener('change',renderGrid);
+  for (const id of filterIds) $(id).addEventListener('change', () => {
+    if (id === 'agent-version') writeVersionFilter();
+    renderGrid();
+  });
   $('agent-filter-reset').onclick = () => {
     for(const id of ['agent-search',...filterIds]) $(id).value='';
+    writeVersionFilter();
     renderGrid();
     $('agent-search').focus();
   };
@@ -430,6 +450,12 @@ function renderPreviewMedia(agent) {
 function renderIntro(agent) {
   const frag=new DocumentFragment();
   if(agent.officialPreview && agent.artwork)frag.append(renderPreviewArtwork(agent));
+  if(agent.officialMedia?.length){
+    const media=el('section','agent-preview-notice agent-section-note');
+    media.dataset.agentMedia=agent.id;
+    media.append(localized('h4','','官方音乐','Official music'),officialSources(agent.officialMedia));
+    frag.append(media);
+  }
   frag.append(sectionTitle('角色介绍',agent.fullName && agent.fullName!==agent.name ? agent.fullName : '',agent.fullNameEn || agent.englishName));
   const card=el('div','agent-prose-card');card.append(prose(agent.description || '这位代理人的介绍资料暂未收录。',agent.descriptionEn));frag.append(card);
   if(agent.descriptionSource)frag.append(localized('p','agent-source-note',agent.descriptionSource,agent.descriptionSourceEn));
@@ -484,6 +510,7 @@ function officialSources(sources) {
       const suffix=source.date ? ' · '+source.date+' ↗' : ' ↗';
       const link=localized('a','',source.title+suffix,source.titleEn ? source.titleEn+suffix : undefined);
       link.dataset.sourceZh=url.href;
+      if(source.mediaLink)link.dataset.mediaLink=source.mediaLink;
       if(source.urlEn){const en=new URL(source.urlEn);if(en.protocol==='https:')link.dataset.sourceEn=en.href;}
       link.href=window.DUKE_I18N.language==='en' && link.dataset.sourceEn ? link.dataset.sourceEn : url.href;
       link.target='_blank';link.rel='noopener noreferrer';links.append(link);
@@ -843,6 +870,12 @@ function readHash() {
   const params=new URLSearchParams(location.hash.slice(1)), requested=params.get('agent');
   const agent=roster.find(row=>row.id===requested || row.officialDossier?.id===requested);
   if(!agent){if(dialog.open)closeAgent();return;}
+  // Old shared links could retain a filter that excluded the linked agent.
+  if (!matchesVersion(agent, $('agent-version').value)) {
+    $('agent-version').value = '';
+    writeVersionFilter();
+    renderGrid();
+  }
   if(agent.id!==requested || (!agent.beta && params.get('tab')?.startsWith('beta'))){
     params.set('agent',agent.id);
     if(!agent.beta && params.get('tab')?.startsWith('beta')){
@@ -875,7 +908,7 @@ try {
   const dossiers=previewData.agents,previews=dossiers.filter(p=>!p.supersededBy);
   previewDiscNames=previewData.previewDiscNames || {};
   version=directory.gameVersion;detailsBytes=directory.detailsBytes;
-  roster=directory.agents.map(agent=>({...agent,beta:directory.beta[agent.id],officialDossier:dossiers.find(p=>p.supersededBy===agent.id),officialArtwork:previewData.agentArtwork?.[agent.id]}));
+  roster=directory.agents.map(agent=>({...agent,beta:directory.beta[agent.id],officialDossier:dossiers.find(p=>p.supersededBy===agent.id),officialArtwork:previewData.agentArtwork?.[agent.id],officialMedia:previewData.agentMedia?.[agent.id]}));
   for(const agent of previews){
     if(!roster.some(a=>a.id===agent.id || a.name===agent.name || (a.fullName && a.fullName===agent.fullName))){
       roster.push({...agent,officialPreview:true,factionEn:agent.factionEn || directory.previewFactionsEn[agent.id],
@@ -891,11 +924,8 @@ try {
   }
   roster.sort((a,b)=>Number(!!b.officialPreview)-Number(!!a.officialPreview)||(a.officialPreview&&b.officialPreview ? b.updatedAt.localeCompare(a.updatedAt) : (a.rank===b.rank?0:a.rank==='S'?-1:1)||Number(b.id)-Number(a.id)));
   setFilters();
-  const requestedVersion=new URL(location.href).searchParams.get('version');
-  const selectedVersion = debutVersion(requestedVersion) || requestedVersion;
-  if (Array.from($('agent-version').options).some(option => option.value === selectedVersion)) {
-    $('agent-version').value = selectedVersion;
-  }
+  restoreVersionFilter();
+  window.addEventListener('popstate', () => { if (restoreVersionFilter()) renderGrid(); });
   renderGrid();
   readHash();
   window.agentArchive={getState:()=>({ready:true,count:roster.length,detailCount:directory.agents.filter(a=>a.detailRange).length,previewCount:previews.length,betaCount:roster.filter(a=>a.officialPreview&&a.beta).length,betaChangesCount:roster.filter(a=>!a.officialPreview&&a.beta).length,selected:selected?.id,tab:selectedTab,failures:[...failures]})};

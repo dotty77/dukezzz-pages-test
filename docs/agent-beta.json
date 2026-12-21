@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "schemaVersion": 3,
   "scope": "3.5.3 测试服资料。",
   "scopeEn": "Version 3.5.3 beta data.",
@@ -13,16 +13,16 @@
         "provider": "Gachabase",
         "branch": "beta",
         "version": "3.5.3 BETA",
-        "revision": 21437789,
-        "resourceRevision": 21437789,
-        "checkedAt": "2026-12-19",
+        "revision": 21449960,
+        "resourceRevision": 21449960,
+        "checkedAt": "2026-12-21",
         "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
         "snapshotSha256": {
-          "zh": "f50f4cfdc7e5e041d3f93cff0c3f179d4baf0132670c2c9748646050ec499774",
-          "en": "b5b860563febe4e92ed298891e7ebcceaf2718b40b2aa60ed5436be0532f85b6"
+          "zh": "cba0191e2b07b5261b6c1e511aedc5c6f10fc357ad512e9a614006aa77ce9a91",
+          "en": "88577964316a0fb806edbf3ea0098b3cf73a141399fc2073de2f8a08b371222f"
         },
-        "url": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.3/21437789/21437789?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.3/21437789/21437789?lang=en"
+        "url": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.3/21449960/21449960?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/agents/1671/1671/beta/3.5.3/21449960/21449960?lang=en"
       },
       "rank": "S",
       "name": "塞西莉亚",
@@ -2349,16 +2349,16 @@
           "provider": "Gachabase",
           "branch": "beta",
           "version": "3.5.3 BETA",
-          "revision": 21437789,
-          "resourceRevision": 21437789,
-          "checkedAt": "2026-12-19",
+          "revision": 21449960,
+          "resourceRevision": 21449960,
+          "checkedAt": "2026-12-21",
           "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
           "snapshotSha256": {
-            "zh": "2e934f891e632d840cf2aa8330dfa8df543e59e4eb9cbf02f6489e725aa59284",
-            "en": "9a66122c45eedd2cdc7907346ff59844e3ba1510eaff30d51d44818185c34850"
+            "zh": "8536af6cbd00b22381f0c3c81d9c5529b53c603c56e0fac89c58f273ada8d5ed",
+            "en": "a5e7739016bc0ff32b2997be71e5026749e132702107e3ef9b1d0ab7b0f62474"
           },
-          "url": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.3/21437789/21437789?lang=zh-CN",
-          "urlEn": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.3/21437789/21437789?lang=en"
+          "url": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.3/21449960/21449960?lang=zh-CN",
+          "urlEn": "https://zzz.gachabase.net/w-engines/14167/lost-pearl-of-the-oceans-heart/beta/3.5.3/21449960/21449960?lang=en"
         },
         "stats": [
           {
@@ -2425,16 +2425,16 @@
             "provider": "Gachabase",
             "branch": "beta",
             "version": "3.5.3 BETA",
-            "revision": 21437789,
-            "resourceRevision": 21437789,
-            "checkedAt": "2026-12-19",
+            "revision": 21449960,
+            "resourceRevision": 21449960,
+            "checkedAt": "2026-12-21",
             "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
             "snapshotSha256": {
-              "zh": "81147ab008d0151a46425427258dbbf7159d389d3f89d7b81d60573b38c9c120",
-              "en": "a9a2da132b94b3bc69b52dc524a3f2be281f1cac87188d2370a1ea4c4c3c4dd6"
+              "zh": "aa1bfca24bc1dc5f2683492e5f5d92326e64384bf2d498e539d05a455a6c683b",
+              "en": "442dc1502123bbbe530d895bc3dbdedc33abbfc03189c48e82945faf1845b7ba"
             },
-            "url": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.3/21437789/21437789?lang=zh-CN",
-            "urlEn": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.3/21437789/21437789?lang=en"
+            "url": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.3/21449960/21449960?lang=zh-CN",
+            "urlEn": "https://zzz.gachabase.net/w-engines/13024/perfect-audience/beta/3.5.3/21449960/21449960?lang=en"
           },
           "stats": [
             {
@@ -2502,16 +2502,16 @@
         "provider": "Gachabase",
         "branch": "beta",
         "version": "3.5.3 BETA",
-        "revision": 21437789,
-        "resourceRevision": 21437789,
-        "checkedAt": "2026-12-19",
+        "revision": 21449960,
+        "resourceRevision": 21449960,
+        "checkedAt": "2026-12-21",
         "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
         "snapshotSha256": {
-          "zh": "3a25eb569135140325b338a44cf7fdbce2c40c44d19b566e74025a30c56a244d",
-          "en": "400e9394efe3f3828aca96ea6386151b9afc8ac807f302c74851f75b695b01cf"
+          "zh": "67e2db2dd577885e70fa4afabb0d27340a8d745d5df01ac5954d3c21f7440ca6",
+          "en": "8e3bc68f96ec8a54fbc181ad89800d826ad26d07e78e4f4c20a021c37571b22f"
         },
-        "url": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.3/21437789/21437789?lang=zh-CN",
-        "urlEn": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.3/21437789/21437789?lang=en"
+        "url": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.3/21449960/21449960?lang=zh-CN",
+        "urlEn": "https://zzz.gachabase.net/agents/1691/1691/beta/3.5.3/21449960/21449960?lang=en"
       },
       "rank": "S",
       "name": "休琪",
@@ -5354,16 +5354,16 @@
           "provider": "Gachabase",
           "branch": "beta",
           "version": "3.5.3 BETA",
-          "revision": 21437789,
-          "resourceRevision": 21437789,
-          "checkedAt": "2026-12-19",
+          "revision": 21449960,
+          "resourceRevision": 21449960,
+          "checkedAt": "2026-12-21",
           "changelogUrl": "https://zzz.gachabase.net/changelog/beta?lang=en",
           "snapshotSha256": {
-            "zh": "293685cfd724aee666516ec070b60f48de8d8c953447003d56f240764090bc4b",
-            "en": "01d4ea438db8d0a15ac92e1681c91b289f3ea07ef97e0661e33a83dec46c2976"
+            "zh": "7125d151683228ab5b5fff385c2668d8baaff228712b0731293d9b617cad34da",
+            "en": "930577535eed18474f2d961a4e2134d882b65fb62782b3f0772a122d8890c089"
           },
-          "url": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.3/21437789/21437789?lang=zh-CN",
-          "urlEn": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.3/21437789/21437789?lang=en"
+          "url": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.3/21449960/21449960?lang=zh-CN",
+          "urlEn": "https://zzz.gachabase.net/w-engines/14169/14169/beta/3.5.3/21449960/21449960?lang=en"
         },
         "stats": [
           {
