@@ -4,7 +4,7 @@ import './map-symbols.js?v=3929714aed838739';
 import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261212-planner-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
-import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
+import { createNavigation } from './map-3d-navigation.js?v=20261222-gates-1';
 import { createRoamController } from './map-3d-roam.js?v=20261217-resume-2';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
 
@@ -22,6 +22,21 @@ const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
 const DEFAULT_MAX_POLAR_ANGLE = Math.PI*.495;
+// Offline patch: doors the native navigation bake left as non-walkable gaps
+// (author's point 1 = 样本收押区↔供电中心, point 2 = 安保中心↔样本收押区).
+// Each gate maps a doorway edge on one side to the facing doorway edge on the
+// other. Local polygon ids + world-space endpoints.
+const NATIVE_DOOR_GATES={
+  'layer02-1':[
+    {a:993,b:999,a1:[8.400001,455.804108,163.600006],a2:[11.733334,455.804108,163.648315],b1:[8.333334,455.804108,164.333344],b2:[11.733334,455.804108,164.333344]},
+    {a:993,b:996,a1:[11.733334,455.804108,163.648315],a2:[13,455.804108,163.666672],b1:[11.733334,455.804108,164.333344],b2:[13.066668,455.804108,164.400009]},
+    {a:476,b:467,a1:[9,455.804108,61.800003],a2:[13.066668,455.804108,61.800003],b1:[8.933333,455.670746,60.733337],b2:[13.066668,455.670746,60.733337]},
+  ],
+};
+function withLocalDoorGates(data){
+  const gates=NATIVE_DOOR_GATES[data.layerId];
+  return gates?.length?{...data,gates:[...(data.gates||[]),...gates]}:data;
+}
 const $ = id => document.getElementById(id);
 const UI = {
   backAtlas:['返回探索地图','Back to exploration map'],
@@ -368,7 +383,7 @@ let renderer, scene, camera, controls, model, manifest, resizeObserver;
 let viewChosen = false;
 let navigationPromise;
 function navigationForMap() {
-  navigationPromise ??= readJson(`${DATA_ROOT}navigation.json?v=${VERSION}`).then(createNavigation).catch(error => {
+  navigationPromise ??= readJson(`${DATA_ROOT}navigation.json?v=${VERSION}`).then(data=>createNavigation(withLocalDoorGates(data))).catch(error => {
     navigationPromise = null;
     throw error;
   });
