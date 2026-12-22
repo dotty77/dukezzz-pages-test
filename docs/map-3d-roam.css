@@ -174,3 +174,8 @@ body[data-roaming=true] .stage-top {
     right: calc(var(--minimap-inset) + var(--minimap-side) + 8px);
   }
 }
+
+/* View-lock mode: Alt software cursor */
+.roam-alt-cursor{position:absolute;left:0;top:0;width:24px;height:24px;pointer-events:none;z-index:40;filter:drop-shadow(0 1px 2px #000a);will-change:transform}
+.roam-alt-cursor[hidden]{display:none}
+.roam-alt-cursor svg{display:block;width:100%;height:100%}

@@ -5,7 +5,7 @@ import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyConta
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261217-resume-2';
+import { createRoamController } from './map-3d-roam.js?v=20261222-viewlock-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
 
 const VERSION = '20261202-map-data-34';
@@ -34,7 +34,7 @@ const UI = {
   roamFly:["飞行", "Fly"],
   roamExit:["退出", "Exit"],
   roamHelp:["操作说明", "Controls"],
-  roamDesktopHelp:["WASD 移动 · 左键拖动环视", "WASD to move · Left-drag to look"],
+  roamDesktopHelp:["WASD 移动 · 左键拖动环视 · V 锁定视角（按住 Alt 唤出鼠标）", "WASD to move · Left-drag to look · V locks the view (hold Alt for cursor)"],
   roamFlyHelp:["Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。", "Space to rise · C to descend · Tap Shift to toggle speed. Ctrl+W closes the tab."],
   roamTouchHelp:["方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速", "Arrows to move · Drag to look · ↑/↓ to fly · Tap Faster"],
   roamMoveControls:["移动方向", "Movement controls"],
@@ -732,7 +732,7 @@ async function beginRoam(initialHeading,arrival=null) {
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
         requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,
-        onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
+        onError:reason=>{if(reason==='pointer-lock-refused'){toast('View lock was refused by the browser; press V again in a moment / 视角锁定被浏览器拒绝，稍后再按一次 V');}else if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
     const landing=arrival && dwLayers.landing(navigation,arrival.point);
@@ -813,7 +813,7 @@ window.addEventListener('storage',event=>{if(event.key===LANGUAGE_KEY){state.lan
 if(layerId)window.addEventListener('mapvisibilitychange',({detail})=>{
   if((!detail || detail==='darkwater') && state.data)updateFiltered(false);
 });
-window.addEventListener('keydown',event=>{if(event.key==='Escape'){stopRoam();closeDetail();setFiltersOpen(false);}});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'){const rs=roam?.getState();const lockGrace=rs?.active&&(rs.pointerLocked||performance.now()-(rs.lockChangedAt||0)<400);if(!lockGrace)stopRoam();closeDetail();setFiltersOpen(false);}});
 const mapApi={getState:()=>({mapId:MAP.id,layerId,placedCount:state.points.filter(p=>validPosition(p.position)).length,unplacedCount:state.points.filter(p=>!validPosition(p.position)).length,ready:state.ready,loadingStage:state.loading.kind,quality:state.quality,pixelRatio:renderer?.getPixelRatio()||0,totalPoints:state.points.length,filteredCount:state.filtered.length,renderedMarkerCount:state.onScreen,selectedId:state.selected?.id||null,typeCounts:Object.fromEntries((state.data?.types||[]).map(type=>[type.id,{total:state.points.filter(p=>p.type===type.id).length,shown:state.filtered.filter(p=>p.type===type.id).length}])),enabledTypes:[...state.types],statusFilters:[...state.statuses],enabledLayers:[...state.layers],roam:roam?.getState()||{active:false,mode:'run'},model:{meshes:state.modelStats?.meshes || model?.children.length || 0,triangles:renderer?.info.render.triangles||0,drawCalls:renderer?.info.render.calls||0,textureCount:state.modelStats?.textures||0},cameraPosition:camera?.position.toArray(),target:controls?.target.toArray(),errors:[...(state.error?[state.error]:[]),...state.textureFailures]}),enterRoam:heading=>beginRoam(heading),exitRoam:stopRoam,setRoamMode,getPoint:id=>state.points.find(p=>p.id===id),focusPoint:id=>{const p=state.points.find(p=>p.id===id);if(p)selectPoint(p,true);},setView:view=>{if(view==='top')topView();else if(['close','beach'].includes(view)&&validPosition(manifest?.camera?.position)&&validPosition(manifest?.camera?.target)){closeView();}else overview();}};
 window.dukeMap3D=mapApi;window[MAP.apiName]=mapApi;
 $('map-selector').value=MAP.id;$('map-selector').addEventListener('change',()=>{const next=$('map-selector').value;if(MAPS[next]&&next!==MAP.id)location.href=mapUrl(`./${next}-3d.html?v=${VERSION}`);});
