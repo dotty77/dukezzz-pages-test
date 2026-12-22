@@ -5,7 +5,7 @@ import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyConta
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261217-resume-2';
+import { createRoamController } from './map-3d-roam.js?v=20261222-pipe-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
 
 const VERSION = '20261202-map-data-34';
@@ -34,7 +34,7 @@ const UI = {
   roamFly:["飞行", "Fly"],
   roamExit:["退出", "Exit"],
   roamHelp:["操作说明", "Controls"],
-  roamDesktopHelp:["WASD 移动 · 左键拖动环视", "WASD to move · Left-drag to look"],
+  roamDesktopHelp:["WASD 移动 · 左键拖动环视 · 管道口按 F 或点 ⇄ 图标进入", "WASD to move · Left-drag to look · F or click the ⇄ icon at a pipe mouth"],
   roamFlyHelp:["Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。", "Space to rise · C to descend · Tap Shift to toggle speed. Ctrl+W closes the tab."],
   roamTouchHelp:["方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速", "Arrows to move · Drag to look · ↑/↓ to fly · Tap Faster"],
   roamMoveControls:["移动方向", "Movement controls"],
@@ -213,6 +213,95 @@ function activateMarker(p,focus) {
   toast((state.language==='en'?'Going to ':'前往')+dwLayers.label(stop.other,state.language)+'…');
   dwLayers.travel(p,roam.getState());
 }
+// Out-of-map pipe ends. Found by matching the large open ring rims of the
+// `Offshore_Prop_LargePipeline_01_01` geometry (8.2m mouths) to nearby
+// non-walkable nav boundary edges. Unlike a walk-in trigger, each mouth gets
+// an elevator-style ⇄ icon: press F near it or click the icon to pass through.
+//   pair 1: layer02-2 mouth (x=50.9) <-> layer02-1 mouth (x=69.7)  [cross-slice]
+//   pair 2: layer02-2 (-5.95, 193.95) <-> layer02-2 (-123.0, 113.75) [same slice]
+// `face` on each end is the heading taken on arrival at that end (turn out of
+// the mouth). Cross-slice pipes hand over to the other slice page via
+// #walk=x,y,z,heading and resume roaming at the far mouth.
+const PIPE_WARPS=[
+  {a:{pos:[50.9,470.14,120.41],layer:'layer02-2',face:Math.PI/2},b:{pos:[69.7,457.94,28.07],layer:'layer02-1',face:Math.PI/2}},
+  {a:{pos:[-5.95,473.76,193.95],layer:'layer02-2',face:-Math.PI/2},b:{pos:[-123,473.8,113.75],layer:'layer02-2',face:0}},
+];
+const PIPE_REACH=5;
+const pipeMarkers=[];
+function initPipeMarkers(){
+  if(!layerId||pipeMarkers.length)return;
+  const layer=document.getElementById('marker-layer');if(!layer)return;
+  for(let index=0;index<PIPE_WARPS.length;index++)for(const side of ['a','b']){
+    const end=PIPE_WARPS[index][side];
+    if(end.layer!==layerId)continue;
+    const el=node('button','map-marker lift-stop pipe-stop');el.type='button';el.hidden=true;
+    el.dataset.pipe=index+':'+side;
+    el.style.setProperty('--point-color','#8cf3ff');el.style.setProperty('--marker-bg','#102a3d');
+    const icon=node('span','marker-icon');icon.setAttribute('aria-hidden','true');
+    icon.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 8h13l-2.6-2.6L15 4l5 4-5 4-1.6-1.4L16 8H3zm18 8H8l2.6 2.6L9 20l-5-4 5-4 1.6 1.4L8 16h13z" fill="#8cf3ff"/></svg>';
+    const badge=node('span','lift-arrow','⇄');badge.ariaHidden='true';
+    const label=node('span','marker-label','管道');label.setAttribute('data-ui-skip','');
+    const destination=node('span','lift-destination',state.language==='en'?'Pipe → other end':'管道 → 另一端');
+    el.append(icon,badge,destination,label);
+    el.title=state.language==='en'?'Pipe mouth · F or click to enter':'管道口 · 按 F 或点击进入';
+    el.addEventListener('click',event=>{event.stopPropagation();usePipe(index,side);});
+    el.addEventListener('focus',()=>el.classList.add('keyboard-focus'));el.addEventListener('blur',()=>el.classList.remove('keyboard-focus'));
+    layer.append(el);
+    pipeMarkers.push({el,index,side,position:new THREE.Vector3(...end.pos)});
+  }
+}
+function nearestPipeEnd(){
+  const rs=roam?.getState?.();if(!rs?.active)return null;
+  const [px,py,pz]=rs.position;let best=null,bestScore=Infinity;
+  for(const marker of pipeMarkers){
+    const p=marker.position,dy=p.y-py;if(Math.abs(dy)>2.8)continue;
+    const dx=p.x-px,dz=p.z-pz,d2=dx*dx+dz*dz;if(d2>PIPE_REACH*PIPE_REACH)continue;
+    const score=d2+dy*dy;if(score<bestScore){bestScore=score;best=marker;}
+  }
+  return best;
+}
+function usePipe(index,side){
+  const rs=roam?.getState?.();if(!rs?.active)return false;
+  const pair=PIPE_WARPS[index],dest=pair[side==='a'?'b':'a'],en=state.language==='en';
+  resetRoamTouch();roam.clearInput();
+  if(dest.layer===layerId){
+    const result=roam.teleport(dest.pos);
+    if(!result?.ok){toast(en?'Could not enter the pipe':'无法进入管道');return false;}
+    const now=roam.getState();roam.rotate((now.heading-dest.face)/.004,0);
+    toast(en?'Through the pipe → the other end':'已通过管道 → 另一端');
+    return true;
+  }
+  if(!dwLayers?.valid?.(dest.layer)){toast(en?'Could not enter the pipe':'无法进入管道');return false;}
+  const url=new URL(location.href);
+  url.searchParams.set('floor',/^layer0([1-3])-/.exec(dest.layer)?.[1]||'2');
+  url.searchParams.set('layer',dest.layer);
+  url.searchParams.set('lang',state.language);
+  url.searchParams.delete('point');url.searchParams.delete('marker');
+  url.hash='walk='+dest.pos.map(value=>Number(value).toFixed(3)).join(',')+','+Number(dest.face).toFixed(4);
+  toast(en?'Through the pipe → the other end':'已通过管道 → 另一端');
+  location.assign(url.href);
+  return true;
+}
+function interactNearestPipe(){
+  const near=nearestPipeEnd();
+  if(!near){toast(state.language==='en'?'No pipe mouth in reach':'附近没有可进入的管道口');return false;}
+  return usePipe(near.index,near.side);
+}
+function updatePipePrompt(){
+  const el=$('roam-interact'),rs=roam?.getState?.();if(!el)return;
+  if(!rs?.active){if(!el.hidden)el.hidden=true;return;}
+  const near=nearestPipeEnd(),en=state.language==='en';
+  if(!near){if(!el.hidden)el.hidden=true;return;}
+  const text=en?'F · Enter pipe ⇄ other end':'F 进入管道 · ⇄ 另一端';
+  if(el.textContent!==text)el.textContent=text;
+  if(el.hidden)el.hidden=false;
+}
+function pipeArrivalFromWalk(){
+  if(!location.hash.startsWith('#walk='))return null;
+  const values=location.hash.slice(6).split(',').map(Number);
+  if(values.length<3||!values.slice(0,3).every(Number.isFinite))return null;
+  return {pose:{position:values.slice(0,3),heading:Number.isFinite(values[3])?values[3]:manifest?.camera?.roamHeading||0}};
+}
 function updateFiltered(persist=true) {
   state.filtered=state.points.filter(p=>matches(p));const selectedIds=new Set(state.filtered.map(p=>p.id));
   state.filteredMarkers=state.filtered.flatMap(p=>{const marker=state.markers.get(p.id);return marker?[{point:p,marker,position:state.pointPositions.get(p.id)}]:[];});
@@ -261,6 +350,7 @@ function makeMarkers() {
     fragment.append(marker);state.markers.set(p.id,marker);state.pointPositions.set(p.id,new THREE.Vector3(...p.position));
   }
   $('marker-layer').append(fragment);
+  initPipeMarkers();
 }
 if (MAP.id==='darkwater') watchColors(()=>{
   for (const marker of state.markers.values()) {
@@ -402,6 +492,19 @@ function adaptResolution(elapsed, moving) {
     updateQuality();
   }
 }
+function projectPipeMarkers(roaming) {
+  if(!pipeMarkers.length)return;
+  const width=lastWidth,height=lastHeight;
+  for(const pipe of pipeMarkers){
+    if(!roaming){if(!pipe.el.hidden)pipe.el.hidden=true;continue;}
+    projected.copy(pipe.position);projected.y+=1.4;projected.project(camera);
+    const visible=state.sceneReady&&projected.z>=-1&&projected.z<=1&&Math.abs(projected.x)<=1.05&&Math.abs(projected.y)<=1.07;
+    if(pipe.el.hidden===visible)pipe.el.hidden=!visible;if(!visible)continue;
+    const x=(projected.x+1)*width*.5-14,y=(1-projected.y)*height*.5-14,transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`,zIndex=String(Math.max(1,Math.min(8,Math.round((1-projected.z)*1000))));
+    if(pipe.el.projectedTransform!==transform){pipe.el.style.transform=transform;pipe.el.projectedTransform=transform;}
+    if(pipe.el.projectedZIndex!==zIndex){pipe.el.style.zIndex=zIndex;pipe.el.projectedZIndex=zIndex;}
+  }
+}
 function renderFrame(now=performance.now()) {
   state.renderRequested=false;if(!renderer||document.hidden){lastFrameTime=0;return;}
   const elapsed = lastFrameTime ? now-lastFrameTime : 0;
@@ -444,6 +547,7 @@ function projectMarkers() {
     if(marker.projectedTransform!==transform){marker.style.transform=transform;marker.projectedTransform=transform;}if(marker.projectedZIndex!==zIndex){marker.style.zIndex=zIndex;marker.projectedZIndex=zIndex;}
   }
   state.onScreen=onScreen;updateCounter();
+  projectPipeMarkers(roam?.active===true);
   screenUp.copy(mapGroundAxes().down).negate().transformDirection(camera.matrixWorldInverse);const angle=Math.atan2(screenUp.x,screenUp.y),transform=`rotate(${angle}rad)`;if(compassTransform!==transform){$('compass-arrow').style.transform=transform;compassTransform=transform;}
 }
 function updateCounter() {
@@ -630,7 +734,7 @@ async function start() {
           buildFilters();updateFiltered(false);selectPoint(target,true);
         }else {
           if(requested && window.DUKEPointVisibility.hidden('darkwater').has(requested))syncTacticalLink(null);
-          const arrival=layerId&&!requested?dwLayers.arrival(state.points,layerId):null;
+          const arrival=layerId&&!requested?(pipeArrivalFromWalk()||dwLayers.arrival(state.points,layerId)):null;
           void beginRoam(manifest?.camera?.roamHeading,arrival);
         }
       }
@@ -719,6 +823,7 @@ function renderRoamUi() {
   setText($('view-label'),t(active?(flying?'roamFlyStatus':'roamRunStatus'):(state.top?'topLabel':'perspective')));
   for(const element of document.querySelectorAll('.mouse-help'))setText(element,t(active?'roamDesktopHelp':'controls'));
   for(const element of document.querySelectorAll('.touch-help'))setText(element,t(active?'roamTouchHelp':'touchControls'));
+  updatePipePrompt();
 }
 async function beginRoam(initialHeading,arrival=null) {
   if(!state.sceneReady||roamBusy)return false;
@@ -731,12 +836,18 @@ async function beginRoam(initialHeading,arrival=null) {
       minimap=createRoamMinimap($('map-stage'),state.data.coordinateSystem);
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
-        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,
+        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,onInteract:interactNearestPipe,
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
-    const landing=arrival && dwLayers.landing(navigation,arrival.point);
+    let landing=null;
+    if(arrival?.pose){
+      const {position,heading}=arrival.pose;
+      const hit=navigation.findGround({x:position[0],y:position[1],z:position[2]},{maxDrop:1.5,maxRise:1.5,radius:.15});
+      landing=hit?{position:[hit.position.x,hit.position.y,hit.position.z],heading}:null;
+    }else if(arrival)landing=dwLayers.landing(navigation,arrival.point);
     if(arrival && !landing){
+      if(arrival.pose){history.replaceState(history.state,'',location.pathname+location.search);toast(state.language==='en'?'Could not land at the pipe mouth':'管道口附近没有可站立的位置');return false;}
       focusPoint(arrival.point);
       toast(state.language==='en'?'No safe landing nearby. Showing the stop.':'附近没有可站立的位置，已定位到站点。');
       return false;
@@ -746,16 +857,19 @@ async function beginRoam(initialHeading,arrival=null) {
     closeDetail();setFiltersOpen(false);lastFrameTime=0;
     const result=roam.enter({
       resume,mode:arrival?.mode||'run',position:landing?.position||preferred,
-      heading:landing?.heading??initialHeading,inLift:arrival?.point.elevatorSubtype==='local'
+      heading:landing?.heading??initialHeading,inLift:arrival?.point?.elevatorSubtype==='local'
     });
     if(result?.ok===false){toast(t('roamNoSpawn'));return false;}
-    if(arrival){
+    if(arrival?.point){
       if(arrival.fast)roam.setInput('fast',true);
       const en=state.language==='en';
       const stop=arrival.point;
       dwLayers.setTacticalPoint(stop,arrival.fast?'fast':arrival.mode);
       const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
       toast((en?'Arrived · ':'已到达 · ')+title+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
+    }else if(arrival?.pose){
+      history.replaceState(history.state,'',location.pathname+location.search);
+      toast(state.language==='en'?'Through the pipe → the other end':'已通过管道 → 另一端');
     }
     requestRender();return true;
   }catch(error){console.warn('[map-3d] roaming unavailable',error);toast(t('roamLoadFailed'));return false;}
