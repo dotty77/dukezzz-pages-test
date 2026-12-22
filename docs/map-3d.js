@@ -5,8 +5,9 @@ import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyConta
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261217-resume-2';
+import { createRoamController } from './map-3d-roam.js?v=20261222-exploremap-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
+import { createFloorMinimap } from './map-3d-minimap-data.js?v=20261202-darkwater';
 
 const VERSION = '20261202-map-data-34';
 const MAPS = {
@@ -34,7 +35,7 @@ const UI = {
   roamFly:["飞行", "Fly"],
   roamExit:["退出", "Exit"],
   roamHelp:["操作说明", "Controls"],
-  roamDesktopHelp:["WASD 移动 · 左键拖动环视", "WASD to move · Left-drag to look"],
+  roamDesktopHelp:["WASD 移动 · 左键拖动环视 · M 探索地图", "WASD to move · Left-drag to look · M explore map"],
   roamFlyHelp:["Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。", "Space to rise · C to descend · Tap Shift to toggle speed. Ctrl+W closes the tab."],
   roamTouchHelp:["方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速", "Arrows to move · Drag to look · ↑/↓ to fly · Tap Faster"],
   roamMoveControls:["移动方向", "Movement controls"],
@@ -630,7 +631,7 @@ async function start() {
           buildFilters();updateFiltered(false);selectPoint(target,true);
         }else {
           if(requested && window.DUKEPointVisibility.hidden('darkwater').has(requested))syncTacticalLink(null);
-          const arrival=layerId&&!requested?dwLayers.arrival(state.points,layerId):null;
+          const arrival=layerId&&!requested?(parseWalkArrival()||dwLayers.arrival(state.points,layerId)):null;
           void beginRoam(manifest?.camera?.roamHeading,arrival);
         }
       }
@@ -699,6 +700,151 @@ function updateRoamPose(x, z, heading, y) {
   if (roomLabel.textContent !== name) roomLabel.textContent = name;
 }
 
+// M key: toggle the exploration map OVER the live roam view, with the current
+// position marked. Closing (M / Esc / the back link inside the map) only hides
+// the overlay — the 3D scene stays alive, so returning is instant and never
+// reloads the scene. The tactical page and the 3D world share x/z; its y is
+// only a visual 1.5x scale, so `here` carries three-world x,y,z.
+let hereLayerAt=null, exploreOverlay=null;
+const layerNavs=new Map();
+function layerNavigation(id){
+  if(id===layerId)return navigationForMap();
+  if(!layerNavs.has(id)){
+    const request=readJson(`./assets/maps3d/${MAP.id}/layers/${id}/navigation.json?v=${VERSION}`).then(createNavigation);
+    request.catch(()=>layerNavs.delete(id));
+    layerNavs.set(id,request);
+  }
+  return layerNavs.get(id);
+}
+function parseWalkArrival(){
+  if(!location.hash.startsWith('#walk='))return null;
+  const values=location.hash.slice(6).split(',').map(Number);
+  if(values.length<3||!values.slice(0,3).every(Number.isFinite))return null;
+  return {pose:{position:values.slice(0,3),heading:Number.isFinite(values[3])?values[3]:manifest?.camera?.roamHeading||0}};
+}
+function exploreOverlayKey(event) {
+  if(!exploreOverlay)return;
+  if(event.code==='KeyM'||event.key==='Escape'){
+    event.preventDefault();event.stopImmediatePropagation();
+    if(!event.repeat)closeExploreOverlay();
+    return;
+  }
+  // While the full-screen map is on top the roam hotkeys must not move the rover.
+  event.stopImmediatePropagation();
+}
+function closeExploreOverlay() {
+  if(!exploreOverlay)return false;
+  window.removeEventListener('keydown',exploreOverlayKey,true);
+  const frame=exploreOverlay.querySelector('.dw-explore-frame');
+  if(frame)frame.src='about:blank';
+  exploreOverlay.remove();exploreOverlay=null;
+  delete document.body.dataset.exploreOpen;
+  refocusAfterOverlay();
+  requestRender();
+  return true;
+}
+function refocusAfterOverlay() {
+  try{window.focus();}catch{/* Browsers may keep the iframe focus until next click. */}
+  roam?.clearInput?.();
+}
+function openTacticalHere() {
+  if(exploreOverlay){closeExploreOverlay();return true;}
+  const rs=roam?.getState?.();if(!rs?.active)return false;
+  const [x,y,z]=rs.position;
+  try {
+    hereLayerAt??=createFloorMinimap(state.data?.coordinateSystem);
+    const hereLayer=hereLayerAt?.(x,y,z)?.id||layerId;
+    const floor=dwLayers.floorOf(hereLayer)||dwLayers.floorOf(layerId)||1;
+    const url=new URL('darkwater-tactical.html',location.href);
+    url.searchParams.set('floor',String(floor));
+    url.searchParams.set('lang',state.language);
+    url.searchParams.set('here',[x,y,z].map(value=>value.toFixed(2)).join(','));
+    url.searchParams.set('heading',Number(rs.heading||0).toFixed(4));
+    url.searchParams.set('embed','1');
+    const overlay=document.createElement('div');overlay.id='dw-explore-overlay';
+    const bar=document.createElement('div');bar.className='dw-explore-bar';
+    const title=document.createElement('strong');
+    title.textContent=state.language==='en'?'Explore map · current position':'探索地图 · 当前位置';
+    const close=document.createElement('button');
+    close.type='button';close.id='dw-explore-close';
+    close.textContent=state.language==='en'?'Back to roam · M / Esc':'返回漫游 · M / Esc';
+    close.addEventListener('click',closeExploreOverlay);
+    bar.append(title,close);
+    const frame=document.createElement('iframe');
+    frame.className='dw-explore-frame';
+    frame.title=state.language==='en'?'Explore map':'探索地图';
+    frame.src=url.href;
+    overlay.append(bar,frame);
+    document.body.append(overlay);
+    exploreOverlay=overlay;
+    document.body.dataset.exploreOpen='true';
+    window.addEventListener('keydown',exploreOverlayKey,true);
+    if(document.pointerLockElement)document.exitPointerLock?.();
+    roam.clearInput();
+    return true;
+  } catch(error) {
+    console.warn('[map-3d] open tactical here failed',error);
+    toast(t('roamLoadFailed'));
+    return false;
+  }
+}
+// Landmark quick-travel from the exploration map. The selected POI's own
+// coordinate is usually a prop/door pivot, not a standable spot, so never
+// teleport straight to it: ask the target slice's navmesh for the nearest spot
+// with a safe walking clearance. Landmarks on another slice hand over to that
+// slice's 3D page via #walk=x,y,z,heading and resume roaming at the same spot.
+async function teleportNearExplorePoint(target) {
+  const current=roam?.getState?.();
+  if(!current?.active)return {ok:false,reason:'inactive'};
+  const {x,y,z}=target||{};
+  if(![x,y,z].every(Number.isFinite))return {ok:false,reason:'invalid'};
+  const targetLayer=String(target.layer||'');
+  const otherLayer=targetLayer&&dwLayers?.valid?.(targetLayer)?targetLayer:layerId;
+  try {
+    const nav=otherLayer===layerId?await navigationForMap():await layerNavigation(otherLayer);
+    const landing=nav.getSpawn({x,y,z},{maxDistance:12,maxVerticalDistance:2,radius:.25})
+      ||nav.getSpawn({x,y,z},{maxDistance:12,maxVerticalDistance:2,radius:.15});
+    if(!landing)return {ok:false,reason:'no-safe-spot'};
+    const destination=landing.position;
+    const distance=Math.hypot(destination.x-x,destination.y-y,destination.z-z);
+    const en=state.language==='en';
+    const name=target.name||(en?'landmark':'地标');
+    if(otherLayer!==layerId){
+      if(!dwLayers?.floorOf(otherLayer))return {ok:false,reason:'no-safe-spot'};
+      const url=new URL(location.href);
+      url.searchParams.set('floor',String(dwLayers.floorOf(otherLayer)));
+      url.searchParams.set('layer',otherLayer);
+      url.searchParams.set('lang',state.language);
+      url.searchParams.delete('point');url.searchParams.delete('marker');
+      url.hash='walk='+[destination.x,destination.y,destination.z,current.heading].map(value=>Number(value).toFixed(3)).join(',');
+      location.assign(url.href);
+      return {ok:true,distance,position:[destination.x,destination.y,destination.z],layer:otherLayer};
+    }
+    const result=roam.teleport(destination);
+    if(!result?.ok)return {ok:false,reason:result?.reason||'teleport-failed'};
+    if(roam.getState().mode!=='run')roam.setMode('run');
+    closeExploreOverlay();
+    toast(en?`Teleported near ${name} · safe spot ${distance.toFixed(1)}m`:`已传送到「${name}」附近 · 安全落脚点 ${distance.toFixed(1)}m`);
+    return {ok:true,distance,position:[destination.x,destination.y,destination.z]};
+  } catch(error) {
+    console.warn('[map-3d] teleport near landmark failed',error);
+    return {ok:false,reason:'error'};
+  }
+}
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin)return;
+  const frame=exploreOverlay?.querySelector('.dw-explore-frame');
+  if(!frame||event.source!==frame.contentWindow)return;
+  const type=event.data?.type;
+  if(type==='darkwater-close-explore'){closeExploreOverlay();return;}
+  if(type!=='darkwater-teleport-near')return;
+  void teleportNearExplorePoint(event.data.target).then(result=>{
+    if(result?.ok)return; // successful teleport already closed the overlay / left for another slice
+    const live=exploreOverlay?.querySelector('.dw-explore-frame');
+    live?.contentWindow?.postMessage({type:'darkwater-teleport-result',requestId:event.data.requestId,...result},location.origin);
+  });
+});
+
 function renderRoamUi() {
   const current=roam?.getState(),active=Boolean(current?.active),flying=current?.mode==='fly';
   updateViewDistance(active,flying);
@@ -731,12 +877,18 @@ async function beginRoam(initialHeading,arrival=null) {
       minimap=createRoamMinimap($('map-stage'),state.data.coordinateSystem);
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
-        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,
+        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,onMap:openTacticalHere,
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
-    const landing=arrival && dwLayers.landing(navigation,arrival.point);
+    let landing=null;
+    if(arrival?.pose){
+      const {position,heading}=arrival.pose;
+      const hit=navigation.findGround({x:position[0],y:position[1],z:position[2]},{maxDrop:1.5,maxRise:1.5,radius:.15});
+      landing=hit?{position:[hit.position.x,hit.position.y,hit.position.z],heading}:null;
+    }else if(arrival)landing=dwLayers.landing(navigation,arrival.point);
     if(arrival && !landing){
+      if(arrival.pose){history.replaceState(history.state,'',location.pathname+location.search);toast(state.language==='en'?'No walkable spot near this landmark':'该地标附近没有可站立的位置');return false;}
       focusPoint(arrival.point);
       toast(state.language==='en'?'No safe landing nearby. Showing the stop.':'附近没有可站立的位置，已定位到站点。');
       return false;
@@ -746,16 +898,19 @@ async function beginRoam(initialHeading,arrival=null) {
     closeDetail();setFiltersOpen(false);lastFrameTime=0;
     const result=roam.enter({
       resume,mode:arrival?.mode||'run',position:landing?.position||preferred,
-      heading:landing?.heading??initialHeading,inLift:arrival?.point.elevatorSubtype==='local'
+      heading:landing?.heading??initialHeading,inLift:arrival?.point?.elevatorSubtype==='local'
     });
     if(result?.ok===false){toast(t('roamNoSpawn'));return false;}
-    if(arrival){
+    if(arrival?.point){
       if(arrival.fast)roam.setInput('fast',true);
       const en=state.language==='en';
       const stop=arrival.point;
       dwLayers.setTacticalPoint(stop,arrival.fast?'fast':arrival.mode);
       const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
       toast((en?'Arrived · ':'已到达 · ')+title+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
+    }else if(arrival?.pose){
+      history.replaceState(history.state,'',location.pathname+location.search);
+      toast(state.language==='en'?'Arrived at the landmark from the explore map':'已通过探索地图传送到地标附近');
     }
     requestRender();return true;
   }catch(error){console.warn('[map-3d] roaming unavailable',error);toast(t('roamLoadFailed'));return false;}

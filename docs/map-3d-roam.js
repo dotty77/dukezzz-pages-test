@@ -129,7 +129,7 @@ function makeCameraGuard(meshes){
 }
 
 /** Third-person local preview controller. All positions use the existing Three world space. */
-export function createRoamController({scene,camera,canvas,controls,navigation=null,collisionMeshes=[],requestRender=()=>{},onChange=()=>{},onPoseChange=()=>{},onError=()=>{}}={}){
+export function createRoamController({scene,camera,canvas,controls,navigation=null,collisionMeshes=[],requestRender=()=>{},onChange=()=>{},onPoseChange=()=>{},onMap=()=>{},onError=()=>{}}={}){
   if(!scene||!camera||!canvas||!controls)throw new Error('The roam controller needs scene, camera, canvas and orbit controls.');
   const explorer=makeExplorer();scene.add(explorer.root,explorer.shadow);
   const heldKeys=new Set(),touchActions=new Set(),position=new THREE.Vector3(),lookTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraOffset=new THREE.Vector3(),movement=new THREE.Vector3();
@@ -271,6 +271,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     if(editing(event.target)){clearInput();return;}
     if(event.altKey||event.metaKey||togglesFilter(event))return;
     if(event.code==='Escape'){event.preventDefault();exit();return;}
+    if(event.code==='KeyM'){event.preventDefault();if(!event.repeat)onMap?.();return;}
     const action=KEY_ACTIONS[event.code];if(!action)return;
     if(action==='fast'){if(mode==='fly'){event.preventDefault();if(!event.repeat)setInput('fast',!fastFlight);}return;}
     if(mode==='run'&&(action==='up'||action==='down'))return;
