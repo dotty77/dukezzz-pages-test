@@ -5,7 +5,7 @@ import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyConta
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261217-resume-2';
+import { createRoamController, makeCameraGuard } from './map-3d-roam.js?v=20261222-camera-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
 
 const VERSION = '20261202-map-data-34';
@@ -22,6 +22,25 @@ const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
 const DEFAULT_MAX_POLAR_ANGLE = Math.PI*.495;
+// Orbit camera collision guard: stops the overview camera from sliding behind
+// walls and popping through scenery while orbiting.
+const orbitGuardMeshes=()=>model?.userData.collisionMeshes ?? model?.children ?? [];
+let orbitGuard=null,orbitGuardCount=-1,orbitClampAt=0;
+function ensureOrbitGuard(){
+  const meshes=orbitGuardMeshes();if(!meshes.length)return;
+  if(orbitGuard&&orbitGuardCount===meshes.length)return;
+  orbitGuard=makeCameraGuard(meshes);orbitGuardCount=meshes.length;
+}
+function clampOrbitCamera(){
+  if(!orbitGuard||!controls||!camera)return;
+  const now=performance.now();
+  if(now-orbitClampAt<40)return;
+  orbitClampAt=now;
+  const offset=camera.position.clone().sub(controls.target),distance=offset.length();
+  if(distance<.5)return;
+  const safe=orbitGuard.distance(controls.target,camera.position);
+  if(safe<distance-.05){camera.position.copy(controls.target).addScaledVector(offset.divideScalar(distance),safe);camera.updateMatrixWorld();}
+}
 const $ = id => document.getElementById(id);
 const UI = {
   backAtlas:['返回探索地图','Back to exploration map'],
@@ -407,7 +426,9 @@ function renderFrame(now=performance.now()) {
   const elapsed = lastFrameTime ? now-lastFrameTime : 0;
   const dt = elapsed > 0 ? Math.min(.05, elapsed/1000) : 1/60;
   lastFrameTime=now;
-  const changed=roam?.active?roam.update(dt):controls.update();
+  let changed;
+  if(roam?.active)changed=roam.update(dt);
+  else{changed=controls.update();if(model)ensureOrbitGuard();clampOrbitCamera();}
   adaptResolution(elapsed,changed);
   drawScene();
   projectMarkers();
@@ -537,7 +558,7 @@ function closeView() {
   controls.maxPolarAngle=Math.max(DEFAULT_MAX_POLAR_ANGLE,Math.min(Math.PI-.00001,polar+.00001));
   setCamera(view.position,view.target,view.fov);perspectiveState();
 }
-function focusPoint(p) {if(!validPosition(p.position)||!controls)return;stopRoam();const target=new THREE.Vector3(...p.position);const offset=camera.position.clone().sub(controls.target).normalize().multiplyScalar(64);if(offset.y<20)offset.y=35;setCamera(target.clone().add(offset).toArray(),target.toArray());state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');}
+function focusPoint(p) {if(!validPosition(p.position)||!controls)return;stopRoam();const target=new THREE.Vector3(...p.position);const offset=camera.position.clone().sub(controls.target).normalize().multiplyScalar(64);if(offset.y<20)offset.y=35;ensureOrbitGuard();if(orbitGuard){const safe=orbitGuard.distance(target,target.clone().add(offset));if(safe<64)offset.setLength(Math.max(16,safe));}setCamera(target.clone().add(offset).toArray(),target.toArray());state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');}
 function zoom(factor){if(!controls)return;if(roamBusy)stopRoam();viewChosen=true;const offset=camera.position.clone().sub(controls.target);offset.multiplyScalar(factor);offset.clampLength(controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset);controls.update();requestRender();}
 function updateLoadingText() {
   if(state.error){$('loading-title').textContent=t('loadFailed');$('loading-detail').textContent=state.error;return;}
@@ -814,7 +835,7 @@ if(layerId)window.addEventListener('mapvisibilitychange',({detail})=>{
   if((!detail || detail==='darkwater') && state.data)updateFiltered(false);
 });
 window.addEventListener('keydown',event=>{if(event.key==='Escape'){stopRoam();closeDetail();setFiltersOpen(false);}});
-const mapApi={getState:()=>({mapId:MAP.id,layerId,placedCount:state.points.filter(p=>validPosition(p.position)).length,unplacedCount:state.points.filter(p=>!validPosition(p.position)).length,ready:state.ready,loadingStage:state.loading.kind,quality:state.quality,pixelRatio:renderer?.getPixelRatio()||0,totalPoints:state.points.length,filteredCount:state.filtered.length,renderedMarkerCount:state.onScreen,selectedId:state.selected?.id||null,typeCounts:Object.fromEntries((state.data?.types||[]).map(type=>[type.id,{total:state.points.filter(p=>p.type===type.id).length,shown:state.filtered.filter(p=>p.type===type.id).length}])),enabledTypes:[...state.types],statusFilters:[...state.statuses],enabledLayers:[...state.layers],roam:roam?.getState()||{active:false,mode:'run'},model:{meshes:state.modelStats?.meshes || model?.children.length || 0,triangles:renderer?.info.render.triangles||0,drawCalls:renderer?.info.render.calls||0,textureCount:state.modelStats?.textures||0},cameraPosition:camera?.position.toArray(),target:controls?.target.toArray(),errors:[...(state.error?[state.error]:[]),...state.textureFailures]}),enterRoam:heading=>beginRoam(heading),exitRoam:stopRoam,setRoamMode,getPoint:id=>state.points.find(p=>p.id===id),focusPoint:id=>{const p=state.points.find(p=>p.id===id);if(p)selectPoint(p,true);},setView:view=>{if(view==='top')topView();else if(['close','beach'].includes(view)&&validPosition(manifest?.camera?.position)&&validPosition(manifest?.camera?.target)){closeView();}else overview();}};
+const mapApi={getState:()=>({mapId:MAP.id,layerId,placedCount:state.points.filter(p=>validPosition(p.position)).length,unplacedCount:state.points.filter(p=>!validPosition(p.position)).length,ready:state.ready,loadingStage:state.loading.kind,quality:state.quality,pixelRatio:renderer?.getPixelRatio()||0,totalPoints:state.points.length,filteredCount:state.filtered.length,renderedMarkerCount:state.onScreen,selectedId:state.selected?.id||null,typeCounts:Object.fromEntries((state.data?.types||[]).map(type=>[type.id,{total:state.points.filter(p=>p.type===type.id).length,shown:state.filtered.filter(p=>p.type===type.id).length}])),enabledTypes:[...state.types],statusFilters:[...state.statuses],enabledLayers:[...state.layers],roam:roam?.getState()||{active:false,mode:'run'},orbitGuard:orbitGuard?.getState()||null,model:{meshes:state.modelStats?.meshes || model?.children.length || 0,triangles:renderer?.info.render.triangles||0,drawCalls:renderer?.info.render.calls||0,textureCount:state.modelStats?.textures||0},cameraPosition:camera?.position.toArray(),target:controls?.target.toArray(),errors:[...(state.error?[state.error]:[]),...state.textureFailures]}),enterRoam:heading=>beginRoam(heading),exitRoam:stopRoam,setRoamMode,getPoint:id=>state.points.find(p=>p.id===id),focusPoint:id=>{const p=state.points.find(p=>p.id===id);if(p)selectPoint(p,true);},setView:view=>{if(view==='top')topView();else if(['close','beach'].includes(view)&&validPosition(manifest?.camera?.position)&&validPosition(manifest?.camera?.target)){closeView();}else overview();}};
 window.dukeMap3D=mapApi;window[MAP.apiName]=mapApi;
 $('map-selector').value=MAP.id;$('map-selector').addEventListener('change',()=>{const next=$('map-selector').value;if(MAPS[next]&&next!==MAP.id)location.href=mapUrl(`./${next}-3d.html?v=${VERSION}`);});
 start();

@@ -67,7 +67,7 @@ function cameraRayGroups(geometry) {
 // This is a local camera guard, not a replacement for the game's collision data.
 // Instances get small spatial entries; large merged meshes remain broad-phase
 // candidates. A strict triangle budget keeps dense scenery out of the frame loop.
-function makeCameraGuard(meshes){
+export function makeCameraGuard(meshes){
   const entries=[],cells=new Map(),large=[],cellSize=24;
   const matrix=new THREE.Matrix4(),instance=new THREE.Matrix4(),raycaster=new THREE.Raycaster(),proxy=new THREE.Mesh();proxy.matrixAutoUpdate=false;
   const key=(x,z)=>`${x}:${z}`;
@@ -133,8 +133,11 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   if(!scene||!camera||!canvas||!controls)throw new Error('The roam controller needs scene, camera, canvas and orbit controls.');
   const explorer=makeExplorer();scene.add(explorer.root,explorer.shadow);
   const heldKeys=new Set(),touchActions=new Set(),position=new THREE.Vector3(),lookTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraOffset=new THREE.Vector3(),movement=new THREE.Vector3();
-  const forward=new THREE.Vector3(),right=new THREE.Vector3(),safeCamera=new THREE.Vector3();
+  const forward=new THREE.Vector3(),right=new THREE.Vector3(),safeCamera=new THREE.Vector3(),rawLook=new THREE.Vector3();
   let active=false,fastFlight=false,mode='run',snapshot=null,navLocation=null,yaw=0,pitch=.24,facing=0,gait=0,limbAmount=0,elapsed=0,guardAt=-Infinity,navCameraAt=-Infinity,guardDistance=9,navCameraDistance=9;
+  // Camera rig: the boom length is eased separately from the smoothed pivot so
+  // wall probes (sampled at a few Hz) never turn into per-frame distance pops.
+  let rigReady=false,boomDistance=9;
   let pointerId=null,lastPointerX=0,lastPointerY=0,disposed=false,guard=null,grounded=false,lastReason=null,lastMoved=0;
   let landingOrigin=null,paused=null;
   let poseRevision=0,guardRevision=-1,navCameraRevision=-1;
@@ -177,7 +180,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
       landingOrigin=options.inLift ? position.clone() : null;
     }
     paused=null;snapshot=capture();controls.enabled=false;clearInput();
-    grounded=mode==='run';lastReason=null;active=true;gait=0;limbAmount=0;elapsed=0;guardAt=-Infinity;navCameraAt=-Infinity;guardDistance=followDistance;navCameraDistance=followDistance;
+    grounded=mode==='run';lastReason=null;active=true;gait=0;limbAmount=0;elapsed=0;guardAt=-Infinity;navCameraAt=-Infinity;guardDistance=followDistance;navCameraDistance=followDistance;rigReady=false;
     if(!guard)guard=makeCameraGuard(collisionMeshes);
     explorer.root.visible=true;explorer.shadow.visible=grounded;camera.fov=58;camera.near=.08;camera.updateProjectionMatrix();setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
   }
@@ -196,7 +199,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
       if(!ground){lastReason=navigation?'no-ground':'navigation-unavailable';onError(lastReason);notify();return result(false,lastReason);}
       navLocation=ground;position.copy(asPosition(ground.position));grounded=true;
     }else{grounded=false;navLocation=null;}
-    mode=next;clearInput();lastReason=null;poseRevision++;guardAt=-Infinity;navCameraAt=-Infinity;setAvatarPosition();notify();requestRender();return result(true);
+    mode=next;clearInput();lastReason=null;poseRevision++;guardAt=-Infinity;navCameraAt=-Infinity;setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
   }
   function teleport(value){
     const target=asPosition(value);if(!active||!target||!target.toArray().every(Number.isFinite))return result(false,'invalid-position');
@@ -205,10 +208,20 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     clearInput();setAvatarPosition();guardAt=-Infinity;navCameraAt=-Infinity;updateCamera(0,true);notify();requestRender();return result(true);
   }
   function updateCamera(dt,instant=false){
-    lookTarget.copy(position);lookTarget.y+=eyeHeight;
+    rawLook.copy(position);rawLook.y+=eyeHeight;
+    const first=instant||!rigReady;
+    if(first){lookTarget.copy(rawLook);rigReady=true;}
+    else{
+      // Ease the boom pivot instead of letting per-frame navmesh steps and the
+      // old lerp/snap hybrid rock the camera. Horizontal follows tighter than
+      // height so ramps and small floor seams do not bounce the view.
+      const kh=1-Math.exp(-dt*26),kv=1-Math.exp(-dt*14);
+      lookTarget.x+=(rawLook.x-lookTarget.x)*kh;lookTarget.z+=(rawLook.z-lookTarget.z)*kh;lookTarget.y+=(rawLook.y-lookTarget.y)*kv;
+      if(lookTarget.distanceToSquared(rawLook)>25)lookTarget.copy(rawLook);
+    }
     cameraOffset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
     desiredCamera.copy(lookTarget).addScaledVector(cameraOffset,followDistance);
-    if(instant||(navCameraRevision!==poseRevision&&elapsed-navCameraAt>=.2)){
+    if(instant||(navCameraRevision!==poseRevision&&elapsed-navCameraAt>=.12)){
       navCameraRevision=poseRevision;navCameraAt=elapsed;navCameraDistance=followDistance;
       if(mode==='run'&&navLocation&&navigation?.move){
         // The source navigation mesh has walls/edges but no ceiling volumes.
@@ -217,23 +230,27 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
         if(horizontal>.01){const trace=navigation.move(navLocation,{x:cameraOffset.x/horizontal*traceLength,z:cameraOffset.z/horizontal*traceLength},{radius:.05,maxStep:.75,slide:false});if(trace?.blocked)navCameraDistance=Math.max(.7,Math.max(0,trace.movedDistance-.18)/horizontal);}
       }
     }
-    if(instant||(guardRevision!==poseRevision&&elapsed-guardAt>=.1)){
+    if(instant||(guardRevision!==poseRevision&&elapsed-guardAt>=.06)){
       guardRevision=poseRevision;guardAt=elapsed;guardDistance=guard?.distance(lookTarget,desiredCamera)??followDistance;
     }
     // After a map transfer, the normal boom can extend through the back of
     // a small lift. Ease it back to full length as we walk away from the door.
     const limit=landingOrigin ? 3.95+position.distanceTo(landingOrigin) : followDistance;
     if(limit>=followDistance)landingOrigin=null;
-    const distance=Math.min(limit,followDistance,guardDistance,mode==='run'?navCameraDistance:followDistance);
-    safeCamera.copy(lookTarget).addScaledVector(cameraOffset,distance);
-    // Pull in immediately at a nearby obstacle; easing only the outward motion
-    // avoids deliberately interpolating a camera through the detected surface.
-    if(instant||camera.position.distanceTo(lookTarget)>distance+.15)camera.position.copy(safeCamera);
-    else camera.position.lerp(safeCamera,1-Math.exp(-dt*14));
-    camera.lookAt(lookTarget);camera.updateMatrixWorld(true);controls.target.copy(lookTarget);
-    explorer.root.visible=active&&distance>.75;
-    // After a short turn, finish the last pending probe even if easing has settled.
-    return camera.position.distanceToSquared(safeCamera)>.0001||guardRevision!==poseRevision||(mode==='run'&&navCameraRevision!==poseRevision);
+    const targetDistance=Math.min(limit,followDistance,guardDistance,mode==='run'?navCameraDistance:followDistance);
+    if(first)boomDistance=targetDistance;
+    else if(targetDistance<boomDistance){
+      // Retract fast so the camera stays in front of the detected surface
+      // (hard-clamped just inside the probe's safety margin), then let it
+      // drift back out slowly as the obstruction clears.
+      boomDistance+=(targetDistance-boomDistance)*(1-Math.exp(-dt*30));
+      boomDistance=Math.min(boomDistance,targetDistance+.1);
+    }else boomDistance+=(targetDistance-boomDistance)*(1-Math.exp(-dt*5));
+    boomDistance=clamp(boomDistance,.4,followDistance);
+    safeCamera.copy(lookTarget).addScaledVector(cameraOffset,boomDistance);
+    camera.position.copy(safeCamera);camera.lookAt(lookTarget);camera.updateMatrixWorld(true);controls.target.copy(lookTarget);
+    explorer.root.visible=active&&boomDistance>.75;
+    return !first&&(lookTarget.distanceToSquared(rawLook)>.000001||Math.abs(boomDistance-targetDistance)>.001||guardRevision!==poseRevision||(mode==='run'&&navCameraRevision!==poseRevision));
   }
   function update(dt=1/60){
     if(!active||disposed)return false;dt=Number.isFinite(dt)?clamp(dt,0,.05):0;elapsed+=dt;
@@ -265,7 +282,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     const cameraMoving=updateCamera(dt);
     return inputMoving||cameraMoving||Math.abs(limbAmount-targetAmount)>.002;
   }
-  function getState(){return {active,mode,fastFlight,position:position.toArray(),heading:yaw,pitch,grounded,avatarVisible:explorer.root.visible,navigationReady:Boolean(navigation),navigationPolygon:navLocation?.polygon??null,lastReason,input:[...new Set([...touchActions,...[...heldKeys].map(code=>KEY_ACTIONS[code])])],cameraDistance:camera.position.distanceTo(lookTarget),lastMoved,cameraGuard:guard?.getState()||null};}
+  function getState(){return {active,mode,fastFlight,position:position.toArray(),heading:yaw,pitch,grounded,avatarVisible:explorer.root.visible,navigationReady:Boolean(navigation),navigationPolygon:navLocation?.polygon??null,lastReason,input:[...new Set([...touchActions,...[...heldKeys].map(code=>KEY_ACTIONS[code])])],cameraDistance:camera.position.distanceTo(lookTarget),cameraBoom:boomDistance,lastMoved,cameraGuard:guard?.getState()||null};}
   function keydown(event){
     if(!active||event.defaultPrevented)return;
     if(editing(event.target)){clearInput();return;}
