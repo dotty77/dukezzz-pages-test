@@ -5,7 +5,7 @@ import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyConta
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
 import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261217-resume-2';
+import { createRoamController } from './map-3d-roam.js?v=20261222-elevator-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
 
 const VERSION = '20261202-map-data-34';
@@ -34,7 +34,7 @@ const UI = {
   roamFly:["飞行", "Fly"],
   roamExit:["退出", "Exit"],
   roamHelp:["操作说明", "Controls"],
-  roamDesktopHelp:["WASD 移动 · 左键拖动环视", "WASD to move · Left-drag to look"],
+  roamDesktopHelp:["WASD 移动 · 左键拖动环视 · F 传送（靠近电梯/通道时）", "WASD to move · Left-drag to look · F travel (near a lift or passage)"],
   roamFlyHelp:["Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。", "Space to rise · C to descend · Tap Shift to toggle speed. Ctrl+W closes the tab."],
   roamTouchHelp:["方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速", "Arrows to move · Drag to look · ↑/↓ to fly · Tap Faster"],
   roamMoveControls:["移动方向", "Movement controls"],
@@ -212,6 +212,33 @@ function activateMarker(p,focus) {
   setFiltersOpen(false);
   toast((state.language==='en'?'Going to ':'前往')+dwLayers.label(stop.other,state.language)+'…');
   dwLayers.travel(p,roam.getState());
+}
+// F key while roaming: use the nearest departable lift/portal stop. The stop
+// uses the existing travel chain (including the same-floor reload guard).
+function nearestTravelStop(){
+  const rs=roam?.getState?.();if(!rs?.active||!dwLayers)return null;
+  const [px,py,pz]=rs.position;let best=null,bestScore=Infinity;
+  for(const [marker,stop] of liftMarkers){
+    const p=marker.point,pos=state.pointPositions.get(p.id);if(!pos)continue;
+    const dy=pos.y-py;if(Math.abs(dy)>2.8)continue;
+    const dx=pos.x-px,dz=pos.z-pz,d2=dx*dx+dz*dz;if(d2>25)continue;
+    const score=d2+dy*dy;if(score<bestScore){bestScore=score;best={point:p,stop};}
+  }
+  return best;
+}
+function interactNearestStop(){
+  const near=nearestTravelStop();
+  if(!near){toast(state.language==='en'?'No lift or passage in reach':'附近没有可传送的电梯或通道');return false;}
+  activateMarker(near.point,false);return true;
+}
+function updateInteractPrompt(){
+  const el=$('roam-interact'),rs=roam?.getState?.();if(!el)return;
+  if(!rs?.active){if(!el.hidden)el.hidden=true;return;}
+  const en=state.language==='en',near=nearestTravelStop();
+  if(!near){if(!el.hidden)el.hidden=true;return;}
+  const text=en?`F · Travel · ${pointName(near.point)} → ${dwLayers.label(near.stop.other,state.language)}`:`F 传送 · ${pointName(near.point)} → ${dwLayers.label(near.stop.other,state.language)}`;
+  if(el.textContent!==text)el.textContent=text;
+  if(el.hidden)el.hidden=false;
 }
 function updateFiltered(persist=true) {
   state.filtered=state.points.filter(p=>matches(p));const selectedIds=new Set(state.filtered.map(p=>p.id));
@@ -443,7 +470,7 @@ function projectMarkers() {
     const x=(projected.x+1)*width*.5-14,y=(1-projected.y)*height*.5-14,transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`,zIndex=state.selected?.id===p.id?'15':String(Math.max(1,Math.min(8,Math.round((1-projected.z)*1000))));
     if(marker.projectedTransform!==transform){marker.style.transform=transform;marker.projectedTransform=transform;}if(marker.projectedZIndex!==zIndex){marker.style.zIndex=zIndex;marker.projectedZIndex=zIndex;}
   }
-  state.onScreen=onScreen;updateCounter();
+  state.onScreen=onScreen;updateCounter();updateInteractPrompt();
   screenUp.copy(mapGroundAxes().down).negate().transformDirection(camera.matrixWorldInverse);const angle=Math.atan2(screenUp.x,screenUp.y),transform=`rotate(${angle}rad)`;if(compassTransform!==transform){$('compass-arrow').style.transform=transform;compassTransform=transform;}
 }
 function updateCounter() {
@@ -719,6 +746,7 @@ function renderRoamUi() {
   setText($('view-label'),t(active?(flying?'roamFlyStatus':'roamRunStatus'):(state.top?'topLabel':'perspective')));
   for(const element of document.querySelectorAll('.mouse-help'))setText(element,t(active?'roamDesktopHelp':'controls'));
   for(const element of document.querySelectorAll('.touch-help'))setText(element,t(active?'roamTouchHelp':'touchControls'));
+  updateInteractPrompt();
 }
 async function beginRoam(initialHeading,arrival=null) {
   if(!state.sceneReady||roamBusy)return false;
@@ -731,7 +759,7 @@ async function beginRoam(initialHeading,arrival=null) {
       minimap=createRoamMinimap($('map-stage'),state.data.coordinateSystem);
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
-        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,
+        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,onInteract:interactNearestStop,
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
