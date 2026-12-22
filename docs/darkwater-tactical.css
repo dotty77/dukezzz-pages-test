@@ -286,3 +286,47 @@ body { margin:0; height:100vh; height:100dvh; min-height:0; display:flex; flex-d
   .stitch-filter-panel label,.stitch-filter-subtypes > summary { min-height:38px; }
   #open-energy-stitch { font-size:.8rem; padding-inline:8px; }
 }
+
+/* Roam controls live only in the 3D viewer's tactical-map dialog. */
+#tactical-map[data-roam] .map-heading { z-index:3;display:flex;align-items:flex-start;flex-direction:column; }
+#tactical-map[data-roam] .map-heading h1 { display:none; }
+#roam-locate {
+  pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--panel);color:var(--ink);font-size:13px;padding-inline:12px;white-space:nowrap;
+}
+#roam-locate::before {
+  content:"";width:12px;height:12px;border-radius:50%;box-sizing:border-box;
+  background:#3266e8;border:2px solid var(--panel);box-shadow:0 0 0 2px #3266e8;
+}
+#roam-locate:hover { border-color:#3266e8; }
+#roam-position {
+  position:absolute;z-index:2;pointer-events:none;user-select:none;transform:translate(-50%,-50%);
+  width:20px;height:20px;border-radius:50%;border:2px solid white;background:#2452da;
+  box-shadow:0 0 0 4px #376bff61,0 2px 8px #00288382;
+}
+#roam-position .roam-bearing {
+  position:absolute;inset:1px;background:white;
+  clip-path:polygon(50% 0,94% 94%,50% 72%,6% 94%);
+}
+#roam-position span {
+  position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+  padding:2px 6px;border-radius:5px;white-space:nowrap;color:white;background:#244dbf;
+  font-size:11px;font-weight:700;line-height:1.3;box-shadow:0 1px 3px #0a19414d;
+}
+#tactical-map[data-roam] #tactical-poi-detail { z-index:4; }
+#tactical-map[data-roam] .roam-destination {
+  display:block;min-height:37px;width:100%;margin:8px 0 6px;
+  padding:7px 10px;border:1px solid transparent;border-radius:8px;
+  background:#405acf;color:white;font:650 13px/1.35 system-ui,"Microsoft YaHei",sans-serif;
+}
+#tactical-map[data-roam] .roam-destination:hover { background:#3048b0; }
+#tactical-map[data-roam] .roam-destination:disabled { opacity:.65; }
+@media (max-width:640px) {
+  #roam-locate { padding-inline:10px;font-size:12px; }
+  #tactical-map[data-roam] .map-heading { top:12px;left:10px; }
+  #tactical-map[data-roam] #red-keycard-guide { display:none; }
+  #tactical-map[data-roam] #tactical-tools { top:12px;right:10px;max-width:calc(100vw - 115px); }
+}
+@media (pointer:coarse) {
+  #roam-locate,#tactical-map[data-roam] .roam-destination { min-height:42px; }
+}

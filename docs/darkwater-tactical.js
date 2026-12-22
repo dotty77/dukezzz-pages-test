@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createTacticalArrows } from './darkwater-tactical-arrows.js?v=20261210-map-update-1';
-import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261219-beta353-1';
-import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261219-refresh-1';
+import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261223-roam-1';
+import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261223-roam-1';
 import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition,submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261212-darkwater-1';
 
@@ -159,6 +159,151 @@ function currentLayer() {
   const id = new URLSearchParams(location.search).get('layer');
   return floorOfLayer(id) === currentFloor() ? id : null;
 }
+// Only a live, same-origin 3D map owns a roam session. Keep the position
+// out of subsequent map, route and stitch URLs, and use the full floor on
+// entry so the user can select another section without changing the 3D scene.
+function connectRoam() {
+  if (window.parent===window) return null;
+  const url=new URL(location.href), params=url.searchParams;
+  if (params.get('roam')!=='1') return null;
+  try {
+    if (parent.location.origin!==location.origin || window.frameElement?.id!=='roam-tactical-frame') return null;
+  } catch { return null; }
+  const layer=params.get('layer'), level=floorOfLayer(layer);
+  const parts=params.get('at')?.split(',');
+  if (!level || !parts || parts.length!==4 || !parts.every(v=>v.trim() && Number.isFinite(Number(v)))) return null;
+  const [x,y,z,yaw]=parts.map(Number);
+  for (const key of ['roam','at','layer']) params.delete(key);
+  params.set('floor',level);
+  history.replaceState(null,'',url);
+  stage.setAttribute('data-roam','');
+  document.querySelector('.site-header').hidden=true;
+  const localized=(zh,en)=>language==='en'?en:zh;
+  const marker=document.createElement('div'), arrow=document.createElement('i'), caption=document.createElement('span');
+  marker.id='roam-position'; marker.hidden=true;
+  marker.setAttribute('role','img');
+  arrow.className='roam-bearing';
+  marker.append(arrow,caption);
+  const locate=document.createElement('button');
+  locate.id='roam-locate'; locate.type='button'; locate.className='map-button';
+  stage.querySelector('.map-heading').prepend(locate);
+  stage.append(marker);
+  const origin=new THREE.Vector3(), ahead=new THREE.Vector3();
+  function updateLanguage() {
+    caption.textContent=localized('我','You');
+    locate.textContent=localized('我的位置','Locate me');
+    marker.ariaLabel=locate.title=locate.textContent+' · '+level+'F · '+submapLabel(layer,language==='en');
+  }
+  function resolve() {
+    const group=displayedFloor(level);
+    if (!group?.visible || !visibility.visible(level,layer)) return false;
+    // Three-space X is already mirrored. Only the tactical Y scale differs.
+    origin.set(x,y*1.5+group.position.y,z);
+    return true;
+  }
+  function paint() {
+    if (stage.dataset.state!=='ready' || !resolve()) {marker.hidden=true;return;}
+    ahead.set(origin.x-Math.sin(yaw),origin.y,origin.z-Math.cos(yaw)).project(camera);
+    origin.project(camera);
+    if (Math.max(Math.abs(origin.x),Math.abs(origin.y),Math.abs(origin.z))>1) {marker.hidden=true;return;}
+    const angle=Math.atan2((ahead.x-origin.x)*width,(ahead.y-origin.y)*height);
+    marker.style.left=(origin.x+1)*50+'%';
+    marker.style.top=(1-origin.y)*50+'%';
+    arrow.style.transform='rotate('+angle+'rad)';
+    marker.hidden=false;
+  }
+  let locateAfterLoad=false;
+  function onReady() {
+    if (!locateAfterLoad) return;
+    locateAfterLoad=false;
+    if (!resolve()) return;
+    camera.position.add(ahead.subVectors(origin,controls.target));
+    controls.target.copy(origin);
+    controls.update(); zoom(Math.max(camera.zoom,1.75));
+  }
+  locate.onclick=()=>{
+    if (stage.dataset.state!=='ready') return;
+    locateAfterLoad=true;
+    if (floor===level && resolve()) onReady();
+    else queueFloor(level,{layer});
+  };
+
+  // Removing an iframe skips beforeunload. The host calls this same-origin
+  // guard before closing or returning to its quick map.
+  function canExit() {
+    if (personalTools?.editingMarker || mapPois?.editingNote || mapPois?.draftAtRisk ||
+        document.querySelector('dialog.sheet-marker-form[open]')) {
+      return window.confirm(localized('离开战术图将丢弃未保存的修改，仍要离开吗？','Leave the tactical map and discard unsaved changes?'));
+    }
+    return true;
+  }
+  window.dukeRoamCanLeave=canExit;
+  const send=payload=>parent.postMessage({type:'duke:roam',...payload},location.origin);
+  let pending=null;
+  function resetPending(failed=false) {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    const {button,label}=pending;
+    button.disabled=false;
+    button.textContent=failed?localized('未找到安全落点，请重选','No safe landing. Try another marker.'):label;
+    pending=null;
+  }
+  function bindJump(host,personal=false,canLeave=()=>true) {
+    const button=document.createElement('button');
+    button.id=personal?'roam-pin-jump':'roam-jump';
+    button.type='button';
+    button.className='roam-destination';
+    host.prepend(button);
+    button.onclick=()=>{
+      if (pending || !canLeave() || !canExit()) return;
+      const {id,layer}=button.dataset;
+      if (!id || !floorOfLayer(layer)) return;
+      pending={id,button,label:button.textContent,timer:setTimeout(()=>resetPending(true),12000)};
+      button.disabled=true;
+      button.textContent=localized('正在定位…','Locating…');
+      send({action:'jump',id,layer});
+    };
+    return point=>{
+      if (pending?.button===button) resetPending();
+      const dest=point?.layer, number=floorOfLayer(dest);
+      host.hidden=button.hidden=!point?.id || !number;
+      if (button.hidden) return;
+      const cross=dest!==layer;
+      button.dataset.id=(personal?'personal:':'')+point.id;
+      button.dataset.layer=dest;
+      button.dataset.cross=String(cross);
+      const section=dest.split('-')[1];
+      button.textContent=cross
+        ?localized('跨图传送 · '+number+'F 分图 '+section,'Travel to '+number+'F · Map '+section)
+        :localized('传送到附近','Teleport nearby');
+    };
+  }
+  window.addEventListener('message',event=>{
+    const msg=event.data;
+    if (event.source===parent && event.origin===location.origin && msg?.type==='duke:roam' &&
+        msg.action==='failed' && pending && msg.id===pending.id) resetPending(true);
+  });
+  function listen() {
+    // The layer menu consumes Escape to collapse itself.
+    const layers=$('map-layer-visibility');
+    layers.addEventListener('keydown',event=>{
+      if (event.key==='Escape' && layers.open) event.preventDefault();
+    },true);
+    window.addEventListener('keydown',event=>{
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
+          event.target.closest?.('input,select,textarea,[contenteditable=true],[role=textbox]') ||
+          document.querySelector('dialog[open]')) return;
+      if (event.code==='KeyM' || event.key==='Escape') {
+        event.preventDefault();
+        send({action:'close'});
+      }
+    });
+  }
+  updateLanguage();
+  return {bindJump,paint,onReady,listen,updateLanguage};
+}
+const roamSession=connectRoam();
+
 const sublayerPicker = $('tactical-sublayer');
 const stitchDialog = $('energy-stitch');
 let stitchFloor, stitchRequest, displayedSheet, stitchRevision = 0;
@@ -219,13 +364,15 @@ $('stitch-floor').onchange=event=>{
   const url=new URL(location.href);
   url.searchParams.set('floor',number);
   for (const key of ['layer','point','marker','landing']) url.searchParams.delete(key);
-  history.pushState(null,'',url);
+  if (roamSession) history.replaceState(null,'',url);
+  else history.pushState(null,'',url);
   void openFloor(number);
 };
 $('open-energy-stitch').onclick=()=>{
   const url=new URL(location.href);
   url.searchParams.set('view','stitch');
-  history.pushState({energyStitch:true},'',url);
+  if (roamSession) history.replaceState(null,'',url);
+  else history.pushState({energyStitch:true},'',url);
   void syncStitch();
 };
 function closeStitch() {
@@ -235,6 +382,18 @@ function closeStitch() {
   const layers = $('map-layer-visibility');
   (layers.open ? $('open-energy-stitch') : layers.querySelector('summary')).focus();
 }
+// Keep links from the stitched sheet inside this same map instead of
+// navigating the iframe away from its live session.
+if (roamSession) stitchDialog.addEventListener('click',event=>{
+  const link=event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url=new URL(link.href);
+  if (url.origin!==location.origin || url.pathname!==location.pathname) return;
+  event.preventDefault();
+  history.replaceState(null,'',url);
+  if (floor!==currentFloor() || activeLayer!==currentLayer()) void openFloor(currentFloor(),currentLayer());
+  else { void syncStitch(); mapPois?.restoreSelection(); }
+});
 $('close-energy-stitch').onclick=closeStitch;
 stitchDialog.addEventListener('cancel',event=>{
   event.preventDefault();
@@ -313,6 +472,7 @@ function syncImageExport() {
 function translate() {
   const languageChanged=language!==window.DUKE_I18N.language;
   language = window.DUKE_I18N.language;
+  roamSession?.updateLanguage();
   document.documentElement.lang = language;
   document.title = text('blackwater') + ' · ' + text('tactical') + ' — DUKE';
   for (const el of document.querySelectorAll('[data-label]')) el.textContent = text(el.dataset.label);
@@ -351,7 +511,8 @@ function queueFloor(next, {keepPoint = false,layer = null} = {}) {
   } else {
     url.searchParams.delete('point');
     url.searchParams.delete('marker');
-    history.pushState(null,'',url);
+    if (roamSession) history.replaceState(null,'',url);
+    else history.pushState(null,'',url);
   }
   void openFloor(next,nextLayer);
 }
@@ -421,7 +582,7 @@ exportMenu.addEventListener('click',async event => {
       if (floorPanels && !floorPanels.length) throw Error(text('exportError'));
       await exportTacticalImage({stage,renderer,scene,camera,withFullMapFrame,floorLabel:floorPanels?text('exportFloors'):floorLabel,language,floorPanels});
     } else {
-      const data = await import('./darkwater-tactical-export-data.js?v=20261219-beta353-1');
+      const data = await import('./darkwater-tactical-export-data.js?v=20261223-roam-1');
       if (button.id === 'export-data') await data.exportMapData(activeLayer);
       else await data.exportPersonalBackup();
     }
@@ -440,7 +601,7 @@ fileInput.addEventListener('change',async () => {
   const file = fileInput.files[0];
   if (!file) return;
   try {
-    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261219-beta353-1');
+    const {preparePersonalRestore} = await import('./darkwater-tactical-export-data.js?v=20261223-roam-1');
     const backup = await preparePersonalRestore(file);
     const question = language === 'en'
       ? `Merge this backup? It will add ${backup.markerCount} markers and ${backup.sketchCount} strokes. Existing records with the same ID will be kept.`
@@ -508,6 +669,7 @@ function paintMap(onlyFloor) {
   renderer.render(scene,camera);
   $('map-zoom').value = Math.log2(camera.zoom);
   positionLabels(onlyFloor);
+  roamSession?.paint();
   for (const tool of mapTools) tool.update(onlyFloor);
 }
 function resize() {
@@ -834,6 +996,7 @@ async function openFloor(number,id=null) {
     model = assembleFloors(entries,number === 'all');
     scene.add(model); placeEnvironment(); fitFloor(); applyVisibility();
     controls.enabled = true; setStatus('ready'); renderLabels();
+    roamSession?.onReady();
     floorToolsReady=Promise.all([...mapTools.map(tool=>tool.setFloor(number,model.children[0].position.y)),syncLiftLinks()]);
   } catch (error) {
     if (request !== own || own.signal.aborted) return;
@@ -858,7 +1021,7 @@ if (renderer) {
   controls.addEventListener('change',invalidate);
   const options = {
     stage,scene,camera,canvas,controls,invalidate,selectFloor:queueFloor,getLanguage:()=>language,getLayer:()=>activeLayer,
-    arrows:createTacticalArrows(scene),
+    arrows:createTacticalArrows(scene),bindJump:roamSession?.bindJump,
     getFloorLabel:number=>text('floor'+number),onSelectionChange:updateLinks,
     isMapPartVisible:visibility.visible,onLiftVisibilityChange:syncLiftLinks,
     getFloorOffset:number => displayedFloor(number)?.position.y ?? 0,
@@ -904,5 +1067,6 @@ async function openInitialFloor() {
   }
   if (floor === 0) void openFloor(currentFloor(),currentLayer());
 }
+roamSession?.listen();
 void openInitialFloor();
 translate();

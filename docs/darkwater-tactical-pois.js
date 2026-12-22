@@ -1,4 +1,4 @@
-import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261219-beta353-1';
+import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261223-roam-1';
 import * as THREE from 'three';
 import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261216-routes-1';
 import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
@@ -113,6 +113,7 @@ function pointJournal(host) {
         } else {current[kind]=(current[kind]||0)+1; history.push(kind);}
       }
       localStorage.setItem(key,JSON.stringify(data));
+      if (kind==='save') note.defaultValue=note.value;
       obs=data.observations?.[id] || {};
       feedback.textContent=choose('已保存','Saved'); paint();
     } catch {feedback.textContent=choose('保存失败','Could not save');}
@@ -122,12 +123,13 @@ function pointJournal(host) {
       id=pointId; panel.open=false; feedback.textContent=''; note.value=''; obs={};
       try {const data=readStore(); obs=data.observations?.[id] || {}; note.value=data.notes?.[id] || '';}
       catch {feedback.textContent=choose('无法读取记录','Could not load records');}
+      note.defaultValue=note.value;
     }
     paint();
   };
 }
 
-export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,getLayer=()=>null,isMapPartVisible=()=>true,onLiftVisibilityChange,onSelectionChange}) {
+export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,focusPosition,getLanguage,getFloorLabel,getFloorOffset,getLayer=()=>null,isMapPartVisible=()=>true,onLiftVisibilityChange,onSelectionChange,bindJump}) {
   const tools = document.getElementById('tactical-tools');
   const filters = document.createElement('details');
   filters.id = 'tactical-filters';
@@ -165,6 +167,12 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
   detail.id='tactical-poi-detail'; detail.hidden=true;
   detail.innerHTML='<strong></strong><button type="button">×</button><span class="poi-room"></span><small class="poi-coords"></small><p class="poi-note" hidden></p><section class="poi-boss-reward" hidden><p class="boss-investment"></p><b></b></section><div id="tactical-native-details-extra"></div>';
+  let updateJump;
+  if (bindJump) {
+    const host=document.createElement('div');
+    detail.querySelector('.poi-room').before(host);
+    updateJump=bindJump(host);
+  }
   const bossDetail=detail.querySelector('.poi-boss-reward');
   stage.append(detail);
   const extra=detail.querySelector('#tactical-native-details-extra');
@@ -248,6 +256,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   function showDetail() {
     if (!selected) { detail.hidden=true; return; }
     const p=selected, {x,y,z}=p.world;
+    updateJump?.(p);
     detail.querySelector('strong').textContent = pointName(p);
     const note=detail.querySelector('.poi-note');
     note.textContent=choose(p.note,p.noteEn)||'';note.hidden=!note.textContent;
@@ -637,5 +646,8 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     if (selected && !isMapPartVisible(selected.floor,selected.layer)) closeDetails();
     clearZones(); updateZones(); updateOptions(); updateMarkers(); searchResults(); showDetail();
   }
-  return {clear,setFloor,update,setLanguage,restoreSelection,refreshVisibility,isLiftVisible,isLiftEnabled,get selected(){return selected;}};
+  return {clear,setFloor,update,setLanguage,restoreSelection,refreshVisibility,isLiftVisible,isLiftEnabled,
+    get editingNote(){const note=detail.querySelector('.poi-journal textarea');return note.value!==note.defaultValue;},
+    get draftAtRisk(){return planner.draftAtRisk;},
+    get selected(){return selected;}};
 }

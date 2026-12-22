@@ -61,7 +61,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   detailRow.append(addBtn,viewBtn); detail.querySelector('.poi-room').after(detailRow);
 
   // The editor, shared preview and saved snapshot never share mutable lists.
-  let draft=blank(), saved=null, preview=null, copy=null, selected=null, roaming=false;
+  let draft=blank(), saved=null, preview=null, copy=null, selected=null, roaming=false, draftAtRisk=false;
   let mode='edit', following=false, index=-1, drawn=true, previewDrawn=true, metaOpen=false, incoming='', query='', lastHash='';
   const active=()=>preview||draft;
   const pathVisible=()=>preview?previewDrawn:drawn;
@@ -81,6 +81,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
   function remember() {
     if (planner.hidden) return;
     const unsaved=dirty();
+    draftAtRisk=false;
     window.removeEventListener('beforeunload',warnOnLeave);
     try {
       if (!saved && !preview && !unsaved) {
@@ -92,11 +93,13 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
         draft:data.readDraft(draft),saved,copy,code:preview?data.encode(preview):'',
         linked:!!preview && location.hash.startsWith('#route='),
         selected:params.get('point')||params.get('marker'),
-        index,following,drawn:pathVisible(),draftDrawn:drawn,metaOpen,open:planner.open,mode,roaming
+        index,following,drawn:pathVisible(),draftDrawn:drawn,metaOpen,open:planner.open,mode,
+        roaming:roaming || stage.hasAttribute('data-roam')
       }));
     } catch {
       // Don't resurrect an older checkpoint after a quota error or a reset.
       try { sessionStorage.removeItem(sessionKey); } catch {}
+      draftAtRisk=unsaved;
       if (unsaved) window.addEventListener('beforeunload',warnOnLeave);
     }
   }
@@ -115,8 +118,8 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     const params=new URLSearchParams(location.search);
     // The 3D page sends no referrer. Match our outbound click and its
     // floor/layer return link, without putting any route data in that URL.
-    const fromRoam=type==='navigate' && state.roaming===true && !location.hash &&
-      params.has('floor') && params.has('layer');
+    const fromRoam=type==='navigate' && !location.hash && (stage.hasAttribute('data-roam') ||
+      (state.roaming===true && params.has('floor') && params.has('layer')));
     // A fresh link gets its own preview. Only a reload, history return, or
     // the map's own 3D return link can continue a guide in progress.
     if (!fromRoam && type!=='reload' && type!=='back_forward') return;
@@ -577,6 +580,7 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
       selected=p;headline();syncSelected();
     },
     refresh() {if (!planner.hidden) render();},
+    get draftAtRisk(){return draftAtRisk;},
     update:overlay.update, clear:overlay.clear
   };
 }

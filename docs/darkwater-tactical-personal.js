@@ -69,7 +69,7 @@ function floorHeightLookup(mesh) {
   };
 }
 
-export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorSurfaces,getFloorOffset,getLayer,isMapPartVisible,selectFloor,canvas,invalidate,arrows}) {
+export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorSurfaces,getFloorOffset,getLayer,isMapPartVisible,selectFloor,canvas,invalidate,arrows,bindJump}) {
   const shortcuts=document.querySelector('#tactical-actions .tactical-personal-shortcuts');
   const menu=element('details',shortcuts,{id:'tactical-drawing-menu',name:'darkwater-map-panels'});
   const strings = [];
@@ -129,6 +129,17 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   const type=field('type','select'), color=element('input',form,{type:'color'});
   const kindPicker=symbols.personalKindPicker(type,color);
   const feedback=element('small',form,{role:'alert'});
+  function hasChanges() {
+    if (!original) return true;
+    const saved=markerFields(original);
+    saved.color=saved.color.toLowerCase();
+    return Object.entries(edited()).some(([key,value])=>value!==saved[key]);
+  }
+  const jump=bindJump?.(element('div',form),true,()=>{
+    if (!hasChanges()) return true;
+    feedback.textContent=getLanguage()==='en'?'Save the changes before travelling.':'请先保存修改，再传送。';
+    return false;
+  });
   const actions=element('div',form,{className:'tactical-note-actions'});
   const remove=button(actions,'remove',()=>{
     if(original)saveMarker(editing.id,null,original);
@@ -285,7 +296,13 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
           if(data.observations)delete data.observations[id];
           if(data.routes?.darkwater)data.routes.darkwater=data.routes.darkwater.filter(p=>p!==id);
         }else{
-          if(previous)Object.assign(previous,changes);else all.push({...changes,id});
+          if(previous){
+            Object.assign(previous,changes);
+            if (['x','y','layer','coordinateSpace'].some(key=>Object.hasOwn(changes,key))) {
+              delete previous.roamAnchor;
+              if(previous.coordinateSpace==='source-image-normalized')delete previous.worldPosition;
+            }
+          } else all.push({...changes,id});
           if(Object.hasOwn(changes,'note'))(data.notes||={})[id]=changes.note;
         }
       });
@@ -309,6 +326,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     type.value=point.type || 'custom';
     kindPicker.reset(!saved);
     remove.hidden=move.hidden=!saved;
+    jump?.(saved);
     dialog.showModal();name.focus();
   }
   form.onsubmit=event=>{
@@ -707,6 +725,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     undo.title=getLanguage()==='en'?'Undo the last drawing edit on this floor':'撤销本层最近一次手绘编辑';
     clearButton.title=getLanguage()==='en'?'Remove every drawing on this floor':'撤销当前楼层的全部手绘';
     kindPicker.language(getLanguage()==='en');
+    if(dialog.open)jump?.(original);
     syncDrawingMenu();
     refresh();
     if(mode)setMessage(moving?'moveTap':modeHint[mode]);
@@ -719,5 +738,6 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     refresh();
   }
   clear();setLanguage();
-  return {clear,setFloor,update,updateArrows,setLanguage,stop,refreshVisibility};
+  return {clear,setFloor,update,updateArrows,setLanguage,stop,refreshVisibility,
+    get editingMarker(){return !!moving || (dialog.open && hasChanges());}};
 }

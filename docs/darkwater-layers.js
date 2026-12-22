@@ -10,8 +10,8 @@
   // A completed transfer is independent of the detail panel, which can close
   // when re-entering roam. A new selection always supersedes that arrival.
   let tacticalPoint=null, landingMode='';
-  function setTacticalPoint(point, mode='') {
-    if (!point && landingMode) return;
+  function setTacticalPoint(point, mode='', clearArrival=false) {
+    if (!point && landingMode && !clearArrival) return;
     tacticalPoint=point?.layer==='config' && !point.personal ? point : null;
     landingMode=mode;
     syncTactical(fromSearch(location.search),document.documentElement.lang);
@@ -178,7 +178,9 @@
   }
   function landing(nav,point) {
     const [x,y,z]=point.position;
-    const [yaw,bearing,distance]=stops.get(point.id).view;
+    const stop=stops.get(point.id);
+    if(!stop)return null;
+    const [yaw,bearing,distance]=stop.view;
     const angle=bearing*Math.PI/8;
     // Require a walkable surface on this floor. getSpawn alone may substitute
     // a completely unrelated default spawn for an open lift shaft.
@@ -188,12 +190,25 @@
     const p=hit.position;
     return {position:[p.x,p.y,p.z],heading:yaw*Math.PI/8};
   }
+  // Navigation fragments contain a public point identifier, never arbitrary coordinates.
+  function moveToSection(id,kind,pointId,pose,originId=''){
+    if(!valid(id)||!['pipe','landmark'].includes(kind)||!pointId)return;
+    const flight=pose.mode==='fly'?(pose.fastFlight?'&flight=fast':'&flight=fly'):'';
+    const fragment=point=>kind+'='+encodeURIComponent(point)+flight;
+    if(originId){
+      const url=new URL(location.href);
+      url.searchParams.delete('point');url.searchParams.delete('marker');
+      url.hash=fragment(originId);
+      history.replaceState(history.state,'',url);
+    }
+    goToLayer(id,fragment(pointId));
+  }
   function goToLayer(id,hash='') {
     if (!valid(id)) return;
     const url = new URL(location.href);
     url.searchParams.set('floor', String(sections.indexOf(byLayer.get(id))+1));
     url.searchParams.set('layer',id);
-    if (hash || url.hash.startsWith('#stop=')) url.hash=hash;
+    if (hash || /^#(stop|pipe|landmark)=/.test(url.hash)) url.hash=hash;
     url.searchParams.set('lang',document.documentElement.lang);
     url.searchParams.delete('point');
     url.searchParams.delete('marker');
@@ -207,5 +222,5 @@
     picker.addEventListener('change', () => goToLayer(picker.value));
     floorPicker?.addEventListener('change', () => goToLayer(sections[Number(floorPicker.value)-1]?.layers[0]));
   }
-  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,setTacticalPoint,syncLandingMode,departure,travel,arrival,landing};
+  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,setTacticalPoint,syncLandingMode,departure,travel,arrival,landing,moveToSection};
 })();
