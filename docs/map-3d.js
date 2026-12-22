@@ -34,7 +34,7 @@ const UI = {
   roamFly:["飞行", "Fly"],
   roamExit:["退出", "Exit"],
   roamHelp:["操作说明", "Controls"],
-  roamDesktopHelp:["WASD 移动 · 左键拖动环视", "WASD to move · Left-drag to look"],
+  roamDesktopHelp:["WASD 移动 · 左键拖动环视 · 走到分图接缝可进入相邻分图", "WASD to move · Left-drag to look · walking over a slice seam enters the adjacent map"],
   roamFlyHelp:["Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。", "Space to rise · C to descend · Tap Shift to toggle speed. Ctrl+W closes the tab."],
   roamTouchHelp:["方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速", "Arrows to move · Drag to look · ↑/↓ to fly · Tap Faster"],
   roamMoveControls:["移动方向", "Movement controls"],
@@ -630,7 +630,7 @@ async function start() {
           buildFilters();updateFiltered(false);selectPoint(target,true);
         }else {
           if(requested && window.DUKEPointVisibility.hidden('darkwater').has(requested))syncTacticalLink(null);
-          const arrival=layerId&&!requested?dwLayers.arrival(state.points,layerId):null;
+          const arrival=layerId&&!requested?(parseWalkArrival()||dwLayers.arrival(state.points,layerId)):null;
           void beginRoam(manifest?.camera?.roamHeading,arrival);
         }
       }
@@ -682,7 +682,83 @@ async function loadRoomRegions() {
   if (roam?.active) renderRoamUi();
 }
 
+// Cross-slice seams: coincident navmesh boundary edges shared by two slice
+// files (the nine slices were cut from one baked navmesh). In per-slice (分图)
+// mode each 3D page only loads its own navmesh, so these shared edges act as
+// invisible walls. Walking across one hands over to the adjacent slice page at
+// the same world position/heading — a pseudo full-map without loading all nine
+// slices. Seam geometry measured from the coincident boundary edges:
+//   layer01-3 (poly 148/87) <-> layer01-4 (poly 16/8) at x=0
+//   layer01-1 (poly 694)    <-> layer01-2 (poly 32)   on the 总控枢纽 ramp
+const SLICE_SEAMS={
+  'layer01-3':{neighbor:'layer01-4',segments:[[[0,28.8707,-30.8667],[0,28.8707,-28.2667]],[[0,28.8707,-47.2],[0,28.8707,-44.6]]]},
+  'layer01-4':{neighbor:'layer01-3',segments:[[[0,28.8707,-30.8667],[0,28.8707,-28.2667]],[[0,28.8707,-47.2],[0,28.8707,-44.6]]]},
+  'layer01-1':{neighbor:'layer01-2',segments:[[[-55.8667,5.9374,39.2],[-57.1963,7.8374,46.1279]],[[-59.0667,5.9707,39.3333],[-57.1963,7.8374,46.1279]]]},
+  'layer01-2':{neighbor:'layer01-1',segments:[[[-55.8667,5.9374,39.2],[-57.1963,7.8374,46.1279]],[[-59.0667,5.9707,39.3333],[-57.1963,7.8374,46.1279]]]},
+};
+const SLICE_CROSS_REACH=1.1, SLICE_LOOKAHEAD=.45;
+let sliceCrossing=false, neighborNav=null, neighborNavId='';
+function segmentDistance(x,z,a,b){
+  const ex=b[0]-a[0],ez=b[2]-a[2],len2=ex*ex+ez*ez;
+  const t=len2?Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[2])*ez)/len2)):0;
+  const px=a[0]+ex*t,pz=a[2]+ez*t;
+  return {distance:Math.hypot(x-px,z-pz),y:a[1]+(b[1]-a[1])*t};
+}
+function nearSliceSeam(x,y,z){
+  const seam=SLICE_SEAMS[layerId];if(!seam)return null;
+  for(const [a,b] of seam.segments){
+    const near=segmentDistance(x,z,a,b);
+    if(near.distance<=SLICE_CROSS_REACH&&Math.abs(y-near.y)<=1.6)return seam;
+  }
+  return null;
+}
+function sliceNeighborNavigation(id){
+  if(!neighborNav||neighborNavId!==id){
+    neighborNavId=id;neighborNav=null;
+    const request=readJson(`./assets/maps3d/${MAP.id}/layers/${id}/navigation.json?v=${VERSION}`).then(createNavigation);
+    request.then(nav=>{if(neighborNavId===id)neighborNav=nav;},()=>{if(neighborNavId===id)neighborNavId='';});
+  }
+  return neighborNav;
+}
+function parseWalkArrival(){
+  if(!location.hash.startsWith('#walk='))return null;
+  const values=location.hash.slice(6).split(',').map(Number);
+  if(values.length<3||!values.slice(0,3).every(Number.isFinite))return null;
+  return {pose:{position:values.slice(0,3),heading:Number.isFinite(values[3])?values[3]:manifest?.camera?.roamHeading||0}};
+}
+function walkIntent(){
+  const rs=roam?.getState?.();if(!rs?.active||rs.mode!=='run')return null;
+  const input=new Set(rs.input||[]);
+  const vertical=(input.has('forward')?1:0)-(input.has('backward')?1:0);
+  const horizontal=(input.has('right')?1:0)-(input.has('left')?1:0);
+  if(!vertical&&!horizontal)return null;
+  const yaw=rs.heading||0,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  let dx=fx*vertical+rx*horizontal,dz=fz*vertical+rz*horizontal;
+  const length=Math.hypot(dx,dz);if(length<1e-6)return null;
+  return {rs,dx:dx/length,dz:dz/length};
+}
+// Called every roam pose update while walking: if the next step crosses a seam
+// onto the adjacent slice's walkable ground, hand over to that slice page.
+function checkSliceCrossing(x,y,z){
+  if(sliceCrossing||!layerId||!SLICE_SEAMS[layerId])return false;
+  const intent=walkIntent();if(!intent)return false;
+  const seam=nearSliceSeam(x,y,z);if(!seam)return false;
+  const nav=sliceNeighborNavigation(seam.neighbor);if(!nav)return false;
+  const aheadX=x+intent.dx*SLICE_LOOKAHEAD,aheadZ=z+intent.dz*SLICE_LOOKAHEAD;
+  const landing=nav.findGround({x:aheadX,y,z:aheadZ},{maxDrop:1.2,maxRise:1.2,radius:.15});
+  if(!landing)return false;
+  sliceCrossing=true;
+  const url=new URL(location.href);
+  url.searchParams.set('floor',/^layer0([1-3])-/.exec(seam.neighbor)?.[1]||'1');
+  url.searchParams.set('layer',seam.neighbor);
+  url.searchParams.set('lang',state.language);
+  url.searchParams.delete('point');url.searchParams.delete('marker');
+  url.hash='walk='+[landing.position.x,landing.position.y,landing.position.z,intent.rs.heading||0].map(value=>Number(value).toFixed(3)).join(',');
+  location.assign(url.href);
+  return true;
+}
 function updateRoamPose(x, z, heading, y) {
+  checkSliceCrossing(x, y, z);
   minimap?.update(x, z, heading, y);
   if (!roomLabel) return;
   if (roomsReady && (!lastRoomPose || x !== lastRoomPose.x || y !== lastRoomPose.y || z !== lastRoomPose.z)) {
@@ -735,8 +811,14 @@ async function beginRoam(initialHeading,arrival=null) {
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
-    const landing=arrival && dwLayers.landing(navigation,arrival.point);
+    let landing=null;
+    if(arrival?.pose){
+      const {position,heading}=arrival.pose;
+      const hit=navigation.findGround({x:position[0],y:position[1],z:position[2]},{maxDrop:1.5,maxRise:1.5,radius:.15});
+      landing=hit?{position:[hit.position.x,hit.position.y,hit.position.z],heading}:null;
+    }else if(arrival)landing=dwLayers.landing(navigation,arrival.point);
     if(arrival && !landing){
+      if(arrival.pose){history.replaceState(history.state,'',location.pathname+location.search);toast(state.language==='en'?'Could not land in the adjacent map':'相邻分图落点没有可站立的位置');return false;}
       focusPoint(arrival.point);
       toast(state.language==='en'?'No safe landing nearby. Showing the stop.':'附近没有可站立的位置，已定位到站点。');
       return false;
@@ -746,16 +828,19 @@ async function beginRoam(initialHeading,arrival=null) {
     closeDetail();setFiltersOpen(false);lastFrameTime=0;
     const result=roam.enter({
       resume,mode:arrival?.mode||'run',position:landing?.position||preferred,
-      heading:landing?.heading??initialHeading,inLift:arrival?.point.elevatorSubtype==='local'
+      heading:landing?.heading??initialHeading,inLift:arrival?.point?.elevatorSubtype==='local'
     });
     if(result?.ok===false){toast(t('roamNoSpawn'));return false;}
-    if(arrival){
+    if(arrival?.point){
       if(arrival.fast)roam.setInput('fast',true);
       const en=state.language==='en';
       const stop=arrival.point;
       dwLayers.setTacticalPoint(stop,arrival.fast?'fast':arrival.mode);
       const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
       toast((en?'Arrived · ':'已到达 · ')+title+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
+    }else if(arrival?.pose){
+      history.replaceState(history.state,'',location.pathname+location.search);
+      toast((state.language==='en'?'Entered adjacent map · ':'已进入相邻分图 · ')+dwLayers.label(layerId,state.language));
     }
     requestRender();return true;
   }catch(error){console.warn('[map-3d] roaming unavailable',error);toast(t('roamLoadFailed'));return false;}
