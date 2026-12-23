@@ -126,7 +126,7 @@
   // coordinates always come from the destination page, never from the URL.
   const stops = new Map();
   // Each view is [heading, offset bearing, offset in metres]. Angles use π/8.
-  for (const [lower,upper,a,b,lowView,highView] of [
+  for (const [lower,upper,a,b,lowView,highView,oneWay=false] of [
     ['layer01-1','layer01-3','173200071:201','173200071:201:upper',[15,15,2],[3,0.5,5]],
     ['layer01-1','layer01-3','173200083:201','173200083:201:upper',[7.5,7.5,2],[6.5,0,5]],
     ['layer01-1','layer01-4','173200081:201','173200081:201:upper',[1,8,4.75],[0.5,2.5,5]],
@@ -138,11 +138,11 @@
     ['layer02-1','layer02-2','173200086:201','173200086:202',[9,8,4.5],[7,0,0]],
     ['layer02-1','layer02-3','173200099:203','173200099:302',[3.5,4,5],[0,0,4]],
     ['layer02-2','layer02-3','173200096:203','173200096:302',[10,11,4.5],[0,0,4]],
-    ['layer02-3','layer03-2','173200256:202','173200256:201',[8,8,1.5],[0,0,0]],
+    ['layer02-3','layer03-2','173200256:202','173200256:201',[8,8,1.5],[0,0,0],true],
     ['layer03-1','layer03-2','173200298:201','173200298:202',[7,7,1],[9,9,1]]
   ]) {
-    stops.set(a,{layer:lower,other:upper,pair:b,arrow:'↑',view:lowView});
-    stops.set(b,{layer:upper,other:lower,pair:a,arrow:'↓',view:highView});
+    stops.set(a,{layer:lower,other:upper,pair:b,arrow:'↑',view:lowView,oneWay});
+    stops.set(b,{layer:upper,other:lower,pair:a,arrow:'↓',view:highView,arrivalOnly:oneWay});
   }
   function stopFor(point,layer) {
     if (!point || point.personal || point.layer!=='config' ||
@@ -152,11 +152,11 @@
   }
   function departure(point,layer) {
     const stop=stopFor(point,layer);
-    return point.canDepart===false ? null : stop;
+    return point.canDepart===false||stop?.arrivalOnly ? null : stop;
   }
-  function arrival(points,layer) {
-    if (!location.hash.startsWith('#stop=')) return null;
-    const params=new URLSearchParams(location.hash.slice(1));
+  function arrival(points,layer,hash=location.hash) {
+    if (!hash.startsWith('#stop=')) return null;
+    const params=new URLSearchParams(hash.slice(1));
     const point=points.find(p=>p.id===params.get('stop'));
     if (!stopFor(point,layer)) return null;
     const flight=params.get('flight');
@@ -166,15 +166,7 @@
     const stop=departure(point,fromSearch(location.search));
     if (!stop) return;
     const flight=pose.mode==='fly' ? (pose.fastFlight?'&flight=fast':'&flight=fly') : '';
-    // Restoring a previous 3D page rebuilds its WebGL context. Resume by the
-    // original door instead of at the default spawn when the player goes back.
-    const origin=new URL(location.href);
-    origin.searchParams.delete('marker');
-    origin.searchParams.delete('point');
-    origin.searchParams.set('lang',document.documentElement.lang);
-    origin.hash='stop='+point.id+flight;
-    history.replaceState(history.state,'',origin);
-    goToLayer(stop.other,'stop='+stop.pair+flight);
+    return goToLayer(stop.other,'stop='+stop.pair+flight,'stop='+point.id+flight);
   }
   function landing(nav,point) {
     const [x,y,z]=point.position;
@@ -191,28 +183,36 @@
     return {position:[p.x,p.y,p.z],heading:yaw*Math.PI/8};
   }
   // Navigation fragments contain a public point identifier, never arbitrary coordinates.
-  function moveToSection(id,kind,pointId,pose,originId=''){
+  let switchLayer;
+  function onSwitch(handler){switchLayer=handler;}
+  function moveToSection(id,kind,pointId,pose,originId='',options={}){
     if(!valid(id)||!['pipe','landmark'].includes(kind)||!pointId)return;
     const flight=pose.mode==='fly'?(pose.fastFlight?'&flight=fast':'&flight=fly'):'';
     const fragment=point=>kind+'='+encodeURIComponent(point)+flight;
-    if(originId){
-      const url=new URL(location.href);
-      url.searchParams.delete('point');url.searchParams.delete('marker');
-      url.hash=fragment(originId);
-      history.replaceState(history.state,'',url);
-    }
-    goToLayer(id,fragment(pointId));
+    return goToLayer(id,fragment(pointId),originId?fragment(originId):'',options);
   }
-  function goToLayer(id,hash='') {
-    if (!valid(id)) return;
-    const url = new URL(location.href);
-    url.searchParams.set('floor', String(sections.indexOf(byLayer.get(id))+1));
-    url.searchParams.set('layer',id);
-    if (hash || /^#(stop|pipe|landmark)=/.test(url.hash)) url.hash=hash;
+  function crossSection(id,token,pose){
+    const yaw=Math.atan2(Math.sin(pose.heading),Math.cos(pose.heading));
+    const hash=new URLSearchParams({seam:token,yaw:yaw.toFixed(6),pitch:pose.pitch.toFixed(5)}).toString();
+    return goToLayer(id,hash,hash,{walking:true});
+  }
+  function goToLayer(id,hash='',originHash='',options={}) {
+    if(!valid(id))return;
+    const url=new URL(location.href);
     url.searchParams.set('lang',document.documentElement.lang);
     url.searchParams.delete('point');
     url.searchParams.delete('marker');
-    // Browsers store the current form values in this history entry when navigating.
+    const origin=originHash?new URL(url):null;
+    if(origin)origin.hash=originHash;
+    url.searchParams.set('floor',String(sections.indexOf(byLayer.get(id))+1));
+    url.searchParams.set('layer',id);
+    if(hash||/^#(stop|pipe|landmark|seam)=/.test(url.hash))url.hash=hash;
+    // The active viewer owns history. Commit only once a safe landing is ready.
+    if(switchLayer){
+      const handled=switchLayer({id,url,origin,...options});
+      if(handled!==false)return handled;
+    }
+    if(origin)history.replaceState(history.state,'',origin);
     sync3D(document.documentElement.lang);
     location.assign(url.href);
   }
@@ -222,5 +222,5 @@
     picker.addEventListener('change', () => goToLayer(picker.value));
     floorPicker?.addEventListener('change', () => goToLayer(sections[Number(floorPicker.value)-1]?.layers[0]));
   }
-  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,setTacticalPoint,syncLandingMode,departure,travel,arrival,landing,moveToSection};
+  window.DUKE_DARKWATER_LAYERS = {valid,fromSearch,label,fillSelect,sync3D,setTacticalPoint,syncLandingMode,departure,travel,arrival,landing,moveToSection,crossSection,onSwitch};
 })();

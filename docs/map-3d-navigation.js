@@ -14,6 +14,19 @@ export async function loadMapNavigation(url,{signal}={}){
   return createNavigation(await response.json());
 }
 
+// No default spawn or switch to a different elevation for off-mesh markers.
+export function nearPoint(nav,x,y,z){
+  for(const radius of [0,.25,.5,.75,1,1.5,2]){
+    for(let i=0;i<(radius?16:1);i++){
+      const a=i*Math.PI/8;
+      const hit=nav.findGround({x:x+Math.cos(a)*radius,y,z:z+Math.sin(a)*radius},
+        {maxDrop:2.2,maxRise:2,radius:.15});
+      if(hit)return hit.position;
+    }
+  }
+  return null;
+}
+
 export function createNavigation(data){
   if(data?.format!=='duke-map-navigation-v1'||data.coordinateSpace!=='three-world')throw new Error('Unsupported navigation format');
   for(const key of ['vertices','triangles','polygons','portals'])if(!Array.isArray(data[key]))throw new Error(`Missing navigation ${key}`);
@@ -123,7 +136,7 @@ export function createNavigation(data){
     }
     return best;
   }
-  function getSpawn(preferred,{maxDistance=12,maxVerticalDistance=2,radius=.15}={}){
+  function getSpawn(preferred,{maxDistance=12,maxVerticalDistance=2,radius=.15,allowFallback=true}={}){
     preferred=asPosition(preferred);
     if(finitePosition(preferred)){
       const direct=findGround(preferred,{maxDrop:maxVerticalDistance,maxRise:maxVerticalDistance,radius});if(direct)return direct;
@@ -139,6 +152,8 @@ export function createNavigation(data){
       }
       choices.sort((a,b)=>a.distance-b.distance);for(const item of choices)if(clearance(item.point,radius))return item.point;
     }
+    // Marker travel must stay within the requested distance and floor.
+    if(!allowFallback)return null;
     const fallback=data.defaultSpawn;
     if(fallback&&finitePosition(fallback.position)){
       const result=onPolygon(fallback.polygon,fallback.position.x,fallback.position.z,fallback.position.y);

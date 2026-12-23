@@ -155,5 +155,5 @@ export function createRoamMinimap(stage, coordinateSystem) {
     lastZoom = zoom;
   }
 
-  return {update, hide() { frame.hidden = true; }};
+  return {update, hide() { frame.hidden = true; }, dispose(){frame.remove();}};
 }

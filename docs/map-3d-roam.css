@@ -174,3 +174,18 @@ body[data-roaming=true] .stage-top {
     right: calc(var(--minimap-inset) + var(--minimap-side) + 8px);
   }
 }
+
+/* Alt uses a virtual pointer while the browser routes input to the canvas. */
+[data-roam-alt] {
+  outline: 2px solid #67edff !important;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px #14243bc9 !important;
+}
+[data-roam-alt="pressed"] {
+  outline-color: #ffcf66 !important;
+  box-shadow: 0 0 0 4px #322413d9, inset 0 0 0 99px #ffbe421f !important;
+}
+.map-marker[data-roam-alt] { z-index: 11 !important; }
+.map-marker[data-roam-alt] .marker-label { display: block; }
+#roam-alt-cursor[data-action="hover"] path { fill: #67edff; }
+#roam-alt-cursor[data-action="pressed"] path { fill: #ffcf66; }

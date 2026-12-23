@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {failureText} from './map-3d-arrival.js?v=20261223-continuity-1';
 import { createTacticalArrows } from './darkwater-tactical-arrows.js?v=20261210-map-update-1';
 import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261223-roam-1';
 import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261223-roam-1';
@@ -240,12 +241,13 @@ function connectRoam() {
   window.dukeRoamCanLeave=canExit;
   const send=payload=>parent.postMessage({type:'duke:roam',...payload},location.origin);
   let pending=null;
-  function resetPending(failed=false) {
+  function resetPending(reason) {
     if (!pending) return;
     clearTimeout(pending.timer);
     const {button,label}=pending;
     button.disabled=false;
-    button.textContent=failed?localized('未找到安全落点，请重选','No safe landing. Try another marker.'):label;
+    if(!reason||reason==='timeout')send({action:'cancelJump',id:pending.id});
+    button.textContent=reason?failureText(reason,localized):label;
     pending=null;
   }
   function bindJump(host,personal=false,canLeave=()=>true) {
@@ -253,12 +255,14 @@ function connectRoam() {
     button.id=personal?'roam-pin-jump':'roam-jump';
     button.type='button';
     button.className='roam-destination';
+    button.setAttribute('aria-live','polite');
+    button.setAttribute('aria-atomic','true');
     host.prepend(button);
     button.onclick=()=>{
       if (pending || !canLeave() || !canExit()) return;
       const {id,layer}=button.dataset;
       if (!id || !floorOfLayer(layer)) return;
-      pending={id,button,label:button.textContent,timer:setTimeout(()=>resetPending(true),12000)};
+      pending={id,button,label:button.dataset.label,timer:setTimeout(()=>resetPending('timeout'),12000)};
       button.disabled=true;
       button.textContent=localized('正在定位…','Locating…');
       send({action:'jump',id,layer});
@@ -273,7 +277,7 @@ function connectRoam() {
       button.dataset.layer=dest;
       button.dataset.cross=String(cross);
       const section=dest.split('-')[1];
-      button.textContent=cross
+      button.textContent=button.dataset.label=cross
         ?localized('跨图传送 · '+number+'F 分图 '+section,'Travel to '+number+'F · Map '+section)
         :localized('传送到附近','Teleport nearby');
     };
@@ -281,7 +285,7 @@ function connectRoam() {
   window.addEventListener('message',event=>{
     const msg=event.data;
     if (event.source===parent && event.origin===location.origin && msg?.type==='duke:roam' &&
-        msg.action==='failed' && pending && msg.id===pending.id) resetPending(true);
+        msg.action==='failed' && pending && msg.id===pending.id) resetPending(msg.reason||'unknown');
   });
   function listen() {
     // The layer menu consumes Escape to collapse itself.

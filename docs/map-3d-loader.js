@@ -10,15 +10,17 @@ function progressReporter(callback) {
   return (progress,force=false)=>{const now=performance.now();if(force||progress.kind!==lastKind||now-lastTime>=100){lastTime=now;lastKind=progress.kind;callback(progress);}};
 }
 // Production packs retain the exact exported bytes, split only for hosting limits.
-function geometryParts(parts,base) {
+function geometryParts(parts,base,signal) {
   if(!Array.isArray(parts)||!parts.length)throw new Error('Invalid map geometry parts');
   let total=0;for(const part of parts){if(!part||typeof part.url!=='string'||!part.url||!Number.isSafeInteger(part.byteLength)||part.byteLength<=0)throw new Error('Invalid map geometry part');total+=part.byteLength;if(!Number.isSafeInteger(total))throw new Error('Invalid packed geometry byte length');}
   let index=0,reader=null,received=0,stopped=false;const abort=new AbortController();
-  async function release(reason){abort.abort(reason);if(reader){const active=reader;reader=null;try{await active.cancel(reason);}catch{}finally{active.releaseLock();}}}
+  const cancel=()=>abort.abort(signal.reason);
+  signal?.addEventListener('abort',cancel,{once:true});
+  async function release(reason){signal?.removeEventListener('abort',cancel);abort.abort(reason);if(reader){const active=reader;reader=null;try{await active.cancel(reason);}catch{}finally{active.releaseLock();}}}
   const body=new ReadableStream({
     async pull(controller){try{
       while(!stopped){
-        if(index===parts.length){stopped=true;controller.close();return;}
+        if(index===parts.length){signal?.removeEventListener('abort',cancel);stopped=true;controller.close();return;}
         const part=parts[index];
         if(!reader){const response=await fetch(new URL(part.url,base),{signal:abort.signal});if(!response.ok)throw new Error(`Geometry part request failed (${response.status})`);if(stopped){await response.body?.cancel();return;}const stream=response.body||new ReadableStream({async start(target){try{target.enqueue(new Uint8Array(await response.arrayBuffer()));target.close();}catch(error){target.error(error);}}});reader=stream.getReader();received=0;}
         const item=await reader.read();if(stopped)return;
@@ -30,7 +32,7 @@ function geometryParts(parts,base) {
   });
   return {ok:true,status:200,headers:new Headers({'content-length':String(total)}),body};
 }
-function texturePackSource(packed,base) {
+function texturePackSource(packed,base,signal) {
   const cache=new Map();
   if(packed){
     if(packed.format!=='duke-map3d-texture-packs-v1'||!Array.isArray(packed.packs)||!packed.packs.length||!packed.images||typeof packed.images!=='object'||Array.isArray(packed.images))throw new Error('Invalid map texture packs');
@@ -40,15 +42,17 @@ function texturePackSource(packed,base) {
   async function load(url,loader){
     if(!packed)return loader.loadAsync(new URL(url,base).href);
     const image=Object.hasOwn(packed.images,url)?packed.images[url]:null;if(!image)throw new Error('The map texture is missing from its pack.');
-    let promise=cache.get(image.pack);if(!promise){const pack=packed.packs[image.pack];promise=(async()=>{const response=await fetch(new URL(pack.url,base));if(!response.ok)throw new Error(`Texture pack request failed (${response.status})`);const blob=await response.blob();if(blob.size!==pack.byteLength)throw new Error('The map texture pack has an incorrect byte length.');return blob;})();cache.set(image.pack,promise);}
-    const blob=await promise,objectUrl=URL.createObjectURL(blob.slice(image.byteOffset,image.byteOffset+image.byteLength,image.mimeType));
+    let promise=cache.get(image.pack);if(!promise){const pack=packed.packs[image.pack];promise=(async()=>{const response=await fetch(new URL(pack.url,base),{signal});if(!response.ok)throw new Error(`Texture pack request failed (${response.status})`);const blob=await response.blob();if(blob.size!==pack.byteLength)throw new Error('The map texture pack has an incorrect byte length.');return blob;})();cache.set(image.pack,promise);}
+    const blob=await promise;
+    signal?.throwIfAborted();
+    const objectUrl=URL.createObjectURL(blob.slice(image.byteOffset,image.byteOffset+image.byteLength,image.mimeType));
     try{return await loader.loadAsync(objectUrl);}finally{URL.revokeObjectURL(objectUrl);}
   }
   return {load,clear(){cache.clear();}};
 }
-async function binaryFetch(url,compression,onProgress,expectedLength) {
+async function binaryFetch(url,compression,onProgress,expectedLength,signal) {
   if(!Number.isSafeInteger(expectedLength)||expectedLength<=0)throw new Error('Invalid map geometry byte length');
-  const response=url?.body?url:await fetch(url);if(!response.ok)throw new Error(`Geometry request failed (${response.status})`);
+  const response=url?.body?url:await fetch(url,{signal});if(!response.ok)throw new Error(`Geometry request failed (${response.status})`);
   // Fetch may already decode Content-Encoding. Inspect the received bytes so a
   // static .gz and an HTTP-decoded response both work without double decoding.
   const encoded=response.headers.get('content-encoding');
@@ -89,11 +93,15 @@ function materialBase(row) {
 }
 
 /** Load only the exported, versioned local map format; no executable scene data. */
-export async function loadMapScene(url,{renderer,onProgress=()=>{},onRender=()=>{},onGeometry=()=>{}}={}) {
+export async function loadMapScene(url,{renderer,signal,onProgress=()=>{},onRender=()=>{},onGeometry=()=>{}}={}) {
   const reportProgress=progressReporter(onProgress);
-  const response=await fetch(url);if(!response.ok)throw new Error(`Map manifest request failed (${response.status})`);const manifest=await response.json();
+  const response=await fetch(url,{signal});if(!response.ok)throw new Error(`Map manifest request failed (${response.status})`);const manifest=await response.json();
   if(manifest.format!=='duke-map3d-v1'||!Array.isArray(manifest.meshes)||!manifest.materials?.length)throw new Error('The map export is incomplete or has an unsupported format.');
-  const base=new URL('.',new URL(url,location.href));const buffer=await binaryFetch(manifest.binary.parts?geometryParts(manifest.binary.parts,base):new URL(manifest.binary.url,base),manifest.binary.compression,reportProgress,manifest.binary.byteLength);
+  signal?.throwIfAborted();
+  const base=new URL('.',new URL(url,location.href));
+  const textureSource=texturePackSource(manifest.texturePacks,base,signal);
+  const buffer=await binaryFetch(manifest.binary.parts?geometryParts(manifest.binary.parts,base,signal):new URL(manifest.binary.url,base),manifest.binary.compression,reportProgress,manifest.binary.byteLength,signal);
+  signal?.throwIfAborted();
   if(manifest.binary.byteLength&&buffer.byteLength!==manifest.binary.byteLength)throw new Error('The map geometry download is incomplete.');
   const geometries=manifest.meshes.map(row=>{const geometry=new THREE.BufferGeometry();geometry.name=row.name;for(const [name,accessor]of Object.entries(row.attributes))geometry.setAttribute(name,attribute(buffer,accessor));geometry.setIndex(attribute(buffer,row.index));for(const group of row.groups||[])geometry.addGroup(group.start,group.count,group.materialIndex);if(row.bounds)geometry.boundingBox=new THREE.Box3(new THREE.Vector3(...row.bounds.min),new THREE.Vector3(...row.bounds.max));geometry.computeBoundingSphere();return geometry;});
   const materials=manifest.materials.map(materialBase),group=new THREE.Group();group.name=manifest.name||manifest.mapId||'Operation Bagel map';
@@ -112,22 +120,28 @@ export async function loadMapScene(url,{renderer,onProgress=()=>{},onRender=()=>
   }
   const meshCount=partitionMapBatches(group);
   onGeometry(group,manifest);await nextFrame();
-  const textureJobs=new Map(),textureCache=new Map(),failedTextures=[],textureSource=texturePackSource(manifest.texturePacks,base);
+  signal?.throwIfAborted();
+  const textureJobs=new Map(),textureCache=new Map(),failedTextures=[];
   for(let materialIndex=0;materialIndex<manifest.materials.length;materialIndex++)for(const slot of textureSlots){const spec=manifest.materials[materialIndex][slot];if(!spec?.url)continue;const key=JSON.stringify(spec);if(!textureJobs.has(key))textureJobs.set(key,{spec,targets:[]});textureJobs.get(key).targets.push([materials[materialIndex],slot]);}
   const jobs=[...textureJobs.values()];let cursor=0,done=0,lastRender=0;const loader=new THREE.TextureLoader();const maxAnisotropy=Math.min(4,renderer?.capabilities.getMaxAnisotropy()||1);
   // Cache identical files and transforms across material slots; roughness and
   // metallic channels normally share a single GPU texture.
-  async function worker(){while(cursor<jobs.length){const {spec,targets}=jobs[cursor++];try{
+  async function worker(){while(cursor<jobs.length){
+    signal?.throwIfAborted();
+    const {spec,targets}=jobs[cursor++];try{
     const sourceKey=JSON.stringify([spec.url,spec.colorSpace,spec.flipY,spec.repeat,spec.offset,spec.wrap]);let promise=textureCache.get(sourceKey);if(!promise){promise=textureSource.load(spec.url,loader);textureCache.set(sourceKey,promise);}const texture=await promise;
+    // An image decoder may finish after its section was evicted. Never bind
+    // that late result or mark an already released material for an upload.
+    signal?.throwIfAborted();
     texture.colorSpace=spec.colorSpace==='srgb'?THREE.SRGBColorSpace:THREE.NoColorSpace;texture.flipY=spec.flipY!==false;texture.wrapS=wrapping[spec.wrap?.[0]]??THREE.RepeatWrapping;texture.wrapT=wrapping[spec.wrap?.[1]]??THREE.RepeatWrapping;texture.repeat.fromArray(spec.repeat||[1,1]);texture.offset.fromArray(spec.offset||[0,0]);texture.anisotropy=maxAnisotropy;texture.needsUpdate=true;
     for(const [material,slot]of targets){material[slot]=texture;material.needsUpdate=true;}
-  }catch(error){failedTextures.push(spec.url);console.warn('[map-3d] texture unavailable',spec.url,error?.message||'');}
+  }catch(error){signal?.throwIfAborted();failedTextures.push(spec.url);console.warn('[map-3d] texture unavailable',spec.url,error?.message||'');}
   done++;reportProgress({kind:'textures',done,total:jobs.length,percent:45+done/jobs.length*50},done===jobs.length);if(performance.now()-lastRender>400){lastRender=performance.now();onRender();await nextFrame();}
   }}
   reportProgress({kind:'textures',done:0,total:jobs.length,percent:45},true);
   // Leave an HTTP/1.1 connection free for navigation while textures stream in.
   try{await Promise.all(Array.from({length:5},worker));}finally{textureSource.clear();}reportProgress({kind:'loadingComplete',percent:98},true);
   // Allow the UI to present the final preparation phase before GPU compilation.
-  await nextFrame();onRender();
+  await nextFrame();signal?.throwIfAborted();onRender();
   return {group,manifest,failedTextures,stats:{meshes:meshCount,geometries:geometries.length,materials:materials.length,textures:textureCache.size}};
 }

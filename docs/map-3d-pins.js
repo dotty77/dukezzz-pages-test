@@ -18,7 +18,7 @@ const make=(tag,cls,text)=>{
 const colour=value=>/^#[0-9a-f]{6}$/i.test(value)?value:'#ffb94e';
 const snapshot=(data,item)=>JSON.stringify([item,data.notes?.[item.id]??item.note??'']);
 
-export function createPins({cs,roam,translate:t,points,refresh,prepare,visit,toast}) {
+export function createPins({cs,roam,translate:t,points,refresh,pauseForTravel,resumeLook,visit,toast}) {
   const $=id=>document.getElementById(id);
   const projection=createMinimapProjection(cs);
   const tools=make('div','pin-tools');
@@ -59,8 +59,7 @@ export function createPins({cs,roam,translate:t,points,refresh,prepare,visit,toa
   function open(title,edit=false){
     version++;
     if(!dialog.open){
-      prepare();
-      roam.setPaused(true);
+      pauseForTravel();
       dialog.showModal();
     }
     editing=edit;
@@ -179,7 +178,7 @@ export function createPins({cs,roam,translate:t,points,refresh,prepare,visit,toa
       const go=make('button','',t('前往','Go')),change=make('button','',t('编辑','Edit'));
       go.disabled=!point.position;
       go.onclick=()=>{
-        if(visit(point))dismiss();
+        if(visit(point)){dismiss();resumeLook();}
         else error.textContent=t('这里没有可站立的地面。','No walkable ground near this pin.');
       };
       change.onclick=()=>edit(point);
@@ -193,6 +192,11 @@ export function createPins({cs,roam,translate:t,points,refresh,prepare,visit,toa
   add.onclick=()=>create(roam.getState().position);
   list.onclick=browse;
   sync();
-  return {create,edit,sync,dismiss,get visible(){return dialog.open;},
+  function dispose(){
+    version++;
+    compact.removeEventListener('change',dock);
+    dialog.remove();tools.remove();
+  }
+  return {create,edit,sync,dismiss,dispose,get visible(){return dialog.open;},
     changed(){sync();if(dialog.open&&!editing)browse();}};
 }

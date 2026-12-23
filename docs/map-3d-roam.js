@@ -216,6 +216,104 @@ function makeCameraGuard(meshes){
   return {distance,canSee,getState:()=>({...lastStats,entries:entries.length})};
 }
 
+// OrbitControls owns its requested zoom and damping. Shorten the arm only
+// while drawing so walls closer than minDistance never fight those limits.
+export function createOrbitGuard(camera,controls){
+  const saved=new THREE.Vector3(),pivot=new THREE.Vector3(),focusTarget=new THREE.Vector3();
+  const direction=new THREE.Vector3(),start=new THREE.Vector3(),drawn=new THREE.Vector3();
+  const last=new THREE.Vector3(),candidate=new THREE.Vector3(),endpoint=new THREE.Vector3();
+  let source,guard,focused=false,chooseSide=false,applied=false,corrected=false,dirty=true;
+  let projection='',length=0,safe=0,distance=0,sweeps=0;
+  function restore(){
+    if(!applied)return;
+    camera.position.copy(saved);camera.updateMatrixWorld();applied=false;
+  }
+  function reset(){
+    restore();dirty=true;focused=chooseSide=corrected=false;distance=length=safe=0;
+  }
+  function focus(){focused=chooseSide=dirty=true;focusTarget.copy(controls.target);}
+  function clearance(axis){
+    // Omit the contact patch of the floor, crate or wall holding the marker.
+    // A sweep starting inside solid geometry has no usable clearance.
+    const offset=Math.max(.8,camera.near+.3);
+    start.copy(pivot).addScaledVector(axis,offset);
+    endpoint.copy(pivot).addScaledVector(axis,length);
+    const hit=guard.distance(start,endpoint,camera);sweeps++;
+    return hit<=.025?0:Math.min(length,offset+hit);
+  }
+  function apply(meshes,dt){
+    if(meshes!==source){source=meshes;guard=null;dirty=true;corrected=false;}
+    const target=controls.target;
+    if(focused&&focusTarget.distanceToSquared(target)>4)focused=chooseSide=false;
+    length=camera.position.distanceTo(target);
+    // A building between two distant endpoints shouldn't swallow a survey view.
+    if(length>(focused?80:40)||length<=camera.near+1){
+      dirty=true;corrected=focused=chooseSide=false;distance=safe=length;return false;
+    }
+    const lens=[camera.fov,camera.aspect,camera.near,camera.zoom].join('/');
+    if(dirty||last.distanceToSquared(camera.position)>1e-10||pivot.distanceToSquared(target)>1e-10||lens!==projection){
+      guard??=makeCameraGuard(meshes);
+      pivot.copy(target);projection=lens;dirty=false;
+      direction.subVectors(camera.position,pivot).normalize();
+      safe=clearance(direction);
+      // Only a new point focus may pick another azimuth, never a user drag.
+      // Prefer the first side with room to see the object and its surroundings.
+      if(chooseSide&&safe<2){
+        candidate.copy(direction);
+        if(Math.abs(candidate.y)>.99)candidate.set(0,.8,.6);
+        for(let i=0;i<3&&safe<4;i++){
+          candidate.applyAxisAngle(camera.up,Math.PI/2);
+          const room=clearance(candidate);
+          if(room>safe){safe=room;direction.copy(candidate);}
+        }
+        // In a narrow recess, try looking down from above the rim. Reject
+        // candidates whose short initial sweep skipped an intervening ledge.
+        if(safe>0&&safe<1.5){
+          candidate.set(0,.99,Math.sqrt(1-.99**2));
+          for(let i=0;i<4;i++){
+            const room=clearance(candidate);
+            if(room>=1.5&&room>safe){
+              endpoint.copy(pivot).addScaledVector(candidate,room);
+              if(guard.canSee({position:endpoint,near:.01},pivot.x,pivot.y,pivot.z)){
+                safe=room;direction.copy(candidate);
+              }
+            }
+            candidate.applyAxisAngle(camera.up,Math.PI/2);
+          }
+        }
+        camera.position.copy(pivot).addScaledVector(direction,length);
+        camera.lookAt(pivot);
+      }
+      chooseSide=false;last.copy(camera.position);
+      if(!safe)safe=length;
+    }
+    // Move in immediately, ease out only when leaving an obstruction, and
+    // snap the last few millimeters so the idle render loop can actually stop.
+    distance=corrected&&safe>distance?safe-(safe-distance)*Math.exp(-14*dt):safe;
+    const settling=safe-distance>.005;
+    if(!settling)distance=safe;
+    corrected=length-distance>.0001;
+    if(corrected){
+      saved.copy(camera.position);drawn.copy(pivot).addScaledVector(direction,distance);
+      camera.position.copy(drawn);applied=true;
+    }
+    return settling;
+  }
+  return {reset,focus,apply,restore,get position(){return corrected?drawn.toArray():null;},
+    getState:()=>({focused,corrected,distance,requested:length,safe,sweeps})};
+}
+
+// Resolve a button's icon and text to one control. A real pointer capture
+// can outlive its initial target, so perform this hit test again on release.
+function roamTarget(x,y,canvas){
+  const node=document.elementFromPoint(x,y);
+  if(node===canvas)return canvas;
+  let control=node?.closest('button,summary,label,input,select,textarea,a[href]');
+  if(control?.matches('label'))control=control.control;
+  if(!control||control.closest('[inert],[aria-disabled="true"]')||control.matches(':disabled,input[type="hidden"]'))return null;
+  return control;
+}
+
 // Pointer lock keeps dispatching real pointer events to the canvas. Track a
 // temporary, viewport-relative pointer while Alt is held, with its hotspot
 // at the tip. Keep it out of hit testing and out of the accessibility tree.
@@ -239,13 +337,30 @@ function makeRoamCursor(canvas){
     point.y=clamp(point.y+dy,0,window.innerHeight-1);
     cursor.style.transform='translate3d('+(point.x-2)+'px,'+(point.y-2)+'px,0)';
   }
+  let highlighted=null;
+  function paint(target,pressed=false){
+    const next=target===canvas?null:target?.closest('label')||target;
+    if(highlighted!==next){
+      highlighted?.removeAttribute('data-roam-alt');
+      highlighted=next;
+    }
+    const action=pressed?'pressed':'hover';
+    if(highlighted&&highlighted.dataset.roamAlt!==action)highlighted.dataset.roamAlt=action;
+    const style=highlighted||pressed?action:'';
+    if(cursor.dataset.action!==style)cursor.dataset.action=style;
+  }
+  function refresh(down=null){
+    const target=roamTarget(point.x,point.y,canvas);
+    paint(target,!!target&&(down===true||down===target));
+    return target;
+  }
   move(0,0);
-  document.body.append(cursor);
-  return {point,move,remove:()=>cursor.remove()};
+  document.body.append(cursor);refresh();
+  return {point,move,refresh,remove(){paint(null);cursor.remove();}};
 }
 
 /** Third-person local preview controller. All positions use the existing Three world space. */
-export function createRoamController({scene,camera,canvas,controls,navigation=null,collisionMeshes=[],requestRender=()=>{},onChange=()=>{},onPoseChange=()=>{},onError=()=>{},onAltPoint=null}={}){
+export function createRoamController({scene,camera,canvas,controls,navigation=null,collisionMeshes=[],isCameraPassage=null,requestRender=()=>{},onChange=()=>{},onPoseChange=()=>{},onError=()=>{},onAltPoint=null}={}){
   if(!scene||!camera||!canvas||!controls)throw new Error('The roam controller needs scene, camera, canvas and orbit controls.');
   const explorer=makeExplorer();scene.add(explorer.root,explorer.shadow);
   const heldKeys=new Set(),touchActions=new Set(),position=new THREE.Vector3(),lookTarget=new THREE.Vector3(),desiredCamera=new THREE.Vector3(),cameraOffset=new THREE.Vector3(),movement=new THREE.Vector3();
@@ -258,6 +373,17 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   let poseRevision=0,guardRevision=-1,guardAspect=0;
   const followDistance=9,runSpeed=16,flySpeed=7,fastFlySpeed=16,eyeHeight=1.43;
   const navOptions={radius:.15,maxStep:.75};
+  // Each cached section owns its static mesh list. Reuse its spatial index on
+  // a return trip without keeping an evicted section or its geometry alive.
+  const guards=new WeakMap();
+  function guardFor(meshes){
+    let value=guards.get(meshes);
+    if(!value){
+      value=makeCameraGuard(meshes);
+      if(meshes)guards.set(meshes,value);
+    }
+    return value;
+  }
   const notify=()=>onChange(getState());
   function result(ok,reason){return {ok,...(reason?{reason}:{}),mode,position:position.toArray()};}
   function releaseDrag(){
@@ -268,7 +394,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
   function endCursor(){
     cursor?.remove();cursor=null;pick=null;
   }
-  function clearInput(){pick=null;heldKeys.clear();touchActions.clear();releaseDrag();if(active)requestRender();}
+  function clearInput(){pick=null;cursor?.refresh();heldKeys.clear();touchActions.clear();releaseDrag();if(active)requestRender();}
   const ownsPointer=()=>document.pointerLockElement===canvas;
   function lockChanged(){
     const next=ownsPointer()&&active&&!inputPaused&&!disposed;
@@ -321,6 +447,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     if(cursor){
       cursor.move(event.movementX,event.movementY);
       if(pick&&Math.hypot(cursor.point.x-pick.x,cursor.point.y-pick.y)>6)pick=null;
+      cursor.refresh(pick?.target);
     }else rotate(event.movementX,event.movementY);
   }
   function pressed(action){if(touchActions.has(action))return true;for(const code of heldKeys)if(KEY_ACTIONS[code]===action)return true;return false;}
@@ -351,15 +478,51 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
       const preferred=asPosition(options.position)||controls.target.clone();
       const start=navigation?.getSpawn?.({x:preferred.x,y:preferred.y,z:preferred.z})||null;
       if(requested==='run'&&!start){lastReason='navigation-unavailable';return result(false,lastReason);}
-      const direction=camera.position.clone().sub(controls.target);yaw=Number.isFinite(options.heading)?options.heading:Math.atan2(direction.x,direction.z);pitch=.24;facing=yaw;mode=requested;navLocation=start;fastFlight=false;
+      const direction=camera.position.clone().sub(controls.target);yaw=Number.isFinite(options.heading)?options.heading:Math.atan2(direction.x,direction.z);pitch=Number.isFinite(options.pitch)?clamp(options.pitch,-.3,1.08):.24;facing=yaw;mode=requested;navLocation=start;fastFlight=false;
       if(start)position.copy(asPosition(start.position));else position.copy(preferred);
       if(mode==='fly')position.y+=options.inLift ? .45 : 1.5;
       landingOrigin=options.inLift ? position.clone() : null;
     }
     paused=null;snapshot=capture();controls.enabled=false;clearInput();
     grounded=mode==='run';lastReason=null;active=true;gait=0;limbAmount=0;
-    if(!guard)guard=makeCameraGuard(collisionMeshes);
+    if(!guard)guard=guardFor(collisionMeshes);
     explorer.root.visible=true;explorer.shadow.visible=grounded;camera.fov=58;camera.near=.08;camera.updateProjectionMatrix();setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
+  }
+  // Swap the world under the same avatar, camera and pointer-locked canvas.
+  // A transfer requires the verified floor itself, never getSpawn's fallback.
+  function switchSection(options={}){
+    if(!active||disposed)return result(false,'inactive');
+    const {navigation:next,collisionMeshes:meshes,walking=false,inLift=false}=options;
+    if(typeof next?.findGround!=='function'||typeof next.move!=='function'||!Array.isArray(meshes))return result(false,'navigation-unavailable');
+    const target=asPosition(options.position);
+    if(!target||!target.toArray().every(Number.isFinite))return result(false,'invalid-position');
+    const requested=options.mode??mode;
+    if(requested!=='run'&&requested!=='fly')return result(false,'invalid-mode');
+    if(walking&&(!grounded||requested!=='run'||inputPaused))return result(false,'inactive');
+    const ground=next.findGround(target,{maxDrop:.01,maxRise:.01,radius:navOptions.radius});
+    const landed=asPosition(ground?.position);
+    if(!landed||target.distanceTo(landed)>.01)return result(false,'no-ground');
+    const nextGuard=guardFor(meshes);
+
+    navigation=next;collisionMeshes=meshes;guard=nextGuard;
+    paused=null;inputPaused=false;mode=requested;grounded=mode==='run';
+    fastFlight=!grounded&&Boolean(options.fastFlight);
+    navLocation=grounded?ground:null;
+    position.copy(landed);
+    if(!grounded)position.y+=inLift ? .45 : 1.5;
+    landingOrigin=inLift?position.clone():null;
+    if(Number.isFinite(options.heading))yaw=options.heading;
+    pitch=Number.isFinite(options.pitch)?clamp(options.pitch,-.3,1.08):walking?pitch:.24;
+    if(!walking){
+      clearInput();facing=yaw;gait=limbAmount=0;
+      for(const limb of [...explorer.legs,...explorer.arms])limb.rotation.x=0;
+      explorer.body.rotation.x=0;
+    }
+    lastReason=null;lastMoved=0;poseRevision++;
+    explorer.shadow.visible=grounded;
+    if(grounded)explorer.shadow.position.set(position.x,position.y+.035,position.z);
+    updateCamera(0,!walking);setAvatarPosition();notify();requestRender();
+    return result(true);
   }
   function exit({remember=false}={}){
     if(!active)return result(true);
@@ -378,12 +541,12 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     }else{grounded=false;navLocation=null;}
     mode=next;clearInput();lastReason=null;poseRevision++;setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
   }
-  function teleport(value,heading){
+  function teleport(value,heading,inLift=false){
     const target=asPosition(value);if(!active||!target||!target.toArray().every(Number.isFinite))return result(false,'invalid-position');
     if(mode==='run'){const ground=groundAt(target,{maxDrop:1.8,maxRise:.3,radius:.15});if(!ground)return result(false,'no-ground');navLocation=ground;position.copy(asPosition(ground.position));}
     else position.copy(target);
     if(Number.isFinite(heading)){yaw=facing=heading;pitch=.24;}
-    poseRevision++;landingOrigin=null;clearInput();setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
+    poseRevision++;landingOrigin=inLift ? position.clone() : null;clearInput();setAvatarPosition();updateCamera(0,true);notify();requestRender();return result(true);
   }
   function updateCamera(dt,instant=false){
     // Filter small vertical steps only. Planar motion, user rotation and
@@ -408,7 +571,13 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
         const horizontal=Math.hypot(cameraOffset.x,cameraOffset.z),traceLength=Math.min(4,guardDistance*horizontal);
         if(horizontal>.01){
           const trace=navigation.move(navLocation,{x:cameraOffset.x/horizontal*traceLength,z:cameraOffset.z/horizontal*traceLength},{radius:.05,maxStep:.75,slide:false});
-          if(trace?.blocked)guardDistance=Math.min(guardDistance,Math.max(.7,(trace.movedDistance-.18)/horizontal));
+          if(trace?.blocked){
+            // A walkable section boundary ends this navmesh but isn't a wall.
+            // Ignore only its extra navigation cap, keeping the geometry sweep.
+            const foot=trace.location?.position;
+            const passage=foot&&isCameraPassage?.([foot.x,foot.y,foot.z],[cameraOffset.x/horizontal,cameraOffset.z/horizontal]);
+            if(!passage)guardDistance=Math.min(guardDistance,Math.max(.7,(trace.movedDistance-.18)/horizontal));
+          }
         }
       }
     }
@@ -476,7 +645,7 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     const action=KEY_ACTIONS[event.code];if(!action)return;
     if(action==='fast'){if(mode==='fly'){event.preventDefault();if(!event.repeat)setInput('fast',!fastFlight);}return;}
     if(mode==='run'&&(action==='up'||action==='down'))return;
-    event.preventDefault();if(!heldKeys.has(event.code)){heldKeys.add(event.code);requestRender();}
+    event.preventDefault();if(!event.repeat&&!heldKeys.has(event.code)){heldKeys.add(event.code);requestRender();}
   }
   function keyup(event){
     if(altKey(event)){
@@ -489,9 +658,15 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     if(!active||inputPaused||pointerId!==null||!(event.pointerType==='touch'||event.button===0))return;
     if(event.ctrlKey||event.metaKey)return;
     event.preventDefault();
+    // Cancelling pointerdown also prevents the browser from blurring the
+    // search field. Hand keyboard input back to the player on a scene press.
+    const focused=document.activeElement;
+    if(editing(focused))focused.blur();
     if(event.pointerType==='mouse'&&(cursor||(!viewLocked&&event.altKey&&onAltPoint))){
       const x=cursor?.point.x??event.clientX,y=cursor?.point.y??event.clientY;
-      pick={x,y,id:event.pointerId,target:cursor?document.elementFromPoint(x,y):canvas};
+      const target=cursor?cursor.refresh(true):canvas;
+      if(!target)return;
+      pick={x,y,id:event.pointerId,target};
       if(!cursor)canvas.setPointerCapture?.(event.pointerId);
       return;
     }
@@ -509,23 +684,29 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     if(!pick||pick.id!==event.pointerId)return;
     const {x,y,target}=pick;
     pick=null;
-    if(event.type!=='pointerup'||event.button!==0||event.ctrlKey||event.metaKey||!active||inputPaused)return;
+    if(event.type!=='pointerup'||event.button!==0||event.ctrlKey||event.metaKey||!event.altKey||!active||inputPaused){cursor?.refresh();return;}
+    const current=cursor?cursor.refresh():roamTarget(event.clientX,event.clientY,canvas);
+    if(!target||target!==current||!target.isConnected)return;
+    if(!cursor&&Math.hypot(event.clientX-x,event.clientY-y)>6)return;
     if(target===canvas){onAltPoint?.(x,y);return;}
-    const control=target?.closest?.('button,summary,label,input,select,textarea,a[href]');
-    if(!cursor||!control?.isConnected||control.disabled)return;
-    if(control.matches('select,textarea,input:not([type="checkbox"])')){
-      unlockView();control.focus();
-      if(control.matches('select'))try{control.showPicker?.();}catch{/* The user can now interact normally. */}
-    }else control.click();
+    if(!cursor||!ownsPointer())return;
+    if(target.matches('select,textarea,input:not([type="checkbox"])')){
+      unlockView();target.focus();
+      if(target.matches('select'))try{target.showPicker?.();}catch{/* The user can now interact normally. */}
+    }else{
+      target.click();cursor?.refresh();
+    }
   }
   function focus(event){
     if(editing(event.target))blur();
     else if(markerFilter(event.target)&&heldKeys.delete('Space'))requestRender();
   }
+  const refreshCursor=()=>cursor?.refresh(pick?.target);
   const contextmenu=event=>{if(active&&!inputPaused)event.preventDefault();},visibility=()=>{if(document.hidden)blur();};
   const listeners=[
     [window,'keydown',cursorKeys,true],[window,'keydown',keydown],[window,'keyup',keyup],[window,'blur',blur],
     [document,'visibilitychange',visibility],[document,'focusin',focus],
+    [document,'scroll',refreshCursor,true],[window,'resize',refreshCursor],
     [document,'pointerlockchange',lockChanged],[document,'mousemove',mousemove],
     [canvas,'pointerdown',pointerdown],[canvas,'pointermove',pointermove],[canvas,'pointerup',pointerup],
     [canvas,'pointercancel',pointerup],[canvas,'lostpointercapture',pointerup],[canvas,'contextmenu',contextmenu]
@@ -538,5 +719,5 @@ export function createRoamController({scene,camera,canvas,controls,navigation=nu
     scene.remove(explorer.root,explorer.shadow);explorer.dispose();
   }
   const canSee=(x,y,z)=>!active||!guard||guard.canSee(camera,x,y,z);
-  return {get active(){return active;},get locked(){return viewLocked&&ownsPointer();},enter,exit,setMode,update,getState,setInput,rotate,teleport,clearInput,lockView,unlockView,setPaused,canSee,dispose};
+  return {get active(){return active;},get locked(){return viewLocked&&ownsPointer();},enter,exit,switchSection,setMode,update,getState,setInput,rotate,teleport,clearInput,lockView,unlockView,setPaused,canSee,dispose};
 }

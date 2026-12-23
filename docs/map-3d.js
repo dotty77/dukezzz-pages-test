@@ -3,10 +3,10 @@ import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors
 import './map-symbols.js?v=3929714aed838739';
 import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261212-planner-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { loadMapScene } from './map-3d-loader.js?v=20261202-pages-live34-1';
-import { createNavigation } from './map-3d-navigation.js?v=20261022-map3d-launch-1';
-import { createRoamController } from './map-3d-roam.js?v=20261223-roam-1';
-import { createRoamMinimap } from './map-3d-minimap.js?v=20261202-pages-live34-1';
+import { loadMapScene } from './map-3d-loader.js?v=20261223-continuity-1';
+import { createNavigation, nearPoint } from './map-3d-navigation.js?v=20261223-continuity-1';
+import { createRoamController, createOrbitGuard } from './map-3d-roam.js?v=20261223-continuity-1';
+import { createRoamMinimap } from './map-3d-minimap.js?v=20261223-continuity-1';
 
 const VERSION = '20261202-map-data-34';
 const MAPS = {
@@ -15,7 +15,7 @@ const MAPS = {
   janus:{id:'janus',name:['雅努斯幻境','Janus Illusion'],pointsTitle:['雅努斯点位','Janus markers'],apiName:'dukeJanus3D'}
 };
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
-const layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
+let layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
 const POINTS_VERSION = MAP.id === 'darkwater' ? '20261210-map-update-1' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
@@ -47,7 +47,7 @@ const UI = {
   roamFast:["加速", "Faster"],
   roamRunStatus:["第三人称 · 跑步", "Third person · Run"],
   roamFlyStatus:["第三人称 · 飞行", "Third person · Fly"],
-  roamLiftHelp:['V 锁定鼠标，按住 Alt 临时操作光标，Esc 解锁。P 标记脚下，Alt 点击场景标记指定位置。M 打开探索地图，可切到战术图规划路线、跨图传送。靠近电梯、梯厅、通风管或外管时按 F，也可点提示。样本收押区断门可直接走过。仅供模拟，实际通行以本局为准。','V locks the mouse. Hold Alt for a cursor, Esc to release. P pins your position. Alt-click a surface to pin it. M opens the quick map. Switch to the tactical map to plan routes or travel between sections. Near a lift, hall, vent or outer pipe, press F or tap the prompt. Walk through broken gates at Sample Containment. In-game access varies.'],
+  roamLiftHelp:['V 锁定鼠标，按住 Alt 移动光标，按下和松开时指向同一控件才会触发。Esc 解锁。P 标记脚下，Alt 点击场景标记指定位置。M 打开探索地图，可切到战术图规划路线、跨图传送。靠近电梯、梯厅、通风管或外管时按 F，也可点提示。远处点外管先定位。能源层接缝可步行换图。样本收押区断门可直接走过。仅供模拟，实际通行以本局为准。','V locks the mouse. Hold Alt for a cursor. Press and release on the same control. Esc unlocks. P pins your position. Alt-click a surface to pin it. M opens the quick map. Switch to the tactical map to plan routes or travel between sections. Near a lift, hall, vent or outer pipe, press F or tap the prompt. Distant pipes open the map. Walk across connected Energy sections. Walk through broken gates at Sample Containment. In-game access varies.'],
   roamLoading:["准备漫游…", "Preparing roam…"],
   roamLoadFailed:["漫游暂时未能载入，请重试。", "Roaming could not load. Please retry."],
   roamNoGround:["请飞到地面附近，再切换跑步。", "Fly close to the ground before switching to Run."],
@@ -74,7 +74,7 @@ function pickSurface(x,y){
   if(hit)roamTools.pinAt(hit.point.toArray());
   else toast(state.language==='en'?'Choose a visible surface.':'请点选场景内可见的表面。');
 }
-const exploreModule=layerId?import('./map-3d-explore.js?v=20261223-roam-1'):null;
+const exploreModule=layerId?import('./map-3d-explore.js?v=20261223-continuity-1'):null;
 const roomLabel = $('roam-room');
 let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
@@ -127,9 +127,25 @@ function lineIcon(type,color) {
   return svg;
 }
 function toast(message) { $('toast').textContent=message; $('toast').hidden=false; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').hidden=true,3200); }
+// Some sections have no lift or personal markers. Changing a setting there
+// must not hide an option that wasn't available in that section's filters.
+const optionalFilters={types:['custom','stairs','elevator'],statuses:['unknown'],layers:['personal']};
 function saveFilters() {
-  try { const values=state.data?{version:filterVersion,types:[...state.types],statuses:[...state.statuses],layers:[...state.layers],floor:state.floor,labels:state.labels,quality:state.quality}:{...savedFilters,version:filterVersion,labels:state.labels,quality:state.quality};localStorage.setItem(FILTER_KEY,JSON.stringify(values)); }
-  catch { toast(t('storageFailed')); }
+  try {
+    const values={...savedFilters,version:filterVersion,labels:state.labels,quality:state.quality};
+    if(state.data){
+      values.floor=state.floor;
+      for(const [key,optional] of Object.entries(optionalFilters)){
+        const enabled=new Set(state[key]),prior=savedFilters?.[key];
+        if(layerId)for(const id of optional){
+          if(!state.data[key].some(item=>item.id===id)&&(!Array.isArray(prior)||prior.includes(id)))enabled.add(id);
+        }
+        values[key]=[...enabled];
+      }
+    }
+    savedFilters=values;
+    localStorage.setItem(FILTER_KEY,JSON.stringify(values));
+  }catch{toast(t('storageFailed'));}
 }
 function mapUrl(path) {
   const url = new URL(path, location.href);
@@ -205,7 +221,8 @@ function resetFilters() {
 const dwLayers = layerId && window.DUKE_DARKWATER_LAYERS;
 const liftMarkers = new Map();
 function transferLabel(point,stop) {
-  return pointName(point)+' '+stop.arrow+' '+dwLayers.label(stop.other,state.language);
+  return pointName(point)+' '+stop.arrow+' '+dwLayers.label(stop.other,state.language)+
+    (stop.oneWay?(state.language==='en'?' · One way':' · 单向'):'');
 }
 function syncLiftMarkers() {
   for(const [marker,stop] of liftMarkers) {
@@ -304,7 +321,10 @@ function closeDetail() { clearSelectedMarker();state.selected=null;state.markerR
 function selectPoint(p,focus=false) {
   if(isHiddenMarker(p))return;
   clearSelectedMarker();state.selected=p;state.markerRevision++;const marker=state.markers.get(p.id);marker?.classList.add('selected');if(marker)marker.querySelector('.marker-label').textContent=pointName(p);showDetail(p);
-  if(focus){focusPoint(p);setFiltersOpen(false);}requestRender();
+  // Search results open the same detail as a marker. In roam, wait for
+  // the explicit locate action before moving the player.
+  if(focus){if(!roam?.active)focusPoint(p);setFiltersOpen(false);}
+  requestRender();
 }
 function detailMeta(label,value) {const wrapper=node('div');wrapper.append(node('dt','',label),node('dd','',value));return wrapper;}
 // Some encounter anchors sit directly on a stash or a contract target in the same room.
@@ -355,8 +375,34 @@ function showDetail(p) {
   }
   if(p.room){const room=node('details','room-details');room.append(node('summary','',state.language==='en'?'Key room source record':'门禁房原图记录'));const lines=[`${state.language==='en'?'Card tier':'门卡等级'}: ${p.room.cardTier}`,`${state.language==='en'?'Listed cost':'图示价格'}: ${Number(p.room.listedCost).toLocaleString()}`,...Object.entries(p.room.contents||{}).map(([type,count])=>`${localized(typeInfo(type))} × ${count}`)];room.append(node('p','',lines.join('\n')),node('p','',localized({note:p.room.note},'note')));content.append(room);}
   const sourceUrl=p.sourceUrl||p.source?.url;if(sourceUrl&&(!battle||sourceUrl.startsWith('https://git.mero.moe/'))){try{const url=new URL(sourceUrl,location.href);if(['https:','http:'].includes(url.protocol)){const link=node('a','',t('sourceLink'));link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';sourceNotes.append(link);}}catch{/* Invalid source URLs are not linked. */}}
-  content.append(sourceNotes);if(validPosition(p.position)){const focus=node('button','focus-point',t('focus'));focus.type='button';focus.addEventListener('click',()=>{focusPoint(p);setFiltersOpen(false);});content.append(focus);}else content.append(node('p','detail-caveat',t('notPositioned')));
+  content.append(sourceNotes);if(validPosition(p.position)){const focus=node('button','focus-point',t('focus'));focus.type='button';focus.addEventListener('click',()=>{
+    if(roam?.active)void locateInRoam(p);
+    else focusPoint(p);
+    setFiltersOpen(false);
+  });content.append(focus);}else content.append(node('p','detail-caveat',t('notPositioned')));
   $('point-detail').hidden=false;
+}
+async function locateInRoam(point){
+  // Darkwater also handles lifts, pipes, personal pins and hidden markers.
+  if(roamTools)return roamTools.focusHere(point);
+  const nav=await navigationForMap();
+  if(!roam?.active||state.selected!==point)return;
+  const close=nearPoint(nav,...point.position);
+  // Some outdoor points are in buildings or outside the walkable boundary.
+  // Keep a wider search on the marker's floor and never use a default spawn.
+  const ground=close||nav.getSpawn(point.position,{maxDistance:8,maxVerticalDistance:.55,allowFallback:false})?.position;
+  if(!ground)return toast(t('roamNoSpawn'));
+  const dx=ground.x-point.position[0],dz=ground.z-point.position[2];
+  const rise=roam.getState().mode==='fly'?1.5:0;
+  if(!roam.teleport([ground.x,ground.y+rise,ground.z],close?undefined:Math.atan2(dx,dz)).ok){
+    toast(t('roamNoSpawn'));
+    return;
+  }
+  resetRoamTouch();closeDetail();
+  if(!close){
+    const distance=Math.hypot(dx,dz).toFixed(1);
+    toast(state.language==='en'?`Landed ${distance} m from marker`:`已到达附近，距标记 ${distance} 米`);
+  }
 }
 const narrowFilters=matchMedia(layerId?'(max-width:720px), (max-height:540px) and (orientation:landscape)':'(max-width:720px)');
 function setFiltersOpen(open) {
@@ -379,9 +425,228 @@ $('filter-panel').addEventListener('keydown',event=>{
   }
 });
 
-let renderer, scene, camera, controls, model, manifest, resizeObserver;
+let renderer, scene, camera, controls, orbit, model, manifest, resizeObserver;
 let viewChosen = false;
 let navigationPromise, setGateVisibility, toggleGate;
+// Only read the requested section on a seam crossing or confirmed jump.
+async function loadNeighbor(id,signal){
+  if(!dwLayers.valid(id))throw new Error('Unknown section');
+  const data=await readJson(`./assets/maps3d/darkwater/layers/${id}/navigation.json?v=${VERSION}`,signal);
+  if(data.mapId!=='darkwater'||data.layerId!==id)throw new Error('Unexpected navigation data');
+  if(id==='layer02-1'){
+    const {openSampleGates}=await import('./map-3d-passages.js?v=20261223-roam-1');
+    openSampleGates(data);
+  }
+  return createNavigation(data);
+}
+// Keep one document, renderer and pointer-lock owner across Darkwater sections.
+// A candidate is checked against its own navigation before any live UI changes.
+let sectionCache,sectionRequest,installing=false,resetOverview=false;
+// Keep a position for visits in this document. A refused Back/Forward
+// should return to the live entry without rewriting either stop.
+let sectionIndex=0;
+function undoHistoryVisit(request){
+  const distance=sectionIndex-request.index;
+  if(Number.isSafeInteger(distance)&&distance)history.go(distance);
+  else history.replaceState(history.state,'',request.previous);
+}
+const cacheModule=layerId?import('./map-3d-section-cache.js?v=20261223-continuity-1'):null;
+
+async function sectionPoints(id,signal){
+  const data=await readJson(`./assets/maps3d/darkwater/layers/${id}/points.json?v=${POINTS_VERSION}`,signal);
+  if(data.map!=='darkwater'||data.layerId!==id||data.coordinateSystem?.id!==id||
+     !['points','types','layers','statuses'].every(key=>Array.isArray(data[key])))throw new Error('Unexpected point data');
+  return data;
+}
+async function sectionData(id,signal,prepared) {
+  if(prepared)return {nav:prepared.nav,data:prepared.data};
+  const [nav,data]=await Promise.all([loadNeighbor(id,signal),sectionPoints(id,signal)]);
+  return {nav,data};
+}
+async function approachSection(id){
+  await firstReady;
+  if(sectionRequest||!roam?.active||!dwLayers.valid(id))throw new Error('No longer walking');
+  return (await sectionCache.get(id)).nav;
+}
+function bindRoamTools(tools,navigation){
+  return tools.createRoamTools({
+    nav:navigation,cs:state.data.coordinateSystem,roam,layers:dwLayers,state,pointName,transferLabel,
+    loadNeighbor:approachSection,checkTarget,onLocalTravel:cancelSection,
+    refreshPins:created=>reloadPins(navigation,created),sightEnabled,changeSight,
+    pointIcon:p=>icon(p.type,pointColor(p),p),hide:isHiddenMarker,toast,
+    travel:p=>activateMarker(p,false),prepare:()=>{resetRoamTouch();closeDetail();setFiltersOpen(false);}
+  });
+}
+
+function resolveVisit({id,url,walking},entry,tools,points){
+  const {nav,manifest:metadata}=entry;
+  const params=new URLSearchParams(url.hash.slice(1));
+  const stop=dwLayers.arrival(points,id,url.hash);
+  if(stop){
+    const landing=dwLayers.landing(nav,stop.point);
+    return landing?{...stop,...landing,fastFlight:stop.fast,inLift:stop.point.elevatorSubtype==='local'}:{issue:'lift'};
+  }
+  if(params.has('stop'))return {issue:'lift'};
+  if(params.has('seam')||params.has('landmark')||params.has('pipe')){
+    const landing=tools.resolveDestination({id,nav,layers:dwLayers,points,hide:isHiddenMarker,params,walking});
+    if(!landing||landing.issue)return landing||{issue:'section'};
+    const flight=landing.seam?'':params.get('flight');
+    return {...landing,direct:true,mode:flight==='fly'||flight==='fast'?'fly':'run',
+      fastFlight:flight==='fast',inLift:landing.point?.elevatorSubtype==='local'};
+  }
+  const spawn=nav.getSpawn(metadata.camera?.target);
+  if(!spawn)return {issue:'floor'};
+  const {x,y,z}=spawn.position;
+  return {position:[x,y,z],heading:metadata.camera?.roamHeading??0,mode:'run'};
+}
+
+function applySection(request,entry,tools){
+  const {id,url,origin,walking,back}=request;
+  const {nav,group}=entry;
+  // Only the immutable source data lives in the cache. Personal pins are
+  // re-read on each visit, including Back and returns through a lift.
+  const data={...entry.data};
+  for(const key of ['types','layers','statuses'])data[key]=data[key].slice();
+  const points=displayPoints(data);
+  const personal=personalData(id);
+  appendPersonalPoints(personal.data,personal.items,nav,{data,points},id);
+  const visit=resolveVisit(request,entry,tools,points);
+  if(visit.issue)return visit.issue;
+  const before=layerId;
+  const gate=nav.stats.syntheticLinks===5?tools.gateVisibility(group):null;
+  gate?.(true);
+  installing=true;
+  try{
+    layerId=id;
+    const result=roam.switchSection({...visit,walking,navigation:nav,
+      collisionMeshes:group.userData.collisionMeshes??group.children});
+    if(!result.ok){layerId=before;gate?.(false);return 'floor';}
+    if(!walking)resetRoamTouch();
+    if(back){
+      if(Number.isSafeInteger(request.index))sectionIndex=request.index;
+    }else{
+      history.replaceState({...history.state,dukeSection:sectionIndex},'',origin||location.href);
+      history.pushState({dukeSection:++sectionIndex},'',url);
+    }
+    sectionCache.activate(id);
+    toggleGate?.(false);toggleGate=gate;setGateVisibility=null;
+    scene.remove(model);
+    model=group;manifest=entry.manifest;scene.add(model);
+    navigationPromise=Promise.resolve(nav);
+    for(const light of scene.children)if(light.isDirectionalLight)light.shadow.needsUpdate=true;
+    renderer.shadowMap.needsUpdate=true;
+    orbit.reset();resetOverview=true;
+    sightJobs.clear();lastRoomPose=currentRoom=null;
+    roamTools?.dispose();minimap?.dispose();
+    roamTools=null;
+    state.selected=null;$('point-detail').hidden=true;
+    $('point-search').value=state.query='';
+    setFiltersOpen(false);
+    state.data=data;state.points=points;
+    state.modelStats=entry.stats;state.textureFailures=entry.failedTextures;
+    state.ready=Boolean(entry.stats);state.sceneReady=true;
+    $('load-warning').hidden=true;
+    $('loading-panel').hidden=true;
+    for(const key of ['types','statuses','layers']){
+      const allowed=new Set(data[key].map(item=>item.id));
+      const enabled=savedFilters?.[key];
+      state[key]=Array.isArray(enabled)?new Set(enabled.filter(k=>allowed.has(k))):allowed;
+    }
+    dwLayers.setTacticalPoint(null,'',true);
+    dwLayers.sync3D(state.language);
+    makeMarkers();buildFilters();updateFiltered(false);
+    minimap=createRoamMinimap($('map-stage'),data.coordinateSystem);
+    roamTools=bindRoamTools(tools,nav);
+    if(!visit.direct&&visit.point)dwLayers.setTacticalPoint(visit.point,visit.fastFlight?'fast':visit.mode);
+    if(!visit.seam&&visit.point){
+      const en=state.language==='en',stop=visit.point;
+      const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
+      toast((visit.direct?roamTools.arrivalText(stop):(en?'Arrived · ':'已到达 · ')+title)+
+        (stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
+    }else $('toast').hidden=true;
+    entry.finished.then(done=>{
+      if(model!==group)return;
+      state.ready=true;
+      if(done){
+        state.modelStats=done.stats;state.textureFailures=done.failedTextures;
+        showTextureWarning(done);
+      }
+      requestRender();
+    });
+  }finally{installing=false;}
+  renderRoamUi();requestRender();
+  request.resumeLook?.();
+  return null;
+}
+
+function cancelSection(){
+  if(!sectionRequest||installing)return;
+  const previous=sectionRequest;
+  sectionRequest=null;
+  sectionCache?.cancelPending(previous.id);
+  if(previous.back)undoHistoryVisit(previous);
+  else dwLayers.sync3D(state.language);
+}
+
+async function changeSection(request){
+  const {id,signal,walking,back}=request;
+  if(!dwLayers.valid(id)||signal?.aborted)return 'section';
+  // An implicit crossing can't override an explicit destination. For manual
+  // travel the newest choice wins, even if the previous download isn't done.
+  if(sectionRequest&&walking)return 'busy';
+  if(!back&&id===layerId){
+    cancelSection();
+    return null;
+  }
+  sectionRequest=request;
+  const cancelled=()=>{if(sectionRequest===request)cancelSection();};
+  signal?.addEventListener('abort',cancelled,{once:true});
+  let reason='section';
+  try{
+    const [,tools]=await Promise.all([firstReady,exploreModule]);
+    if(sectionRequest!==request||signal?.aborted||state.error)return reason;
+    if(!roam?.active&&!await beginRoam())return reason;
+    if(sectionRequest!==request||signal?.aborted)return reason;
+    if(back&&!roamTools.canLeave())return reason;
+    const entry=await sectionCache.get(id,walking?10000:15000,request.prepared);
+    if(sectionRequest!==request||signal?.aborted||!roam.active)return reason;
+    const current=roam.getState();
+    if(back&&!roamTools.canLeave())return reason;
+    if(!signal&&current.paused&&!back)return reason;
+    if(walking&&(!current.grounded||current.altCursor||!current.input.length))return reason;
+    reason=applySection(request,entry,tools);
+  }catch(error){
+    if(sectionRequest!==request||signal?.aborted)return reason;
+    console.warn('[map-3d] section change failed',error);
+    reason=error.name==='TimeoutError'?'timeout':'network';
+  }finally{
+    signal?.removeEventListener('abort',cancelled);
+    if(sectionRequest===request){
+      sectionRequest=null;
+      if(reason){
+        if(back)undoHistoryVisit(request);
+        else dwLayers.sync3D(state.language);
+        if(!signal&&!walking&&(!back||roamTools?.canLeave()))toast(roamTools?.failure(reason)||t('roamLoadFailed'));
+      }
+    }
+  }
+  return reason;
+}
+
+async function checkTarget(id,key,signal){
+  if(!dwLayers.valid(id))throw new Error('Unknown section');
+  const cached=sectionCache?.has(id)?await sectionCache.get(id):null;
+  const data=cached?.data||await sectionPoints(id,signal);
+  const personal=key.startsWith('personal:');
+  let point=data.points.find(p=>p.id===key);
+  if(!personal&&(!point||isHiddenMarker(point)))return {point};
+  const nav=cached?.nav||await loadNeighbor(id,signal);
+  if(personal){
+    const item=personalData(id).items.find(p=>'personal:'+p.id===key);
+    point=item&&{id:key,personal:true,...personalPosition(item,data.coordinateSystem,nav,id)};
+  }
+  return {point,nav,data};
+}
 function navigationForMap() {
   navigationPromise ??= readJson(`${DATA_ROOT}navigation.json?v=${VERSION}`).then(async data=>{
     if(layerId==='layer02-1'){
@@ -430,9 +695,11 @@ function renderFrame(now=performance.now()) {
   lastFrameTime=now;
   const changed=roam?.active?roam.update(dt):controls.update();
   adaptResolution(elapsed,changed);
-  drawScene();
-  projectMarkers();
-  if(changed)requestRender();
+  const guarding=!roam?.active && model && state.sceneReady && !state.top;
+  const settling=guarding && orbit.apply(model.userData.collisionMeshes??model.children,dt);
+  try{drawScene();projectMarkers();}
+  finally{if(guarding)orbit.restore();}
+  if(changed||settling)requestRender();
   else lastFrameTime=0;
 }
 function drawScene() {
@@ -477,6 +744,7 @@ function projectMarkers() {
   let changed=projectedRevision!==state.markerRevision||projectedWidth!==width||projectedHeight!==height||projectedReady!==state.sceneReady;
   for(let i=0;i<16&&!changed;i++)changed=projectedCamera[i]!==view[i]||projectedCamera[i+16]!==projection[i];
   const useSight=roam?.active && sightEnabled;
+  roamTools?.projectPipes(camera,width,height,useSight,changed);
   if(!useSight)sightJobs.clear();
   if(!changed&&!sightJobs.size)return;
   if(sightJobs.size)runSightJobs();
@@ -535,7 +803,7 @@ function setupRenderer() {
   scene=new THREE.Scene();scene.background=new THREE.Color('#b7bec9');
   const environmentScene=new THREE.Scene();environmentScene.background=new THREE.Color(.35,.35,.35);const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(environmentScene,0,.1,100).texture;scene.environmentIntensity=.4;pmrem.dispose();
   camera=new THREE.PerspectiveCamera(45,1,.5,8000);camera.position.set(480,610,620);
-  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.minDistance=8;controls.maxDistance=2200;controls.maxPolarAngle=DEFAULT_MAX_POLAR_ANGLE;controls.target.set(15,10,-5);controls.screenSpacePanning=true;controls.addEventListener('change',requestRender);controls.addEventListener('start',()=>{if(roamBusy)stopRoam();viewChosen=true;state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');});
+  controls=new OrbitControls(camera,renderer.domElement);orbit=createOrbitGuard(camera,controls);controls.enableDamping=true;controls.dampingFactor=.12;controls.minDistance=8;controls.maxDistance=2200;controls.maxPolarAngle=DEFAULT_MAX_POLAR_ANGLE;controls.target.set(15,10,-5);controls.screenSpacePanning=true;controls.addEventListener('change',requestRender);controls.addEventListener('start',()=>{if(roamBusy)stopRoam();viewChosen=true;state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');});
   scene.add(new THREE.HemisphereLight(0xf5f3ef,0x9f9280,.6));const sun=new THREE.DirectionalLight(0xfff2dc,2.5);sun.name='Preview sunlight';sun.position.set(-220,480,280);sun.target.position.set(15,45,-5);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.near=1;sun.shadow.camera.far=1600;sun.shadow.camera.left=-370;sun.shadow.camera.right=370;sun.shadow.camera.top=370;sun.shadow.camera.bottom=-370;sun.shadow.bias=-.0004;sun.shadow.normalBias=.25;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;scene.add(sun,sun.target);
   resizeObserver=new ResizeObserver(resize);resizeObserver.observe($('map-stage'));resize();
   let releasedForHistory = false;
@@ -544,6 +812,7 @@ function setupRenderer() {
       if (event.persisted) {
         // A history snapshot must not keep the previous floor's GPU textures alive.
         releasedForHistory = true;
+        sectionCache?.dispose();
         renderer.forceContextLoss();
         renderer.dispose();
       }
@@ -559,7 +828,7 @@ function setupRenderer() {
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestRender();});
 }
-function setCamera(position,target,fov) {if(!controls)return;viewChosen=true;if(Number.isFinite(fov)&&fov>=10&&fov<=120){camera.fov=fov;camera.updateProjectionMatrix();}controls.enableDamping=false;camera.position.fromArray(position);controls.target.fromArray(target);camera.up.set(0,1,0);camera.lookAt(controls.target);controls.update();controls.enableDamping=true;requestRender();}
+function setCamera(position,target,fov) {if(!controls)return;orbit?.reset();viewChosen=true;if(Number.isFinite(fov)&&fov>=10&&fov<=120){camera.fov=fov;camera.updateProjectionMatrix();}controls.enableDamping=false;camera.position.fromArray(position);controls.target.fromArray(target);camera.up.set(0,1,0);camera.lookAt(controls.target);controls.update();controls.enableDamping=true;requestRender();}
 function playableBounds(){const points=state.points.filter(p=>!p.personal&&validPosition(p.position));if(!points.length)return null;const bounds=new THREE.Box3().setFromPoints(points.map(p=>new THREE.Vector3(...p.position)));bounds.expandByVector(new THREE.Vector3(45,35,45));return bounds;}
 function mapGroundAxes(){
   if(groundAxes&&groundAxesData===state.data)return groundAxes;
@@ -577,8 +846,9 @@ function configureMapLighting(){
   Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius});sun.shadow.camera.updateProjectionMatrix();sun.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;
 }
 function perspectiveState(){state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');}
-function overview() {
-  stopRoam();if(!controls)return;controls.maxPolarAngle=DEFAULT_MAX_POLAR_ANGLE;camera.fov=45;camera.updateProjectionMatrix();const bounds=playableBounds();if(!bounds){const view=manifest?.overview||{position:[480,610,620],target:[15,45,-5]};setCamera(view.position,view.target);perspectiveState();return;}
+function overview(){stopRoam();frameOverview();}
+function frameOverview(){
+  if(!controls)return;controls.maxPolarAngle=DEFAULT_MAX_POLAR_ANGLE;camera.fov=45;camera.updateProjectionMatrix();const bounds=playableBounds();if(!bounds){const view=manifest?.overview||{position:[480,610,620],target:[15,45,-5]};setCamera(view.position,view.target);perspectiveState();return;}
   const axes=mapGroundAxes(),target=bounds.getCenter(new THREE.Vector3()),direction=new THREE.Vector3(0,.78,0).addScaledVector(axes.right,.10).addScaledVector(axes.down,.62).normalize(),right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),direction).normalize(),up=new THREE.Vector3().crossVectors(direction,right),tanV=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanH=tanV*camera.aspect;let distance=100;
   for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){const corner=new THREE.Vector3(x,y,z).sub(target),depth=corner.dot(direction);distance=Math.max(distance,Math.abs(corner.dot(right))/tanH+depth,Math.abs(corner.dot(up))/tanV+depth);}
   setCamera(target.clone().addScaledVector(direction,distance*1.08).toArray(),target.toArray());perspectiveState();
@@ -597,7 +867,7 @@ function closeView() {
   controls.maxPolarAngle=Math.max(DEFAULT_MAX_POLAR_ANGLE,Math.min(Math.PI-.00001,polar+.00001));
   setCamera(view.position,view.target,view.fov);perspectiveState();
 }
-function focusPoint(p) {if(!validPosition(p.position)||!controls)return;stopRoam();const target=new THREE.Vector3(...p.position);const offset=camera.position.clone().sub(controls.target).normalize().multiplyScalar(64);if(offset.y<20)offset.y=35;setCamera(target.clone().add(offset).toArray(),target.toArray());state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');}
+function focusPoint(p) {if(!validPosition(p.position)||!controls)return;stopRoam();const target=new THREE.Vector3(...p.position);const offset=camera.position.clone().sub(controls.target).normalize().multiplyScalar(64);if(offset.y<20)offset.y=35;setCamera(target.clone().add(offset).toArray(),target.toArray());orbit.focus();state.top=false;$('top-view').setAttribute('aria-pressed','false');$('view-label').textContent=t('perspective');}
 function zoom(factor){if(!controls)return;if(roamBusy)stopRoam();viewChosen=true;const offset=camera.position.clone().sub(controls.target);offset.multiplyScalar(factor);offset.clampLength(controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset);controls.update();requestRender();}
 function updateLoadingText() {
   if(state.error){$('loading-title').textContent=t('loadFailed');$('loading-detail').textContent=state.error;return;}
@@ -608,10 +878,13 @@ function updateLoadingText() {
 }
 function progress(info) {state.loading=info;updateLoadingText();if(Number.isFinite(info.percent))$('loading-progress').value=info.percent;else $('loading-progress').removeAttribute('value');if(info.kind==='textures'&&model)$('loading-panel').classList.add('compact');}
 function showError(error) {state.sceneReady=false;state.ready=false;state.error=error?.message||t('networkFailed');stopRoam();$('loading-panel').hidden=false;$('loading-panel').classList.add('error');$('loading-title').textContent=t('loadFailed');$('loading-detail').textContent=state.error;$('retry-load').hidden=false;console.error(`[${MAP.id}-3d]`,error);}
-async function readJson(url) {const response=await fetch(url);if(!response.ok)throw new Error(`${t('networkFailed')} (${response.status})`);return response.json();}
+async function readJson(url,signal) {const response=await fetch(url,{signal});if(!response.ok)throw new Error(`${t('networkFailed')} (${response.status})`);return response.json();}
+function displayPoints(data){
+  return data.points.map(p=>({...p,type:p.type==='enemy'&&p.enemyClass==='phantom'?'phantom':p.type}));
+}
 async function loadPoints() {
   const data=await readJson(`${DATA_ROOT}points.json?v=${POINTS_VERSION}`);if(data.map!==MAP.id||!Array.isArray(data.points)||!Array.isArray(data.types)||!Array.isArray(data.layers)||!Array.isArray(data.statuses))throw new Error('Invalid marker data');
-  state.data=data;state.points=data.points.map(p=>({...p,type:p.type==='enemy'&&p.enemyClass==='phantom'?'phantom':p.type}));
+  state.data=data;state.points=displayPoints(data);
   await importPersonalPoints();
   for(const group of ['types','statuses','layers']){const allowed=new Set(data[group].map(item=>item.id));const stored=savedFilters?.[group];state[group]=Array.isArray(stored)?new Set(stored.filter(id=>allowed.has(id))):allowed;}
   state.floor=['all','unknown','1','2','3','-1'].includes(savedFilters?.floor)?savedFilters.floor:'all';state.labels=Boolean(savedFilters?.labels);makeMarkers();buildFilters();updateFiltered(false);
@@ -624,10 +897,10 @@ function anchorHeight(item) {
     Number.isFinite(a.height) ? a.height : null;
 }
 
-function personalData(){
+function personalData(section=layerId){
   try{
     const data=JSON.parse(localStorage.getItem(state.data.personalStorage?.key||'bagel-atlas-local-v1')||'{}');
-    const items=Array.isArray(data?.custom)?data.custom.filter(p=>p?.map===MAP.id && (!layerId || p.layer===layerId)):[];
+    const items=Array.isArray(data?.custom)?data.custom.filter(p=>p?.map===MAP.id && (!section || p.layer===section)):[];
     return {data,items};
   }catch{return {items:[]};}
 }
@@ -642,25 +915,37 @@ async function importPersonalPoints() {
   } catch { /* Personal markers remain listed when height data cannot be read. */ }
   appendPersonalPoints(data,items,nav);
 }
-function appendPersonalPoints(personal,items,nav) {
-  if(!items.length)return;
-  const coordinates=state.data.coordinateSystem;
-  if(!state.data.layers.some(l=>l.id==='personal'))state.data.layers.push({id:'personal',label:'个人标记',labelEn:'Personal markers'});
-  for (const id of ['stairs','elevator']) {
-    if (!items.some(item=>item.type===id) || state.data.types.some(type=>type.id===id)) continue;
-    const [label,labelEn]=window.DUKEMapSymbols.personalKinds[id];
-    state.data.types.push({id,label,labelEn,color:window.DUKEMapSymbols.color({type:id})});
-  }
-  if(!state.data.types.some(type=>type.id==='custom'))state.data.types.push({id:'custom',label:'个人标记',labelEn:'Personal markers',color:'#a7b5fa'});
-  if(!state.data.statuses.some(status=>status.id==='unknown'))state.data.statuses.push({id:'unknown',label:'待核验',labelEn:'Unverified'});
-  const ids=new Set(state.points.map(p=>p.id));
-  for(const item of items){
-    const id=`personal:${item.id}`;if(ids.has(id))continue;ids.add(id);const world=item.worldPosition;let position=null,heightStatus='unresolved';
+function personalPosition(item,coordinates,nav,section){
+  const world=item.worldPosition;
+  if(item.coordinateSpace==='source-world'&&validPosition([world?.x,world?.y,world?.z]))
+    return {position:[-world.x,world.y,world.z],heightStatus:'original-world'};
     const layer=coordinates?.layers?.find(part=>part.id===item.layer);
     const matrix=coordinates?.layers?layer?.sourceImageToThreeXZ:coordinates?.sourceImageToThreeXZ||state.data.sourceImageToThreeXZ;
-    if(item.coordinateSpace==='source-world'&&validPosition([world?.x,world?.y,world?.z])){position=[-world.x,world.y,world.z];heightStatus='original-world';}
-    else if(Number.isFinite(item.x)&&Number.isFinite(item.y)&&matrix?.length===3){const x=item.x*matrix[0][0]+item.y*matrix[1][0]+matrix[2][0],z=item.x*matrix[0][1]+item.y*matrix[1][1]+matrix[2][1];const y=layerId && layer ? anchorHeight(item) ?? nav?.findGround({x,y:layer.maxY,z},{radius:.15,maxRise:.1,maxDrop:layer.maxY-layer.minY+.1})?.position.y : sampleNavigationHeight(nav,x,z,layer);if(Number.isFinite(y)){position=[x,y,z];heightStatus='navmesh-estimated';}}
-    state.points.push({id,sourceId:String(item.id||''),name:String(item.label||item.name||'个人标记'),nameEn:String(item.label||item.name||'Personal marker'),type:state.data.types.some(type=>type.id===item.type)?item.type:'custom',layer:'personal',status:'unknown',floors:Array.isArray(item.floors)?item.floors:[],position,heightStatus,positionStatus:heightStatus==='original-world'?'original-world':'registered-image',approximate:heightStatus!=='original-world',note:String(personal.notes?.[item.id]??item.note??''),noteEn:String(personal.notes?.[item.id]??item.note??''),color:item.color,personal:true,useTypeIcon:item.useTypeIcon===true});
+  if(Number.isFinite(item.x)&&Number.isFinite(item.y)&&matrix?.length===3){
+    const x=item.x*matrix[0][0]+item.y*matrix[1][0]+matrix[2][0];
+    const z=item.x*matrix[0][1]+item.y*matrix[1][1]+matrix[2][1];
+    const y=section&&layer?anchorHeight(item)??nav?.findGround({x,y:layer.maxY,z},
+      {radius:.15,maxRise:.1,maxDrop:layer.maxY-layer.minY+.1})?.position.y:sampleNavigationHeight(nav,x,z,layer);
+    if(Number.isFinite(y))return {position:[x,y,z],heightStatus:'navmesh-estimated'};
+  }
+  return {position:null,heightStatus:'unresolved'};
+}
+function appendPersonalPoints(personal,items,nav,source=state,section=layerId) {
+  if(!items.length)return;
+  const coordinates=source.data.coordinateSystem;
+  if(!source.data.layers.some(l=>l.id==='personal'))source.data.layers.push({id:'personal',label:'个人标记',labelEn:'Personal markers'});
+  for (const id of ['stairs','elevator']) {
+    if (!items.some(item=>item.type===id) || source.data.types.some(type=>type.id===id)) continue;
+    const [label,labelEn]=window.DUKEMapSymbols.personalKinds[id];
+    source.data.types.push({id,label,labelEn,color:window.DUKEMapSymbols.color({type:id})});
+  }
+  if(!source.data.types.some(type=>type.id==='custom'))source.data.types.push({id:'custom',label:'个人标记',labelEn:'Personal markers',color:'#a7b5fa'});
+  if(!source.data.statuses.some(status=>status.id==='unknown'))source.data.statuses.push({id:'unknown',label:'待核验',labelEn:'Unverified'});
+  const ids=new Set(source.points.map(p=>p.id));
+  for(const item of items){
+    const id=`personal:${item.id}`;if(ids.has(id))continue;ids.add(id);
+    const {position,heightStatus}=personalPosition(item,coordinates,nav,section);
+    source.points.push({id,sourceId:String(item.id||''),name:String(item.label||item.name||'个人标记'),nameEn:String(item.label||item.name||'Personal marker'),type:source.data.types.some(type=>type.id===item.type)?item.type:'custom',layer:'personal',status:'unknown',floors:Array.isArray(item.floors)?item.floors:[],position,heightStatus,positionStatus:heightStatus==='original-world'?'original-world':'registered-image',approximate:heightStatus!=='original-world',note:String(personal.notes?.[item.id]??item.note??''),noteEn:String(personal.notes?.[item.id]??item.note??''),color:item.color,personal:true,useTypeIcon:item.useTypeIcon===true});
   }
 }
 
@@ -682,7 +967,9 @@ function reloadPins(nav,created){
   makeMarkers();
   if(selected && state.selected)state.markers.get(selected)?.classList.add('selected');
   buildFilters();
-  updateFiltered(false);
+  // A new pin turns on its own layer, type and status. Remember this on
+  // the return trip too, even when preferences predate the first pin.
+  updateFiltered(Boolean(created));
   roamTools?.pinsChanged();
 }
 
@@ -703,6 +990,11 @@ function sampleNavigationHeight(nav,x,z,layer) {
   }
   if(hits.length)return hits.filter(onLayer).sort((a,b)=>Math.abs(a-(hint??a))-Math.abs(b-(hint??b)))[0]??null;
   return nearest&&onLayer(nearest.y)&&nearest.distance<=(layer?1:2500)?nearest.y:null;
+}
+function showTextureWarning(loaded){
+  $('load-warning').replaceChildren();
+  $('load-warning').hidden=true;
+    if(loaded.failedTextures?.length){const warning=$('load-warning');warning.append(node('span','',`${t('materialWarning')} (${loaded.failedTextures.length})`));const retry=node('button','',t('retry'));retry.addEventListener('click',()=>location.reload());warning.append(retry);warning.hidden=Boolean(roam?.active);}
 }
 async function start() {
   if(layerId){
@@ -767,7 +1059,13 @@ async function start() {
     drawScene();
     state.ready = true;
     $('loading-panel').hidden=true;state.loading={kind:'loadingComplete'};
-    if(loaded.failedTextures?.length){const warning=$('load-warning');warning.append(node('span','',`${t('materialWarning')} (${loaded.failedTextures.length})`));const retry=node('button','',t('retry'));retry.addEventListener('click',()=>location.reload());warning.append(retry);warning.hidden=Boolean(roam?.active);}
+    if(layerId){
+      const {createSectionCache}=await cacheModule;
+      sectionCache=createSectionCache({renderer,load:sectionData,onRender:requestRender,
+        url:id=>`./assets/maps3d/darkwater/layers/${id}/scene.json?v=${VERSION}`});
+      sectionCache.prime(layerId,{...loaded,nav:await navigationForMap().catch(()=>null),data:state.data});
+    }
+    showTextureWarning(loaded);
     updateFiltered(false);requestRender();
   } catch(error) {showError(error);}
 }
@@ -785,6 +1083,7 @@ async function loadRoomRegions() {
 }
 
 function updateRoamPose(x, z, heading, y) {
+  if(installing)return;
   minimap?.update(x, z, heading, y);
   roamTools?.pose(x,z,heading,y);
   if (!roomLabel) return;
@@ -803,6 +1102,7 @@ function updateRoamPose(x, z, heading, y) {
 }
 
 function renderRoamUi() {
+  if(installing)return;
   const current=roam?.getState(),active=Boolean(current?.active),flying=current?.mode==='fly';
   updateViewDistance(active,flying);
   toggleGate?.(active);
@@ -837,27 +1137,28 @@ async function beginRoam(initialHeading,arrival=null,readDestination=false) {
       minimap=createRoamMinimap($('map-stage'),state.data.coordinateSystem);
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
+        isCameraPassage:tools?(position,dir)=>Boolean(tools.seamIntent(layerId,position,dir)):null,
         requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,onAltPoint:layerId?pickSurface:null,
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
-    if(tools && !roamTools)roamTools=tools.createRoamTools({
-      nav:navigation,cs:state.data.coordinateSystem,roam,layers:dwLayers,state,pointName,
-      refreshPins:created=>reloadPins(navigation,created),sightEnabled,changeSight,
-      pointIcon:p=>icon(p.type,pointColor(p),p),hide:isHiddenMarker,toast,
-      travel:p=>activateMarker(p,false),prepare:()=>{resetRoamTouch();closeDetail();setFiltersOpen(false);}
-    });
+    if(tools&&!roamTools)roamTools=bindRoamTools(tools,navigation);
     let landing=arrival && dwLayers.landing(navigation,arrival.point);
-    if(readDestination && !arrival && /^#(pipe|landmark)=/.test(location.hash)){
+    if(readDestination && !arrival && /^#(pipe|landmark|seam)=/.test(location.hash)){
       const params=new URLSearchParams(location.hash.slice(1));
       landing=roamTools.destination(params);
-      if(landing){
+      if(landing&&!landing.issue){
         const flight=params.get('flight');
-        arrival={point:landing.point,mode:['fast','fly'].includes(flight)?'fly':'run',fast:flight==='fast',direct:true};
+        arrival=landing.seam?{mode:'run',direct:true}:{point:landing.point,mode:['fast','fly'].includes(flight)?'fly':'run',fast:flight==='fast',direct:true};
       }else{
         history.replaceState(history.state,'',location.pathname+location.search);
-        toast(state.language==='en'?'Destination unavailable on this section.':'本分图没有可用的目标落点。');
-        if(params.has('landmark'))return false;
+        if(params.has('seam')||params.has('landmark')){
+          toast(roamTools.failure(landing?.issue||'section'));
+          return false;
+        }
+        // Keep existing external pipe bookmarks usable on a mismatched map.
+        landing=null;
+        toast(state.language==='en'?'Pipe unavailable. Starting at the default entrance.':'外管不可用，已从本图默认入口开始漫游。');
       }
     }
     if(arrival && !landing){
@@ -872,26 +1173,30 @@ async function beginRoam(initialHeading,arrival=null,readDestination=false) {
     toggleGate?.(true);
     const result=roam.enter({
       resume,mode:arrival?.mode||'run',position:landing?.position||preferred,
-      heading:landing?.heading??initialHeading,inLift:arrival?.point.elevatorSubtype==='local'
+      heading:landing?.heading??initialHeading,pitch:landing?.pitch,inLift:arrival?.point?.elevatorSubtype==='local'
     });
     if(result?.ok===false){toast(t('roamNoSpawn'));return false;}
-    if(arrival){
+    if(landing?.seam){
+      toast((state.language==='en'?'Entered · ':'已步行进入 · ')+dwLayers.label(layerId,state.language));
+    }else if(arrival){
       if(arrival.fast)roam.setInput('fast',true);
       const en=state.language==='en';
       const stop=arrival.point;
       if(!arrival.direct)dwLayers.setTacticalPoint(stop,arrival.fast?'fast':arrival.mode);
       const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
-      toast((en?'Arrived · ':'已到达 · ')+title+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
+      toast((arrival.direct?roamTools.arrivalText(stop):(en?'Arrived · ':'已到达 · ')+title)+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
     }
     requestRender();return true;
   }catch(error){console.warn('[map-3d] roaming unavailable',error);toast(t('roamLoadFailed'));return false;}
   finally{if(generation===roamGeneration){roamBusy=false;renderRoamUi();}}
 }
 function stopRoam() {
+  cancelSection();
   roamGeneration++;roamBusy=false;
   if(roam?.getState().active)roam.exit({remember:Boolean(layerId)});
   resetRoamTouch();
   lastFrameTime=0;renderRoamUi();
+  if(resetOverview){resetOverview=false;frameOverview();}
 }
 function resetRoamTouch() {
   for(const element of document.querySelectorAll('[data-roam-input]')){
@@ -944,8 +1249,30 @@ window.addEventListener('storage',event=>{if(event.key===LANGUAGE_KEY){state.lan
 if(layerId)window.addEventListener('mapvisibilitychange',({detail})=>{
   if((!detail || detail==='darkwater') && state.data)updateFiltered(false);
 });
-window.addEventListener('keydown',event=>{if(event.key==='Escape'){stopRoam();closeDetail();setFiltersOpen(false);}});
-const mapApi={getState:()=>({mapId:MAP.id,layerId,placedCount:state.points.filter(p=>validPosition(p.position)).length,unplacedCount:state.points.filter(p=>!validPosition(p.position)).length,ready:state.ready,loadingStage:state.loading.kind,quality:state.quality,pixelRatio:renderer?.getPixelRatio()||0,totalPoints:state.points.length,filteredCount:state.filtered.length,renderedMarkerCount:state.onScreen,selectedId:state.selected?.id||null,typeCounts:Object.fromEntries((state.data?.types||[]).map(type=>[type.id,{total:state.points.filter(p=>p.type===type.id).length,shown:state.filtered.filter(p=>p.type===type.id).length}])),enabledTypes:[...state.types],statusFilters:[...state.statuses],enabledLayers:[...state.layers],roam:roam?.getState()||{active:false,mode:'run'},model:{meshes:state.modelStats?.meshes || model?.children.length || 0,triangles:renderer?.info.render.triangles||0,drawCalls:renderer?.info.render.calls||0,textureCount:state.modelStats?.textures||0},cameraPosition:camera?.position.toArray(),target:controls?.target.toArray(),errors:[...(state.error?[state.error]:[]),...state.textureFailures]}),enterRoam:heading=>beginRoam(heading),exitRoam:stopRoam,setRoamMode,getPoint:id=>state.points.find(p=>p.id===id),focusPoint:id=>{const p=state.points.find(p=>p.id===id);if(p)selectPoint(p,true);},setView:view=>{if(view==='top')topView();else if(['close','beach'].includes(view)&&validPosition(manifest?.camera?.position)&&validPosition(manifest?.camera?.target)){closeView();}else overview();}};
+window.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||event.defaultPrevented||event.repeat||event.isComposing)return;
+  if(event.target===$('point-search'))return; // Keep the native search clear action.
+  if(!$('sidebar-shade').hidden)return setFiltersOpen(false);
+  if(!$('point-detail').hidden)return closeDetail();
+  stopRoam();
+});
+const mapApi={getState:()=>({mapId:MAP.id,layerId,placedCount:state.points.filter(p=>validPosition(p.position)).length,unplacedCount:state.points.filter(p=>!validPosition(p.position)).length,ready:state.ready,loadingStage:state.loading.kind,quality:state.quality,pixelRatio:renderer?.getPixelRatio()||0,totalPoints:state.points.length,filteredCount:state.filtered.length,renderedMarkerCount:state.onScreen,selectedId:state.selected?.id||null,typeCounts:Object.fromEntries((state.data?.types||[]).map(type=>[type.id,{total:state.points.filter(p=>p.type===type.id).length,shown:state.filtered.filter(p=>p.type===type.id).length}])),enabledTypes:[...state.types],statusFilters:[...state.statuses],enabledLayers:[...state.layers],roam:roam?.getState()||{active:false,mode:'run'},model:{meshes:state.modelStats?.meshes || model?.children.length || 0,triangles:renderer?.info.render.triangles||0,drawCalls:renderer?.info.render.calls||0,textureCount:state.modelStats?.textures||0},orbitGuard:orbit?.getState(),cameraPosition:(!roam?.active&&orbit?.position)||camera?.position.toArray(),target:controls?.target.toArray(),errors:[...(state.error?[state.error]:[]),...state.textureFailures]}),enterRoam:heading=>beginRoam(heading),exitRoam:stopRoam,setRoamMode,getPoint:id=>state.points.find(p=>p.id===id),focusPoint:id=>{const p=state.points.find(p=>p.id===id);if(p)selectPoint(p,true);},setView:view=>{if(view==='top')topView();else if(['close','beach'].includes(view)&&validPosition(manifest?.camera?.position)&&validPosition(manifest?.camera?.target)){closeView();}else overview();}};
 window.dukeMap3D=mapApi;window[MAP.apiName]=mapApi;
 $('map-selector').value=MAP.id;$('map-selector').addEventListener('change',()=>{const next=$('map-selector').value;if(MAPS[next]&&next!==MAP.id)location.href=mapUrl(`./${next}-3d.html?v=${VERSION}`);});
-start();
+const firstReady=start();
+if(layerId){
+  dwLayers.onSwitch(changeSection);
+  window.addEventListener('popstate',event=>{
+    const url=new URL(location.href),id=dwLayers.fromSearch(url.search);
+    const index=event.state?.dukeSection;
+    if(id===layerId){
+      if(Number.isSafeInteger(index))sectionIndex=index;
+      sectionRequest=null;dwLayers.sync3D(state.language);return;
+    }
+    const previous=new URL(url);
+    previous.searchParams.set('layer',layerId);
+    previous.searchParams.set('floor',Number(layerId[6]));
+    previous.hash='';
+    void changeSection({id,url,back:true,previous,index});
+  });
+}

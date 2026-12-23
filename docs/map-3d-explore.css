@@ -228,3 +228,34 @@ body[data-map=darkwater] .roam-help-content { font-size:12px;max-height:40dvh;ov
 #roam-thanks strong { display:block;margin-bottom:3px;font-size:13px }
 #roam-thanks a { color:var(--accent);font-weight:650;text-decoration:underline;text-underline-offset:2px }
 html[lang="en"] #roam-thanks [lang="zh-CN"],html:not([lang="en"]) #roam-thanks [lang="en"] { display:none }
+
+#roam-crossing:not([hidden]) { color:var(--accent);font-size:12px;font-weight:600;line-height:1.45;text-align:center;margin-bottom:5px }
+@media(max-width:700px),(max-height:540px){ #roam-crossing:not([hidden]){font-size:11px;margin-bottom:3px} }
+
+/* Exterior pipe actions stay inside the 3D viewport and below the map controls. */
+.roam-pipe-layer { position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden }
+.roam-pipe-layer[hidden],.roam-pipe[hidden] { display:none }
+.roam-pipe {
+  position:absolute;left:0;top:0;margin:-22px 0 0 -58px;
+  display:grid;grid-template-columns:29px 1fr;grid-template-rows:17px 14px;
+  align-content:center;align-items:center;column-gap:6px;
+  width:116px;height:44px;padding:4px 6px;pointer-events:auto;touch-action:manipulation;
+  border:1px solid #ffd77d;border-radius:11px;background:#201e1cef;color:#ffebba;
+  box-shadow:0 3px 10px #0006;cursor:pointer;white-space:nowrap;text-align:left;
+  font:600 13px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.roam-pipe span {
+  display:grid;place-items:center;grid-row:1/3;height:29px;border-radius:8px;
+  font:700 21px/1 "Segoe UI Symbol",sans-serif;background:#63451d;color:#ffdf8c;
+}
+.roam-pipe small { color:#f7ecd0;font-size:10px;font-weight:500 }
+.roam-pipe.in-range { z-index:1;border-color:#ffe6a1;background:#342511fa }
+.roam-pipe.in-range span { background:#ffdc84;color:#301d03 }
+.roam-pipe:hover,.roam-pipe:focus-visible { background:#513917;border-color:#fff4cd;outline:2px solid #ffe5a191;outline-offset:2px }
+.roam-pipe:active { background:#69491f }
+
+#roam-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#roam-arrival:not([hidden]) {padding:5px 8px;margin-bottom:6px;border-left:3px solid #edb34f;
+  background:color-mix(in srgb,#eab24d 12%,transparent);font-size:12px;font-weight:600;line-height:1.45}
+.roam-interact:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:700px),(max-height:540px){#roam-arrival:not([hidden]){padding:3px 5px;font-size:11px}}
