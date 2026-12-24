@@ -387,7 +387,7 @@ function placeSelectionRing(ring,q) {
  ring.style.left=q.x+'px';
  ring.style.top=q.y+'px';
 }
-function draw(){syncSourceCounts();renderSearchResults();if(!state.images[MAPS[state.map].base])return;ctx.clearRect(0,0,state.w,state.h);const {points,hasSketch,hasZones}=renderMap(ctx,state,project);
+function draw(){syncSourceCounts();renderSearchResults();if(!state.images[MAPS[state.map].base])return;window.atlas?.paintRoam?.();ctx.clearRect(0,0,state.w,state.h);const {points,hasSketch,hasZones}=renderMap(ctx,state,project);
  if(selectionRing){
   const hit=state.selected===selectionRing.dataset.pointId&&state.hit.find(entry=>entry.p.id===state.selected);
   if(hit)placeSelectionRing(selectionRing,hit.q);else{selectionRing.remove();selectionRing=null;}
@@ -593,7 +593,7 @@ function mapLoadStatus(id, failed) {
   panel.hidden = false;
 }
 async function setMap(id) {
-  if (!Object.hasOwn(MAPS,id)) return false;
+  if (!Object.hasOwn(MAPS,id) || (window.atlas?.roamMap && id!==window.atlas.roamMap)) return false;
   const request = ++mapRequest;
   if (id === 'darkwater') {
     const destination = new URL('darkwater-tactical.html',document.baseURI);
@@ -745,7 +745,15 @@ $('regions').onclick=e=>{const b=e.target.closest('[data-region]');if(!b)return;
 document.addEventListener('click',e=>{const source=e.target.closest('[data-source]');if(source)showSource(Number(source.dataset.source));const point=e.target.closest('[data-point]');if(point)pickMapPoint(point.dataset.point,true)});
 $('detail').addEventListener('click',e=>{const p=allPoints().find(p=>p.id===state.selected);if(e.target.closest('#close-detail')){overview();return}if(!p)return;const id=p.id;
  if(e.target.id==='add-to-route'&&canRoutePoint(p)){let r=personal.routes[state.map]||=[];if(r.includes(id))personal.routes[state.map]=r.filter(x=>x!==id);else r.push(id);save();renderRoutes();selectPoint(id);draw()}
- if(e.target.id==='save-note'){personal.notes[id]=$('point-note').value;save();draw();toast('备注已保存')}
+ if(e.target.id==='save-note'){
+  const previous=personal.notes[id];
+  personal.notes[id]=$('point-note').value;
+  if(save()){
+   window.atlas.onRoamNoteSaved?.(id);
+   draw();toast('备注已保存');
+  }else if(previous===undefined)delete personal.notes[id];
+  else personal.notes[id]=previous;
+ }
  if(e.target.dataset.observe){const key=e.target.dataset.observe;const ob=personal.observations[id]||={present:0,absent:0,history:[]};ob[key]++;(ob.history||=[]).push(key);save();selectPoint(id)}
  if(e.target.id==='undo-observe'){const ob=personal.observations[id],key=ob?.history?.pop();if(key){ob[key]=Math.max(0,ob[key]-1);save();selectPoint(id)}}
  if(e.target.id==='delete-personal'){personal.custom=personal.custom.filter(x=>x.id!==id);personal.routes[state.map]=(personal.routes[state.map]||[]).filter(x=>x!==id);delete personal.notes[id];save();renderFilters();renderRoutes();overview()}

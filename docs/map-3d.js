@@ -4,7 +4,7 @@ import './map-symbols.js?v=3929714aed838739';
 import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20261212-planner-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261223-continuity-1';
-import { createNavigation, nearPoint } from './map-3d-navigation.js?v=20261223-continuity-1';
+import { createNavigation } from './map-3d-navigation.js?v=20261223-continuity-1';
 import { createRoamController, createOrbitGuard } from './map-3d-roam.js?v=20261223-continuity-1';
 import { createRoamMinimap } from './map-3d-minimap.js?v=20261223-continuity-1';
 
@@ -19,7 +19,6 @@ let layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(l
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
 const POINTS_VERSION = MAP.id === 'darkwater' ? '20261210-map-update-1' : '20261107-refresh-launch-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
-const NAV_URL = `./extraction/navmesh-research/${MAP.id}-navmesh.json`;
 const LANGUAGE_KEY = 'duke-language-v1';
 const DEFAULT_MAX_POLAR_ANGLE = Math.PI*.495;
 const $ = id => document.getElementById(id);
@@ -27,6 +26,8 @@ const UI = {
   backAtlas:['返回探索地图','Back to exploration map'],
   roamEnter:["漫游", "Roam"],
   roamControls:["漫游控制", "Roam controls"],
+  nearbyArea:['附近区域','Nearby area'],
+  roamOutdoorHelp:['V 锁定鼠标，按住 Alt 操作光标，Esc 解锁。P 标记脚下，Alt 点击场景表面标点。M 打开探索地图，选地标、地面或站点传送，也可切换到路线规划。靠近站点按 F 或点提示。锁定时按对应数字选楼层。通行仅供模拟，开放情况以本局为准。','V locks the mouse. Hold Alt for a cursor, Esc to unlock. P pins your position. Alt-click a surface to pin it. Press M to plan a route or travel to a marker, walkable ground or a stop. Press F at a stop or tap the prompt. With mouse look on, press the shown number to pick a floor. Travel is simulated. In-game access varies.'],
   currentRoom:["当前房间","Current room"],
   unnamedArea:["未命名区域","Unnamed area"],
   roomsUnavailable:["房间数据暂不可用","Room data unavailable"],
@@ -74,12 +75,14 @@ function pickSurface(x,y){
   if(hit)roamTools.pinAt(hit.point.toArray());
   else toast(state.language==='en'?'Choose a visible surface.':'请点选场景内可见的表面。');
 }
-const exploreModule=layerId?import('./map-3d-explore.js?v=20261223-continuity-1'):null;
+const exploreModule=import('./map-3d-explore.js?v=20261224-outdoor-1');
+const outdoorModule=layerId?null:import('./map-3d-outdoor.js?v=20261224-outdoor-1');
+let outdoor=null;
 const roomLabel = $('roam-room');
 let roomsReady = false, roomsFailed = false, lastRoomPose = null, currentRoom = null;
 let savedFilters = null;
 try { savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch { /* Invalid saved filters use defaults. */ }
-const filterVersion = MAP.id === 'darkwater' ? 5 : 1;
+const filterVersion = MAP.id === 'darkwater' ? 5 : 2;
 if (MAP.id === 'darkwater' && !(savedFilters?.version >= 5) && Array.isArray(savedFilters?.types) && savedFilters.types.includes('boss_reward')) {
   savedFilters.types = [...new Set([...savedFilters.types,'boss_encounter','boss_contract'])];
 }
@@ -137,7 +140,7 @@ function saveFilters() {
       values.floor=state.floor;
       for(const [key,optional] of Object.entries(optionalFilters)){
         const enabled=new Set(state[key]),prior=savedFilters?.[key];
-        if(layerId)for(const id of optional){
+        for(const id of optional){
           if(!state.data[key].some(item=>item.id===id)&&(!Array.isArray(prior)||prior.includes(id)))enabled.add(id);
         }
         values[key]=[...enabled];
@@ -196,7 +199,7 @@ function battleRoom(p) {
   return window.darkwaterRegions.roomAt(x,y+.5,z,layerId);
 }
 function isHiddenMarker(p) {
-  return MAP.id==='darkwater' && !p.personal && window.DUKEPointVisibility.hidden('darkwater').has(p.id);
+  return !p.personal && window.DUKEPointVisibility.hidden(MAP.id).has(p.id);
 }
 function matches(p,ignoreType=false) {
   if(isHiddenMarker(p))return false;
@@ -250,7 +253,7 @@ function updateFiltered(persist=true) {
   for(const [id,marker] of state.markers){const filtered=selectedIds.has(id),name=pointName(marker.point);if(!filtered&&!marker.hidden)marker.hidden=true;marker.dataset.filtered=String(filtered);marker.ariaLabel=name;marker.title=`${name} · ${localized(statusInfo(marker.point.status))}`;const label=marker.querySelector('.marker-label'),text=state.selected?.id===id||marker.point.personal?name:pointId(marker.point);if(label.textContent!==text)label.textContent=text;}
   if(state.selected&&!selectedIds.has(state.selected.id))closeDetail();
   else if(state.selected)showBattleNeighbors(state.selected);
-  if(layerId)window.DUKEPointVisibility.renderList($('roam-hidden-points'),'darkwater',state.points);
+  window.DUKEPointVisibility.renderList($('roam-hidden-points'),MAP.id,state.points);
   for(const element of document.querySelectorAll('[data-count-type]')){const id=element.dataset.countType,total=state.points.filter(p=>p.type===id).length,shown=state.filtered.filter(p=>p.type===id).length;element.textContent=`${shown} / ${total}`;}
   $('filter-count').textContent=state.language==='en'?`${state.filtered.length} / ${state.points.length} markers`:`${state.filtered.length} / ${state.points.length} 个点位`;
   $('empty-points').hidden=!state.points.length||state.filtered.length!==0||!state.sceneReady;
@@ -274,7 +277,7 @@ function makeMarkers() {
   for(const p of state.points){
     if(!validPosition(p.position))continue;
     const marker=node('button','map-marker');marker.type='button';marker.dataset.pointId=p.id;marker.point=p;marker.style.setProperty('--point-color',pointColor(p));marker.hidden=true;
-    if(layerId && p.personal)marker.classList.add('personal-roam-pin');
+    if(p.personal)marker.classList.add('personal-roam-pin');
     if (MAP.id==='darkwater' && !p.personal) marker.style.setProperty('--marker-bg',pinBackground(pointColor(p)));
     if(p.status==='random_source'||p.status==='random')marker.classList.add('random');if(isCandidate(p))marker.classList.add('candidate');
     const symbol=node('span','marker-icon');symbol.append(icon(p.type,pointColor(p),p));marker.append(symbol);
@@ -350,12 +353,11 @@ function showDetail(p) {
   syncTacticalLink(p);
   const content=$('detail-content');content.replaceChildren();const type=node('div','detail-type'),symbol=node('span','type-symbol');symbol.append(icon(p.type,pointColor(p),p));type.append(symbol,node('span','',localized(typeInfo(p.type))));content.append(type,node('h2','',pointName(p)),node('div','detail-id',pointId(p)));
   const badges=node('div','detail-badges');badges.append(node('span','',localized(statusInfo(p.status))));if(isCandidate(p))badges.append(node('span','candidate-badge',t('candidate')));if(p.approximate)badges.append(node('span','',t('approximate')));content.append(badges);
-  if(hasTacticalLink(p)&&validPosition(p.position)){
+  if((layerId?hasTacticalLink(p):!p.personal)&&validPosition(p.position)){
     const hide=node('button','text-button',state.language==='en'?'Hide this marker':'隐藏此点');
     hide.type='button';hide.dataset.hidePoint=p.id;
-    hide.onclick=()=>window.DUKEPointVisibility.hide('darkwater',p.id);content.append(hide);
-    content.append(node('div','battle-neighbors'));
-    showBattleNeighbors(p);
+    hide.onclick=()=>window.DUKEPointVisibility.hide(MAP.id,p.id);content.append(hide);
+    if(layerId){content.append(node('div','battle-neighbors'));showBattleNeighbors(p);}
   }
   const sourceNotes=node('details','room-details point-source-details');sourceNotes.append(node('summary','',t('sourceDetails')));const note=localized(p,'note');
   const battle=isDarkwaterBattle(p);
@@ -376,35 +378,13 @@ function showDetail(p) {
   if(p.room){const room=node('details','room-details');room.append(node('summary','',state.language==='en'?'Key room source record':'门禁房原图记录'));const lines=[`${state.language==='en'?'Card tier':'门卡等级'}: ${p.room.cardTier}`,`${state.language==='en'?'Listed cost':'图示价格'}: ${Number(p.room.listedCost).toLocaleString()}`,...Object.entries(p.room.contents||{}).map(([type,count])=>`${localized(typeInfo(type))} × ${count}`)];room.append(node('p','',lines.join('\n')),node('p','',localized({note:p.room.note},'note')));content.append(room);}
   const sourceUrl=p.sourceUrl||p.source?.url;if(sourceUrl&&(!battle||sourceUrl.startsWith('https://git.mero.moe/'))){try{const url=new URL(sourceUrl,location.href);if(['https:','http:'].includes(url.protocol)){const link=node('a','',t('sourceLink'));link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';sourceNotes.append(link);}}catch{/* Invalid source URLs are not linked. */}}
   content.append(sourceNotes);if(validPosition(p.position)){const focus=node('button','focus-point',t('focus'));focus.type='button';focus.addEventListener('click',()=>{
-    if(roam?.active)void locateInRoam(p);
+    if(roam?.active)roamTools.focusHere(p);
     else focusPoint(p);
     setFiltersOpen(false);
   });content.append(focus);}else content.append(node('p','detail-caveat',t('notPositioned')));
   $('point-detail').hidden=false;
 }
-async function locateInRoam(point){
-  // Darkwater also handles lifts, pipes, personal pins and hidden markers.
-  if(roamTools)return roamTools.focusHere(point);
-  const nav=await navigationForMap();
-  if(!roam?.active||state.selected!==point)return;
-  const close=nearPoint(nav,...point.position);
-  // Some outdoor points are in buildings or outside the walkable boundary.
-  // Keep a wider search on the marker's floor and never use a default spawn.
-  const ground=close||nav.getSpawn(point.position,{maxDistance:8,maxVerticalDistance:.55,allowFallback:false})?.position;
-  if(!ground)return toast(t('roamNoSpawn'));
-  const dx=ground.x-point.position[0],dz=ground.z-point.position[2];
-  const rise=roam.getState().mode==='fly'?1.5:0;
-  if(!roam.teleport([ground.x,ground.y+rise,ground.z],close?undefined:Math.atan2(dx,dz)).ok){
-    toast(t('roamNoSpawn'));
-    return;
-  }
-  resetRoamTouch();closeDetail();
-  if(!close){
-    const distance=Math.hypot(dx,dz).toFixed(1);
-    toast(state.language==='en'?`Landed ${distance} m from marker`:`已到达附近，距标记 ${distance} 米`);
-  }
-}
-const narrowFilters=matchMedia(layerId?'(max-width:720px), (max-height:540px) and (orientation:landscape)':'(max-width:720px)');
+const narrowFilters=matchMedia('(max-width:720px), (max-height:540px) and (orientation:landscape)');
 function setFiltersOpen(open) {
   const panel=$('filter-panel'), trigger=$('open-filters'), shade=$('sidebar-shade');
   const wasOpen=!shade.hidden;
@@ -469,8 +449,13 @@ async function approachSection(id){
   return (await sectionCache.get(id)).nav;
 }
 function bindRoamTools(tools,navigation){
+  // Outdoor navigation includes a detached floor hundreds of metres below the scene.
+  // Constrain picks and pins to the same playable height range as the overview.
+  const cs=layerId?state.data.coordinateSystem:{...state.data.coordinateSystem,
+    minY:manifest.focusBounds.min[1],maxY:manifest.focusBounds.max[1]};
   return tools.createRoamTools({
-    nav:navigation,cs:state.data.coordinateSystem,roam,layers:dwLayers,state,pointName,transferLabel,
+    nav:navigation,cs,roam,layers:dwLayers,state,pointName,transferLabel,
+    outdoor:outdoor?.bind(navigation,cs),
     loadNeighbor:approachSection,checkTarget,onLocalTravel:cancelSection,
     refreshPins:created=>reloadPins(navigation,created),sightEnabled,changeSight,
     pointIcon:p=>icon(p.type,pointColor(p),p),hide:isHiddenMarker,toast,
@@ -560,7 +545,7 @@ function applySection(request,entry,tools){
     if(!visit.direct&&visit.point)dwLayers.setTacticalPoint(visit.point,visit.fastFlight?'fast':visit.mode);
     if(!visit.seam&&visit.point){
       const en=state.language==='en',stop=visit.point;
-      const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
+      const title=layerId&&stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
       toast((visit.direct?roamTools.arrivalText(stop):(en?'Arrived · ':'已到达 · ')+title)+
         (stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
     }else $('toast').hidden=true;
@@ -711,8 +696,8 @@ function drawScene() {
 // Current-section line of sight. Process old jobs first, including frames
 // where the camera did not move. Only motion or changed markers add work.
 const sightJobs=new Map();
-const sightKey='duke.darkwater.hide-obstructed';
-let sightEnabled=Boolean(layerId);
+const sightKey=`duke.${MAP.id}.hide-obstructed`;
+let sightEnabled=true;
 try{if(localStorage.getItem(sightKey)==='off')sightEnabled=false;}catch{/* Per-tab mode. */}
 function changeSight(){
   sightEnabled=!sightEnabled;
@@ -755,15 +740,15 @@ function projectMarkers() {
     projected.copy(position);projected.y+=1.4;
     // On narrow screens the controls sit above the player. Keep the nearby
     // return pin beside the avatar, clear of the controls and the minimap.
-    const near=roam?.active && liftMarkers.has(marker)
+    const near=roam?.active && (liftMarkers.has(marker)||p.transit)
       ? Math.min(1,Math.max(0,(2-projected.distanceTo(controls.target))/1.4)) : 0;
-    if(width>720)projected.y+=1.15*near;
+    if(width>720&&!p.transit)projected.y+=1.15*near;
     projected.project(camera);
-    if(width<=720 && near)projected.x+=Math.min(.5,200/width)*near;
+    if((width<=720||p.transit) && near)projected.x+=Math.min(.55,(p.transit?320:200)/width)*near;
     const visible=state.sceneReady&&projected.z>=-1&&projected.z<=1&&Math.abs(projected.x)<=1.05&&Math.abs(projected.y)<=1.07&&
       (!useSight||checkSight(marker,position));
     if(marker.hidden===visible)marker.hidden=!visible;if(!visible)continue;onScreen++;
-    if(layerId && p.personal){
+    if(p.personal){
       const scale=THREE.MathUtils.clamp(1.24-camera.position.distanceTo(position)*.008,.78,1.17).toFixed(2);
       if(marker.pinScale!==scale){marker.pinScale=scale;marker.style.setProperty('--pin-scale',scale);}
     }
@@ -883,10 +868,20 @@ function displayPoints(data){
   return data.points.map(p=>({...p,type:p.type==='enemy'&&p.enemyClass==='phantom'?'phantom':p.type}));
 }
 async function loadPoints() {
-  const data=await readJson(`${DATA_ROOT}points.json?v=${POINTS_VERSION}`);if(data.map!==MAP.id||!Array.isArray(data.points)||!Array.isArray(data.types)||!Array.isArray(data.layers)||!Array.isArray(data.statuses))throw new Error('Invalid marker data');
+  const [data,region]=await Promise.all([readJson(`${DATA_ROOT}points.json?v=${POINTS_VERSION}`),
+    outdoorModule?.then(module=>module.loadOutdoor(MAP.id,readJson))]);
+  if(data.map!==MAP.id||!Array.isArray(data.points)||!Array.isArray(data.types)||!Array.isArray(data.layers)||!Array.isArray(data.statuses))throw new Error('Invalid marker data');
   state.data=data;state.points=displayPoints(data);
+  outdoor=region?.configure(data,state.points);
   await importPersonalPoints();
   for(const group of ['types','statuses','layers']){const allowed=new Set(data[group].map(item=>item.id));const stored=savedFilters?.[group];state[group]=Array.isArray(stored)?new Set(stored.filter(id=>allowed.has(id))):allowed;}
+  if(outdoor && !(savedFilters?.version>=2)){
+    // Preserve each explicitly cleared group independently on first use.
+    if(state.types.size){
+      for(const id of ['elevator','door'])if(data.types.some(t=>t.id===id))state.types.add(id);
+    }
+    if(state.layers.size)state.layers.add('transit');
+  }
   state.floor=['all','unknown','1','2','3','-1'].includes(savedFilters?.floor)?savedFilters.floor:'all';state.labels=Boolean(savedFilters?.labels);makeMarkers();buildFilters();updateFiltered(false);
 }
 // The atlas owns x/y. Keep height for exact surface picks only while the
@@ -910,7 +905,7 @@ async function importPersonalPoints() {
   let nav=null;
   try {
     if (items.some(p=>!validPosition([p.worldPosition?.x,p.worldPosition?.y,p.worldPosition?.z]))) {
-      nav=layerId ? await navigationForMap() : await readJson(NAV_URL);
+      nav=await navigationForMap();
     }
   } catch { /* Personal markers remain listed when height data cannot be read. */ }
   appendPersonalPoints(data,items,nav);
@@ -924,8 +919,8 @@ function personalPosition(item,coordinates,nav,section){
   if(Number.isFinite(item.x)&&Number.isFinite(item.y)&&matrix?.length===3){
     const x=item.x*matrix[0][0]+item.y*matrix[1][0]+matrix[2][0];
     const z=item.x*matrix[0][1]+item.y*matrix[1][1]+matrix[2][1];
-    const y=section&&layer?anchorHeight(item)??nav?.findGround({x,y:layer.maxY,z},
-      {radius:.15,maxRise:.1,maxDrop:layer.maxY-layer.minY+.1})?.position.y:sampleNavigationHeight(nav,x,z,layer);
+    const y=anchorHeight(item)??(section&&layer?nav?.findGround({x,y:layer.maxY,z},
+      {radius:.15,maxRise:.1,maxDrop:layer.maxY-layer.minY+.1})?.position.y:sampleNavigationHeight(nav,x,z));
     if(Number.isFinite(y))return {position:[x,y,z],heightStatus:'navmesh-estimated'};
   }
   return {position:null,heightStatus:'unresolved'};
@@ -961,7 +956,14 @@ function reloadPins(nav,created){
     if(!hadLayer||created)state.layers.add('personal');
     if(!hadUnknown||created)state.statuses.add('unknown');
     for(const type of state.data.types)if(!prior.has(type.id))state.types.add(type.id);
-    if(created)state.types.add('custom');
+    const pin=created&&state.points.find(p=>p.personal&&p.sourceId===created);
+    if(pin){
+      state.types.add(pin.type);
+      // Keep compatible filters, but don't let a stale search or floor hide
+      // the pin just saved by this tab. Storage updates never clear filters.
+      if(!['all','unknown'].includes(state.floor)&&!pin.floors.some(f=>String(f)===state.floor))state.floor='all';
+      if(state.query&&!matches(pin))$('point-search').value=state.query='';
+    }
   }
   if(state.selected?.personal)closeDetail();
   makeMarkers();
@@ -973,23 +975,20 @@ function reloadPins(nav,created){
   roamTools?.pinsChanged();
 }
 
-function sampleNavigationHeight(nav,x,z,layer) {
-  if(!Array.isArray(nav?.tiles))return null;
-  const onLayer=y=>!layer||y>=layer.minY-.8&&y<=layer.maxY+.8;
-  let hint=layer?(layer.minY+layer.maxY)/2:null,hintDistance=Infinity;for(const p of state.points){if(!validPosition(p.position)||!onLayer(p.position[1]))continue;const distance=(p.position[0]-x)**2+(p.position[2]-z)**2;if(distance<hintDistance){hintDistance=distance;hint=p.position[1];}}
-  const px=-x,pz=z,hits=[];let nearest=null;
-  for(const tile of nav.tiles)for(let index=0;index<(tile.polygons||[]).length;index++){
-    const polygon=tile.polygons[index],detail=tile.detailMeshes?.[index];if(!detail)continue;
-    const [vertexBase,triangleBase,vertexCount,triangleCount]=detail,pool=polygon.vertices.map(i=>tile.vertices[i]).concat(tile.detailVertices.slice(vertexBase,vertexBase+vertexCount));
-    for(let j=triangleBase;j<triangleBase+triangleCount;j++){
-      const triangle=tile.detailTriangles[j],a=pool[triangle[0]],b=pool[triangle[1]],c=pool[triangle[2]];if(!a||!b||!c)continue;
-      if(layer && (Math.min(a[1],b[1],c[1])>layer.maxY+.8 || Math.max(a[1],b[1],c[1])<layer.minY-.8))continue;
-      const determinant=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(determinant)>1e-8){const u=((b[2]-c[2])*(px-c[0])+(c[0]-b[0])*(pz-c[2]))/determinant,v=((c[2]-a[2])*(px-c[0])+(a[0]-c[0])*(pz-c[2]))/determinant,w=1-u-v;if(u>=-.00001&&v>=-.00001&&w>=-.00001)hits.push(u*a[1]+v*b[1]+w*c[1]);}
-      if(!hits.length)for(const [start,end]of [[a,b],[b,c],[c,a]]){const dx=end[0]-start[0],dz=end[2]-start[2],length=dx*dx+dz*dz;const f=length?Math.max(0,Math.min(1,((px-start[0])*dx+(pz-start[2])*dz)/length)):0;const distance=(px-start[0]-f*dx)**2+(pz-start[2]-f*dz)**2;if(!nearest||distance<nearest.distance)nearest={distance,y:start[1]+f*(end[1]-start[1])};}
+// Older atlas pins only have image X/Y. Use the same indexed navigation
+// for initial import and storage updates; never invent a floor at Y=0.
+function sampleNavigationHeight(nav,x,z) {
+  if(!nav)return null;
+  let y,nearest=Infinity;
+  for(const p of state.points){
+    if(p.personal||!validPosition(p.position))continue;
+    const d=(p.position[0]-x)**2+(p.position[2]-z)**2;
+    if(d<nearest){nearest=d;y=p.position[1];}
     }
-  }
-  if(hits.length)return hits.filter(onLayer).sort((a,b)=>Math.abs(a-(hint??a))-Math.abs(b-(hint??b)))[0]??null;
-  return nearest&&onLayer(nearest.y)&&nearest.distance<=(layer?1:2500)?nearest.y:null;
+  if(!Number.isFinite(y))return null;
+  const ground=nav.findGround({x,y,z},{radius:0,maxDrop:150,maxRise:150})||
+    nav.getSpawn({x,y,z},{maxDistance:8,maxVerticalDistance:150,allowFallback:false});
+  return ground?.position.y;
 }
 function showTextureWarning(loaded){
   $('load-warning').replaceChildren();
@@ -997,10 +996,8 @@ function showTextureWarning(loaded){
     if(loaded.failedTextures?.length){const warning=$('load-warning');warning.append(node('span','',`${t('materialWarning')} (${loaded.failedTextures.length})`));const retry=node('button','',t('retry'));retry.addEventListener('click',()=>location.reload());warning.append(retry);warning.hidden=Boolean(roam?.active);}
 }
 async function start() {
-  if(layerId){
-    const help=node('p');help.dataset.ui='roamLiftHelp';
+  const help=node('p');help.dataset.ui=layerId?'roamLiftHelp':'roamOutdoorHelp';
     $('roam-help').querySelector('.roam-help-content').prepend(help);
-  }
   applyLanguage();
   if (roomLabel) void loadRoomRegions();
   try {
@@ -1025,7 +1022,7 @@ async function start() {
         }else {
           if(requested && window.DUKEPointVisibility.hidden('darkwater').has(requested))syncTacticalLink(null);
           const arrival=layerId&&!requested?dwLayers.arrival(state.points,layerId):null;
-          void beginRoam(manifest?.camera?.roamHeading,arrival,Boolean(layerId&&!requested));
+          void beginRoam(manifest?.camera?.roamHeading,arrival,!requested);
         }
       }
       $('empty-points').hidden = !state.points.length || state.filtered.length !== 0;
@@ -1120,7 +1117,7 @@ function renderRoamUi() {
   if(document.body.dataset.roaming!==String(active)){document.body.dataset.roaming=String(active);state.markerRevision++;syncLiftMarkers();}
   setPressed('roam-mode-run',!flying);setPressed('roam-mode-fly',flying);
   $('roam-flight-fast').hidden=!active||!flying;setPressed('roam-flight-fast',Boolean(current?.fastFlight));
-  setText($('roam-status'),active&&layerId&&!matchMedia('(any-pointer:coarse)').matches?
+  setText($('roam-status'),active&&!matchMedia('(any-pointer:coarse)').matches?
     (current.locked?(state.language==='en'?'Hold Alt · Cursor    Esc · Unlock':'按住 Alt 操作光标　Esc 解锁'):(state.language==='en'?'WASD · Move    F · Use    P · Pin':'WASD 移动　F 互动　P 标点')):t(flying?'roamFlyStatus':'roamRunStatus'));
   setText($('view-label'),t(active?(flying?'roamFlyStatus':'roamRunStatus'):(state.top?'topLabel':'perspective')));
   for(const element of document.querySelectorAll('.mouse-help'))setText(element,t(active?'roamDesktopHelp':'controls'));
@@ -1137,14 +1134,14 @@ async function beginRoam(initialHeading,arrival=null,readDestination=false) {
       minimap=createRoamMinimap($('map-stage'),state.data.coordinateSystem);
       roam=createRoamController({
         scene,camera,canvas:$('scene-canvas'),controls,navigation,collisionMeshes:model.userData.collisionMeshes ?? model.children,
-        isCameraPassage:tools?(position,dir)=>Boolean(tools.seamIntent(layerId,position,dir)):null,
-        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,onAltPoint:layerId?pickSurface:null,
+        isCameraPassage:layerId?(position,dir)=>Boolean(tools.seamIntent(layerId,position,dir)):null,
+        requestRender,onChange:renderRoamUi,onPoseChange:updateRoamPose,onAltPoint:pickSurface,
         onError:reason=>{if(reason!=='no-ground')toast(t('roamLoadFailed'));}
       });
     }
     if(tools&&!roamTools)roamTools=bindRoamTools(tools,navigation);
     let landing=arrival && dwLayers.landing(navigation,arrival.point);
-    if(readDestination && !arrival && /^#(pipe|landmark|seam)=/.test(location.hash)){
+    if(readDestination && !arrival && (layerId?/^#(pipe|landmark|seam)=/:/^#landmark=/).test(location.hash)){
       const params=new URLSearchParams(location.hash.slice(1));
       landing=roamTools.destination(params);
       if(landing&&!landing.issue){
@@ -1161,12 +1158,19 @@ async function beginRoam(initialHeading,arrival=null,readDestination=false) {
         toast(state.language==='en'?'Pipe unavailable. Starting at the default entrance.':'外管不可用，已从本图默认入口开始漫游。');
       }
     }
+    if(outdoor && !arrival && state.selected){
+      // Enter at the same checked spot as Locate and M. The initial spawn
+      // may fall back to the map entrance, an explicit destination must not.
+      landing=roamTools.destination(new URLSearchParams({landmark:state.selected.id}));
+      if(landing.issue){toast(roamTools.failure(landing.issue));return false;}
+      arrival={point:landing.point,mode:'run',direct:true};
+    }
     if(arrival && !landing){
       focusPoint(arrival.point);
       toast(state.language==='en'?'No safe landing nearby. Showing the stop.':'附近没有可站立的位置，已定位到站点。');
       return false;
     }
-    const resume=Boolean(layerId&&!arrival&&!state.selected&&!Number.isFinite(initialHeading));
+    const resume=!arrival&&!state.selected&&!Number.isFinite(initialHeading);
     const preferred=validPosition(state.selected?.position)?state.selected.position:manifest?.camera?.target;
     closeDetail();setFiltersOpen(false);lastFrameTime=0;
     if(setGateVisibility && !toggleGate)toggleGate=setGateVisibility(model);
@@ -1183,7 +1187,7 @@ async function beginRoam(initialHeading,arrival=null,readDestination=false) {
       const en=state.language==='en';
       const stop=arrival.point;
       if(!arrival.direct)dwLayers.setTacticalPoint(stop,arrival.fast?'fast':arrival.mode);
-      const title=stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
+      const title=layerId&&stop.type==='portal'?dwLayers.label(layerId,state.language):pointName(stop);
       toast((arrival.direct?roamTools.arrivalText(stop):(en?'Arrived · ':'已到达 · ')+title)+(stop.canDepart===false?(en?' · No return':' · 仅抵达'):''));
     }
     requestRender();return true;
@@ -1193,7 +1197,7 @@ async function beginRoam(initialHeading,arrival=null,readDestination=false) {
 function stopRoam() {
   cancelSection();
   roamGeneration++;roamBusy=false;
-  if(roam?.getState().active)roam.exit({remember:Boolean(layerId)});
+  if(roam?.getState().active)roam.exit({remember:true});
   resetRoamTouch();
   lastFrameTime=0;renderRoamUi();
   if(resetOverview){resetOverview=false;frameOverview();}
@@ -1209,7 +1213,7 @@ function setRoamMode(mode) {
   if(!roam?.getState().active)return false;
   const result=roam.setMode(mode);if(result?.ok===false)toast(t(result.reason==='no-ground'?'roamNoGround':'roamLoadFailed'));else{roam.clearInput();resetRoamTouch();}renderRoamUi();requestRender();return result;
 }
-if(layerId){
+{
   const syncPins=()=>{if(roamTools)roamTools.reload();};
   window.addEventListener('storage',e=>{if(e.key==='bagel-atlas-local-v1'||e.key===null)syncPins();});
   window.addEventListener('pageshow',e=>{if(e.persisted)syncPins();});
@@ -1246,8 +1250,8 @@ $('close-detail').addEventListener('click',closeDetail);$('open-filters').addEve
 $('retry-load').addEventListener('click',()=>location.reload());
 $('language-toggle').addEventListener('click',async()=>{const next=state.language==='en'?'zh-CN':'en';if(window.DUKE_I18N){const success=await window.DUKE_I18N.setLanguage(next);if(!success)return;}state.language=next;try{localStorage.setItem(LANGUAGE_KEY,state.language);}catch{/* This tab can still switch languages. */}applyLanguage();});
 window.addEventListener('storage',event=>{if(event.key===LANGUAGE_KEY){state.language=event.newValue==='en'?'en':'zh-CN';applyLanguage();}});
-if(layerId)window.addEventListener('mapvisibilitychange',({detail})=>{
-  if((!detail || detail==='darkwater') && state.data)updateFiltered(false);
+window.addEventListener('mapvisibilitychange',({detail})=>{
+  if((!detail || detail===MAP.id) && state.sceneReady){updateFiltered(false);roamTools?.refreshMap();}
 });
 window.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||event.defaultPrevented||event.repeat||event.isComposing)return;

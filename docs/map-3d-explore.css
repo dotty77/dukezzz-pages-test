@@ -1,4 +1,4 @@
-/* Darkwater simulation controls */
+/* Shared 3D simulation controls */
 .roam-shortcuts,.roam-interact,.roam-shortcuts button,.duct-dialog button {
   display:flex;align-items:center;justify-content:center;gap:6px;
 }
@@ -11,24 +11,29 @@
 .roam-interact:not([hidden]):hover { background:#22456a }
 .roam-interact kbd { color:#153148;background:#91efff;border-color:#59cce3 }
 .roam-interact[hidden] { display:none }
-body[data-map=darkwater] .roam-panel { width:max-content;min-width:min(350px,calc(100% - 30px));max-width:calc(100% - 20px) }
-body[data-map=darkwater] .roam-actions button { padding-inline:8px }
-body[data-map=darkwater] .roam-actions .roam-exit { margin:0 }
-body[data-map=darkwater] .roam-panel-foot { font-size:11px }
-body[data-map=darkwater] .roam-help-content { font-size:12px;max-height:40dvh;overflow:auto }
+.roam-floor-options { display:flex;gap:6px;margin-bottom:8px }
+.roam-floor-options button { display:flex;align-items:center;justify-content:center;flex:1;gap:5px;
+  font-size:12px;padding:6px;color:var(--ink);white-space:nowrap }
+.roam-floor-options button:disabled { opacity:.5 }
+.roam-floor-options button:hover { border-color:var(--accent) }
+body[data-map] .roam-panel { width:max-content;min-width:min(350px,calc(100% - 30px));max-width:calc(100% - 20px) }
+body[data-map] .roam-actions button { padding-inline:8px }
+body[data-map] .roam-actions .roam-exit { margin:0 }
+body[data-map] .roam-panel-foot { font-size:11px }
+body[data-map] .roam-help-content { font-size:12px;max-height:40dvh;overflow:auto }
 .explore-dialog,.duct-dialog {
   border:1px solid var(--line);border-radius:17px;background:var(--panel);color:var(--ink);
   padding:0;box-shadow:0 24px 90px #03091a78;
 }
 .explore-dialog::backdrop,.duct-dialog::backdrop { background:rgba(6,12,26,.68) }
 .explore-dialog[open] {
-  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
   width:min(970px,95vw);height:min(870px,92dvh);max-width:98vw;max-height:97dvh;
 }
 .explore-dialog header,.explore-dialog footer {
   display:flex;align-items:center;gap:14px;padding:12px 18px;
 }
-.explore-dialog header strong { font-size:18px;font-weight:750;letter-spacing:.02em }
+.explore-dialog header strong { min-width:0;font-size:18px;font-weight:750;letter-spacing:.02em }
 .explore-dialog header span { flex:1;font-size:13px;color:var(--muted) }
 .explore-dialog button,.duct-dialog button { font-weight:600;touch-action:manipulation }
 .explore-close,.explore-tools button { min-width:36px;min-height:36px;padding:0;font:500 20px system-ui }
@@ -77,14 +82,14 @@ body[data-map=darkwater] .roam-help-content { font-size:12px;max-height:40dvh;ov
 .duct-dialog small { margin-left:auto;color:var(--muted);white-space:nowrap }
 @media(max-width:720px),(any-pointer:coarse) {
   #roam-lock,.roam-panel kbd { display:none }
-  body[data-map=darkwater] .roam-panel { width:min(256px,calc(100% - var(--minimap-side) - 32px));min-width:0 }
-  body[data-map=darkwater] .roam-actions button { padding-inline:4px;min-width:0;flex:auto;font-size:11px }
-  body[data-map=darkwater] .roam-actions { gap:4px }
+  body[data-map] .roam-panel { width:min(256px,calc(100% - var(--minimap-side) - 32px));min-width:0 }
+  body[data-map] .roam-actions button { padding-inline:4px;min-width:0;flex:auto;font-size:11px }
+  body[data-map] .roam-actions { gap:4px }
   .roam-shortcuts button { color:var(--accent);background:var(--accent-soft) }
-  body[data-map=darkwater] .roam-panel-foot { font-size:10px }
-  body[data-map=darkwater] .roam-room { font-size:12px;margin-bottom:5px }
-  body[data-map=darkwater] .roam-help-content { top:calc(100% + 5px);bottom:auto }
-  body[data-map=darkwater] .roam-room strong { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+  body[data-map] .roam-panel-foot { font-size:10px }
+  body[data-map] .roam-room { font-size:12px;margin-bottom:5px }
+  body[data-map] .roam-help-content { top:calc(100% + 5px);bottom:auto }
+  body[data-map] .roam-room strong { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
   .roam-interact:not([hidden]) { margin-bottom:6px;font-size:11px }
   .explore-dialog[open] { width:96vw;height:94dvh;border-radius:13px }
   .explore-dialog header,.explore-dialog footer { gap:9px;padding:10px 12px }
@@ -95,40 +100,50 @@ body[data-map=darkwater] .roam-help-content { font-size:12px;max-height:40dvh;ov
   .explore-tools button,.explore-close { min-width:40px;min-height:40px }
 }
 @media(max-height:540px) and (orientation:landscape) {
-  body[data-map=darkwater] .mobile-only { display:inline-flex;align-items:center;justify-content:center }
-  body[data-map=darkwater] .filter-panel { visibility:hidden;position:absolute;inset:0 auto 0 0;width:280px;min-width:0;z-index:20 }
-  body[data-map=darkwater] .filters-open .filter-panel { visibility:visible;transform:none }
-  body[data-map=darkwater] .sidebar-shade:not([hidden]) { display:block;position:absolute;inset:0;background:#080b2266;border:0;border-radius:0;z-index:19 }
-  body[data-map=darkwater] .stage-top { display:none }
-  body[data-map=darkwater] .roam-panel { top:7px;bottom:auto;left:9px;transform:none;padding:6px 8px }
-  body[data-map=darkwater] .roam-interact:not([hidden]) { margin:0;position:absolute;bottom:auto;left:calc(100% + 9px);width:clamp(152px,31vw,265px);top:0 }
-  body[data-map=darkwater] .roam-help-content { z-index:5 }
-  body[data-map=darkwater] .compass { display:none }
-  body[data-map=darkwater] .roam-dpad { bottom:5px;gap:2px }
-  body[data-map=darkwater] .roam-touch .roam-motion-controls { bottom:8px }
-  body[data-map=darkwater] .toast { top:auto;bottom:8px }
+  body[data-map] .mobile-only { display:inline-flex;align-items:center;justify-content:center }
+  body[data-map] .filter-panel { visibility:hidden;position:absolute;inset:0 auto 0 0;width:280px;min-width:0;z-index:20 }
+  body[data-map] .filters-open .filter-panel { visibility:visible;transform:none }
+  body[data-map] .sidebar-shade:not([hidden]) { display:block;position:absolute;inset:0;background:#080b2266;border:0;border-radius:0;z-index:19 }
+  body[data-map] .stage-top { display:none }
+  body[data-map] .roam-panel { top:7px;bottom:auto;left:9px;transform:none;padding:6px 8px }
+  body[data-map] .roam-interact:not([hidden]) { margin:0;position:absolute;bottom:auto;left:calc(100% + 9px);width:clamp(152px,31vw,265px);top:0 }
+  body[data-map] .roam-help-content { z-index:5 }
+  body[data-map] .compass { display:none }
+  body[data-map] .roam-dpad { bottom:5px;gap:2px }
+  body[data-map] .roam-touch .roam-motion-controls { bottom:8px }
+  body[data-map] .toast { top:auto;bottom:8px }
   .explore-dialog .explore-tools { gap:4px }
-  body[data-map=darkwater] .roam-room { margin-bottom:4px }
-  body[data-map=darkwater] .roam-help-content { max-height:45dvh;top:0;bottom:auto;right:auto;left:100%;width:175px }
+  body[data-map] .roam-room { margin-bottom:4px }
+  body[data-map] .roam-help-content { max-height:45dvh;top:0;bottom:auto;right:auto;left:100%;width:175px }
   .explore-tools { flex-direction:row }
   .explore-dialog .explore-tools button { min-width:33px;min-height:33px }
   .explore-dialog header,.explore-dialog footer { padding-block:5px }
 }
 
 @media (max-height:710px) and (orientation:portrait) {
-  body[data-map=darkwater][data-roaming=true] .stage-top { display:none }
-  body[data-map=darkwater] .roam-panel { top:11px }
+  body[data-map][data-roaming=true] .stage-top { display:none }
+  body[data-map] .roam-panel { top:11px }
 }
 @media (max-width:359px) {
-  body[data-map=darkwater] .roam-actions button { padding-inline:2px;font-size:10px }
+  body[data-map] .roam-actions button { padding-inline:2px;font-size:10px }
 }
 @media (max-height:375px) and (orientation:landscape) {
-  body[data-map=darkwater] .roam-dpad { grid-template:repeat(3,36px)/repeat(3,36px) }
-  body[data-map=darkwater] .roam-dpad button { min-height:36px;min-width:36px }
-  body[data-map=darkwater] .roam-panel-foot { margin-top:3px }
+  body[data-map] .roam-dpad { grid-template:repeat(3,36px)/repeat(3,36px) }
+  body[data-map] .roam-dpad button { min-height:36px;min-width:36px }
+  body[data-map] .roam-panel-foot { margin-top:3px }
 }
+/* Short phones need separate space for the interaction, flight and direction controls. */
+@media (max-height:390px) and (orientation:landscape) and (any-pointer:coarse) {
+  body[data-map][data-roaming=true] .map-footer { display:none }
+  body[data-map] .roam-touch .roam-motion-controls { top:auto;right:10px }
+}
+@media (max-height:340px) and (orientation:landscape) and (any-pointer:coarse) {
+  body[data-map] .roam-dpad { grid-template:repeat(3,33px)/repeat(3,33px) }
+  body[data-map] .roam-dpad button { min-height:33px;min-width:33px }
+}
+body[data-map][data-roaming=true] .toast { pointer-events:none }
 
-/* Visible only on the Darkwater roam page. The compact strip also works on touch. */
+/* Compact strip for touch and desktop. */
 .pin-tools:not([hidden]) { display:flex; align-items:center; gap:4px; pointer-events:auto }
 .pin-tools button {
   display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:33px;
@@ -171,57 +186,73 @@ body[data-map=darkwater] .roam-help-content { font-size:12px;max-height:40dvh;ov
 .pin-actions { justify-content:flex-end }
 .pin-coordinates { flex-wrap:wrap }
 .pin-coordinates code { user-select:all;font-variant-numeric:tabular-nums }
+@media (max-height:390px) and (orientation:landscape) {
+  .pin-dialog { padding:8px 14px }
+  .pin-dialog header { margin-bottom:5px }
+  .pin-dialog form { gap:6px }
+  .pin-dialog textarea { height:62px }
+}
 .personal-roam-pin .marker-icon { transform:scale(var(--pin-scale,1));border:2px solid var(--point-color);border-radius:50%;background:#19223c }
 .personal-roam-pin .point-status { display:none }
 .personal-roam-pin .marker-label { max-width:155px;overflow:hidden;text-overflow:ellipsis }
 @media(max-width:720px),(any-pointer:coarse),(max-height:540px){
-  body[data-map=darkwater] #roam-status { display:none }
-  body[data-map=darkwater] .roam-panel-foot { gap:4px;margin-top:5px }
+  body[data-map] #roam-status { display:none }
+  body[data-map] .roam-panel-foot { gap:4px;margin-top:5px }
   .pin-tools:not([hidden]) { flex:1;gap:3px }
   .pin-tools button { flex:auto;background:var(--panel-alt);border-color:var(--line);color:var(--ink);font-size:11px;min-height:30px;padding:3px 5px;box-shadow:none }
   .pin-tools .pin-add { background:var(--accent-soft);color:var(--accent) }
   .pin-tools button:hover { color:var(--accent);background:var(--accent-soft) }
-  body[data-map=darkwater] .roam-help>summary { font-size:11px }
+  body[data-map] .roam-help>summary { font-size:11px }
 }
 @media(max-width:360px){.pin-tools button { padding-inline:2px;font-size:10px }}
-@media(max-height:540px) and (orientation:landscape){body[data-map=darkwater] .roam-panel { padding-block:4px }}
+@media(max-height:540px) and (orientation:landscape){body[data-map] .roam-panel { padding-block:4px }}
 
 .pin-sight::before { content:"";width:6px;height:6px;background:#929bac;border-radius:50%;flex:none }
 .pin-sight[aria-pressed=true]::before { background:#45dbad;box-shadow:0 0 0 3px #35bb9224 }
 @media(max-width:420px){
-  body[data-map=darkwater] .roam-panel-foot { gap:3px }
+  body[data-map] .roam-panel-foot { gap:3px }
   .pin-tools:not([hidden]) { gap:3px }
   .pin-tools button { font-size:10px;padding-inline:3px }
   .pin-tools .pin-sight { gap:3px }
-  body[data-map=darkwater] .roam-help>summary { font-size:10px }
+  body[data-map] .roam-help>summary { font-size:10px }
 }
 @media(max-width:360px) {
-  body[data-map=darkwater] .pin-sight { position:relative;font-size:0;width:26px;flex:0 0 26px;gap:0 }
-  body[data-map=darkwater] .pin-sight::before {
+  body[data-map] .pin-sight { position:relative;font-size:0;width:26px;flex:0 0 26px;gap:0 }
+  body[data-map] .pin-sight::before {
     width:11px;height:11px;border:1.5px solid currentColor;box-shadow:none;
     border-radius:80% 10%;transform:rotate(45deg);background:radial-gradient(circle,currentColor 2px,transparent 3px)
   }
-  body[data-map=darkwater] .pin-sight[aria-pressed=true] { color:var(--accent);background:var(--accent-soft) }
-  body[data-map=darkwater] .pin-sight[aria-pressed=false]::after {
+  body[data-map] .pin-sight[aria-pressed=true] { color:var(--accent);background:var(--accent-soft) }
+  body[data-map] .pin-sight[aria-pressed=false]::after {
     content:"";position:absolute;width:18px;height:1.5px;background:currentColor;transform:rotate(45deg)
   }
 }
 
 .explore-sheet .explore-pin.outer-pipe { background:#67471d;color:#fff4c3;border:1px solid #ffdf86;z-index:2 }
 
+#roam-hidden-points button { display:block;width:100%;margin-block:.4rem;padding:.45rem .6rem;text-align:start;overflow-wrap:anywhere }
+.explore-transit { min-width:0;max-width:42%;min-height:36px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel-alt);color:var(--ink);padding:5px 8px;font:600 13px system-ui;text-overflow:ellipsis }
+.explore-dialog .explore-transit:focus-visible { outline:2px solid var(--accent);outline-offset:2px }
+.explore-dialog .explore-transit option { background:var(--panel);color:var(--ink) }
+.explore-sheet .explore-pin.transit-stop { background:#113854;border-color:#75e8fc }
+.duct-dialog .transit-hint { font-size:12px;color:var(--muted);line-height:1.5 }
 .explore-dialog .explore-switch { min-height:36px;padding:5px 13px;color:var(--ink);font-size:13px;white-space:nowrap }
 .explore-dialog.with-tactical[open] {
   width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;
   grid-template-rows:auto minmax(0,1fr);
 }
 .explore-dialog.with-tactical header { padding-block:5px;border-bottom:1px solid var(--line) }
-.explore-dialog.with-tactical :is(.explore-box,footer) { display:none }
+.explore-dialog.with-tactical :is(.explore-transit,.explore-box,footer) { display:none }
 #roam-tactical-frame { width:100%;height:100%;border:0;display:block }
 @media (max-width:580px) {
   .explore-dialog header { gap:7px;padding-inline:9px }
   .explore-dialog header strong { flex:1 }
   .explore-dialog header span { display:none }
   .explore-dialog .explore-switch { font-size:12px;padding-inline:9px }
+  .explore-dialog .explore-transit { flex:1 1 0;max-width:42%;font-size:12px;padding-inline:4px }
+  .explore-dialog header:has(.explore-transit:not([hidden])) strong { font-size:12px;line-height:1.2 }
+  .explore-dialog.with-tactical header strong { flex:1 }
 }
 
 .map-notes #roam-thanks { margin:12px 0;padding:10px 12px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--accent-soft);color:var(--ink);line-height:1.65 }

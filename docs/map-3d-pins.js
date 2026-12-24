@@ -18,7 +18,7 @@ const make=(tag,cls,text)=>{
 const colour=value=>/^#[0-9a-f]{6}$/i.test(value)?value:'#ffb94e';
 const snapshot=(data,item)=>JSON.stringify([item,data.notes?.[item.id]??item.note??'']);
 
-export function createPins({cs,roam,translate:t,points,refresh,pauseForTravel,resumeLook,visit,toast}) {
+export function createPins({cs,map,roam,translate:t,points,refresh,pauseForTravel,resumeLook,visit,toast}) {
   const $=id=>document.getElementById(id);
   const projection=createMinimapProjection(cs);
   const tools=make('div','pin-tools');
@@ -48,7 +48,7 @@ export function createPins({cs,roam,translate:t,points,refresh,pauseForTravel,re
     add.textContent=t('＋ 标点','＋ Pin');
     add.title=t('在当前位置标点 (P)','Pin my position (P)');
     list.textContent=t('我的标记','My pins')+' '+personal().length;
-    list.title=t('当前分图的个人标记','Personal pins on this section');
+    list.title=cs.id?t('当前分图的个人标记','Personal pins on this section'):t('当前地图的个人标记','Personal pins on this map');
     close.ariaLabel=t('关闭','Close');
   }
   function dismiss(){
@@ -82,7 +82,7 @@ export function createPins({cs,roam,translate:t,points,refresh,pauseForTravel,re
           all.splice(index,1);
           if(data.notes)delete data.notes[item.id];
           if(data.observations)delete data.observations[item.id];
-          if(Array.isArray(data.routes?.darkwater))data.routes.darkwater=data.routes.darkwater.filter(v=>v!==item.id);
+          if(Array.isArray(data.routes?.[map]))data.routes[map]=data.routes[map].filter(v=>v!==item.id);
         }else{
           if(index<0)all.push(item);else all[index]=item;
           (data.notes??={})[item.id]=item.note;
@@ -150,25 +150,25 @@ export function createPins({cs,roam,translate:t,points,refresh,pauseForTravel,re
     const [x,h,z]=pos,{x:u,y:v}=projection.project(x,z);
     const px=u/projection.width,py=v/projection.height;
     if(![px,py].every(n=>n>=0&&n<=1) || !Number.isFinite(h) || h<cs.minY-2 || h>cs.maxY+4)
-      return toast(t('请在当前分图范围内标点。','Choose a spot on this section.'));
+      return toast(t('请在当前地图范围内标点。','Choose a spot on this map.'));
     try{
       const data=read(),used=new Set((data.custom||[]).map(p=>p.label));
       let n=1;const prefix=t('标记 ','Pin ');
       while(used.has(prefix+n))n++;
-      editor({id:'U-'+crypto.randomUUID(),map:'darkwater',layer:cs.id,personal:true,status:'unknown',
+      editor({id:'U-'+crypto.randomUUID(),map,layer:cs.id,personal:true,status:'unknown',
         type:'custom',useTypeIcon:true,floors:[],floorEvidence:'user',coordinateSpace:'source-image-normalized',
         x:px,y:py,roamAnchor:{layer:cs.id,x:px,y:py,height:h},label:prefix+n,note:'',color:'#ffb94e'},null,pos);
     }catch{toast(message());}
   }
   function edit(point){
     try{
-      const data=read(),item=data.custom?.find(p=>p.id===point.sourceId&&p.layer===cs.id&&p.map==='darkwater');
+      const data=read(),item=data.custom?.find(p=>p.id===point.sourceId&&(!cs.id||p.layer===cs.id)&&p.map===map);
       if(!item){refresh();return;}
       editor({...item,note:data.notes?.[item.id]??item.note},snapshot(data,item),point.position);
     }catch{toast(message());}
   }
   function browse(){
-    open(t('本图标记','Pins on this section'));
+    open(t('本图标记',cs.id?'Pins on this section':'Pins on this map'));
     const pins=personal();
     if(!pins.length)body.append(make('p','pin-empty',t('在脚下添加标记，或按住 Alt 点击场景表面。','Pin your location or Alt-click a surface.')));
     for(const point of pins){

@@ -134,6 +134,8 @@
   $('map-marker-height-label').hidden=!world;$('map-marker-height').required=world;$('map-marker-height').value=world?position.y:'';
   $('map-marker-delete').hidden=$('map-marker-move').hidden=!custom().some(p=>p.id===point.id);
   initialFields=fieldValues();dialog.showModal();$('map-marker-name').focus();
+  atlas.onRoamEdit?.(existingEdit?point.id:null,()=>
+    (dialog.open||placement?.moveId===point.id)&&fieldValues().some((value,i)=>value!==initialFields[i]));
  }
  function freshPoint(view,map,position){
   const base={id:`U-${crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}`,map,type:'custom',label:'',color:'#ffb65e',personal:true,status:'unknown',floors:[],floorEvidence:'unlabelled',note:''};

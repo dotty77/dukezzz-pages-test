@@ -6,11 +6,13 @@
   <meta name="theme-color" content="#0c0f1d">
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png" type="image/png">
   <title>城郊幻境 · 3D 地图 — DUKE</title>
-  <script src="resource-cache.js?v=pages-a69250471e192424" data-cache-build="a69250471e1924246ac19e5c1d4b2fae4d8f90d23cafc6361f053903bde39581"></script>
+  <script src="resource-cache.js?v=pages-38ff371519fbcd37" data-cache-build="38ff371519fbcd37408d322d0813f33d9777802d7c83875b9a7a1e3c8034ff45"></script>
   <script src="theme.js"></script>
   <script src="i18n.js?v=20261219-refresh-1" defer></script>
   <link rel="stylesheet" href="map-3d.css?v=926bc048e2535a85">
   <link rel="stylesheet" href="map-3d-roam.css?v=20261223-continuity-1">
+  <link rel="stylesheet" href="map-3d-explore.css?v=20261224-outdoor-1">
+  <script src="map-point-visibility.js?v=bce5b63601bfa401"></script>
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="stylesheet" href="tool-directory.css?v=20261202-catalog-parity-1"><script defer blocking="render" src="tool-directory.js?v=20261202-catalog-parity-1"></script><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="pages-test.css?v=20261202-pages-launch-info-1"><script src="pages-test.js?v=20261202-pages-launch-info-1" defer></script></head>
 <body data-i18n-skip data-map="suburbs">
@@ -33,8 +35,9 @@
       <section class="filter-section" aria-labelledby="types-title"><div class="section-heading"><h2 id="types-title" data-ui="types">点位类型</h2><div class="small-actions"><button id="types-all" class="text-button" type="button" data-ui="selectAll">全选</button><button id="types-none" class="text-button" type="button" data-ui="clearAll">清空</button></div></div><div id="type-filters" class="type-filters"></div></section>
       <section class="filter-section" aria-labelledby="status-title"><div class="section-heading"><h2 id="status-title" data-ui="statuses">刷新分类</h2><span class="muted" data-ui="multiSelect">可多选</span></div><div id="status-filters" class="chip-filters"></div></section>
       <details class="filter-more"><summary data-ui="sourcesFloors">图层来源与楼层</summary><div id="layer-filters" class="layer-filters"></div><label class="floor-field"><span data-ui="floor">楼层标记</span><select id="floor-filter"><option value="all" data-ui="allFloors">全部楼层</option><option value="unknown" data-ui="unknownFloor">楼层未注明</option><option value="1">1F</option><option value="2">2F</option><option value="3">3F</option><option value="-1">B1</option></select></label></details>
+      <details class="filter-more" id="roam-hidden-points" hidden></details>
       <section id="results-section" class="results-section" hidden><div class="section-heading"><h2 id="results-title" data-ui="searchResults">搜索结果</h2><span id="result-count" class="muted"></span></div><div id="search-results"></div></section>
-      <details class="map-notes"><summary data-ui="readMap">地图说明</summary><p data-ui="pointCaveat">标记不保证每局刷新或掉落。</p><p data-ui="heightCaveat">配准位置与高度仅供参考，未标楼层仍待核验。</p><p data-ui="sourceCaveat">不同来源可能重复标注同一敌人。</p><p class="credits">© 游戏资源归原权利方所有<br><span data-ui="sourceCredit">资料标点：@KELZERO / 社区资料 / 客户端配置</span></p></details>
+      <details class="map-notes"><summary data-ui="readMap">地图说明</summary><p data-ui="pointCaveat">标记不保证每局刷新或掉落。</p><p data-ui="heightCaveat">配准位置与高度仅供参考，未标楼层仍待核验。</p><p data-ui="sourceCaveat">不同来源可能重复标注同一敌人。</p><p id="roam-thanks"><strong lang="zh-CN">特别鸣谢</strong><strong lang="en">Special thanks</strong><span lang="zh-CN">感谢 </span><span lang="en">Thank you, </span><a href="https://github.com/slacker-pro" target="_blank" rel="noopener noreferrer">@slacker-pro</a><span lang="zh-CN"> 分享黑水基地 3D 漫游的改进代码和建议，为镜头防穿墙、地图标点和管道通行提供了参考。</span><span lang="en">, for sharing your code and ideas for Darkwater 3D. They helped us improve camera collision, map pins and pipe travel.</span></p><p class="credits">© 游戏资源归原权利方所有<br><span data-ui="sourceCredit">资料标点：@KELZERO / 社区资料 / 客户端配置</span></p></details>
       <div class="panel-foot"><span class="save-dot"></span><span data-ui="saved">筛选自动保存在本机</span></div>
     </aside>
     <section class="workspace" aria-label="3D 地图">
@@ -49,6 +52,7 @@
         <aside id="point-detail" class="point-detail" aria-label="点位详情" hidden><button id="close-detail" class="detail-close icon-button" type="button" aria-label="关闭详情">×</button><div id="detail-content"></div></aside>
         <div class="compass" aria-hidden="true"><span id="compass-arrow">↑</span><small data-ui="mapUp">2D 上方</small></div>
         <section id="roam-panel" class="roam-panel" role="group" aria-label="漫游控制" data-ui-aria="roamControls" hidden>
+          <div class="roam-room"><span data-ui="nearbyArea">附近区域</span><strong id="roam-area">…</strong></div>
           <div class="roam-actions"><button id="roam-mode-run" type="button" aria-pressed="true" data-ui="roamRun">跑步</button><button id="roam-mode-fly" type="button" aria-pressed="false" data-ui="roamFly">飞行</button><button id="roam-flight-fast" type="button" aria-pressed="false" data-ui="roamFast" hidden>加速</button><button id="roam-exit" class="roam-exit" type="button" data-ui="roamExit">退出</button></div>
           <div class="roam-panel-foot"><span id="roam-status" role="status" aria-live="polite">第三人称 · 跑步</span><details id="roam-help" class="roam-help"><summary data-ui="roamHelp">操作说明</summary><div class="roam-help-content"><p class="roam-desktop-help" data-ui="roamDesktopHelp">WASD 移动 · 左键拖动环视</p><p class="roam-desktop-help" data-ui="roamFlyHelp">Space 上升 · C 下降 · 点按 Shift 切换加速。Ctrl+W 会关闭网页。</p><p class="roam-touch-help" data-ui="roamTouchHelp">方向键移动 · 拖动环视 · ↑/↓ 升降 · 点按加速</p></div></details></div>
         </section>
@@ -69,6 +73,6 @@
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
   <noscript><div class="no-script">此地图需要启用 JavaScript / JavaScript is required.</div></noscript>
-  <script type="module" src="map-3d.js?v=20261223-continuity-1"></script>
+  <script type="module" src="map-3d.js?v=20261224-outdoor-1"></script>
 </body>
 </html>

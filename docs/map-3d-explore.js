@@ -4,7 +4,7 @@ import {createPipeIcons} from './map-3d-pipe-icons.js?v=20261223-continuity-1';
 import {createCrossing,seamArrival,seamIntent} from './map-3d-crossing.js?v=20261223-continuity-1';
 import {createMinimapProjection} from './map-3d-minimap-data.js?v=20261202-darkwater';
 
-import {createPins} from './map-3d-pins.js?v=20261223-continuity-1';
+import {createPins} from './map-3d-pins.js?v=20261224-outdoor-1';
 import {ductStops,pipeStops} from './map-3d-passages.js?v=20261223-roam-1';
 
 // This is the inverse of the minimap's projection. Only standable polygons
@@ -71,7 +71,7 @@ export function resolveDestination({id,nav,layers,points,hide,params,walking}){
   return {point:end.point,position:end.landing,heading:end.heading};
 }
 
-export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,pointIcon,landing,translate:t,teleport,jump,resumeLook}) {
+export function createExploreMap({cs,nav,roam,atlasMap,layerLabel,room,markers,pointName,pointIcon,landing,translate:t,teleport,jump,resumeLook}) {
   const projection=createMinimapProjection(cs);
   const {width,height}=projection;
   const dialog=element('dialog','explore-dialog');
@@ -82,7 +82,12 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
   const switchMap=element('button','explore-switch');
   close.id='roam-tactical-close';
   let frame=null,checking=null;
-  head.append(title,section,switchMap,close);
+  // Single-world maps have no Darkwater tactical layers. A stop picker
+  // separates lift floors and doors that overlap in the overhead image.
+  const transit=atlasMap?element('select','explore-transit'):null;
+  head.append(title,section);
+  if(transit)head.append(transit);
+  head.append(switchMap,close);
   const viewport=element('div','explore-viewport'), sheet=element('div','explore-sheet');
   viewport.tabIndex=0;
   const image=element('img'), pins=element('div','explore-pins');
@@ -147,6 +152,7 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
     const point=pin?.point;
     chosen?.classList.remove('chosen');
     chosen=pin;
+    if(transit)transit.value=point?.transit?point.id:'';
     pin?.classList.add('chosen');
     const preferred=point && landing(point);
     const ground=point
@@ -158,7 +164,7 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
     if(ground)place(target,projection.project(ground.x,ground.z));
     selection.textContent=point ? pointName(point) : ground ? t('已选位置','Destination') : t('无法在这里落脚','No walkable ground here');
     if (!ground) {
-      tip.textContent=point?failureText(point.pairId?'lift':'floor',t):t('请选择本分图内的可行走区域。','Pick a walkable area on this section.');
+      tip.textContent=point?failureText(point.pairId?'lift':'floor',t):t('请选择地图内的可行走区域。','Pick a walkable area on this map.');
       return;
     }
     const region=window.darkwaterRegions?.roomAt(-ground.x,ground.y+.7,ground.z,cs.id)?.[t('zh','en')];
@@ -181,7 +187,7 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
     compass.style.transform='rotate('+projection.bearing(pose.heading)+'deg)';
     title.textContent=t('探索地图','Exploration map');
     switchMap.id='roam-tactical';
-    switchMap.textContent=t('战术图','Tactical map');
+    switchMap.textContent=atlasMap?t('路线规划','Routes'):t('战术图','Tactical map');
     section.textContent=layerLabel();
     here.textContent=t('我','You');
     center.textContent=t('我的位置','Locate me');
@@ -205,17 +211,36 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
   }
   function resetSelection() {
     dest=chosen=null;target.hidden=go.disabled=true;
+    if(transit)transit.value='';
     selection.textContent=room();
     tip.textContent=t('点选地标或地面后传送，拖动或缩放地图。','Pick a marker or floor to teleport. Drag or zoom to explore.');
   }
+  if(transit)transit.onchange=()=>{
+    const pin=Array.from(pins.children).find(el=>el.point.id===transit.value);
+    if(!pin)return;
+    const [x,,z]=pin.point.position;
+    focus(projection.project(x,z),Math.max(scale,1.35));
+    choose(pin);viewport.focus({preventScroll:true});
+  };
   function renderPins() {
     const fragment=document.createDocumentFragment();
+    if(transit){
+      const hint=element('option','',t('选择站点','Select stop'));
+      hint.value='';hint.disabled=true;
+      transit.setAttribute('aria-label',hint.textContent);
+      transit.replaceChildren(hint);
+    }
     for(const point of markers()) {
       const pin=element('button','explore-pin');
       pin.dataset.id=point.id;
       pin.point=point;
       pin.setAttribute('aria-label',pin.title=pointName(point));
       pin.classList.toggle('important',Boolean(point.passage||point.personal||['elevator','portal','exit','spawn'].includes(point.type)));
+      if(transit&&point.transit){
+        pin.classList.add('transit-stop','important');
+        const option=element('option','',point.travelLabel?t(point.travelLabel,point.travelLabelEn):pointName(point));
+        option.value=point.id;transit.append(option);
+      }
       place(pin,projection.project(point.position[0],point.position[2]));
       pin.append(pointIcon(point));
       if(point.passage) {
@@ -229,6 +254,7 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
       fragment.append(pin);
     }
     pins.replaceChildren(fragment);
+    if(transit){transit.hidden=transit.options.length<2;transit.value='';}
   }
   function refresh() {
     if(!dialog.open || frame)return;
@@ -270,18 +296,23 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
     }
     pointers.clear();
     const pose=roam.getState();
-    const url=new URL('darkwater-tactical.html',location.href);
-    url.search=new URLSearchParams({
+    const url=new URL(atlasMap?'./':'darkwater-tactical.html',location.href);
+    url.search=new URLSearchParams(atlasMap?{map:atlasMap,lang:document.documentElement.lang,roam:1}:{
       floor:Number(cs.id.slice(5,7)),layer:cs.id,lang:document.documentElement.lang,
       roam:1,at:[...pose.position,pose.heading].join(',')
     });
-    title.textContent=t('战术地图','Tactical map');
+    title.textContent=atlasMap?t('路线规划','Routes'):t('战术地图','Tactical map');
     switchMap.id='roam-tactical-back';
     switchMap.textContent=t('← 快速地图','← Quick map');
     dialog.classList.add('with-tactical');
     frame=element('iframe');
     frame.id='roam-tactical-frame';
     frame.title=title.textContent;
+    if(atlasMap){
+      const pos=projection.project(pose.position[0],pose.position[2]);
+      frame.dataset.mapId=atlasMap;
+      frame.dataset.pose=[pos.x/width,pos.y/height,projection.bearing(pose.heading)].join(',');
+    }
     frame.src=url.href;
     dialog.append(frame);
     frame.focus();
@@ -363,7 +394,7 @@ export function createExploreMap({cs,nav,roam,layerLabel,room,markers,pointName,
   return {open,cancel,refresh,dispose,canLeave,get visible(){return dialog.open;}};
 }
 
-export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,state,pointName,transferLabel,pointIcon,hide,toast,travel,prepare,onLocalTravel,refreshPins,sightEnabled,changeSight}) {
+export function createRoamTools({roam,nav,outdoor,loadNeighbor,checkTarget,cs,layers,state,pointName,transferLabel,pointIcon,hide,toast,travel,prepare,onLocalTravel,refreshPins,sightEnabled,changeSight}) {
   const id=cs.id, $=key=>document.getElementById(key);
   const t=(zh,en)=>state.language==='en'?en:zh;
   const tools=element('div','roam-shortcuts'), interact=element('button','roam-interact');
@@ -388,18 +419,19 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
   announcement.setAttribute('aria-atomic','true');
   $('roam-panel').prepend(interact,arrival);
   document.body.append(announcement);
-  const crossing=createCrossing({id,roam,nav,layers,loadNeighbor,translate:t});
-  const outer=pipeStops(id,nav);
-  const pipes=new Map([...ductStops(id,nav),...outer]),stations=new Map();
+  const crossing=layers&&createCrossing({id,roam,nav,layers,loadNeighbor,translate:t});
+  const outer=layers?pipeStops(id,nav):new Map();
+  const pipes=layers?new Map([...ductStops(id,nav),...outer]):new Map(),stations=new Map();
   for (const point of state.points) {
-    if(!point.pairId)continue;
+    if(!layers||!point.pairId)continue;
     const landing=layers.landing(nav,point)?.position;
     if (landing) stations.set(point.id,{point,landing,stop:layers.departure(point,id)});
   }
   const stops=[...Array.from(stations.values()).filter(s=>s.stop),...pipes.values()];
   const terminals=Array.from(stations.values()).filter(s=>s.point.canDepart===false);
-  const label=()=>layers.label(id,state.language);
-  const room=()=> $('roam-room').textContent||label();
+  const label=()=>layers?layers.label(id,state.language):t(state.data.name,state.data.nameEn);
+  const areaLabel=$('roam-area');
+  const room=()=>areaLabel?.textContent||$('roam-room')?.textContent||label();
   const roomFor=stop=>{
     const [x,y,z]=stop.landing;
     const region=window.darkwaterRegions?.roomAt(-x,y+.7,z,id);
@@ -433,7 +465,7 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
     }
     // A local landing also supersedes a lift that is still loading.
     onLocalTravel();
-    layers.setTacticalPoint(null,'',true);
+    layers?.setTacticalPoint(null,'',true);
     const url=new URL(location.href);
     if(/^#(stop|pipe|landmark|seam)=/.test(url.hash))url.hash='';
     url.searchParams.delete('point');url.searchParams.delete('marker');
@@ -444,11 +476,10 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
   function arrivalText(point){
     return t('已到达 · ','Arrived · ')+pointName(point)+' · '+landingNote(point,roam.getState().position,t);
   }
-  const pins=createPins({roam,cs,translate:t,points:()=>state.points,pauseForTravel,resumeLook,refresh:refreshPins,toast,
+  const pins=createPins({roam,cs,map:state.data.map,translate:t,points:()=>state.points,pauseForTravel,resumeLook,refresh:refreshPins,toast,
     visit(point){
-      const [x,y,z]=point.position;
-      const place=nearPoint(nav,x,y,z);
-      return place && arrive([place.x,place.y,place.z],undefined,point);
+      const place=resolveLanding(point);
+      return place&&arrive(place.position,place.heading,point);
     }
   });
   const sight=element('button','pin-sight');
@@ -469,33 +500,85 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
       layers.moveToSection(end.layer,'pipe',end.point.id,roam.getState(),pipe.point.id);
     };
     if(pipe.exits.length===1)return send(pipe.exits[0]);
-    pauseForTravel();
-    let travelled=false;
-    const dialog=element('dialog','duct-dialog');
-    chooser=dialog;
-    const title=element('strong','',t('选择管道出口','Choose a vent exit'));
-    dialog.setAttribute('aria-label',title.textContent);
-    dialog.append(title);
-    for(const end of pipe.exits){
-      const button=element('button');
+    chooseExit(t('选择管道出口','Choose a vent exit'),pipe.exits,send,(button,end)=>{
       const dist=Math.round(Math.hypot(end.landing[0]-pipe.landing[0],end.landing[2]-pipe.landing[2]));
       button.append(element('b','',end.code),element('span','',roomFor(end)),element('small','',dist+' m'));
-      button.onclick=()=>{dialog.close();travelled=send(end)===true;};
+    });
+  }
+  let floorOptions=null;
+  function closeFloors(){
+    floorOptions?.remove();floorOptions=null;
+  }
+  function useTransit(stop){
+    if(floorOptions)return closeFloors();
+    const send=end=>{
+      if(hide(stop.point)||hide(end.point)){
+        toast(failureText('hidden',t));
+        return false;
+      }
+      const {position,heading}=end.landing;
+      if(!arrive(position,heading,end.point))return false;
+      if(end.kind==='door')toast(pointName(stop.point));
+      return true;
+    };
+    if(stop.exits.length===1)return send(stop.exits[0]);
+    // Keep native pointer lock throughout a multi-floor ride. The keyboard
+    // and the Alt cursor can operate this inline list without opening a modal.
+    if(roam.locked){
+      roam.clearInput();
+      floorOptions=element('div','roam-floor-options');
+      floorOptions.setAttribute('role','group');
+      floorOptions.setAttribute('aria-label',t('选择楼层','Select floor'));
+      stop.exits.forEach((end,i)=>{
+        const button=element('button');
+        button.dataset.stop=end.point.id;
+        button.setAttribute('aria-keyshortcuts',String(i+1));
+        button.disabled=hide(end.point);
+        button.append(element('kbd','',String(i+1)),element('span','',pointName(end.point).split(' · ').at(-1)));
+        button.onclick=()=>{closeFloors();send(end);};
+        floorOptions.append(button);
+      });
+      interact.after(floorOptions);
+      return;
+    }
+    chooseExit(t('选择楼层','Select floor'),stop.exits,send,(button,end)=>{
+      button.dataset.stop=end.point.id;
+      button.disabled=hide(end.point);
+      button.textContent=pointName(end.point);
+    },t('模拟乘梯，实际开放楼层以本局为准。','Simulated lift. Available floors vary in game.'));
+  }
+  function chooseExit(name,exits,send,render,hint){
+    pauseForTravel();
+    const dialog=element('dialog','duct-dialog');
+    chooser=dialog;
+    dialog.setAttribute('aria-label',name);
+    dialog.append(element('strong','',name));
+    if(hint)dialog.append(element('div','transit-hint',hint));
+    for(const end of exits){
+      const button=element('button');
+      render(button,end);
+      button.onclick=()=>{
+        dialog.close();
+        const travelled=send(end)===true;
+        finish();
+        if(travelled)resumeLook();
+      };
       dialog.append(button);
     }
     const back=element('button','',t('取消','Cancel'));
-    back.onclick=()=>dialog.close();
-    dialog.onclose=()=>{
+    function finish(){
+      if(chooser!==dialog)return;
       chooser=null;dialog.remove();roam.setPaused(false);
-      if(travelled)resumeLook();
-    };
+    }
+    back.onclick=()=>dialog.close();
+    dialog.onclose=finish;
     dialog.append(back);document.body.append(dialog);dialog.showModal();
   }
   function map(key) {
     if(explore?.visible)return explore.cancel();
     if(chooser)return;
     pauseForTravel();
-    explore??=createExploreMap({resumeLook,cs,nav,roam,layerLabel:label,room,pointName,pointIcon,translate:t,
+    explore??=createExploreMap({resumeLook,cs,nav,roam,atlasMap:outdoor?state.data.map:null,layerLabel:label,room,pointName,pointIcon,translate:t,
       markers:()=>{
         const list=state.filtered.filter(p=>p.position?.length===3).map(p=>pipes.get(p.id)?.point||p);
         if(state.types.has('door') && state.layers.has('config') && !state.query){
@@ -507,6 +590,7 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
       },
       landing:p=>resolveLanding(p)?.position,
       async jump(layer,key,signal){
+        if(outdoor)return layer===state.data.map?moveHere(key):'section';
         if(!layers.valid(layer))return 'section';
         if(layer===id)return moveHere(key);
         // Don't discard the current view for a deleted pin or an unusable
@@ -524,6 +608,12 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
     explore.open(key);
   }
   function actionLabel(next) {
+    if(outdoor){
+      if(next.exits.length>1)return pointName(next.point)+t(' · 选择楼层',' · Select floor');
+      if(next.point.travelLabel)return t('单向 · ','One way · ')+t(next.point.travelLabel,next.point.travelLabelEn);
+      if(next.point.type==='door')return pointName(next.point);
+      return t('前往','Go to ')+pointName(next.exits[0].point);
+    }
     if(next.stop)return transferLabel(next.point,next.stop);
     if(next.point.largePipe){
       const to=next.exits[0];
@@ -533,11 +623,17 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
   }
   function pose(x,z,heading,y,refresh=false) {
     crossing?.update(x,y,z);
-    let next=nearbyStop(stops,x,y,z);
+    if(outdoor){
+      const area=outdoor.nearbyArea(x,y,z);
+      const name=area?t(area.label,area.labelEn):label();
+      if(areaLabel.textContent!==name)areaLabel.textContent=name;
+    }
+    let next=outdoor?outdoor.nearby(x,y,z,hide):nearbyStop(stops,x,y,z);
     if(next && hide(next.point))next=null;
     if(next?.point.largePipe && (!pipeIcons.enabled()||!pipeIcons.reachable(next,x,y,z)))next=null;
     const end=(!next&&terminals.length)?nearbyStop(terminals,x,y,z,true):null;
     const only=end&&!hide(end.point)?end:null;
+    if(floorOptions&&(next!==near||!roam.locked||refresh))closeFloors();
     if(next===near&&terminal===only&&!refresh)return;
     near=next;terminal=only;
     interact.hidden=!near;
@@ -560,7 +656,7 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
   function sync(current) {
     pins.sync();syncSight();
     if(!current.active){
-      crossing?.reset();
+      closeFloors();crossing?.reset();
       if(explore?.visible)explore.cancel();
       chooser?.close();
       near=terminal=null;
@@ -576,6 +672,12 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
     lock.title=t('鼠标控制视角，按 V 或 Esc 解锁','Mouse look. Press V or Esc to release.');
   }
   function use(){
+    if(outdoor){
+      if(!near||hide(near.point))return toast(outdoor.unavailable?
+        t('部分通行数据未加载，请刷新后重试。','Some stop data is unavailable. Reload to retry.'):
+        t('请靠近通行点，按 M 可选择站点。','Move closer to a stop. Select one with M.'));
+      return useTransit(near);
+    }
     if(terminal&&!hide(terminal.point))return toast(arrival.textContent);
     if(!near || hide(near.point) || (near.point.largePipe&&!pipeIcons.enabled()))return toast(t('请靠近电梯、升降台、梯厅或管道口','Move closer to a lift, hall or vent'));
     if(near.exits)return pipeAction(near);
@@ -603,6 +705,11 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
     }
     // Marker checkboxes use Space themselves, but F/V/M/P still belong to roam.
     if(e.target.closest?.('input:not([type="checkbox"][data-filter]),textarea,select,[contenteditable=true]') || !$('sidebar-shade').hidden || chooser)return;
+    if(floorOptions&&/^(Digit|Numpad)[1-3]$/.test(e.code)){
+      e.preventDefault();
+      if(!e.repeat)floorOptions.children[Number(e.code.at(-1))-1]?.click();
+      return;
+    }
     const action={KeyM:map,KeyV:toggleLock,KeyF:use,KeyP:()=>pins.create(roam.getState().position)}[e.code];
     if(!action || (explore?.visible && action!==map))return;
     e.preventDefault();
@@ -615,7 +722,7 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
   // Resolve from this section's own markers and navigation. A message or
   // fragment can name a marker but cannot supply a world-space destination.
   function resolveLanding(point){
-    return !point || hide(point)?null:markerLanding(nav,layers,pipes,point);
+    return !point||hide(point)?null:outdoor?outdoor.landing(point):markerLanding(nav,layers,pipes,point);
   }
   function landmark(key){
     const point=state.points.find(p=>p.id===key)||pipes.get(key)?.point;
@@ -631,18 +738,18 @@ export function createRoamTools({roam,nav,loadNeighbor,checkTarget,cs,layers,sta
     return arrive(to.position,to.heading,to.point)?null:'floor';
   }
   function destination(params){
-    return resolveDestination({id,nav,layers,points:state.points,hide,params});
+    return outdoor?landmark(params.get('landmark')):resolveDestination({id,nav,layers,points:state.points,hide,params});
   }
   function dispose(){
     window.removeEventListener('keydown',onKey,true);
-    chooser?.remove();explore?.dispose();pins.dispose();crossing?.dispose();pipeIcons.dispose?.();
+    closeFloors();chooser?.remove();explore?.dispose();pins.dispose();crossing?.dispose();pipeIcons.dispose?.();
     for(const node of [tools,interact,sight,arrival,announcement])node.remove();
   }
   function focusHere(point){
     const issue=moveHere(point.id);
     if(issue)toast(failureText(issue,t));
   }
-  return {sync,pose,destination,dispose,focusHere,canLeave:()=>!pins.visible&&(!explore?.visible||explore.canLeave()),arrivalText,failure:reason=>failureText(reason,t),projectPipes:pipeIcons.project,reload:refreshPins,pinsChanged(){pins.changed();explore?.refresh();},pinAt:pos=>pins.create(pos),activate(point){
+  return {sync,pose,destination,dispose,focusHere,canLeave:()=>!pins.visible&&(!explore?.visible||explore.canLeave()),arrivalText,failure:reason=>failureText(reason,t),projectPipes:pipeIcons.project,reload:refreshPins,refreshMap:()=>explore?.refresh(),pinsChanged(){pins.changed();explore?.refresh();},pinAt:pos=>pins.create(pos),activate(point){
     if(point.personal&&roam.active){pins.edit(point);return true;}
     const pipe=pipes.get(point.id);
     if(!pipe || !roam.active)return false;
