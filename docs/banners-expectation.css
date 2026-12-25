@@ -103,3 +103,22 @@
   .season-row[data-event] small { font-variant-numeric: tabular-nums; }
 }
 .season-row p, .season-row small { font-size: .875rem; }
+
+#banner-program, #community-giveaways {
+  scroll-margin-top: calc(var(--site-header-height, 80px) + 20px);
+}
+#banner-program[hidden] { display: none; }
+#banner-program {
+  padding: clamp(15px, 1.5vw, 22px);
+  align-items: center;
+  gap: 12px 24px;
+  border-inline-start: 3px solid var(--accent);
+}
+#banner-program > div { min-width: 0; flex: 1 1 32rem; }
+#banner-program-title { margin: 0 0 6px; line-height: 1.4; font-size: 18px; text-wrap: balance; }
+#banner-program-time { color: color-mix(in srgb, var(--accent), var(--text) 32%); font-weight: 600; font-variant-numeric: tabular-nums; }
+#banner-program p { line-height: 1.6; overflow-wrap: anywhere; }
+#banner-program #banner-program-description { margin-top: 6px; color: var(--text); }
+#banner-program #banner-program-channels { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
+#banner-program a { color: color-mix(in srgb, var(--accent), var(--text) 32%); font-weight: 600; text-underline-offset: 3px; }
+#banner-program-source { font-size: 14px; white-space: nowrap; }

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-21",
+ "updatedAt": "2026-12-25",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1381,6 +1381,42 @@
       "url": "https://www.hoyolab.com/article/47871431"
      }
     ]
+   },
+   {
+    "id": "v34-discord-crossover",
+    "category": "giveaway",
+    "title": "Discord · 星穹铁道联动",
+    "titleEn": "Discord · Honkai: Star Rail crossover",
+    "text": "在《绝区零》官方 Discord 绑定账号，可领 30 菲林和专属身份组，并参加联动抽奖。抽奖另设 30 菲林（300 名）、200 菲林（50 名）和随机金属徽章（50 名）。原帖未注明截止时刻和时区。",
+    "textEn": "Link your account on the official Zenless Zone Zero Discord for 30 Polychromes and an exclusive role. Separate draw prizes include 30 Polychromes (300 winners), 200 Polychromes (50 winners) and a random metal badge (50 winners). No cutoff time or time zone was announced.",
+    "publishedAt": "2026-12-23T19:00:07+08:00",
+    "startDate": "2026-12-23",
+    "endDate": "2027-01-06",
+    "sources": [
+     {
+      "title": "HoYoLAB 活动原帖（英文）",
+      "titleEn": "Official HoYoLAB post",
+      "url": "https://www.hoyolab.com/article/47918093"
+     }
+    ]
+   },
+   {
+    "id": "v34-best-four",
+    "category": "giveaway",
+    "title": "HoYoLAB · 我的 2026 绝区零 Best 4",
+    "titleEn": "HoYoLAB · My 2026 Zenless Zone Zero Best 4",
+    "text": "带上 #2026ZZZBest4，在原帖评论区或个人主页分享原创插画、漫画、表情包、实拍作品或游戏截图。奖品为伊埃斯毛绒挂件，共 100 件，每个账号最多获奖一次。请提前开启奖励通知。",
+    "textEn": "Share original art, comics, memes, live-action footage or in-game photos with #2026ZZZBest4 in the comments or on your profile. There are 100 Eous plush charms, with one prize per account. Enable Reward Notifications before winners are announced.",
+    "publishedAt": "2026-12-24T12:00:05+08:00",
+    "end": "2027-01-09 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "HoYoLAB 活动原帖（英文）",
+      "titleEn": "Official HoYoLAB post",
+      "url": "https://www.hoyolab.com/article/47927319"
+     }
+    ]
    }
   ],
   "trainingEventId": "v34-combat-simulation",
@@ -1464,5 +1500,29 @@
     "url": "https://www.hoyolab.com/article/47628017"
    }
   }
+ },
+ "specialProgram": {
+  "title": "3.5「在我们的时代里」前瞻特别节目",
+  "titleEn": "Version 3.5 “In Our Times” Special Program",
+  "startsAt": "2026-12-30T19:30:00+08:00",
+  "showUntil": "2026-12-31T00:00:00+08:00",
+  "description": "罗斯凯利法迎来落成纪念日，久违的歌姬重返舞台。《丽都时报》记者将带来独家消息，直播期间还会公布兑换码并抽送神秘礼品。",
+  "descriptionEn": "A singer returns to the stage for Roscaelifer’s Completion Anniversary. Join the Ridu Times reporters for exclusive news and a livestream redemption code.",
+  "url": "https://www.miyoushe.com/zzz/article/80511917",
+  "urlEn": "https://www.hoyolab.com/article/47938925",
+  "channelsEn": [
+   {
+    "title": "YouTube",
+    "url": "https://www.youtube.com/@ZZZ_Official/"
+   },
+   {
+    "title": "Twitch",
+    "url": "https://www.twitch.tv/zenlesszonezero"
+   },
+   {
+    "title": "TikTok",
+    "url": "https://www.tiktok.com/@zenlesszonezero"
+   }
+  ]
  }
 }

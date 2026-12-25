@@ -75,7 +75,7 @@ function pickSurface(x,y){
   if(hit)roamTools.pinAt(hit.point.toArray());
   else toast(state.language==='en'?'Choose a visible surface.':'请点选场景内可见的表面。');
 }
-const exploreModule=import('./map-3d-explore.js?v=20261224-outdoor-1');
+const exploreModule=import('./map-3d-explore.js?v=20261225-program-1');
 const outdoorModule=layerId?null:import('./map-3d-outdoor.js?v=20261224-outdoor-1');
 let outdoor=null;
 const roomLabel = $('roam-room');

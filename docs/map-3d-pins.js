@@ -40,7 +40,7 @@ export function createPins({cs,map,roam,translate:t,points,refresh,pauseForTrave
   const body=make('div','pin-body'),head=make('header'),heading=make('h2'),close=make('button','pin-close','×');
   const error=make('p','pin-error');error.setAttribute('role','alert');heading.id='pin-title';
   head.append(heading,close);dialog.append(head,body,error);
-  let editing=false,version=0;
+  let editing=false,version=0,hasChanges=null;
   function personal(){return points().filter(p=>p.personal);}
   function sync(){
     tools.hidden=!roam.active;
@@ -53,10 +53,15 @@ export function createPins({cs,map,roam,translate:t,points,refresh,pauseForTrave
   }
   function dismiss(){
     version++;
+    hasChanges=null;
     dialog.close();
     roam.setPaused(false);
   }
+  function requestDismiss(){
+    if(!hasChanges?.() || window.confirm(t('放弃对这个标记的未保存修改吗？','Discard unsaved changes to this pin?')))dismiss();
+  }
   function open(title,edit=false){
+    hasChanges=null;
     version++;
     if(!dialog.open){
       pauseForTravel();
@@ -121,10 +126,12 @@ export function createPins({cs,map,roam,translate:t,points,refresh,pauseForTrave
     name.name='label';name.required=true;name.maxLength=80;name.value=item.label||'';
     color.name='color';color.type='color';color.value=colour(item.color);
     note.name='note';note.rows=3;note.value=item.note||'';
+    const initial=[name.value,color.value,note.value];
+    hasChanges=()=>name.value!==initial[0] || color.value!==initial[1] || note.value!==initial[2];
     fields.append(field(name,t('名称','Name')),field(color,t('颜色','Color')));
     const actions=make('div','pin-actions');
     const cancel=make('button','',t('取消','Cancel')),save=make('button','pin-primary',t('保存','Save'));
-    save.type='submit';cancel.onclick=dismiss;
+    save.type='submit';cancel.onclick=requestDismiss;
     if(!isNew){
       const remove=make('button','pin-remove',t('删除','Delete'));
       remove.onclick=()=>{
@@ -187,8 +194,8 @@ export function createPins({cs,map,roam,translate:t,points,refresh,pauseForTrave
     const here=make('button','pin-primary pin-here',t('标记当前位置','Pin my position'));
     here.onclick=()=>{dismiss();create(roam.getState().position);};body.append(here);
   }
-  dialog.oncancel=e=>{e.preventDefault();dismiss();};
-  close.onclick=dismiss;
+  dialog.oncancel=e=>{e.preventDefault();requestDismiss();};
+  close.onclick=requestDismiss;
   add.onclick=()=>create(roam.getState().position);
   list.onclick=browse;
   sync();
@@ -197,6 +204,6 @@ export function createPins({cs,map,roam,translate:t,points,refresh,pauseForTrave
     compact.removeEventListener('change',dock);
     dialog.remove();tools.remove();
   }
-  return {create,edit,sync,dismiss,dispose,get visible(){return dialog.open;},
+  return {create,edit,sync,dismiss:requestDismiss,dispose,get visible(){return dialog.open;},
     changed(){sync();if(dialog.open&&!editing)browse();}};
 }

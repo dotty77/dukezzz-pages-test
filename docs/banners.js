@@ -98,13 +98,17 @@ function nextEntry(entry, kind) {
   return span;
 }
 const english = () => window.DUKE_I18N?.language === 'en';
+let programTimer;
 function renderProgram() {
   const panel = $('banner-program');
   if (!panel) return;
   const program = calendar.specialProgram;
   const start = new Date(program?.startsAt);
-  panel.hidden = !(Number.isFinite(start.getTime()) && Date.now() < Date.parse(program.showUntil));
+  clearTimeout(programTimer);
+  const left = Date.parse(program?.showUntil) - Date.now();
+  panel.hidden = !(Number.isFinite(start.getTime()) && left > 0);
   if (panel.hidden) return;
+  programTimer = setTimeout(renderProgram, Math.min(left, 2147483647));
 
   const en = english(), locale = en ? 'en-US' : 'zh-CN';
   const options = {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'};
@@ -121,6 +125,24 @@ function renderProgram() {
   const link = $('banner-program-source');
   link.href = en ? program.urlEn : program.url;
   link.textContent = en ? 'Official announcement ↗' : '官方预告 ↗';
+
+  let description = $('banner-program-description');
+  if (!description) {
+    description = el('p');
+    description.id = 'banner-program-description';
+    time.parentElement.after(description);
+  }
+  description.textContent = (en ? program.descriptionEn : program.description) || '';
+  description.hidden = !description.textContent;
+  const channels = $('banner-program-channels');
+  if (en && program.channelsEn?.length) {
+    if (!channels) {
+      const row = el('p');
+      row.id = 'banner-program-channels';
+      row.append('Watch on ', ...program.channelsEn.map(channel => sourceLink(channel, true)));
+      description.after(row);
+    }
+  } else channels?.remove();
 }
 
 function sourceLink(source, globalSource = english()) {
@@ -270,7 +292,11 @@ function renderSeasonSchedule() {
   const rows = events.map(event => {
     const timezone = event.timezone ?? selected.timezone;
     const start = event.publishedAt ? Date.parse(event.publishedAt) : serverInstant(event.begin, timezone);
-    return {event, start, end: serverInstant(event.end, timezone)};
+    // Date-only notices have no published cutoff. Retire the calendar
+    // row once that day has passed everywhere, independent of server choice.
+    const end = event.endDate ? Date.parse(event.endDate + 'T00:00:00Z') + 36 * 3600000 - 1000
+      : serverInstant(event.end, timezone);
+    return {event, start, end};
   }).filter(row => now < row.end + 1000);
   // Switch at the exact boundary, even if the 30-second countdown just refreshed.
   const nextChange = Math.min(seasonEnd, ...rows.map(row => row.start > now ? row.start : row.end + 1000));
@@ -298,7 +324,7 @@ function renderSeasonSchedule() {
   for (const [id, members, title] of [
     ['ongoing-events', live, en ? 'Ongoing' : '进行中'],
     ['upcoming-events', upcoming, en ? 'Upcoming' : '即将开始'],
-    ['community-giveaways', giveaways, en ? 'Community giveaways' : '社区抽奖'],
+    ['community-giveaways', giveaways, en ? 'Global community events' : '海外社区活动'],
   ]) {
     if (!members.length) continue;
     const next = members[0];
@@ -320,7 +346,9 @@ function renderSeasonSchedule() {
         name.append(links);
       }
       const begin = event.afterUpdate ? (en ? 'After update' : '版本更新后') : local(start);
-      const time = event.publishedAt
+      const time = event.endDate
+        ? `${event.startDate} – ${event.endDate}`
+        : event.publishedAt
         ? (en ? `Ends ${local(end)}` : `${local(end)} 截止`)
         : `${begin} – ${local(end)}`;
       row.append(name, el('small', '', time));
@@ -376,7 +404,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261221-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261225-program-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -422,7 +450,17 @@ async function main() {
     window.addEventListener('pageshow', syncRegion);
     render();
     function revealSection() {
+      if (location.hash === '#banner-program' && !$('banner-program').hidden) {
+        $('banner-program').scrollIntoView({block:'start'});
+      }
       if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
+      if (location.hash === '#community-giveaways') {
+        const community = $('community-giveaways');
+        if (community) {
+          community.open = true;
+          community.scrollIntoView({block:'start'});
+        }
+      }
       if (location.hash === '#upcoming-events') {
         const upcoming = $('upcoming-events');
         if (!upcoming) return;

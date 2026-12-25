@@ -4,7 +4,7 @@ import {createPipeIcons} from './map-3d-pipe-icons.js?v=20261223-continuity-1';
 import {createCrossing,seamArrival,seamIntent} from './map-3d-crossing.js?v=20261223-continuity-1';
 import {createMinimapProjection} from './map-3d-minimap-data.js?v=20261202-darkwater';
 
-import {createPins} from './map-3d-pins.js?v=20261224-outdoor-1';
+import {createPins} from './map-3d-pins.js?v=20261225-program-1';
 import {ductStops,pipeStops} from './map-3d-passages.js?v=20261223-roam-1';
 
 // This is the inverse of the minimap's projection. Only standable polygons
@@ -691,7 +691,7 @@ export function createRoamTools({roam,nav,outdoor,loadNeighbor,checkTarget,cs,la
   const onKey=e=>{
     if(!roam.active || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing)return;
     if(pins.visible){
-      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();pins.dismiss();}
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)pins.dismiss();}
       return;
     }
     if(e.key==='Escape'){
