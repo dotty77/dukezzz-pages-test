@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-25",
+ "updatedAt": "2026-12-27",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1415,6 +1415,25 @@
       "title": "HoYoLAB 活动原帖（英文）",
       "titleEn": "Official HoYoLAB post",
       "url": "https://www.hoyolab.com/article/47927319"
+     }
+    ]
+   },
+   {
+    "id": "v34-guangzhou-firefly",
+    "category": "offline",
+    "title": "广州萤火虫漫展",
+    "titleEn": "Guangzhou Firefly ACG Expo",
+    "text": "《绝区零》将参展第 40 届广州萤火虫动漫游戏嘉年华。地点为广州琶洲保利世贸博览馆，展位 B02。",
+    "textEn": "Visit the Zenless Zone Zero booth B02 at the 40th Guangzhou Firefly ACG Expo, Poly World Trade Center Expo, Pazhou, Guangzhou.",
+    "publishedAt": "2026-12-25T12:30:02+08:00",
+    "startDate": "2027-01-01",
+    "endDate": "2027-01-03",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "米游社参展公告",
+      "titleEn": "Official announcement (Chinese)",
+      "url": "https://www.miyoushe.com/zzz/article/80512489"
      }
     ]
    }

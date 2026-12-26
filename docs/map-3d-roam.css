@@ -189,3 +189,67 @@ body[data-roaming=true] .stage-top {
 .map-marker[data-roam-alt] .marker-label { display: block; }
 #roam-alt-cursor[data-action="hover"] path { fill: #67edff; }
 #roam-alt-cursor[data-action="pressed"] path { fill: #ffcf66; }
+
+/* Keep the short landscape viewport tall enough for both touch pads. */
+@media (orientation:landscape) and (min-width:480px) and (max-height:540px) and (any-pointer:coarse),
+       (min-width:721px) and (max-width:860px) and (min-height:541px) and (any-pointer:coarse) {
+  body[data-map=darkwater][data-roaming=true] .view-toolbar {
+    flex-wrap:nowrap;
+    padding-inline:8px;
+  }
+  body[data-map=darkwater][data-roaming=true] .toolbar-start { min-width:0; gap:5px }
+  body[data-map=darkwater][data-roaming=true] #open-filters { flex:none }
+  body[data-map=darkwater][data-roaming=true] .roam-layer-picker select {
+    min-width:0;
+    text-overflow:ellipsis;
+    padding-inline:4px;
+  }
+  body[data-map=darkwater][data-roaming=true] .roam-layer-picker:has(#roam-map-layer) { flex:none }
+  body[data-map=darkwater][data-roaming=true] .view-actions button { padding-inline:clamp(4px,1.3vw,8px) }
+}
+@media (orientation:landscape) and (min-width:480px) and (max-height:540px) and (any-pointer:coarse) {
+  body[data-map][data-roaming=true] .roam-interact:not([hidden]) {
+    max-width:calc(100vw - 288px - max(93px, var(--minimap-side)));
+  }
+  body[data-map][data-roaming=true] #toast {
+    top:auto;
+    bottom:44px;
+    left:50%;
+    width:max-content;
+    max-width:min(360px, calc(100vw - 320px));
+    padding:7px 10px;
+    font-size:11px;
+  }
+}
+@media (orientation:landscape) and (min-width:480px) and (max-height:390px) and (any-pointer:coarse) {
+  body[data-map][data-roaming=true] #toast { bottom:8px }
+}
+@media (orientation:landscape) and (min-width:721px) and (max-height:330px) and (any-pointer:coarse) {
+  body[data-map][data-roaming=true] .view-toolbar { height:40px; min-height:40px }
+}
+/* The action strip sits at the top on phones. Reserve the lower corners for fingers. */
+@media (orientation:portrait) and (max-width:720px) {
+  body[data-map][data-roaming=true] #toast {
+    top:auto;
+    bottom:196px;
+    width:max-content;
+    max-width:min(360px, 86vw);
+    padding:7px 10px;
+    font-size:11px;
+  }
+}
+/* Touch tablets keep a sidebar. Leave the right-hand minimap clear. */
+@media (min-width:721px) and (max-width:860px) and (min-height:541px) and (any-pointer:coarse) {
+  body[data-map][data-roaming=true] .roam-panel { left:14px; transform:none }
+}
+@media (min-width:721px) and (max-width:1280px) and (min-height:541px) and (any-pointer:coarse) {
+  body[data-map][data-roaming=true] #toast {
+    top:auto;
+    bottom:94px;
+    left:calc(50% + 145px);
+    max-width:min(360px, calc(100vw - 560px));
+    width:max-content;
+    padding:7px 10px;
+    font-size:11px;
+  }
+}

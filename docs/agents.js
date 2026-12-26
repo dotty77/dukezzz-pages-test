@@ -27,7 +27,7 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261225-program-1',
+  directory:'agent-previews.json?v=20261227-refresh-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
   builds:'agent-builds.json?v=20261219-refresh-1',
@@ -496,6 +496,7 @@ function renderIntro(agent) {
     const sources=el('details','agent-source-fold');sources.append(localized('summary','','官方来源','Official sources'),links,localized('p','agent-source-note',`核对：${agent.updatedAt} · 开放时间以官方公告为准。`,`Checked: ${agent.updatedAt} · Availability follows official announcements.`));frag.append(sources);
     return frag;
   }
+  if(agent.officialDossier?.extraArtwork)frag.append(renderArtworkGallery(agent.officialDossier.extraArtwork));
   if(agent.officialArtwork)frag.append(renderArtworkGallery(agent.officialArtwork));
   if(agent.officialDossier)frag.append(renderOfficialDossier(agent));
   if(agent.profile) for(const item of values(agent.profile).filter(item=>!['entity.profile.height','entity.profile.birthday','entity.profile.gender'].includes(item?.sourceField))){if(typeof item==='string')frag.append(prose(item));else {if(item.name||item.title)frag.append(localized('h4','',item.name||item.title,item.nameEn||item.titleEn));frag.append(prose(item.description||item.text,item.descriptionEn||item.textEn));}}
@@ -869,7 +870,19 @@ async function renderDetail() {
 function readHash() {
   const params=new URLSearchParams(location.hash.slice(1)), requested=params.get('agent');
   const agent=roster.find(row=>row.id===requested || row.officialDossier?.id===requested);
-  if(!agent){if(dialog.open)closeAgent();return;}
+  if(!agent){
+    if(dialog.open)closeAgent();
+    const media=$('agent-version-media'), key=params.get('media');
+    if(media && !media.hidden && key){
+      const group=Array.from(media.querySelectorAll('[data-official-gallery]')).find(el=>el.dataset.officialGallery===key);
+      if(group){
+        media.open=true;
+        group.open=true;
+        requestAnimationFrame(()=>group.scrollIntoView({block:'center'}));
+      }
+    }
+    return;
+  }
   // Old shared links could retain a filter that excluded the linked agent.
   if (!matchesVersion(agent, $('agent-version').value)) {
     $('agent-version').value = '';

@@ -104,7 +104,7 @@
 }
 .season-row p, .season-row small { font-size: .875rem; }
 
-#banner-program, #community-giveaways {
+#banner-program, #community-giveaways, #offline-events {
   scroll-margin-top: calc(var(--site-header-height, 80px) + 20px);
 }
 #banner-program[hidden] { display: none; }

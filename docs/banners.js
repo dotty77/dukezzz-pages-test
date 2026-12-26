@@ -292,10 +292,11 @@ function renderSeasonSchedule() {
   const rows = events.map(event => {
     const timezone = event.timezone ?? selected.timezone;
     const start = event.publishedAt ? Date.parse(event.publishedAt) : serverInstant(event.begin, timezone);
-    // Date-only notices have no published cutoff. Retire the calendar
-    // row once that day has passed everywhere, independent of server choice.
-    const end = event.endDate ? Date.parse(event.endDate + 'T00:00:00Z') + 36 * 3600000 - 1000
-      : serverInstant(event.end, timezone);
+    // Date-only posts expire in the venue's time zone, or after the last
+    // calendar day worldwide when no zone is given. Neither is a closing hour.
+    const end = !event.endDate ? serverInstant(event.end, timezone)
+      : Number.isFinite(event.timezone) ? serverInstant(event.endDate + ' 23:59:59', event.timezone)
+      : Date.parse(event.endDate + 'T00:00:00Z') + 36 * 3600000 - 1000;
     return {event, start, end};
   }).filter(row => now < row.end + 1000);
   // Switch at the exact boundary, even if the 30-second countdown just refreshed.
@@ -316,7 +317,9 @@ function renderSeasonSchedule() {
   const heading = el('div', 'season-heading');
   heading.append(el('h2', '', en ? `Version ${season.version} events` : `${season.version} 活动日历`),
     sourceLink(season.source, region !== 'prod_gf_cn'));
-  const game = rows.filter(row => row.event.category !== 'giveaway');
+  const game = rows.filter(row => !['giveaway', 'offline'].includes(row.event.category));
+  const offline = rows.filter(row => row.event.category === 'offline' && row.start <= now)
+    .sort((a, b) => a.event.startDate.localeCompare(b.event.startDate));
   const live = game.filter(row => !(row.start > now)).sort((a, b) => a.end - b.end);
   const upcoming = game.filter(row => row.start > now).sort((a, b) => a.start - b.start);
   const giveaways = rows.filter(row => row.event.category === 'giveaway' && row.start <= now).sort((a, b) => a.end - b.end);
@@ -325,12 +328,13 @@ function renderSeasonSchedule() {
     ['ongoing-events', live, en ? 'Ongoing' : '进行中'],
     ['upcoming-events', upcoming, en ? 'Upcoming' : '即将开始'],
     ['community-giveaways', giveaways, en ? 'Global community events' : '海外社区活动'],
+    ['offline-events', offline, en ? 'In-person events' : '线下活动'],
   ]) {
     if (!members.length) continue;
     const next = members[0];
     let label = '';
     if (id === 'upcoming-events') label = ` · ${local(next.start).slice(5, 10)} ${localized(next.event, 'title')}`;
-    if (id === 'community-giveaways') label = ` · ${localized(next.event, 'title')}`;
+    if (id === 'community-giveaways' || id === 'offline-events') label = ` · ${localized(next.event, 'title')}`;
     const details = section(id, `${title} (${members.length})${label}`);
     for (const {event, start, end} of members) {
       const row = el('div', 'season-row');
@@ -351,7 +355,8 @@ function renderSeasonSchedule() {
         : event.publishedAt
         ? (en ? `Ends ${local(end)}` : `${local(end)} 截止`)
         : `${begin} – ${local(end)}`;
-      row.append(name, el('small', '', time));
+      const zone = event.category === 'offline' ? (en ? 'Guangzhou time · ' : '广州当地日期 · ') : '';
+      row.append(name, el('small', '', zone + time));
       details.append(row);
     }
     groups.push(details);
@@ -404,7 +409,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261225-program-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261227-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -454,11 +459,11 @@ async function main() {
         $('banner-program').scrollIntoView({block:'start'});
       }
       if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
-      if (location.hash === '#community-giveaways') {
-        const community = $('community-giveaways');
-        if (community) {
-          community.open = true;
-          community.scrollIntoView({block:'start'});
+      if (location.hash === '#community-giveaways' || location.hash === '#offline-events') {
+        const section = $(location.hash.slice(1));
+        if (section) {
+          section.open = true;
+          section.scrollIntoView({block:'start'});
         }
       }
       if (location.hash === '#upcoming-events') {
