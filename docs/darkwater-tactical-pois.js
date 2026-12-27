@@ -159,9 +159,25 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const doorPanel=typePanel('door'), facilityPanel=typePanel('facility'), boxPanel=typePanel('container');
   const hiddenPanel=document.createElement('details');
   hiddenPanel.className='poi-hidden-points';hiddenPanel.hidden=true;
+  const issueUpdates=[
+    [
+      "known",
+      "12 月 25 日 · 游戏内已知问题",
+      "Dec 25 · Known in-game issues",
+      "「迷宫诡域」中，搜索容器时可能出现计时暂停但搜索仍完成的情况。在电梯等空间也可能异常打开背包。官方计划在 3.5 版本更新后修复这两项问题。",
+      "In Enigma of the Labyrinth, a container search may finish while the timer is paused. The inventory may also open unexpectedly in elevators or similar spaces. Both fixes are planned for Version 3.5."
+    ],
+    [
+      "fixed",
+      "12 月 23 日 · 暗狱求生已修复",
+      "Dec 23 · Dark Dungeon Survival fixes",
+      "修复了恶噪迷障显示错位、异体刃按钮失效、挽昼招架后怪物消失并刷新、「拯救奥蒙德先生」完成状态异常，以及 UP 调查事件怪物重复刷新并额外掉落拟态单质的问题。",
+      "The update corrected misplaced Cacophony barriers, an unusable Blade of the Other button, enemy respawns after Sunbringer’s Defensive Assist and incorrect completion status for Rescue Mr. Omond. It also fixed UP Investigation enemies respawning and dropping extra Mimic Substances."
+    ]
+  ];
   const rallyIssue=document.createElement('details');
   rallyIssue.className='poi-rally-notice';
-  rallyIssue.innerHTML='<summary></summary><p></p><a target="_blank" rel="noopener noreferrer"></a>';
+  rallyIssue.innerHTML='<summary></summary><p data-dw-update="known"><strong></strong><br><span></span></p><p data-dw-update="fixed"><strong></strong><br><span></span></p><p></p><a target="_blank" rel="noopener noreferrer"></a>';
   references.before(hiddenPanel);references.append(rallyIssue);
   const pins = document.createElement('div'), detail = document.createElement('section');
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
@@ -583,8 +599,13 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     summary.textContent=choose('点位筛选','Map markers');
     references.querySelector('summary').textContent=choose('攻略与公告','Guides & notices');
     for (const section of Object.values(sections)) section.panel.querySelector('summary span').textContent=choose(...section.title);
-    rallyIssue.querySelector('summary').textContent=choose('黑水基地 · 12 月 16 日修复','Darkwater · Dec 16 fixes');
-    rallyIssue.querySelector('p').textContent=choose('12 月 16 日已修复黑水基地开局异常受击、委托「中层7号样本收押区」钥匙卡用后未消耗、恶噪迷障未消除和使用异体技后传送错位的问题。高危拉力调查成就「梭哈是一种智慧」达标后不解锁的问题已于 12 月 9 日修复。','The Dec 16 update fixed unexpected attacks at the start of a Darkwater run, the unconsumed Sample Containment Area 7 commission keycard, lingering Cacophony barriers and incorrect teleports after Alter Skills. The High-Risk Rally Exploration achievement “Going All In Is a Kind of Wisdom” was fixed on Dec 9.');
+    rallyIssue.querySelector('summary').textContent=choose('迷宫诡域 · 已知问题与修复','Labyrinth · Known issues and fixes');
+    for (const [key, heading, headingEn, text, textEn] of issueUpdates) {
+      const line = rallyIssue.querySelector('[data-dw-update="' + key + '"]');
+      line.querySelector('strong').textContent = choose(heading, headingEn);
+      line.querySelector('span').textContent = choose(text, textEn);
+    }
+    rallyIssue.querySelector('p:not([data-dw-update])').textContent=choose('12 月 16 日已修复黑水基地开局异常受击、委托「中层7号样本收押区」钥匙卡用后未消耗、恶噪迷障未消除和使用异体技后传送错位的问题。高危拉力调查成就「梭哈是一种智慧」达标后不解锁的问题已于 12 月 9 日修复。','The Dec 16 update fixed unexpected attacks at the start of a Darkwater run, the unconsumed Sample Containment Area 7 commission keycard, lingering Cacophony barriers and incorrect teleports after Alter Skills. The High-Risk Rally Exploration achievement “Going All In Is a Kind of Wisdom” was fixed on Dec 9.');
     const issueSource=rallyIssue.querySelector('a');
     issueSource.textContent=choose('官方公告 ↗','Official notice ↗');issueSource.href=choose('https://www.miyoushe.com/zzz/article/79947635','https://www.hoyolab.com/article/47628017');
     for (const [kind,group] of Object.entries(subfilters)) {

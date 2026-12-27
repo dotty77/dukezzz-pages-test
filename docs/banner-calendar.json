@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-27",
+ "updatedAt": "2026-12-28",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1436,6 +1436,60 @@
       "url": "https://www.miyoushe.com/zzz/article/80512489"
      }
     ]
+   },
+   {
+    "id": "v34-mys-crossover",
+    "category": "cn-community",
+    "title": "联动讨论 · 评论装扮",
+    "titleEn": "Crossover discussion · Comment decoration",
+    "text": "在原帖推荐卡芙卡和知更鸟的出行路线，或带 #预言落幕之前# 和游戏 UID 发帖，可领永久评论装扮。评论抽 20 份装饰画，发帖抽 100 人各得 100 菲林。",
+    "textEn": "Suggest a day out for Kafka and Robin in the comments, or post with #预言落幕之前# and your game UID. Both earn a permanent comment decoration. Draws award 20 acrylic prints for comments and 100 Polychromes each to 100 posters.",
+    "publishedAt": "2026-12-02T10:00:12+08:00",
+    "end": "2027-01-04 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "米游社活动原帖",
+      "titleEn": "Miyoushe rules (Chinese)",
+      "url": "https://www.miyoushe.com/zzz/article/79907506"
+     }
+    ]
+   },
+   {
+    "id": "v34-mys-art",
+    "category": "cn-community",
+    "title": "3.4 同人绘画征集",
+    "titleEn": "Version 3.4 fan art contest",
+    "text": "在挽昼、知更鸟或卡芙卡话题下，按原帖格式提交近一个月的原创绘画或表情包并注明游戏 UID。AI 生成作品不参与评选。一等奖 5 名，各得 8,000 菲林和周边。",
+    "textEn": "Use the Sunbringer, Robin or Kafka topic. Enter original art or stickers made in the past month and include your game UID. AI-generated entries are ineligible. Five first prizes include 8,000 Polychromes each and merchandise.",
+    "publishedAt": "2026-12-01T12:00:20+08:00",
+    "end": "2027-01-12 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "米游社活动原帖",
+      "titleEn": "Miyoushe rules (Chinese)",
+      "url": "https://www.miyoushe.com/zzz/article/79878801"
+     }
+    ]
+   },
+   {
+    "id": "v34-mys-guides",
+    "category": "cn-community",
+    "title": "3.4 攻略征集",
+    "titleEn": "Version 3.4 guide contest",
+    "text": "在 #绝区零3.4攻略征集# 下投稿，标题以【3.4攻略征集】开头，正文首行注明绑定的游戏 UID。文字攻略至少 500 字，图片攻略至少 200 字，自制视频至少 2 分钟。一等奖 5 名，各得 8,000 菲林和周边。",
+    "textEn": "Post under #绝区零3.4攻略征集# with 【3.4攻略征集】 at the start of the title and your linked UID on the first line. Minimum length is 500 Chinese characters for text, 200 for illustrated guides or 2 minutes for original videos. Five first prizes include 8,000 Polychromes each and merchandise.",
+    "publishedAt": "2026-12-01T12:00:18+08:00",
+    "end": "2027-01-12 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "米游社活动原帖",
+      "titleEn": "Miyoushe rules (Chinese)",
+      "url": "https://www.miyoushe.com/zzz/article/79878799"
+     }
+    ]
    }
   ],
   "trainingEventId": "v34-combat-simulation",
@@ -1543,5 +1597,11 @@
     "url": "https://www.tiktok.com/@zenlesszonezero"
    }
   ]
+ },
+ "communityCode": {
+  "code": "SEASUNBRINGER",
+  "url": "https://www.hoyolab.com/article/47962195",
+  "media": "sea-malaysia-20261227",
+  "publishedAt": "2026-12-27T18:30:06+08:00"
  }
 }

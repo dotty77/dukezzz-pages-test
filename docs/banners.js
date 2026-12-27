@@ -152,11 +152,10 @@ function sourceLink(source, globalSource = english()) {
   return link;
 }
 
-// Special-program codes differ between 国服 and the global servers; hidden once they expire.
-function codeLine(codes) {
-  const code = codes?.byRegion?.[region];
-  if (!code || !(Date.now() < serverInstant(codes.expires, codes.timezone) + 1000)) return null;
-  const line = el('p', 'next-code'), text = el('code', '', code), button = el('button', 'ghost-button', '复制');
+function copyButton(text) {
+  const code = text.textContent;
+  const button = el('button', 'ghost-button', english() ? 'Copy' : '复制');
+  button.setAttribute('aria-live', 'polite');
   button.type = 'button';
   button.addEventListener('click', async () => {
     let copied = false;
@@ -166,9 +165,48 @@ function codeLine(codes) {
       getSelection().removeAllRanges(); getSelection().addRange(range);
       try { copied = document.execCommand('copy'); } catch { /* the code stays selected for manual copying */ }
     }
-    button.textContent = copied ? '已复制' : '复制失败';
-    setTimeout(() => { button.textContent = '复制'; }, 1500);
+    button.textContent = copied ? (english() ? 'Copied' : '已复制') : (english() ? 'Copy failed' : '复制失败');
+    setTimeout(() => { button.textContent = english() ? 'Copy' : '复制'; }, 1500);
   });
+  return button;
+}
+
+// The SEA artwork post has no published expiry, server list or reward amount.
+// Keep the code separate from both livestream rewards and in-game totals.
+function renderCommunityCode() {
+  const offer = calendar.communityCode;
+  if (!offer || Date.now() < Date.parse(offer.publishedAt)) return;
+  const en = english(), lang = en ? 'en' : 'zh-CN';
+  let panel = $('community-code');
+  if (!panel) {
+    panel = el('aside', 'panel');
+    panel.id = 'community-code';
+    panel.setAttribute('data-i18n-skip', '');
+    panel.setAttribute('aria-labelledby', 'community-code-title');
+    $('season-schedule').before(panel);
+  } else if (panel.lang === lang) return;
+  panel.lang = lang;
+  const heading = el('h2', '', en ? 'SEA community code · Malaysia' : '海外社区兑换码 · 马来西亚篇');
+  heading.id = 'community-code-title';
+  const details = el('div');
+  details.append(heading, el('p', 'planner-muted', en
+    ? 'The post lists no expiry date, eligible servers or rewards.'
+    : '原帖未公布有效期、适用区服和奖励。'));
+  const row = el('div', 'community-code-actions');
+  const value = el('code', '', offer.code);
+  row.append(value, copyButton(value));
+  const links = el('div', 'community-code-links');
+  const gallery = el('a', '', en ? 'View artwork' : '查看插画');
+  gallery.href = 'agents.html?lang=' + lang + '#media=' + encodeURIComponent(offer.media);
+  links.append(gallery, sourceLink({title:'HoYoLAB', url:offer.url}));
+  panel.replaceChildren(details, row, links);
+}
+
+// Special-program codes differ between 国服 and the global servers; hidden once they expire.
+function codeLine(codes) {
+  const code = codes?.byRegion?.[region];
+  if (!code || !(Date.now() < serverInstant(codes.expires, codes.timezone) + 1000)) return null;
+  const line = el('p', 'next-code'), text = el('code', '', code), button = copyButton(text);
   const expiry = `${shortDate(codes.expires)}:${codes.expires.slice(-2)} (${tzLabel(codes.timezone)})`;
   const label = english() ? 'Livestream code' : '前瞻兑换码';
   const amount = codes.polychromes ? ` · ${codes.polychromes} ${english() ? 'Polychromes' : '菲林'}` : '';
@@ -317,24 +355,25 @@ function renderSeasonSchedule() {
   const heading = el('div', 'season-heading');
   heading.append(el('h2', '', en ? `Version ${season.version} events` : `${season.version} 活动日历`),
     sourceLink(season.source, region !== 'prod_gf_cn'));
-  const game = rows.filter(row => !['giveaway', 'offline'].includes(row.event.category));
+  const game = rows.filter(row => !['giveaway', 'offline', 'cn-community'].includes(row.event.category));
   const offline = rows.filter(row => row.event.category === 'offline' && row.start <= now)
     .sort((a, b) => a.event.startDate.localeCompare(b.event.startDate));
   const live = game.filter(row => !(row.start > now)).sort((a, b) => a.end - b.end);
   const upcoming = game.filter(row => row.start > now).sort((a, b) => a.start - b.start);
-  const giveaways = rows.filter(row => row.event.category === 'giveaway' && row.start <= now).sort((a, b) => a.end - b.end);
+  const community = kind => rows.filter(row => row.event.category === kind && row.start <= now).sort((a, b) => a.end - b.end);
   const groups = [];
   for (const [id, members, title] of [
     ['ongoing-events', live, en ? 'Ongoing' : '进行中'],
     ['upcoming-events', upcoming, en ? 'Upcoming' : '即将开始'],
-    ['community-giveaways', giveaways, en ? 'Global community events' : '海外社区活动'],
+    ['cn-community-events', community('cn-community'), en ? 'Miyoushe events · China' : '国服社区活动'],
+    ['community-giveaways', community('giveaway'), en ? 'Global community events' : '海外社区活动'],
     ['offline-events', offline, en ? 'In-person events' : '线下活动'],
   ]) {
     if (!members.length) continue;
     const next = members[0];
     let label = '';
     if (id === 'upcoming-events') label = ` · ${local(next.start).slice(5, 10)} ${localized(next.event, 'title')}`;
-    if (id === 'community-giveaways' || id === 'offline-events') label = ` · ${localized(next.event, 'title')}`;
+    if (id === 'cn-community-events' || id === 'community-giveaways' || id === 'offline-events') label = ` · ${localized(next.event, 'title')}`;
     const details = section(id, `${title} (${members.length})${label}`);
     for (const {event, start, end} of members) {
       const row = el('div', 'season-row');
@@ -350,7 +389,10 @@ function renderSeasonSchedule() {
         name.append(links);
       }
       const begin = event.afterUpdate ? (en ? 'After update' : '版本更新后') : local(start);
-      const time = event.endDate
+      // Miyoushe deadlines stay in Beijing time when switching game servers.
+      const time = event.category === 'cn-community'
+        ? (en ? 'Ends ' + event.end.slice(0, 16) + ' (UTC+8)' : '北京时间 ' + event.end.slice(0, 16) + ' 截止')
+        : event.endDate
         ? `${event.startDate} – ${event.endDate}`
         : event.publishedAt
         ? (en ? `Ends ${local(end)}` : `${local(end)} 截止`)
@@ -403,13 +445,14 @@ function renderSeasonSchedule() {
 function render() {
   renderSeasonSchedule();
   renderProgram();
+  renderCommunityCode();
   renderNext();
   renderHistory(renderCurrent());
 }
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261227-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261228-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -458,8 +501,9 @@ async function main() {
       if (location.hash === '#banner-program' && !$('banner-program').hidden) {
         $('banner-program').scrollIntoView({block:'start'});
       }
+      if (location.hash === '#community-code') $('community-code')?.scrollIntoView({block:'start'});
       if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
-      if (location.hash === '#community-giveaways' || location.hash === '#offline-events') {
+      if (['#cn-community-events', '#community-giveaways', '#offline-events'].includes(location.hash)) {
         const section = $(location.hash.slice(1));
         if (section) {
           section.open = true;

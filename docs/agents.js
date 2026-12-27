@@ -27,7 +27,7 @@ const colors = {物理:'#b59b64',火:'#d97657',燎源:'#d97657',冰:'#63acbc',�
 let roster = [], equipment = {}, builds = {}, catalog = {}, selected = null, selectedTab = 'intro', opener = null;
 let version = '', graduation = {}, detailsBytes = 0, detailGeneration = 0, previewDiscNames = {};
 const assets = {
-  directory:'agent-previews.json?v=20261227-refresh-1',
+  directory:'agent-previews.json?v=20261228-refresh-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
   builds:'agent-builds.json?v=20261219-refresh-1',
@@ -871,14 +871,21 @@ function readHash() {
   const params=new URLSearchParams(location.hash.slice(1)), requested=params.get('agent');
   const agent=roster.find(row=>row.id===requested || row.officialDossier?.id===requested);
   if(!agent){
+    const returningToList=dialog.open && opener?.isConnected;
     if(dialog.open)closeAgent();
+    // Back from a card restores the list position, even if its URL still names a gallery.
+    if(returningToList)return;
     const media=$('agent-version-media'), key=params.get('media');
     if(media && !media.hidden && key){
       const group=Array.from(media.querySelectorAll('[data-official-gallery]')).find(el=>el.dataset.officialGallery===key);
       if(group){
         media.open=true;
         group.open=true;
-        requestAnimationFrame(()=>group.scrollIntoView({block:'center'}));
+        requestAnimationFrame(()=>{
+          if(!dialog.open && group.open && new URLSearchParams(location.hash.slice(1)).get('media')===key){
+            group.querySelector('summary').scrollIntoView({block:'center'});
+          }
+        });
       }
     }
     return;
