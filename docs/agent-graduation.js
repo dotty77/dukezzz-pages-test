@@ -177,9 +177,9 @@ function graduationLink(url, urlEn, zh, en) {
     if(window.DUKE_I18N?.language==='en'&&urlEn)link.href=urlEn;}
   return link;
 }
-export function renderGraduation(agent, profile, equipment) {
+export function renderGraduation(agent, profile, equipment, options=null) {
   const root=node('section','graduation-panel');
-  root.append(ui('h3','','培养目标','Build targets'));
+  root.append(ui('h3','','毕业面板','Build targets'));
   if(!Array.isArray(profile?.stats)){root.append(ui('p','agent-source-note','培养参考暂未读取成功，请刷新重试。','Build references could not be loaded. Please refresh.'));return root;}
   root.append(ui('p','graduation-baseline','角色 60 级 · 机制按核心 F · 未激活潜能觉醒','Agent Lv. 60 · Core Skill F for mechanics · Potential awakening inactive'));
   const controls=node('div','graduation-controls'),selectors=[];
@@ -191,6 +191,7 @@ export function renderGraduation(agent, profile, equipment) {
       const option=ui('option','',cinema?`${i} 影画`:i?`${i} 阶专武`:'未装备专武',cinema?`M${i}`:i?`Signature R${i}`:'No signature');
       option.value=i;select.append(option);
     }
+    if(options)select.value=String(id==='graduation-cinema'?options.state.cinema:options.state.rank);
     label.append(select);controls.append(label);selectors.push(select);
   }
   root.append(controls);
@@ -198,6 +199,7 @@ export function renderGraduation(agent, profile, equipment) {
   const render=()=>{
     const config=resolveGraduation(agent,profile,equipment,Number(selectors[0].value),Number(selectors[1].value));
     root.dataset.configuration=config.code;body.replaceChildren();
+    if(options)Object.assign(options.state,{cinema:config.cinema,rank:config.refinement});
     const mainRows=config.rows.filter(s=>s.purpose!=='survival-reference'&&!s.optional&&!s.choiceGroup);
     const optionalRows=config.rows.filter(s=>s.purpose!=='survival-reference'&&(s.optional||s.choiceGroup));
     const survival=config.rows.filter(s=>s.purpose==='survival-reference');
@@ -226,14 +228,18 @@ export function renderGraduation(agent, profile, equipment) {
       }
       return grid;
     };
+    const planner=node('a','graduation-planner');planner.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}`;
+    planner.append(ui('strong','','在驱动盘规划中对比 ↗','Compare in the Drive Disc planner ↗'),ui('span','','已有配装会保留，按规划页的当前装备比较。','Existing builds are kept. Targets follow your gear in the planner.'));
+    if(options)body.append(options.render(config,planner));
+    body.append(planner);
+    const reference=options?disclosure('graduation-extra','攻略区间与条件换算','Guide ranges and conditional targets'):body;
     if(mainRows.length){
       const heading=node('div','graduation-heading');heading.append(ui('h4','','主要目标','Primary targets'));
-      body.append(heading,ui('p','graduation-reading','参考范围不等于达标判定；先核对每项适用条件。','Reference ranges are not pass/fail ratings. Check the conditions for each stat.'),renderRows(mainRows));
-    }else if(profile.status==='mechanics-only'){
+      reference.append(heading,ui('p','graduation-reading','参考范围不等于达标判定；先核对每项适用条件。','Reference ranges are not pass/fail ratings. Check the conditions for each stat.'),renderRows(mainRows));
+    }else if(!options&&profile.status==='mechanics-only'){
       const notice=node('div','graduation-empty');notice.append(ui('strong','','暂缺作者培养区间','Guide ranges not yet available'),ui('p','','以下仅展示已知技能机制。','Only known skill mechanics are shown below.'));body.append(notice);
     }
-    const planner=node('a','graduation-planner');planner.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}`;
-    planner.append(ui('strong','','在驱动盘规划中对比 ↗','Compare in the Drive Disc planner ↗'),ui('span','','录入实际配装后对照；此页未读取你的面板。','Compare after entering your build; this page has no current stats.'));body.append(planner);
+    if(options&&mainRows.length)body.append(reference);
     if(optionalRows.length){
       if(!mainRows.length)body.append(ui('h4','','可选培养目标','Optional build targets'),renderRows(optionalRows));
       else {const box=disclosure('graduation-extra','可选输出方向','Optional damage routes');box.append(renderRows(optionalRows));body.append(box);}

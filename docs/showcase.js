@@ -1,18 +1,19 @@
+import {goalTiers,resolveBuildGoals} from './disc-planner-core.js?v=20261229-agents-1';
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {scoreAgent} from './showcase-analysis.js?v=20261114-showcase-review-1';
-import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=20261209-archive-refresh-1';
-import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,resolveTargets,validateConfiguration} from './disc-planner-core.js?v=20261209-archive-refresh-1';
+import {getDiscScoreProfile,scoreEquippedDisc,withDiscScoreDefaults} from './disc-score.js?v=20261229-agents-1';
+import {applyPanelMechanics,calculatePanel,evaluateDiscContributions,normalizedToConfiguration,validateConfiguration} from './disc-planner-core.js?v=20261229-agents-1';
 import {assessUsable,evaluateContext} from './disc-context.js?v=1ccfed409a0c0838';
-import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
+import {applyPlanningScope} from './disc-scope.js?v=20261229-agents-1';
 import {renderPanelEffects,renderDiscFitScore,discFitMethod,formatPanelValue,renderSlotFiveGuide} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {SUBSTAT_OPTIONS,CORE_OPTIONS,MAX_CORE_ATTRIBUTES,substatName,referenceSelection,setSelection,selectionBuild,countOccurrences} from './showcase-preferences.js?v=20261117-disc-farm-matching-launch-1';
 import {ARTICLE_REFERENCE,evaluateArticleRules} from './showcase-article-rules.js?v=20261121-equipment-scope-launch-1';
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const node=document.createElement(tag);node.className=cls;node.textContent=text;return node;};
 let result=null,renderedRoster=null,selectedId='',builds={},equipment={},details={},portraits={},isDemo=false,busy=false,controller=null;
-let panelData=null,graduation=null,graduationTier='small',cacheDeadline=0,cacheTimer=null,previousData=false;
+let panelData=null,graduation=null,graduationTier='starter',cacheDeadline=0,cacheTimer=null,previousData=false;
 const attributeChoices=new Map(),supplementPanels=new Set(),preferenceMessages=new Map();
 const tones={物理:'#b39b6e',火:'#d47b67',冰:'#6cabb7',电:'#9174b4',以太:'#c777a0',烈霜:'#6eadd0',风:'#67ad91',流明:'#c5a56a',玄墨:'#8266b3'};
 function img(path,cls=''){const image=el('img',cls);image.alt='';image.decoding='async';if(/^assets\/[\w/-]+\.(?:webp|png|jpg)$/.test(path||''))image.src=path;else image.hidden=true;image.onerror=()=>{image.hidden=true;};return image;}
@@ -56,7 +57,7 @@ function personalTargets(agent,guide,reference,config,values){
     if(knownEquipment&&!incomplete)out.contributions=evaluateDiscContributions(config,panelData,[],{scope:'solo'});
     return out;
   }
-  const resolved=resolveTargets(config,guide,profile,equipment,panelData,graduationTier);
+  const resolved=resolveBuildGoals(config,guide,profile,equipment,panelData,graduationTier,reference);
   const scoped=applyPlanningScope({scope:'solo',context,rows:resolved.rows});
   // Energy Regen bonus is a percentage of base Regen, a different stat from Regen/s.
   const missingBonus=scoped.rows.some(r=>r.group===30502)&&!Number.isFinite(values[30502]);
@@ -107,7 +108,7 @@ function graduationOverview(agent,targets,counts,score,hasCore,fitScores){
   const root=el('section','showcase-section showcase-targets');root.id='showcase-graduation';
   const header=el('div','showcase-target-head'),title=localized('h3','个人毕业进度','Personal build progress'),label=el('label'),tier=el('select');
   tier.id='showcase-graduation-tier';label.append(localized('span','目标档位','Target tier'),tier);
-  for(const [key,zh,en] of [['usable','能用','Usable'],['small','小毕业参考','Standard target'],['large','大毕业参考','Advanced target']]){
+  for(const [key,zh,en] of goalTiers){
     const option=localized('option',zh,en);option.value=key;tier.append(option);
   }
   tier.value=graduationTier;tier.onchange=()=>{graduationTier=tier.value;renderResult();$('showcase-graduation-tier')?.focus({preventScroll:true});};
@@ -164,7 +165,7 @@ function graduationOverview(agent,targets,counts,score,hasCore,fitScores){
   root.append(overview);
   const fold=el('details','showcase-target-info');
   fold.append(localized('summary','目标来源与条件','Target sources and conditions'));
-  fold.append(localized('p','目标与 DUKE 驱动盘规划一致。能用档检查盘位、主属性和套装。按公开展柜的实际等级、影画、音擎和装备估算当前面板。小毕业取攻略下限，大毕业取区间上沿。未注明场内或场外的攻略按培养参考比较，组队与战斗条件另计。','Targets match the DUKE Drive Disc Planner. The usable tier checks slots, main stats and sets. Current stats are estimated for the displayed levels, Mindscapes, W-Engine and discs. Standard targets use the guide minimums and advanced targets use the upper end when listed. Unspecified combat context is treated as a build reference. Team and combat conditions are separate.'));
+  fold.append(localized('p','目标与 DUKE 驱动盘规划一致。能用档检查盘位、主属性和套装。按公开展柜的实际等级、影画、音擎和装备估算当前面板。三档使用图鉴首选配装，未装备专武时按图鉴替代音擎估算目标。攻略区间另列。未注明场内或场外的攻略按培养参考比较，组队与战斗条件另计。','Targets match the DUKE Drive Disc Planner. The usable tier checks slots, main stats and sets. Current stats are estimated for the displayed levels, Mindscapes, W-Engine and discs. The three tiers use the featured archive build and its example alternative for non-signature gear. Guide ranges are separate. Unspecified combat context is treated as a build reference. Team and combat conditions are separate.'));
   if(usable){
     for(const check of targets.checks||[])if(!structuralIds.includes(check.id))fold.append(usableCheck(check));
   }
@@ -238,9 +239,9 @@ function attributePanel(agent,reference,selection,config){
   adjust.append(el('p','showcase-reference-note','同一属性只能归入一类，选择补充会取消其核心选择。'),supplementOptions);panel.append(adjust);
   const profile=getDiscScoreProfile(reference,panelData,config);
   if(profile.available)panel.append(discWeightDetails(profile));
-  const reasons=reference?.reasons||[];if(reasons.length)panel.append(el('p','showcase-reference-reason',reasons[0]));
+  const reasons=reference?.reasons||[];if(reasons.length)panel.append(localized('p',reasons[0],reference.reasonsEn?.[0],'showcase-reference-reason'));
   const source=el('p','showcase-reference-source');
-  const link=el('a','','查看角色依据 ↗');link.href=`agents.html?v=20261202-pages-live34-1#agent=${agent.id}`;source.append(link);panel.append(source);if(custom)panel.append(localized('p','刷新后恢复角色建议。','Reloading restores the agent defaults.','showcase-reference-note'));
+  const link=el('a','','查看角色依据 ↗');link.href=`agents.html?v=20261129-beta-preview-1#agent=${agent.id}`;source.append(link);panel.append(source);if(custom)panel.append(localized('p','刷新后恢复角色建议。','Reloading restores the agent defaults.','showcase-reference-note'));
   const status=el('p','showcase-preference-status',preferenceMessages.get(agent.id)||'');status.id='showcase-preference-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
   return panel;
 }
@@ -302,9 +303,15 @@ function renderResult({agentChanged=false}={}){
   const info=el('div');info.append(el('p','',guide.faction||'代理人'),el('h2','',agent.name));
   const meta=el('div','showcase-hero-meta');for(const value of [`${agent.rank} 级`,`Lv. ${agent.level}`,guide.element,guide.specialty].filter(Boolean))meta.append(el('span','',value));
   const cinema=el('div','showcase-mindscape');cinema.setAttribute('aria-label',`已解锁 ${agent.mindscape} 层影画`);for(let i=1;i<=6;i++)cinema.append(el('span',i<=agent.mindscape?'active':'',i));
-  info.append(meta,cinema);const link=el('a','showcase-guide-link','查看角色资料与配装 ↗');link.href=`agents.html?v=20261202-pages-live34-1#agent=${agent.id}`;hero.append(img(agent.icon),info,link);
+  info.append(meta,cinema);const link=el('a','showcase-guide-link','查看角色资料与配装 ↗');link.href=`agents.html?v=20261129-beta-preview-1#agent=${agent.id}`;hero.append(img(agent.icon),info,link);
   if(portraits[agent.id]?.src)hero.append(img(portraits[agent.id].src,'showcase-hero-art'));
-  const planner=el('button','primary-button','带入当前配装，规划驱动盘 ↗');planner.type='button';planner.onclick=()=>{try{sessionStorage.setItem('bagel-disc-planner-handoff',JSON.stringify({...agent,planningTier:graduationTier}));location.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}&v=20260916-english-2`;}catch{planner.textContent='浏览器存储受限，请在驱动盘规划页重新读取展柜';}};hero.append(planner);
+  const planner=el('button','primary-button','带入当前配装，规划驱动盘 ↗');planner.type='button';
+  planner.onclick=()=>{
+    try{
+      sessionStorage.setItem('bagel-disc-planner-handoff',JSON.stringify({...agent,planningTier:graduationTier,isDemo}));
+      location.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}&v=20260916-english-2`;
+    }catch{planner.textContent='浏览器存储受限，请在驱动盘规划页重新读取展柜';}
+  };hero.append(planner);
   const config=normalizedToConfiguration(agent,panelData);
   const stats=Object.fromEntries((agent.stats||[]).filter(s=>Number.isFinite(s.value)).map(s=>[s.propertyId,s.value]));
   // Both public showcase normalizers omit zero Sheer Force.
@@ -424,7 +431,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startCache
 window.addEventListener('pagehide',()=>{controller?.abort();stopCacheTimer();});
 window.addEventListener('pageshow',startCacheTimer);
 try{
-  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261219-refresh-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=20261209-archive-refresh-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
+  setBusy(true);const responses=await Promise.all(['agent-builds.json?v=20261229-agents-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-portraits.json?v=20261202-pages-live34-1','disc-planner-data.json?v=96364a05a5fa64cd','agent-graduation.json?v=20261209-archive-refresh-1'].map(async path=>{try{const r=await fetch(path);if(!r.ok)throw new Error('角色资料暂未读取成功，请刷新重试。');return await r.json();}catch(error){if(path.startsWith('agent-graduation.json'))return null;throw error;}}));
   [builds,equipment,details,,panelData,graduation]=responses;portraits=responses[3].images||{};setBusy(false);
   window.showcaseAnalysis={getState:()=>({ready:true,demo:isDemo,selectedId,count:result?.agents.length||0,busy})};
   if(new URL(location.href).searchParams.get('demo')==='1')$('showcase-demo').click();

@@ -1,15 +1,16 @@
+import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-planner-core.js?v=20261229-agents-1';
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountExtensionSync} from './disc-extension-sync.js?v=20261213-sync-1';
-import {officialToConfiguration} from './official-equipment.js?v=20261209-archive-refresh-1';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261209-archive-refresh-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,resolveTargets,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261209-archive-refresh-1';
+import {officialToConfiguration} from './official-equipment.js?v=20261229-agents-1';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261229-agents-1';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261229-agents-1';
 import {evaluateContext,assessUsable} from './disc-context.js?v=1ccfed409a0c0838';
 import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
-import {applyPlanningScope} from './disc-scope.js?v=20260913-disc-planner-1';
+import {applyPlanningScope} from './disc-scope.js?v=20261229-agents-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
-let data,builds,equipment,details,graduation,mechanics,abilityCatalog,config,alternative='',planIndex=0,team=['',''],tier='small',busy=false,controller,cacheUntil=0,cacheUid='';
+let data,builds,equipment,details,graduation,mechanics,abilityCatalog,config,alternative='',planIndex=0,team=['',''],tier='starter',busy=false,controller,cacheUntil=0,cacheUid='';
 let planningScope='solo',activeImport=null,preferredAgentId='';
 let farmWorker=null,farmTimer,farmResult={status:'unknown'};
 function scrollToDiscSection(id,focus=false){
@@ -70,7 +71,7 @@ function setImportStatus(zh,en){$('disc-import-status').replaceChildren(uiText('
 // The current key stays compatible with older builds and unqualified links.
 const AGENT_PLAN_PREFIX='duke-disc-planner-agent-v1-';
 const SAVED_PLAN_KEY='duke-disc-planner-current-v1',SAVED_PLAN_LIMIT=16000;
-let planStorageReady=false,planStorageFailed=false;
+let planStorageReady=false,planStorageFailed=false,archiveTemplate='';
 function savedPlanStatus(zh='',en=''){
   let status=$('disc-save-status');
   if(!status){status=el('p','disc-muted');status.id='disc-save-status';status.setAttribute('role','status');$('disc-import-status').after(status);}
@@ -100,14 +101,15 @@ function savedPlan(value){
   if(!value||typeof value!=='object'||value.schema!=='duke-disc-planner-current-1')return null;
   const configuration=savedConfiguration(value.config);if(!configuration)return null;
   if(!Array.isArray(value.team)||value.team.length!==2||value.team.some(id=>typeof id!=='string'||id!==''&&!Object.hasOwn(details.agents,id)))return null;
-  if(!['usable','small','large'].includes(value.tier))return null;
+  if(!validTier(value.tier))return null;
   const alt=mechanics.agents[configuration.id]?.alternatives?.find(a=>a.id===value.alternative);
   if(typeof value.alternative!=='string'||value.alternative!==''&&!alt)return null;
   const plans=alt?.sets||builds.agents[configuration.id]?.sets||[];
   if(!Number.isInteger(value.planIndex)||value.planIndex<0||value.planIndex>=Math.max(1,plans.length))return null;
   const scope=value.team.some(Boolean)?'team':'solo';if(value.scope!==scope)return null;
   // Older releases require this field when restoring a saved build.
-  return {schema:'duke-disc-planner-current-1',config:configuration,team:[...value.team],scope,alternative:value.alternative,tier:value.tier,mode:'improve',planIndex:value.planIndex};
+  return {schema:'duke-disc-planner-current-1',config:configuration,team:[...value.team],scope,alternative:value.alternative,tier:value.tier,mode:'improve',planIndex:value.planIndex,
+    ...(value.editedBlank===true&&configuration.discs.every(d=>!d.subs.length)?{editedBlank:true}:{})};
 }
 function readPlanAt(key){
   try{
@@ -121,13 +123,47 @@ function readSavedPlan(id){
   const plan=readPlanAt(AGENT_PLAN_PREFIX+id);
   return plan?.config.id===id?plan:null;
 }
-function saveCurrentPlan(){
-  if(!planStorageReady||activeImport?.demo)return;
+function archiveConfiguration(id,cinema,rank){
+  const profile=graduation.agents[id],build=builds.agents[id];
+  if(!profile||!build?.review)return null;
+  const {config:sample}=samples(build,details.agents[id],profile,equipment,data,cinema,rank);
+  return {...sample,discs:sample.discs.map(d=>({...d,subs:[]}))};
+}
+function isOldTemplate(plan){
+  const c=plan.config;
+  if(plan.editedBlank||plan.team.some(Boolean)||plan.alternative||plan.planIndex!==0||
+    c.discs.some(d=>d.locked||d.subs.length||d.absent||d.unsupported))return false;
+  // Older versions autosaved even a visit. Match the entire untouched six-disc template.
+  const rank=String(equipment.agents[c.id]?.signatureEngineId)===c.weaponId?c.refinement:0;
+  const sample=archiveConfiguration(c.id,c.cinema,rank);
+  return sample&&equipmentKey(c)===equipmentKey(sample);
+}
+function syncPlannerAddress(){
+  if(activeImport?.demo)return;
+  const url=new URL(location.href),q=url.searchParams;
+  if(q.get('agent')!==config.id){
+    q.set('agent',config.id);q.delete('cinema');q.delete('rank');
+  }
+  if(q.has('tier'))q.set('tier',tier);
+  if(q.has('cinema')||q.has('rank')||archiveTemplate&&q.has('tier')){
+    q.set('cinema',config.cinema);
+    q.set('rank',String(equipment.agents[config.id]?.signatureEngineId)===String(config.weaponId)?config.refinement:0);
+  }
+  if(url.href!==location.href)history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+}
+function saveCurrentPlan(acceptShowcase=false,editedBlank=true){
+  if(!planStorageReady||activeImport?.demo&&!(acceptShowcase&&activeImport.canSave))return false;
+  syncPlannerAddress();
+  if(archiveTemplate){
+    if(!team.some(Boolean)&&!alternative&&planIndex===0&&equipmentKey(config)===archiveTemplate)return;
+    archiveTemplate='';
+  }
   try{
     const count=currentBuild().sets?.length||1;
-    const value=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex:Math.min(planIndex,count-1)});
-    if(!value)return;
-    const raw=JSON.stringify(value);if(raw.length>SAVED_PLAN_LIMIT||raw===localStorage.getItem(SAVED_PLAN_KEY))return;
+    const value=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex:Math.min(planIndex,count-1),editedBlank});
+    if(!value)return false;
+    const raw=JSON.stringify(value);if(raw.length>SAVED_PLAN_LIMIT)return false;
+    if(raw===localStorage.getItem(SAVED_PLAN_KEY))return true;
     // Archive only when changing agents. Bound storage to one validated record per roster ID.
     const old=readPlanAt(SAVED_PLAN_KEY);
     if(old&&old.config.id!==value.config.id&&Object.hasOwn(data.agents,old.config.id)){
@@ -135,8 +171,10 @@ function saveCurrentPlan(){
     }
     localStorage.setItem(SAVED_PLAN_KEY,raw);
     if(planStorageFailed){planStorageFailed=false;savedPlanStatus();}
+    return true;
   }catch{
     planStorageFailed=true;savedPlanStatus('浏览器未能保存配装，离开前可导出方案。','This browser could not save the build. Export it before leaving.');
+    return false;
   }
 }
 // End current-plan persistence.
@@ -236,7 +274,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261209-archive-refresh-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=20261229-agents-1',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -249,17 +287,19 @@ function equippedPlanIndex(configuration,plans=builds.agents[configuration.id]?.
   const discs=configuration.discs.filter(d=>!d.absent&&!d.unsupported&&d.setId);
   return Math.max(0,plans.findIndex(p=>discs.filter(d=>String(d.setId)===String(p.fourPieceId)).length>=4));
 }
-function setAgent(id,imported=null,rememberAgent=true,plan=null){
+function setAgent(id,imported=null,rememberAgent=true,plan=null,save=true){
   if(!data.agents[id])throw Error('该角色尚未收录正式服配装数据');
   if($('disc-slot-dialog').open)$('disc-slot-dialog').close();
   preferredAgentId=rememberAgent?String(id):'';
   config=maximumPlanningLevels(imported||newConfiguration(id,builds.agents[id],equipment,data));alternative='';planIndex=equippedPlanIndex(config);setPlanningTeam([]);
   if(plan){setPlanningTeam(plan.team);alternative=plan.alternative;tier=plan.tier;planIndex=plan.planIndex;}
-  $('disc-file-status').textContent='';savedPlanStatus();
-  if(!activeImport?.demo){
-    const url=new URL(location.href);url.searchParams.set('agent',id);history.replaceState(null,'',url.pathname+url.search+url.hash);
+  if(hasOutputRoutes()){
+    if(!alternative&&config.route)alternative=(config.route==='crit'?'critical':config.route)+'-contribution';
+    if(alternative||config.route)config.route=routeForPlan();
   }
-  renderAll();
+  $('disc-file-status').textContent='';savedPlanStatus();
+  syncPlannerAddress();
+  renderAll(save);
 }
 function renderAvailability(){
   const box=$('disc-availability');if(!box)return;
@@ -294,26 +334,47 @@ function changeTeammate(slot,id){
 function renderTeamControls(){
   const ctx=$('disc-context-controls');ctx.replaceChildren();
   for(let i=0;i<2;i++)ctx.append(searchableTeammateField(`队友 ${i+1}`,Object.values(details.agents).filter(a=>String(a.id)!==String(config.id)),team[i],v=>changeTeammate(i,v),`disc-teammate-${i+1}`));
-  ctx.append(selectField('输出方向（有双路线参考时）',[['','按当前机制方案'],['anomaly','异常路线'],['critical','双暴路线']],config.route||'',v=>{config.route=v;invalidate();}));
+  if(hasOutputRoutes()){
+    const route=routeForPlan();
+    ctx.append(selectField('输出方向（有双路线参考时）',[['','按当前机制方案'],['anomaly','异常路线'],['critical','双暴路线']],
+      route,v=>choosePlaystyle(v?v+'-contribution':''),'disc-route'));
+  }
   const scopeNote=$('disc-scope-note');scopeNote.hidden=planningScope==='solo';scopeNote.replaceChildren(uiText('span','仅核对队伍条件，战斗增益需另行触发。','Team requirements checked. Combat buffs require their own triggers.'));
+}
+function hasOutputRoutes(){
+  return mechanics.agents[config.id]?.alternatives?.some(a=>a.id==='anomaly-contribution');
+}
+function routeForPlan(){
+  return alternative==='anomaly-contribution'?'anomaly':alternative==='critical-contribution'?'critical':'';
+}
+function choosePlaystyle(value){
+  alternative=value;
+  if(hasOutputRoutes())config.route=routeForPlan();
+  planIndex=equippedPlanIndex(config,currentBuild().sets);
+  invalidate();renderTeamControls();renderPlans();renderSlots();renderEvidence();
 }
 function renderPlans(){
   const root=$('disc-plan-controls'),b=currentBuild(),alts=mechanics.agents[config.id]?.alternatives||[];root.replaceChildren();
-  root.append(selectField('玩法',[['','角色机制推荐'],...alts.map(a=>[a.id,a.label])],alternative,v=>{alternative=v;planIndex=equippedPlanIndex(config,currentBuild().sets);invalidate();renderPlans();renderSlots();renderEvidence();},'disc-alternative'));
+  root.append(selectField('玩法',[['','角色机制推荐'],...alts.map(a=>[a.id,a.label])],alternative,choosePlaystyle,'disc-alternative'));
   const plans=b.sets||[];root.append(selectField('四件套方案',plans.map((p,i)=>[i,`${equipment.discs[p.fourPieceId]?.name||'方案'} · ${p.label||i+1}`]),planIndex,v=>{planIndex=Number(v);applySetPlan();},'disc-set-plan'));
   const p=plans[planIndex]||plans[0];
   if(p){root.append(button('将此套装应用到未保留号位',applySetPlan));if(p.twoPieceIds?.length>1)root.append(selectField('二件套候选',p.twoPieceIds.map(id=>[id,equipment.discs[id]?.name||id]),config.discs[5].setId,v=>{for(const d of config.discs.filter(d=>d.slot>=5&&!d.locked))d.setId=v;invalidate();renderSlots();renderEvidence();}));}
   const advice=p?.recommendedWith&&equippedPlanIndex(config,plans)!==planIndex?['锋御队可选赤翼夜曲四件。应用方案后才会更换未保留的驱动盘。']:[];
-  const notes=$('disc-build-notes');notes.replaceChildren(textList([...advice,...(p?.recommendedWith?[p.reason]:[]),...(p?.conditions||[]),...(b.reasons||[])]));
+  const notes=$('disc-build-notes');
+  if(!alternative&&p?.reasonEn){
+    const list=el('ul');list.append(uiText('li',p.reason,p.reasonEn));
+    if(p.conditions?.length)list.append(uiText('li',p.conditions[0],p.conditionsEn[0]));
+    notes.replaceChildren(list);
+  }else notes.replaceChildren(textList([...advice,...(p?.conditions||[]),...(b.reasons||[])]));
   if(p?.recommendedWith&&p.sourceUrl)notes.append(link(p.sourceUrl,'查看此流派原文 ↗'));
   if(b.alternativeSource)notes.append(link(b.alternativeSource,'查看此流派原文 ↗'));
 }
 function applySetPlan(){const p=currentBuild().sets?.[planIndex];if(!p)return;for(const d of config.discs)if(!d.locked)d.setId=String(d.slot<=4?p.fourPieceId:p.twoPieceIds?.[0]||'');invalidate();renderPlans();renderSlots();renderEvidence();}
 function renderTiers(){
   const root=$('disc-tier-controls'),moveFocus=root.contains(document.activeElement);root.replaceChildren();
-  for(const [id,title]of [['usable','能用'],['small','小毕业参考'],['large','大毕业参考']]){
+  for(const [id,title,en] of goalTiers){
     const b=button('',()=>{tier=id;renderTiers();invalidate();},'disc-tier');
-    b.dataset.tier=id;b.setAttribute('aria-pressed',String(tier===id));b.append(el('strong','',title));root.append(b);
+    b.dataset.tier=id;b.setAttribute('aria-pressed',String(tier===id));b.append(uiText('strong',title,en));root.append(b);
     if(tier===id&&moveFocus)b.focus({preventScroll:true});
   }
 }
@@ -322,7 +383,7 @@ function targetRows(input=config){
   if(alt){const map={11102:'hp',12102:'atk',13102:'def',20103:'critRate',21103:'critDmg',31203:'anomalyProficiency'};c.includeOptionalStatKeys=[...new Set(alt.primaryIds.map(id=>map[id]).filter(Boolean))];if(!c.route)c.route=alt.primaryIds.includes(31203)?'anomaly':alt.primaryIds.includes(20103)||alt.primaryIds.includes(21103)?'critical':'';}
   const recipients=new Set(team.filter(id=>id&&id!==config.id&&details.agents[id]));
   c.recipientRoles=planningScope==='team'&&recipients.size===2?[...recipients].map(id=>details.agents[id].specialty):[];
-  const result=resolveTargets(c,details.agents[config.id],graduation.agents[config.id],equipment,data,tier),context=currentContext(input);
+  const result=resolveBuildGoals(c,details.agents[config.id],graduation.agents[config.id],equipment,data,tier,currentBuild()),context=currentContext(input);
   const scoped=applyPlanningScope({scope:planningScope,context,rows:result.rows.map(r=>({...r,contextBlocked:context.blockedTargetKeys.includes(r.key)}))});return {...result,...scoped};
 }
 const targetNumber = new Intl.NumberFormat('zh-CN', {maximumFractionDigits:2, useGrouping:false});
@@ -649,7 +710,8 @@ function renderSlotDetail(d){
     const advice=el('p','disc-slot-main-guide');advice.append(slotFiveGuide);card.append(advice);
   }
   const editor=el('details','disc-slot-editor');editor.dataset.slot=d.slot;editor.open=editing;
-  editor.append(activeImport?.demo?uiText('summary','编辑示例盘','Edit example disc'):uiText('summary','编辑当前盘 · 自动保存','Edit current disc · Autosave'));
+  editor.append(activeImport?.canSave?uiText('summary','编辑展柜盘 · 尚未保存','Edit showcase disc · Unsaved'):
+    activeImport?.demo?uiText('summary','编辑示例盘','Edit example disc'):uiText('summary','编辑当前盘 · 自动保存','Edit current disc · Autosave'));
   if(d.absent)card.append(el('p','disc-warning','展柜未提供此盘。当前不计入面板；下面填写的是待补目标。'),button('加入此号位的目标盘',()=>{d.absent=false;invalidate();renderSlots();}));
   if(d.unsupported)card.append(el('p','disc-warning',d.unsupportedReason||'原盘为非S级或属性资料不一致，未按金盘计算。'),button('改为S级15级空白目标',()=>{d.unsupported=false;delete d.unsupportedReason;delete d.unsupportedReasons;d.absent=false;d.level=15;d.initial=4;d.subs=[];invalidate();renderSlots();}));
   mountDiscFields(editor,d,b,kind=>{
@@ -805,7 +867,7 @@ function trialChanges(root,before,after,changed){
   const goalKey=g=>[g.row.key,g.row.group,g.row.bound].join('/');
   const start=new Map(before.goals.map(g=>[goalKey(g),g])),end=new Map(after.goals.map(g=>[goalKey(g),g]));
   const keys=new Set([...start.keys(),...end.keys()]);
-  const label={small:['小毕业','Well-built'],large:['大毕业','Endgame'],usable:['培养参考','Build targets']}[tier];
+  const label=goalTiers.find(([id])=>id===tier).slice(1,3);
   if(keys.size)root.append(uiText('h4',label[0]+' · 目标变化',label[1]+' · Targets','disc-trial-goal-title'));
   for(const key of keys){
     const from=start.get(key),to=end.get(key),r=(to||from).row;
@@ -1260,7 +1322,7 @@ function updateFarmView(){
 }
 function renderEvidence(){
   const root=$('disc-evidence'),a=details.agents[config.id],m=mechanics.agents[config.id]||{},b=currentBuild();root.replaceChildren();
-  root.append(uiText('p','按装备面板估算，技能加成见「条件与换算」。音擎被动、套装战斗效果和队友增益另计。小毕业取攻略区间下限，大毕业取上限。','Estimates follow the equipment screen. See Conditions & calculations for skill bonuses. W-Engine passives, combat set effects and team buffs are evaluated separately. The two reference tiers use the lower and upper guide targets, where available.','disc-muted'));
+  root.append(uiText('p','按装备面板估算，技能加成见「条件与换算」。音擎被动、套装战斗效果和队友增益另计。三档面板采用图鉴首选配装。攻略下限、上沿可用于查看不同流派的原始参考。','Estimates follow the equipment screen. See Conditions & calculations for skill bonuses. W-Engine passives, combat set effects and team buffs are evaluated separately. The three archive tiers use the featured build. Guide min and max show the original references for alternative builds.','disc-muted'));
   const teamOnlyThreshold=r=>planningScope==='solo'&&String(config.id)==='1581'&&(r.key||r.id)==='triple-anomaly-attack-share-cap';
   for(const r of targetRows().thresholds)root.append(sourceDetails(`${teamOnlyThreshold(r)?'组队参考 · 本次不参与 · ':''}${r.title||r.stat}${r.value!=null?' · '+(r.roundedUpInteger??r.value)+(r.unit||''):''}`,[r.condition,r.formula,r.note].filter(Boolean)));
   if(m.reviewNotes?.length)root.append(textList(m.reviewNotes));root.append(textList(b.cautions));
@@ -1294,7 +1356,7 @@ function skillText(s,context=config){
   if(Array.isArray(levels)&&levels.length){const requested=s.levelType==='核心强化'?context.core+1:12+(context.cinema>=3?2:0)+(context.cinema>=5?2:0),found=levels.find(l=>l.level===requested);if(found)return [`${s.levelType==='核心强化'?`核心${context.core?'ABCDEF'[context.core-1]:'基础'}`:`招式培养12级，影画加成后${requested}级`}：`,found.description||found.text||s.description];return ['当前来源未提供所选等级完整文本；以下为基础说明，精确数值请在完整资料页核对。\n',s.description||''];}
   return [s.description||s.text||'请在完整技能页切换等级查看。'];
 }
-function renderAll(){resetSwapUI();trialLaunch.disabled=false;renderConfig();renderPlans();renderTiers();renderRollGuide();renderSlots();updateTargets();renderEvidence();saveCurrentPlan();queueFarmRefresh();}
+function renderAll(save=true){resetSwapUI();trialLaunch.disabled=false;renderConfig();renderPlans();renderTiers();renderRollGuide();renderSlots();updateTargets();renderEvidence();if(save)saveCurrentPlan();queueFarmRefresh();}
 function setBusy(value){busy=value;$('disc-fetch').disabled=value;$('disc-demo').disabled=value;$('disc-cancel').hidden=!value;}
 // The agent dropdown recalls local edits. Explicit import actions always use their own inputs.
 function selectPlannerAgent(id,plan=activeImport?.plan,fromImport=false){
@@ -1341,8 +1403,34 @@ function returnFromDemo(){
   const plan=activeImport?.demo;
   if(!plan)return;
   activeImport=null;$('disc-showcase-agents').replaceChildren();
-  setAgent(plan.config.id,plan.config,true,plan);
+  setAgent(plan.config.id,plan.config,true,plan,false);
   setImportStatus('已返回原配装。','Restored your original build.');
+}
+function saveShowcasePreview(){
+  if(!activeImport?.canSave)return;
+  if(!saveCurrentPlan(true)){
+    if(!planStorageFailed)setImportStatus('请先核对当前配装，再保存。','Check the build before saving.');
+    return;
+  }
+  activeImport=null;$('disc-showcase-agents').replaceChildren();
+  syncPlannerAddress();renderAll(false);
+  setImportStatus('该角色的新配装已保存。','Saved the new build for this agent.');
+}
+// Demo gear is read-only. A conflicting real handoff uses the same temporary
+// state, with one explicit way to replace this agent's existing build.
+function previewShowcase(configs,selected,buttons,stage,canSave=false){
+  const demo=activeImport?.demo||{config:clone(config),team:[...team],tier,planIndex,alternative};
+  const notice=canSave
+    ?['正在预览展柜配装，原配装已保留。保存将替换这位代理人的本地配装。','Previewing showcase gear. Saving replaces this agent’s local build.']
+    :['示例配装，修改不会自动保存。','Example build. Changes are not saved automatically.'];
+  const back=button('',returnFromDemo,'disc-profile-agent');
+  back.id='disc-demo-return';back.append(uiText('span','返回原配装','Back to my build'));buttons.unshift(back);
+  if(canSave){
+    const save=button('',saveShowcasePreview,'disc-profile-agent');
+    save.id='disc-showcase-save';save.append(uiText('span','保存并替换本地配装','Save and replace local build'));buttons.push(save);
+  }
+  activeImport={configs,notice,uid:'',demo,canSave};$('disc-showcase-agents').replaceChildren(...buttons);
+  tier=stage;selectPlannerAgent(selected,null,true);
 }
 function consumeShowcase(result,isDemo,uid,planAtStart){
   if(!Array.isArray(result?.agents))throw Error('展柜资料不完整');
@@ -1355,31 +1443,50 @@ function consumeShowcase(result,isDemo,uid,planAtStart){
     control.append(image,uiText('span',agent.name,agent.nameEn));control.dataset.agentId=id;
     control.setAttribute('aria-pressed',String(config.id===id));return control;
   });
-  const notice=isDemo?['示例配装，修改不会自动保存。','Example build. Changes are not saved automatically.']:
-    ['已载入公开配装。','Public build loaded.'];
-  const first=isDemo?agents.reduce((best,a)=>(a.discs?.length||0)>(best.discs?.length||0)?a:best):agents[0];
-  const selected=!isDemo&&configs.has(preferredAgentId)?preferredAgentId:String(first.id);
+  if(isDemo){
+    const first=agents.reduce((best,a)=>(a.discs?.length||0)>(best.discs?.length||0)?a:best);
+    previewShowcase(configs,String(first.id),buttons,tier);
+    return;
+  }
+  const notice=['已载入公开配装。','Public build loaded.'];
+  const selected=configs.has(preferredAgentId)?preferredAgentId:String(agents[0].id);
   const sameAgent=selected===String(config.id),current=equipmentKey(config);
   const previous=activeImport?.uid===uid&&activeImport.configs.get(selected);
   const unchangedSource=sameAgent&&previous&&current===equipmentKey(previous);
   const hasLocalPlan=activeImport||current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))||
-    team.some(Boolean)||alternative||planIndex!==equippedPlanIndex(config)||tier!=='small';
+    team.some(Boolean)||alternative||planIndex!==equippedPlanIndex(config)||tier!=='starter';
   const sameEquipment=sameAgent&&current===equipmentKey(configs.get(selected));
-  const fillsMissing=!isDemo&&(!activeImport?.uid||activeImport.uid===uid)&&sameAgent&&
+  const fillsMissing=(!activeImport?.uid||activeImport.uid===uid)&&sameAgent&&
     fillsSavedShowcase(agents.find(a=>String(a.id)===selected),configs.get(selected),current);
-  const preserve=!isDemo&&(planAtStart!==planningInputsKey()||hasLocalPlan&&!unchangedSource&&!sameEquipment&&!fillsMissing);
-  const settings=!isDemo&&sameAgent&&hasLocalPlan?{team:[...team],alternative,tier,planIndex}:null;
-  const demo=isDemo?(activeImport?.demo||{config:clone(config),team:[...team],tier,planIndex,alternative}):null;
-  if(demo){
-    const back=button('',returnFromDemo,'disc-profile-agent');
-    back.id='disc-demo-return';back.append(uiText('span','返回原配装','Back to my build'));buttons.unshift(back);
-  }
-  activeImport={configs,notice,uid:isDemo?'':uid,demo};$('disc-showcase-agents').replaceChildren(...buttons);
+  const preserve=planAtStart!==planningInputsKey()||hasLocalPlan&&!unchangedSource&&!sameEquipment&&!fillsMissing;
+  const settings=sameAgent&&hasLocalPlan?{team:[...team],alternative,tier,planIndex}:null;
+  activeImport={configs,notice,uid};$('disc-showcase-agents').replaceChildren(...buttons);
   if(preserve){
     setImportStatus('当前方案已保留。点击下方角色可载入展柜配装。','Current plan kept. Select an agent below to load their showcase gear.');
   }else{
     selectPlannerAgent(selected,settings,true);
   }
+}
+function readHandoff(requested){
+  try{
+    const key='bagel-disc-planner-handoff',raw=sessionStorage.getItem(key);
+    if(!raw)return null;
+    sessionStorage.removeItem(key);
+    const agent=JSON.parse(raw);
+    if(!Object.hasOwn(data.agents,agent?.id)||String(agent.id)!==requested||!Array.isArray(agent.discs)||agent.discs.length>6)return null;
+    return agent;
+  }catch{return null;}
+}
+function loadHandoff(agent,remembered){
+  const stage=validTier(agent.planningTier)?agent.planningTier:'small';
+  const incoming=normalizedToConfiguration(agent,data);
+  const demo=agent.isDemo===true||agent.demo===true;
+  if(demo||remembered&&equipmentKey(incoming)!==equipmentKey(remembered.config)){
+    previewShowcase(new Map([[incoming.id,incoming]]),incoming.id,[],stage,!demo);
+    return;
+  }
+  tier=stage;
+  loadSingleAgent(incoming,['已载入展柜配装。','Showcase build loaded.'],remembered?{...remembered,tier}:null);
 }
 function beginImport(){
   controller?.abort();controller=new AbortController();setBusy(true);return controller;
@@ -1411,7 +1518,9 @@ async function readShowcase(isDemo){
     request.signal.throwIfAborted();
     if(!r.ok)throw Error(result.message||result.error?.message||'展柜读取失败');
     if(!isDemo&&String(result.uid)!==uid)throw Error('展柜UID与请求不一致');
+    if(!isDemo&&$('disc-uid').value.trim()!==uid)return;
     consumeShowcase(result,isDemo,uid,planAtStart);
+
     cacheUid=isDemo?'':uid;cacheUntil=isDemo?0:Date.now()+Math.max(0,Number(result.ttl)||0)*1000;
   }catch(error){
     if(controller===request)$('disc-import-status').textContent=error.name==='AbortError'?'读取已取消或超时，原方案保留。':`${error.message}，原方案保留。`;
@@ -1435,7 +1544,7 @@ $('disc-file').onchange=async e=>{
     const imported=maximumPlanningLevels(x.config),errors=validateConfiguration(imported,data);
     if(errors.length)throw Error(errors.join('；'));
     const plan={team:x.team,alternative:mechanics.agents[imported.id]?.alternatives?.some(a=>a.id===x.alternative)?x.alternative:'',
-      tier:['usable','small','large'].includes(x.tier)?x.tier:'small',planIndex:equippedPlanIndex(imported)};
+      tier:validTier(x.tier)?x.tier:'small',planIndex:equippedPlanIndex(imported)};
     loadSingleAgent(imported,['已导入方案。','Plan imported.'],plan);
   }catch(error){
     if(controller===request)$('disc-import-status').textContent=`导入失败：${error.message}`;
@@ -1445,21 +1554,37 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261219-refresh-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
+  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261229-agents-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261210-map-update-1').catch(()=>null);
   const pending=paths.map(p=>p.startsWith('agent-graduation.json')
     ?read(p).then(v=>v?.agents?v:{agents:{}}).catch(()=>({agents:{}})):read(p));
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...pending,abilities]);
-  const requested=new URL(location.href).searchParams.get('agent'),remembered=readSavedPlan(requested);
-  const restore=remembered&&(!Object.hasOwn(data.agents,requested)||requested===remembered.config.id);
+  const query=new URL(location.href).searchParams,requested=query.get('agent'),stage=query.get('tier');
+  const remembered=readSavedPlan(requested),handoff=readHandoff(requested),known=Object.hasOwn(data.agents,requested);
+  const fromArchive=known&&validTier(stage)&&(stages.some(([id])=>id===stage)||query.has('cinema')||query.has('rank'));
+  const restore=remembered&&(!fromArchive||!isOldTemplate(remembered));
   if(restore){
+    if(known&&validTier(stage))remembered.tier=stage;
     loadSingleAgent(remembered.config,['已恢复此浏览器最近的配装。','Restored the last build saved in this browser.'],remembered);
-  }else if(Object.hasOwn(data.agents,requested))setAgent(requested);
-  else setAgent('1611',null,false);
-  let transferred=false;
-  try{const raw=sessionStorage.getItem('bagel-disc-planner-handoff');if(raw){sessionStorage.removeItem('bagel-disc-planner-handoff');const a=JSON.parse(raw);if(data.agents[String(a.id)]){tier=['usable','small','large'].includes(a.planningTier)?a.planningTier:'small';loadSingleAgent(normalizedToConfiguration(a,data),['已载入展柜配装。','Showcase build loaded.']);transferred=true;}}}catch{}
-  planStorageReady=true;if(transferred||Object.hasOwn(data.agents,requested))saveCurrentPlan();
+  }else if(fromArchive){
+    // Use the sample main stats for a new plan. Existing discs stay intact.
+    const read=(k,max)=>{const v=Number(query.get(k));return Number.isInteger(v)&&v>=0&&v<=max?v:0;};
+    tier=stage;
+    const fresh=archiveConfiguration(requested,read('cinema',6),read('rank',5));
+    setAgent(requested,fresh);
+    archiveTemplate=equipmentKey(config);
+  }else if(known){
+    if(validTier(stage))tier=stage;
+    setAgent(requested);
+  }else setAgent('1611',null,false);
+  if(handoff){
+    try{loadHandoff(handoff,remembered);}
+    catch{setImportStatus('展柜配装未能载入，原配装已保留。','Could not load showcase gear. Your original build was kept.');}
+  }
+  planStorageReady=true;
+  // A bare link to an unconfigured agent must not replace another agent's last build.
+  if(known&&(handoff||restore||!readPlanAt(SAVED_PLAN_KEY)))saveCurrentPlan(false,Boolean(handoff||remembered?.editedBlank));
   // A quick-sync click applies only to the build on screen when the guide opened.
   // This snapshot stays in this tab. It never goes to the extension or the guide.
   const planSnapshot=planningInputsKey;
@@ -1471,7 +1596,7 @@ try{
     cancelImport();
     const provider=meta.source==='hoyolab'?'HoYoLAB':'米游社',providerEn=meta.source==='hoyolab'?'HoYoLAB':'Miyoushe';
     const sameAgent=!activeImport?.demo&&String(config.id)===String(imported.id);
-    const customPlan=team.some(Boolean)||alternative||tier!=='small'||planIndex!==equippedPlanIndex(config);
+    const customPlan=team.some(Boolean)||alternative||tier!=='starter'||planIndex!==equippedPlanIndex(config);
     const settings=sameAgent&&customPlan?{team:[...team],alternative,tier,planIndex}:null;
     loadSingleAgent(imported,[`已同步${provider}配装。`,`${providerEn} build synced.`],settings);
   };
@@ -1485,12 +1610,12 @@ try{
     if(!event.persisted)return;
     const retired=document.querySelectorAll('.duke-ext[data-extension-ui="2"]');
     if(!retired.length)return;
-    const current=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex});
     const stored=readSavedPlan(new URL(location.href).searchParams.get('agent'));
+    const current=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex,editedBlank:stored?.editedBlank});
     const pristine=!stored&&!activeImport&&!preferredAgentId&&String(config.id)==='1611'
-      &&!team.some(Boolean)&&!alternative&&tier==='small'&&planIndex===equippedPlanIndex(config)
+      &&!team.some(Boolean)&&!alternative&&tier==='starter'&&planIndex===equippedPlanIndex(config)
       &&equipmentKey(config)===equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data));
-    const editing=$('disc-uid').value.trim()!==lastPublicUid||document.querySelector('dialog[open]')||!swapReceipt.hidden;
+    const editing=Boolean($('disc-uid').value.trim())||document.querySelector('dialog[open]')||!swapReceipt.hidden;
     if(!busy&&!editing&&!activeImport?.demo&&!activeImport?.uid&&
       (pristine||(current&&JSON.stringify(current)===JSON.stringify(stored)))){
       location.reload();

@@ -1,4 +1,4 @@
-import {resolveGraduation} from './agent-graduation.js?v=20261209-archive-refresh-1';
+import {resolveGraduation} from './agent-graduation.js?v=20261229-agents-1';
 export const STAT_GROUPS={hp:111,atk:121,def:131,impact:122,sheerForce:123,critRate:201,critDmg:211,penRatio:231,pen:232,energyRegen:305,energyRegenBonus:30502,anomalyProficiency:312,anomalyMastery:314};
 const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
 // Shared Gachabase UI unlock table; agrees with all 62 release cultivation records.
@@ -594,3 +594,359 @@ export function compareMainOptions(config,data,rows,build,options={}){
   const rankLoss=result=>result.rows.reduce((n,r)=>n+r.shortfall/Math.max(1,r.targetRaw),0)+result.unresolvedRows.filter(r=>r.reasonCode==='above-ceiling').reduce((n,r)=>n+Math.max(0,result.panel.values[r.group]-r.targetRaw)/Math.max(1,r.targetRaw),0);
   return results.sort((a,b)=>Number(b.met)-Number(a.met)||(a.met&&b.met?a.changeCount-b.changeCount:0)||rankLoss(a)-rankLoss(b)||a.changeCount-b.changeCount||a.steps-b.steps).slice(0,3);
 }
+
+// Archive build benchmarks
+// DUKE archive goals. One complete, legal six-disc build per column.
+// Only initial stats from the shared calculator enter these comparisons.
+
+export const stages=[
+  ['starter','小毕业','Starter',21],
+  ['advanced','大毕业','Advanced',31],
+  ['peak','极限追求','Peak',39]
+];
+export const statLabels={
+  atk:['攻击力','ATK'],def:['防御力','DEF'],hp:['生命值','HP'],sheerForce:['贯穿力','Sheer Force'],
+  critRate:['暴击率','CRIT Rate'],critDmg:['暴击伤害','CRIT DMG'],impact:['冲击力','Impact'],
+  anomalyProficiency:['异常精通','Anomaly Proficiency'],anomalyMastery:['异常掌控','Anomaly Mastery'],
+  energyRegen:['能量自动回复','Energy Regen'],penRatio:['穿透率','PEN Ratio'],pen:['穿透值','PEN']
+};
+export const propNames={
+  11102:['生命值%','HP%'],11103:['固定生命','Flat HP'],12102:['攻击力%','ATK%'],12103:['固定攻击','Flat ATK'],
+  13102:['防御力%','DEF%'],13103:['固定防御','Flat DEF'],20103:statLabels.critRate,21103:statLabels.critDmg,
+  23103:statLabels.penRatio,23203:statLabels.pen,31203:statLabels.anomalyProficiency,31402:statLabels.anomalyMastery,
+  30502:statLabels.energyRegen,12202:statLabels.impact,31503:['物理伤害','Physical DMG'],31603:['火属性伤害','Fire DMG'],
+  31703:['冰属性伤害','Ice DMG'],31803:['电属性伤害','Electric DMG'],31903:['以太伤害','Ether DMG'],32303:['风属性伤害','Wind DMG']
+};
+const CR=20103,CD=21103,ATK=12102,HP=11102,DEF=13102,AP=31203;
+const percentages=[ATK,HP,DEF];
+const weighted=(ids,weights)=>Object.fromEntries(ids.map((id,i)=>[id,weights[i]]));
+// Attribute-sharing caps use the same skill rank / Mindscape as the guide.
+// None of these percentages are added to the equipment screen.
+const sharing={
+  1131:[ATK,'attack-share-cap','攻击分享','ATK buff'],
+  1151:[ATK,'cheer-attack-cap-skill-','加油攻击加成','Cheer On!'],
+  1271:[ATK,'shield-cap','护盾量','Shield strength'],
+  1311:[ATK,'attack-share-cap-','攻击分享','ATK buff'],
+  1341:[HP,'team-damage-cap','帷幕增伤','Veil DMG bonus'],
+  1391:[ATK,'roar-crit-damage-share-cap','虎啸暴伤','Tiger’s Roar CRIT DMG'],
+  1411:[ATK,'attack-share-cap','攻击分享','ATK buff'],
+  1421:[ATK,'sheer-force-share-cap','贯穿力分享','Sheer Force buff'],
+  1451:[HP,'sheer-force-share-cap','贯穿力分享','Sheer Force buff'],
+  1491:[ATK,'attack-share-cap','攻击分享','ATK buff'],
+  1581:[ATK,'triple-anomaly-attack-share-cap','三异常攻击分享','Triple Anomaly ATK buff'],
+  1661:[HP,'robin-guardian-aria-hp-cap','守护咏叹防御加成','Guardian Aria DEF buff']
+};
+function shareBudget(config,thresholds,base,data){
+  const rule=sharing[config.id];
+  if(!rule)return null;
+  const [stat,prefix,zh,en]=rule,group=Math.floor(stat/100),flat=stat+1;
+  const threshold=thresholds.find(t=>t.key.startsWith(prefix));
+  if(!threshold)throw Error('Missing active threshold for '+config.id);
+  const cap=threshold.roundedUpInteger??Math.ceil(threshold.value);
+  const combined=(pctRolls,flatRolls)=>{
+    const pct=(base.props[stat]||0)+pctRolls*data.subBases[stat];
+    const amount=(base.props[flat]||0)+flatRolls*data.subBases[flat];
+    const raw=base.props[group*100+1];
+    return amount+(stat===HP?raw+Math.ceil(raw*pct/10000):Math.floor(raw*(10000+pct)/10000));
+  };
+  // Minimize rolls first, then the unavoidable rounding surplus. A percentage line
+  // cannot be rolled on its own main stat. Consider flat rolls on the other slots.
+  const capacity=id=>config.discs.filter(d=>d.mainId!==id).length*6;
+  const maxPct=capacity(stat),maxFlat=capacity(flat);
+  let best=null;
+  for(let pct=0;pct<=maxPct;pct++){
+    const fixed=Math.max(0,Math.ceil((cap-combined(pct,0))/data.subBases[flat]));
+    if(fixed>maxFlat)continue;
+    const value=combined(pct,fixed),cost=pct+fixed;
+    if(!best||cost<best.cost||cost===best.cost&&value<best.value)best={pct,fixed,value,cost};
+  }
+  if(!best)throw Error('No stat budget for '+config.id);
+  return {stat,flat,group,cap,zh,en,base:combined(0,0),...best};
+}
+
+function distribution(config,r,base,edge,data,share){
+  const {id,cinema}=config,ids=r.sub;
+  const rates=weighted(ids,[40,32,19,9]);
+  const crit=ids.includes(CR)&&ids.includes(CD);
+  const offense=['Attack','Rupture'].includes(data.agents[id].ProfessionType);
+  if(crit&&(offense||[CR,CD].includes(ids[0])||id==='1091')){
+    for(const k of ids)rates[k]=k===CR||k===CD?38:percentages.includes(k)?21:3;
+  }
+  if(ids.includes(AP)&&!crit&&ids.includes(ATK)&&[AP,ATK].includes(ids[0])){
+    Object.assign(rates,{[AP]:ids[0]===AP?47:37,[ATK]:ids[0]===AP?36:46,12103:13,23203:4});
+  }
+  const cap=edge??100;
+  const critLimit=Math.max(0,Math.floor((cap*100-base.values[201]+1e-6)/data.subBases[CR]));
+  const preferCrit=['1361','1481','1571','1621','1631','1201'].includes(id);
+  const guaranteed=cinema===6&&['1451','1491','1661'].includes(id);
+  return (k,rolls,total)=>{
+    const n=rolls[k]||0;
+    if(k===CR&&n>=critLimit)return 0;
+    if(id==='1481'&&config.weaponId==='14148'){
+      // With Yesterday Calls, 10 CRIT rolls reach 99.4%. Keep the next roll for CRIT DMG.
+      if(k===CR)return n<9&&total<21?100/(n+1):n<10&&total>=21?100:0;
+      if(total>=21&&total<31&&k===ATK&&n>=6)return 0;
+      if(k===12103)return 0;
+      return (k===CD?70:30)/(n+1);
+    }
+    let w=rates[k];
+    if(share){
+      const {stat,flat,pct,fixed}=share;
+      // Leave space for the other part of the kit on expensive builds.
+      const used=rolls[stat]+rolls[flat];
+      if(id==='1391'&&k===CR&&base.values[201]/100+n*2.4+100-cap<50)return 500;
+      if(k===stat||k===flat){
+        // Fufu can spend everything left after securing King of the Summit.
+        if(id!=='1391'&&used>=(total<21?14:total<31?Math.max(22,share.cost-8):share.cost))return 0;
+        return k===stat?(n<pct?250:0):(n<fixed?200:0);
+      }
+      if(ids.includes(AP))return (k===AP?10:1)/(n+1);
+      if(guaranteed&&k===CR)return 0;
+      if(k===CR||k===CD){
+        const rate=base.values[201]/100+rolls[CR]*2.4+100-cap;
+        let dmg=base.values[211]/100+rolls[CD]*4.8;
+        if(id==='1391'){
+          const pct=(base.props[stat]||0)+rolls[stat]*data.subBases[stat];
+          const atk=Math.floor(base.props[12101]*(10000+pct)/10000)+(base.props[flat]||0)+rolls[flat]*data.subBases[flat];
+          const roar=20+5*Math.max(0,Math.min(6,Math.floor((atk-2800)/100)));
+          dmg+=roar+(rate>=50?30:15);
+        }
+        const bias=Math.max(-.7,Math.min(.7,(dmg-2*rate)/80));
+        w=40*(k===CR?1+bias:1-bias);
+      }
+    }
+    // These caps only close one damage channel. Preserve the value of the
+    // remaining channel (Burn, Assault, Frost direct hits) without chasing the cap twice.
+    if(id==='1171'||id==='1261'){
+      const jane=id==='1261',limit=jane?420:300;
+      const reached=base.values[312]+rolls[AP]*data.subBases[AP]>=limit;
+      if(k===AP)w=reached?(jane&&cinema===6?44:30):70;
+      if(k===ATK)w=reached?52:30;
+    }
+    if(id==='1091'){
+      const rate=base.values[201]/100+rolls[CR]*2.4+100-cap;
+      if(k===CR&&rate<80&&total>=21)return 100;
+      if(rate>=80)w=k===CR?18:k===CD?46:k===ATK?33:3;
+    }
+    if(id==='1121')w=k===DEF?42:k===13103?10:24;
+    if(k===CR&&preferCrit)w=id==='1361'&&base.values[201]+n*data.subBases[CR]>=7800?0:76;
+    if(crit&&!preferCrit&&offense){
+      // Balance the two CRIT stats after accounting for the chosen weapon and combat window.
+      const rate=base.values[201]/100+(rolls[CR]||0)*2.4+100-cap;
+      // Only influence substat allocation. Do not add conditional DMG to the displayed stats.
+      const windowDMG={1191:100,1531:90,1471:36+(cinema>=2?15:0),1051:30+(cinema>=2?40:0),1371:40};
+      const dmg=base.values[211]/100+(rolls[CD]||0)*4.8+(windowDMG[id]||0);
+      if(k===CR||k===CD)w*=Math.max(.4,Math.min(2,1+(k===CR?1:-1)*(dmg-2*rate)/85));
+    }
+    return w/(n+1);
+  };
+}
+// Leave capacity for an unrelated line in each slot. This prevents a partly
+// filled example from becoming impossible when the final upgrades are rolled.
+function assign(discs,k,prefer){
+  let best=null,score=Infinity;
+  for(const d of discs){
+    if(d.mainId===k)continue;
+    const line=d.subs.find(s=>s.id===k);
+    const count=d.subs.reduce((sum,s)=>sum+s.rolls,0);
+    if((line?.rolls||0)>=6||(!line&&d.subs.length===3)||count+1+4-(d.subs.length+Number(!line))>9)continue;
+    // Use a slot that cannot take the other high-priority stat first.
+    const cost=count+(line?.rolls||0)*2-(d.mainId===prefer?5:0);
+    if(cost<score){best=d;score=cost;}
+  }
+  if(!best)return false;
+  const line=best.subs.find(s=>s.id===k);
+  if(line)line.rolls++;else best.subs.push({id:k,rolls:1});
+  return true;
+}
+// Normal CRIT DMG only contributes via conversion for Armorer attacks. Keep
+// the original 28% DEF allocation as a floor, then use as few CRIT rolls as
+// possible for the best in-window rate. Return all remaining rolls to DEF.
+function assignSharp(config,base,limit,count,data){
+  const conversion=data.agents[config.id].initialCritDamageToRate;
+  const room=Math.max(0,Math.round(limit*100)-base.values[201]),unit=data.subBases[CR];
+  const budget=Math.min(Math.round(count*.72),Math.ceil(room/unit));
+  let bestRate=-1,rolls;
+  for(let cd=0;cd<=budget;cd++){
+    const bonus=Math.floor(cd*data.subBases[CD]*conversion/100);
+    const cr=Math.min(budget-cd,Math.floor((room-bonus)/unit));
+    const rate=cr*unit+bonus;
+    if(cr<0||rate<=bestRate)continue;
+    bestRate=rate;
+    rolls={[CR]:cr,[CD]:cd,[DEF]:count-cr-cd,[DEF+1]:0};
+  }
+  // Rebuild each stage: a different split may fit closer to the upper
+  // bound even when the previous stage already had more direct CRIT rolls.
+  for(const disc of config.discs)disc.subs=[];
+  for(const k of [CR,DEF,CD]){
+    for(let n=0;n<rolls[k];n++){
+      if(!assign(config.discs,k,k===CR?DEF:CR))throw Error('No Sharp stat slot for '+config.id+' / '+k);
+    }
+  }
+  return rolls;
+}
+
+// Weights choose how much to spend on a stat. When the flat and percentage
+// versions are both available, spend that budget on the stronger legal roll.
+// Sharing caps already select an exact mix in shareBudget().
+function allocate(config,r,base,priority,data,share){
+  const budget=Object.fromEntries(r.sub.map(k=>[k,0])),rolls={...budget};
+  const upgrades=new Map();
+  if(!share)for(const stat of percentages){
+    const flat=stat+1;
+    if(r.sub.includes(stat)&&r.sub.includes(flat)&&base.props[stat-1]*data.subBases[stat]>10000*data.subBases[flat]){
+      upgrades.set(flat,stat);
+    }
+  }
+  const primary=percentages.find(k=>r.sub.includes(k));
+  let total=0;
+  return count=>{
+    while(total<count){
+      const order=r.sub.map(k=>[k,priority(k,budget,total)]).filter(([,w])=>w>0).sort((a,b)=>b[1]-a[1]);
+      const placed=order.some(([k])=>{
+        const stronger=upgrades.get(k);
+        let actual=k;
+        if(stronger&&assign(config.discs,stronger))actual=stronger;
+        else{
+          const prefer=share?(r.sub.includes(AP)&&k===ATK?AP:undefined):primary;
+          if(!assign(config.discs,k,prefer))return false;
+        }
+        budget[k]++;rolls[actual]++;total++;
+        return true;
+      });
+      if(!placed)throw Error('No legal substat slot for '+config.id+' at '+total);
+    }
+    return {...rolls};
+  };
+}
+function complete(config,r,data){
+  const discs=config.discs.map(d=>{
+    const subs=d.subs.map(s=>({...s}));
+    const excludes=new Set([...r.focus.map(k=>STAT_GROUPS[k]),...r.sub.map(k=>Math.floor(k/100))]);
+    if(r.focus.includes('sheerForce')){excludes.add(111);excludes.add(121);}
+    if(config.id==='1121')excludes.add(131);
+    const spare=Object.keys(data.subBases).map(Number).filter(k=>k!==d.mainId&&!r.sub.includes(k))
+      .sort((a,b)=>Number(excludes.has(Math.floor(a/100)))-Number(excludes.has(Math.floor(b/100))));
+    while(subs.length<4)subs.push({id:spare.shift(),rolls:1});
+    let free=9-subs.reduce((n,s)=>n+s.rolls,0);
+    for(let i=0;free>0;i++){
+      const s=subs[i%subs.length];
+      if(!r.sub.includes(s.id)&&s.rolls<6){s.rolls++;free--;}
+    }
+    return {...d,subs};
+  });
+  return {...config,discs};
+}
+
+// The goal is the useful input, not the nearest rollable total above it.
+// Keep actual totals intact for inspecting and reproducing the six discs.
+function comparisonCap(id,share,thresholds){
+  if(share)return share;
+  const fields={
+    1361:[201,'aftershock-daze-cap','如影满层时的追加失衡','Aftershock Daze at full stacks'],
+    1301:[305,'crosshair-attack-share-cap','准星聚焦攻击分享','Crosshair ATK buff'],
+    1521:[305,'poison-ignore-defense-cap','毒素无视防御','Poison DEF ignore'],
+    1501:[314,'m1-independent-aftershock-crit-cap','异放独立暴击','Independent Abloom CRIT']
+  };
+  if(!fields[id])return null;
+  const [group,key,zh,en]=fields[id],row=thresholds.find(t=>t.key===key);
+  if(!row)return null;
+  const cap=group===201?Math.round((row.value-12)*100):group===305?Math.round(row.value*100):row.value;
+  return {group,cap,zh,en};
+}
+
+export function samples(build,agent,profile,equipment,data,cinema=0,rank=0){
+  const id=String(build.id),r=build.review;
+  const config=newConfiguration(id,build,equipment,data);
+  config.cinema=cinema;
+  config.refinement=rank||1;
+  if(!rank)config.weaponId=r.alternateEngine;
+  let base=calculatePanel(config,data);
+  const adjusted=resolveGraduation(agent,profile,equipment,cinema,rank,{...config,initialDefense:base.values[131]});
+  const weapon=rank?r.critEngine?.[rank-1]||0:0;
+  const mind=Object.entries(r.critCinema||{}).reduce((sum,[min,delta])=>sum+(cinema>=Number(min)?delta:0),0);
+  const sharp=data.agents[id].ProfessionType==='Armorer';
+  const share=shareBudget(config,adjusted.thresholds,base,data);
+  // Critical windows used by the selected route, excluded from the static panel.
+  const extra=id==='1341'?Math.floor(share.value/1000)*1.4*(cinema>=6?1.25:1):
+    id==='1311'&&cinema===6?80:id==='1131'?15:id==='1351'&&cinema>=1?10:0;
+  const limit=sharp||profile.coreCritShare ? adjusted.rows.find(row=>row.key==='critRate')?.min:
+    Number(((r.cap??100)-weapon-mind-extra).toFixed(4));
+  // The weapon's advanced stat is already in base. Switch slot 4 if combat bonuses
+  // leave too little room for CRIT Rate, or if CRIT DMG leaves the build starved.
+  const disc=config.discs[3];
+  if(!sharp&&r.sub.includes(CR)&&r.sub.includes(CD)&&[CR,CD].includes(disc.mainId)){
+    const room=limit-base.values[201]/100;
+    if(disc.mainId===CR&&room<9.6&&build.mainStatIds[4].includes(CD))disc.mainId=CD;
+    else if(disc.mainId===CD&&room>58&&build.mainStatIds[4].includes(CR))disc.mainId=CR;
+    if(disc.mainId!==build.mainStatIds[4][0])base=calculatePanel(config,data);
+  }
+  if(!sharp&&base.values[201]/100>limit&&config.discs[5].setId==='31000'){
+    const spare=build.sets[0].twoPieceIds.find(id=>id!=='31000');
+    if(spare){
+      config.discs.slice(4).forEach(d=>{d.setId=spare;});
+      base=calculatePanel(config,data);
+    }
+  }
+  const comparison=comparisonCap(id,share,adjusted.thresholds);
+  const fill=sharp?count=>assignSharp(config,base,limit,count,data):
+    allocate(config,r,base,distribution(config,r,base,limit,data,share),data,share);
+  const columns=stages.map(([key,zh,en,count])=>{
+    const rolls=fill(count);
+    const sample=complete(config,r,data);
+    const panel=calculatePanel(sample,data);
+    const targets={...panel.values};
+    if(comparison)targets[comparison.group]=Math.min(targets[comparison.group],comparison.cap);
+    return {key,zh,en,count,config:sample,rolls,targets,...panel};
+  });
+  return {columns,limit,sharp,share,comparison,focus:r.focus,sub:r.sub,config:columns[1].config};
+}
+// Match the route used by disc scoring, while leaving the player's equipped discs untouched.
+export function benchmarkBuild(build,route){
+  const id=String(build.id);
+  if(['1071','1351'].includes(id)&&route==='anomaly'){
+    return {...build,mainStatIds:{...build.mainStatIds,4:[AP]},
+      review:{...build.review,sub:[AP,ATK,ATK+1,23203],
+        focus:['impact','anomalyProficiency','anomalyMastery','atk']}};
+  }
+  if(id==='1121'&&build.alternativeId==='damage-dealer'){
+    return {...build,review:{...build.review,sub:[CR,CD,ATK,ATK+1],focus:['atk','critRate','critDmg','def']}};
+  }
+  if(id==='1611'&&build.alternativeId==='rina-pen-ratio'){
+    return {...build,review:{...build.review,focus:[...build.review.focus,'penRatio']}};
+  }
+  return build;
+}
+export function resolveBuildGoals(c,agent,profile,equipment,data,tier,build){
+  const idx=stages.findIndex(([k])=>k===tier);
+  if(idx<0||!build?.review||!profile?.stats)return resolveTargets(c,agent,profile,equipment,data,tier);
+  const rank=String(equipment.agents[c.id]?.signatureEngineId)===String(c.weaponId)?c.refinement:0;
+  const sample=samples(benchmarkBuild(build,c.route),agent,profile,equipment,data,c.cinema,rank);
+  const {targets,config}=sample.columns[idx],engine=equipment.engines[config.weaponId];
+  const resolved=resolveGraduation(agent,profile,equipment,c.cinema,rank,c);
+  const rows=sample.focus.map(key=>{
+    const group=STAT_GROUPS[key],targetRaw=targets[group],property=data.properties[group];
+    const target=targetRaw/(property.percent?100:property.divisor||1);
+    const hit=group===sample.comparison?.group&&targetRaw===sample.comparison.cap;
+    const lucy=hit&&c.id==='1151',trigger=key==='critRate'&&c.id==='1361',zhao=key==='hp'&&c.id==='1341';
+    const requirement=trigger&&c.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)==='32900').length<4
+      ?['需如影相随四件，满层提供 12% 暴击率','Requires 4pc Shadow Harmony, +12% CRIT Rate at full stacks']:null;
+    const active=(c.core===6||lucy)&&!requirement;
+    const [hint,hintEn]=!hit?['','']:({
+      '1151':['按基础特殊技 12 级及当前影画计算加油增益。','Cheer On! assumes base Special Attack Lv. 12 plus the selected Mindscape. '],
+      '1341':['需激活额外能力，并处于以太帷幕中。','Requires the Additional Ability and an Ether Veil. '],
+      '1361':['需激活额外能力，如影相随四件叠满后，追加攻击按实战暴击率 90% 计算。','Requires the Additional Ability and full 4pc Shadow Harmony stacks for 90% combat CRIT Rate on Aftershocks. '],
+      '1581':['个人攻击参考。仅在三异常队且额外能力生效时，攻击分享达到 1,600。','Personal ATK benchmark. The 1,600 buff requires three Anomaly Agents and the Additional Ability. ']
+    }[c.id]||[sample.comparison.zh+'的面板门槛，超出部分不计入本项要求。',sample.comparison.en+' stat threshold. Excess stats are optional. ']);
+    return {key,group,label:statLabels[key][0],targetRaw,target,min:target,unit:property.percent?'%':'',
+      selected:true,active,applicable:!requirement,requirement,referenceOnly:false,scope:'initial',panelContext:'initial',
+      requiresAdditionalAbility:trigger||zhao,coreIndependent:lucy,comparable:active,planning:active,
+      corePending:c.core!==6&&!lucy,bound:hit?'mechanic-threshold':'reference',evaluatedCore:6,
+      configurationNote:hint+'图鉴样例采用 '+engine.name+' 和推荐 4 + 2。更换音擎、主属性或套装会改变可达数值。',
+      configurationNoteEn:hintEn+'Archive sample with '+engine.nameEn+' and the featured 4 + 2. Changing gear or main stats changes attainable values.'};
+  });
+  return {...resolved,rows};
+}
+
+export const goalTiers=[...stages,['usable','能用','Usable'],['small','攻略下限','Guide min'],['large','攻略上沿','Guide max']];
+export const validTier=tier=>goalTiers.some(([id])=>id===tier);

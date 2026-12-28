@@ -320,3 +320,69 @@ html[data-language="en"] .agent-preview-member-en{display:none}
   .agents-page .agent-card h3, .agents-page .agent-card p, .archive-card-badges { margin-inline: 9px; }
   .agents-page .agent-card h3 { font-size: .96rem; }
 }
+
+/* Skill priorities share the archive's theme and the skill disclosures below. */
+.training { margin: 0 0 28px; color: var(--text); }
+.training-header,.training-routes,.training-cinema,.training-footer,.training-group h4,
+.training-skill,.training-links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.training-header,.training-footer { justify-content:space-between; }
+.training .training-header h3 { margin:0; font-size:1.1rem; }
+.training-cinema,.training-label,.training-footer { color:var(--muted); font-size:.8rem; }
+.training-cinema select,.training-option,.training-skill {
+  font:inherit; color:var(--text); border:1px solid var(--line); border-radius:9px;
+  background:var(--surface); cursor:pointer; min-height:36px; padding:6px 11px;
+}
+.training-cinema select { color:var(--text); font-weight:650; background:var(--surface-muted); }
+.training-routes { margin:14px 0; font-size:.88rem; }
+.training-label { padding-right:4px; }
+.training-routes strong { font-weight:650; }
+.training-option[aria-pressed=true] {
+  background:var(--theme-accent-bg); border-color:var(--teal);color:var(--teal);font-weight:650;
+}
+.training-groups { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.training-group {
+  --tone:var(--teal);
+  padding:16px; min-width:0; border:1px solid var(--line);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--tone) 8%,transparent),transparent 80%),var(--surface-muted);
+  border-radius:14px;
+}
+.training-group:nth-child(2){ --tone:light-dark(#007865,#57d4bf); }
+.training-group:nth-child(3){ --tone:var(--muted); }
+.training-group:first-child { border-color:color-mix(in srgb,var(--tone) 50%,var(--line)); }
+.training .training-group h4 { margin:0 0 14px; font-size:.91rem; line-height:1.4; }
+.training-group h4 b { color:var(--tone);font:750 1rem/1 system-ui;letter-spacing:-.04em; }
+.training-links { align-items:stretch;gap:7px; }
+.training .training-skill { font-size:.825rem; font-weight:550; gap:6px; flex-wrap:nowrap; text-align:left;
+  max-width:100%; padding:7px 10px; line-height:1.35; }
+.training-skill svg { width:17px;height:17px;flex:none;fill:none;stroke:var(--tone);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round; }
+.training .training-skill:hover,.training-option:hover,.training-cinema select:hover {
+  color:var(--teal);background:var(--theme-accent-bg);border-color:var(--teal);
+}
+.training :focus-visible {outline:2px solid var(--teal);outline-offset:2px;}
+.training .training-why { padding:14px 0;border-bottom:1px solid var(--line); }
+.training .training-why p { margin:0; line-height:1.75;font-size:.9rem; }
+.training .training-why .training-tip { font-size:.83rem;color:var(--muted);margin-top:5px; }
+.training-footer { padding-top:10px; line-height:1.6;align-items:baseline; }
+.training-original summary { color:var(--teal);cursor:pointer;font-weight:600; }
+.training-original[open] { width:100%; }
+.training-source { display:grid;gap:6px;margin-top:7px;padding:12px 15px;background:var(--surface-muted);border-radius:10px; }
+.training-source p { margin:0;display:flex;gap:12px; }
+.training-source b { color:var(--teal); }
+#agent-detail-content .agent-skill { scroll-margin-top:120px; }
+@media(max-width:850px) {
+  .training-groups { grid-template-columns:1fr; gap:8px; }
+  .training-group { padding:10px 12px;display:grid;align-items:center;
+    grid-template-columns: minmax(82px,23%) 1fr;gap:10px; }
+  .training .training-group h4 { margin:0;font-size:.82rem; }
+  .training .training-skill { min-height:38px;padding:6px 8px; }
+}
+@media(max-width:500px) {
+  .training-cinema span { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
+  .training-group { grid-template-columns:1fr;gap:8px; }
+  .training .training-group h4 { gap:6px; }
+  .training-links { gap:5px; }
+  .training .training-skill { font-size:.8rem; gap:4px; }
+  .training-routes:has(button) .training-label { width:100%; }
+  .training-option { font-size:.8rem;min-height:40px; }
+}
