@@ -144,3 +144,47 @@
   color: color-mix(in srgb, var(--accent), var(--text) 32%);
   font-size: 14px; text-underline-offset: 3px;
 }
+
+#banner-current, #ongoing-events {
+  scroll-margin-top: calc(var(--site-header-height,80px) + 20px);
+}
+#banner-program #program-poster {
+  display:block; flex:0 1 246px; border-radius:10px; overflow:hidden;
+}
+#program-poster img { display:block; width:100%; height:auto; }
+#banner-program #banner-program-channels { gap:6px 16px; }
+#banner-program #banner-program-channels a { display:inline-flex; align-items:center; min-height:26px; }
+#banner-program > div { flex-basis: 24rem; }
+.channel-group + .channel-group {
+  margin-top:24px; border-top:1px solid var(--line); padding-top:24px;
+}
+.channel-group .banner-current-head h2 { flex-wrap:wrap; line-height:1.4; }
+.channel-group .banner-card h3 a { color:var(--text); text-underline-offset:3px; }
+.channel-group .banner-card h3 a:hover { color:var(--teal); }
+.channel-group .banner-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); }
+.channel-group .banner-card > div { min-width:0; overflow-wrap:anywhere; }
+#banner-next .history-item { flex-wrap:wrap; }
+#banner-next .channel-title { color:var(--muted); font-size:12px; }
+#community-code .sea-gallery-link { display:flex; align-items:center; gap:12px; }
+.sea-illustrations { display:flex; padding-inline-start:9px; }
+.sea-illustrations img {
+  display:block; margin-inline-start:-9px; width:53px; height:71px; object-fit:cover;
+  border:2px solid var(--surface); border-radius:8px; transition:transform .18s ease;
+}
+.sea-illustrations img:first-child { transform:rotate(-6deg); }
+.sea-illustrations img:last-child { transform:rotate(6deg); }
+.sea-gallery-link:is(:focus-visible,:hover) img { transform:none; }
+.sea-posts summary { color:var(--muted); font-size:13px; cursor:pointer; padding-block:8px; }
+.sea-sources { display:grid; gap:8px; }
+#community-code .community-code-links { justify-content:space-between; }
+.season-group summary,.season-row p { overflow-wrap:anywhere; }
+@media(max-width:760px){
+  #banner-program #program-poster { flex:1 1 100%; max-width:460px; }
+  #banner-program > div { flex-basis:100%; }
+  #community-code .community-code-links { width:100%; }
+  #community-code .sea-gallery-link { flex-wrap:wrap; }
+  .channel-group .banner-current-head { margin-bottom:12px; }
+}
+@media(prefers-reduced-motion:reduce){
+  .sea-illustrations img { transition:none; }
+}

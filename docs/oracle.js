@@ -1,4 +1,4 @@
-import {timeline, serverInstant, preferredRegion, REGION_STORAGE} from './banner-core.js?v=20261219-beta353-1';
+import {scheduledChannels, preferredRegion, REGION_STORAGE} from './banner-core.js?v=20261229-evening-1';
 import {buildOracle, dailyKey, validateBirth, validateHexagrams, hexagramLines} from './oracle-core.js?v=dc0d33b70aae70c4';
 
 const $ = id => document.getElementById(id);
@@ -92,24 +92,10 @@ function syncFeatured() {
       if(!featured.includes(id))featured.push(id);
     }
   };
-  const announced=calendar.upcoming, listed=new Set();
-  for(const {phase,span} of timeline(calendar,regionId)){
+  for(const {phase,span} of scheduledChannels(calendar,regionId)){
     for(const banner of phase.banners){
       if(banner.kind!=='agent')continue;
-      for(const id of banner.featuredS||[]){
-        if(phase.version===announced?.version)listed.add(canonicalId(id));
-        add(id,span.startAt,span.endAt+1);
-      }
-    }
-  }
-  // Collaboration and rerun channels may overlap the main phase and end separately.
-  if(announced?.confirmed){
-    const instant=(value,seconds)=>serverInstant(value?.length===16?value+seconds:value,region.timezone);
-    for(const phase of announced.phases||[]){
-      if(!phase.start||!phase.end)continue;
-      for(const {id} of phase.agents||[]){
-        if(!listed.has(canonicalId(id)))add(id,instant(phase.start,':00'),instant(phase.end,':59')+1000);
-      }
+      for(const id of banner.featuredS||[])add(id,span.startAt,span.endAt+1);
     }
   }
   if(Number.isFinite(next))phaseTimer=setTimeout(checkDate,Math.min(next-now,2147483647));
@@ -391,8 +377,8 @@ async function init() {
   try{
     const [book,notes,places,directory,events]=await Promise.all([
       get('oracle-signs.json?v=b35054400a7dc1fa'),get('assets/oracle/readings.json?v=110113d9da6fea92'),
-      get('oracle-spots.json?v=20261202-upper-sanctum'),get('agent-previews.json?v=20261228-refresh-1').catch(()=>null),
-      get('banner-calendar.json?v=20261228-refresh-1').catch(()=>null)
+      get('oracle-spots.json?v=20261202-upper-sanctum'),get('agent-previews.json?v=20261229-evening-1').catch(()=>null),
+      get('banner-calendar.json?v=20261229-evening-1').catch(()=>null)
     ]);
     validateHexagrams(book.signs);
     if(book.signs.some(s=>notes[s.id]?.name!==s.name||!s.text||!notes[s.id].summaryEn)||!places.spots.length)throw Error('Invalid oracle data');

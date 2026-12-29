@@ -1,13 +1,13 @@
 import {$, el, picture, loadJSON} from './agent-picker.js?v=20261107-refresh-launch-1';
-import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261219-beta353-1';
+import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261229-evening-1';
 
 import {mountExpectation} from './banners-expectation.js?v=20261202-site-motion-1';
 let calendar, catalog, region;
 const phaseName = phase => `${phase.version} ${english() && phase.halfEn || phase.half}`;
 const tzLabel = tz => `UTC${tz >= 0 ? '+' : ''}${tz}`;
 const item = id => catalog[id] || {name: id};
-function itemName(id) {
-  const info = item(id), label = el('span', '', english() && info.nameEn || info.name);
+function itemName(id, info = item(id)) {
+  const label = el('span', '', english() && info.nameEn || info.name);
   if (info.nameEn) label.dataset.i18nEn = info.nameEn;
   return label;
 }
@@ -24,11 +24,20 @@ function tags(banner) {
 function bannerCard(banner) {
   const card = el('article', 'banner-card'); card.dataset.kind = banner.kind;
   const main = item(banner.featuredS[0]), copy = el('div');
-  const title = el('p', '', `「${banner.title}」`); if (banner.titleEn) title.dataset.i18nEn = `“${banner.titleEn}”`;
+  const title = banner.title && el('p', '', '「' + banner.title + '」');
+  if (title && banner.titleEn) title.dataset.i18nEn = '“' + banner.titleEn + '”';
   const name = el('h3');
-  banner.featuredS.forEach((id, index) => { if (index) name.append(' / '); name.append(itemName(id)); });
-  copy.append(name, title, tags(banner));
-  if (banner.featuredA.length) {
+  banner.featuredS.forEach((id, index) => { if (index) name.append(' / '); name.append(itemName(id, banner.entry)); });
+  if (banner.entry?.profile) {
+    const link = el('a');
+    link.href = 'agents.html?lang=' + (english() ? 'en' : 'zh-CN') + '#agent=' + encodeURIComponent(banner.entry.profile);
+    link.append(...name.childNodes);
+    name.append(link);
+  }
+  copy.append(name);
+  if (title) copy.append(title);
+  copy.append(tags(banner));
+  if (banner.featuredA?.length) {
     // Since 3.1 these are only the default A-Rank rate-ups; each player can pick their own pair in game.
     const ups = el('div', 'banner-a'), label = el('span', 'banner-a-label', '默认 A 级UP');
     label.title = '可在游戏内「A概率提升」自选替换'; ups.append(label);
@@ -46,16 +55,26 @@ function localEnd(span) {
   return format.format(new Date(span.endAt));
 }
 
-function renderCurrent() {
-  const state = currentState(calendar, region), box = $('banner-current');
+let channelTimer;
+function renderCurrent(state) {
+  const box = $('banner-current');
+  clearTimeout(channelTimer);
+  if (Number.isFinite(state.nextChange)) {
+    channelTimer = setTimeout(render, Math.min(Math.max(state.nextChange - Date.now(), 1), 2147483647));
+  }
   box.hidden = state.ended && !$('banner-next').hidden;
   if (box.hidden) { box.replaceChildren(); return state; }
   if (state.ended && calendar.upcoming) {
     box.replaceChildren(el('p', 'planner-muted', english() ? 'No active channel has been confirmed.' : '暂无已确认的当前频段。'));
     return state;
   }
-  const entry = state.current || state.ended || state.upcoming;
-  if (!entry) { box.replaceChildren(el('p', 'planner-empty', '这个服务器暂无已收录的频段。')); return state; }
+  const rows = state.current ? state.active : [state.ended || state.upcoming].filter(Boolean);
+  if (!rows.length) { box.replaceChildren(el('p', 'planner-empty', '这个服务器暂无已收录的频段。')); return; }
+  box.replaceChildren(...rows.map(entry => channelGroup(entry, state)));
+}
+
+function channelGroup(entry, state) {
+  const group = el('section', 'channel-group');
   const {phase, span} = entry, head = el('div', 'banner-current-head'), left = el('div'), right = el('div', 'banner-times');
   const title = el('h2'); title.append(el('span', 'pill accent', phaseName(phase)), el('span', '', state.current ? '当前频段' : state.ended ? '本期已结束' : '即将开启'));
   left.append(title);
@@ -72,8 +91,8 @@ function renderCurrent() {
   head.append(left, right);
   const grid = el('div', 'banner-grid');
   grid.append(...phase.banners.map(bannerCard));
-  box.replaceChildren(head, grid);
-  return state;
+  group.append(head, grid);
+  return group;
 }
 
 function shortDate(text, showYear = false) {
@@ -94,7 +113,9 @@ function nextEntry(entry, kind) {
   if (icon) span.append(picture(icon, ''));
   span.append(name);
   if (entry.rerun) span.append(el('span', 'pill off', '复刻'));
-  if (entry.title) span.title = english() && entry.titleEn ? `“${entry.titleEn}”` : `「${entry.title}」`;
+  if (entry.title && entry.title !== entry.name) {
+    span.append(el('small','channel-title',english() && entry.titleEn ? '“' + entry.titleEn + '”' : '「' + entry.title + '」'));
+  }
   return span;
 }
 const english = () => window.DUKE_I18N?.language === 'en';
@@ -134,15 +155,36 @@ function renderProgram() {
   }
   description.textContent = (en ? program.descriptionEn : program.description) || '';
   description.hidden = !description.textContent;
-  const channels = $('banner-program-channels');
-  if (en && program.channelsEn?.length) {
-    if (!channels) {
-      const row = el('p');
-      row.id = 'banner-program-channels';
-      row.append('Watch on ', ...program.channelsEn.map(channel => sourceLink(channel, true)));
-      description.after(row);
+  const teaser = program.teaserSource;
+  if (teaser && program.poster) {
+    let banner = $('program-poster');
+    if (!banner) {
+      banner = el('a');
+      banner.id = 'program-poster';
+      banner.target = '_blank';
+      banner.rel = 'noopener noreferrer';
+      const image = picture(program.poster, '');
+      image.width = 690;
+      image.height = 330;
+      image.loading = 'eager';
+      banner.append(image);
+      panel.prepend(banner);
     }
-  } else channels?.remove();
+    banner.href = en ? teaser.urlEn : teaser.url;
+    banner.setAttribute('aria-label', en ? teaser.titleEn : teaser.title);
+  }
+  let channels = $('banner-program-channels');
+  if (!channels) {
+    channels = el('p');
+    channels.id = 'banner-program-channels';
+    description.after(channels);
+  }
+  const links = en ? program.channelsEn : program.channels;
+  if (channels.lang === (en ? 'en' : 'zh-CN')) return;
+  channels.lang = en ? 'en' : 'zh-CN';
+  channels.replaceChildren(...(links || []).map(channel => sourceLink(channel, en)));
+  if (teaser) channels.append(sourceLink(teaser, en));
+  channels.hidden = !channels.childElementCount;
 }
 
 function sourceLink(source, globalSource = english()) {
@@ -186,7 +228,7 @@ function renderCommunityCode() {
     $('season-schedule').before(panel);
   } else if (panel.lang === lang) return;
   panel.lang = lang;
-  const heading = el('h2', '', en ? 'SEA community code · Malaysia' : '海外社区兑换码 · 马来西亚篇');
+  const heading = el('h2', '', en ? 'SEA Year-End Countdown · Community code' : '东南亚跨年倒计时 · 社区兑换码');
   heading.id = 'community-code-title';
   const details = el('div');
   details.append(heading, el('p', 'planner-muted', en
@@ -196,9 +238,22 @@ function renderCommunityCode() {
   const value = el('code', '', offer.code);
   row.append(value, copyButton(value));
   const links = el('div', 'community-code-links');
-  const gallery = el('a', '', en ? 'View artwork' : '查看插画');
+  const gallery = el('a', 'sea-gallery-link', en ? 'View the illustration series' : '查看系列插画');
   gallery.href = 'agents.html?lang=' + lang + '#media=' + encodeURIComponent(offer.media);
-  links.append(gallery, sourceLink({title:'HoYoLAB', url:offer.url}));
+  const posts = el('details', 'sea-posts');
+  posts.append(el('summary', '', en ? 'Official posts' : '系列原帖'));
+  const sources = el('div', 'sea-sources');
+  for (const post of offer.posts || [{title:'HoYoLAB',url:offer.url}]) sources.append(sourceLink(post));
+  posts.append(sources);
+  const art = el('span', 'sea-illustrations');
+  for (const post of offer.posts || []) {
+    if (!post.preview) continue;
+    const img = picture(post.preview, '');
+    img.width = 53; img.height = 71;
+    art.append(img);
+  }
+  if (art.childElementCount) gallery.prepend(art);
+  links.append(gallery, posts);
   panel.replaceChildren(details, row, links);
 }
 
@@ -214,13 +269,13 @@ function codeLine(codes) {
   return line;
 }
 
-function renderNext() {
+function renderNext(state) {
   const box = $('banner-next'), upcoming = calendar.upcoming;
   box.hidden = true;
   if (!upcoming) return;
   const en = english(), timezone = calendar.regions.find(server => server.id === region).timezone;
   const now = Date.now(), serverDay = new Date(now + timezone * 3600000).toISOString().slice(0, 10);
-  const listed = timeline(calendar, region).filter(({phase}) => phase.version === upcoming.version);
+  const listed = [...timeline(calendar, region), ...state.active].filter(({phase}) => phase.version === upcoming.version);
   const officialItems = new Set(listed.flatMap(({phase}) => phase.banners.flatMap(banner => banner.featuredS)));
   const prevRewardsOpen = box.querySelector('details')?.open || false;
   const copy = el('div');
@@ -295,14 +350,14 @@ function renderNext() {
 }
 
 function renderHistory(state) {
-  const rows = timeline(calendar, region).filter(entry => entry.phase !== state.current?.phase);
+  const rows = state.past;
   $('banner-history').replaceChildren(...(rows.length ? rows.map(({phase, span}) => {
     const row = el('div', 'history-row'), head = el('div'), list = el('div', 'history-items');
     head.append(el('h3', '', phaseName(phase)), el('p', '', `${serverLabel(span.begin)} – ${serverLabel(span.end)}`));
     for (const banner of phase.banners) {
       for (const id of banner.featuredS) {
         const entry = el('span', 'history-item'); entry.dataset.kind = banner.kind;
-        entry.append(picture(item(id).icon, ''), itemName(id));
+        entry.append(picture(item(id).icon, ''), itemName(id, banner.entry));
         if (banner.special) entry.append(el('span', 'pill warn', '独家重映'));
         else if (banner.rerun) entry.append(el('span', 'pill off', '复刻'));
         list.append(entry);
@@ -320,8 +375,8 @@ function renderSeasonSchedule() {
   const now = Date.now();
   clearTimeout(scheduleTimer);
   const seasonEnd = season && serverInstant(season.end, season.timezone) + 1000;
-  panel.hidden = !Number.isFinite(seasonEnd) || now >= seasonEnd;
-  if (panel.hidden) return;
+  if (!Number.isFinite(seasonEnd)) { panel.hidden = true; return; }
+  const seasonActive = now < seasonEnd;
   const en = english();
   const selected = calendar.regions.find(r => r.id === region);
   const local = (instant) => new Date(instant + selected.timezone * 3600000).toISOString().slice(0, 16).replace('T', ' ');
@@ -336,11 +391,13 @@ function renderSeasonSchedule() {
       : Number.isFinite(event.timezone) ? serverInstant(event.endDate + ' 23:59:59', event.timezone)
       : Date.parse(event.endDate + 'T00:00:00Z') + 36 * 3600000 - 1000;
     return {event, start, end};
-  }).filter(row => now < row.end + 1000);
+  }).filter(row => now < row.end + 1000 && (seasonActive || row.event.category === 'giveaway'));
+  panel.hidden = !seasonActive && !rows.length;
+  if (panel.hidden) return;
   // Switch at the exact boundary, even if the 30-second countdown just refreshed.
-  const nextChange = Math.min(seasonEnd, ...rows.map(row => row.start > now ? row.start : row.end + 1000));
+  const nextChange = Math.min(seasonActive ? seasonEnd : Infinity, ...rows.map(row => row.start > now ? row.start : row.end + 1000));
   scheduleTimer = setTimeout(renderSeasonSchedule, Math.min(nextChange - now, 2147483647));
-  const key = JSON.stringify([en, region, rows.map(row => [row.event.id, row.start > now])]);
+  const key = JSON.stringify([en, region, seasonActive, rows.map(row => [row.event.id, row.start > now])]);
   if (scheduleKey === key) return;
   scheduleKey = key;
   const opened = new Set([...panel.querySelectorAll('details[open]')].map(detail => detail.id));
@@ -390,7 +447,8 @@ function renderSeasonSchedule() {
       }
       const begin = event.afterUpdate ? (en ? 'After update' : '版本更新后') : local(start);
       // Miyoushe deadlines stay in Beijing time when switching game servers.
-      const time = event.category === 'cn-community'
+      const time = event.deadlineLabel ? localized(event, 'deadlineLabel')
+        : event.category === 'cn-community'
         ? (en ? 'Ends ' + event.end.slice(0, 16) + ' (UTC+8)' : '北京时间 ' + event.end.slice(0, 16) + ' 截止')
         : event.endDate
         ? `${event.startDate} – ${event.endDate}`
@@ -430,9 +488,9 @@ function renderSeasonSchedule() {
     row.append(names, el('small', '', date));
     assault.append(row);
   });
-  groups.push(assault);
+  if (seasonActive) groups.push(assault);
   const refund = season.outfits;
-  if (refund) {
+  if (seasonActive && refund) {
     const details = section('outfit-refund', localized(refund, 'title'));
     const text = el('p', '', localized(refund, 'text'));
     text.append(' ', sourceLink({title:'官方公告', titleEn:'Official notice', url:refund.url, urlEn:refund.urlEn}, region !== 'prod_gf_cn'));
@@ -446,13 +504,15 @@ function render() {
   renderSeasonSchedule();
   renderProgram();
   renderCommunityCode();
-  renderNext();
-  renderHistory(renderCurrent());
+  const state = currentState(calendar, region);
+  renderNext(state);
+  renderCurrent(state);
+  renderHistory(state);
 }
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261228-refresh-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261229-evening-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -503,7 +563,8 @@ async function main() {
       }
       if (location.hash === '#community-code') $('community-code')?.scrollIntoView({block:'start'});
       if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
-      if (['#cn-community-events', '#community-giveaways', '#offline-events'].includes(location.hash)) {
+      if (location.hash === '#banner-current') $('banner-current').scrollIntoView({block:'start'});
+      if (['#ongoing-events', '#cn-community-events', '#community-giveaways', '#offline-events'].includes(location.hash)) {
         const section = $(location.hash.slice(1));
         if (section) {
           section.open = true;

@@ -833,7 +833,7 @@ let gearUI,panelData;
 const loadGearUI=()=>loadBundledGear();
 const assets = {
   panel:'disc-planner-data.json?v=96364a05a5fa64cd',
-  directory:'agent-previews.json?v=20261228-refresh-1',
+  directory:'agent-previews.json?v=20261229-evening-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
   builds:'agent-builds.json?v=20261229-agents-1',
@@ -1040,7 +1040,7 @@ function renderGrid() {
     card.append(img,localized('h3','',agent.name,agent.nameEn),el('p','',[agent.element,agent.specialty].filter(Boolean).join(' · ') || '战斗资料待公布'),localized('p','agent-card-faction',agent.faction || '代理人档案',agent.factionEn));
     const badges = el('div','archive-card-badges');
     if(agent.officialPreview)badges.append(el('span','agent-version-badge agent-preview-badge',agent.availability?.badge || '官方预告 · 资料先览'));
-    else if(agent.introducedVersion==='3.4.0')badges.append(bilingual('span','agent-version-badge',agent.availability?.badge || '3.4 新增',agent.availability?.status==='announced' ? '3.4 · Upcoming banner' : 'Added in 3.4'));
+    else if(agent.introducedVersion==='3.4.0')badges.append(bilingual('span','agent-version-badge',agent.availability?.badge || '3.4 新增',agent.availability?.status==='announced' ? '3.4 · Second phase' : 'Added in 3.4'));
     else if(agent.introducedVersion==='3.3.0')badges.append(el('span','agent-version-badge',agent.availability?.status==='announced' ? '3.3 下期 · 11月11日开放' : '3.3 新增'));
     else if(agent.introducedVersion==='3.2.0')badges.append(el('span','agent-version-badge',agent.availability?.status==='announced' ? '3.2 下期 · 资料先览' : '3.2 新增'));
     if(agent.beta)badges.append(bilingual('span','agent-version-badge agent-beta-badge',previewLabel(agent.beta),previewLabel(agent.beta,true)));
@@ -1157,7 +1157,7 @@ function openAgent(id) {
   for(const value of [rankLabel(agent),agent.element,agent.specialty].filter(Boolean))meta.append(el('span','',value));
   info.append(localized('p','agent-detail-kicker',agent.faction||'新艾利都 · 代理人档案',agent.factionEn),title,meta);
   if(agent.officialPreview){meta.append(el('span','agent-version-label agent-preview-badge','官方预告'));if(agent.beta)meta.append(bilingual('span','agent-version-label agent-beta-badge',previewLabel(agent.beta),previewLabel(agent.beta,true)));}
-  else if(agent.introducedVersion==='3.4.0')meta.append(localized('span','agent-version-label',agent.availability?.badge || '3.4 新增',agent.availability?.status==='announced' ? '3.4 · Upcoming banner' : 'Added in 3.4'));
+  else if(agent.introducedVersion==='3.4.0')meta.append(localized('span','agent-version-label',agent.availability?.badge || '3.4 新增',agent.availability?.status==='announced' ? '3.4 · Second phase' : 'Added in 3.4'));
   else if(agent.introducedVersion==='3.3.0')meta.append(el('span','agent-version-label',agent.availability?.label || '3.3 新增'));
   else if(agent.introducedVersion==='3.2.0')meta.append(el('span','agent-version-label',agent.availability?.label || '3.2 新增'));
   releasePackedPicturesIn(hero);
@@ -1328,6 +1328,7 @@ function officialSources(sources) {
 }
 function renderArtworkGallery(group) {
   const fold=el('details','agent-official-art-fold');fold.dataset.officialGallery=group.id;
+  if(group.aliases?.length)fold.dataset.galleryAliases=group.aliases.join(' ');
   fold.append(localized('summary','',group.title,group.titleEn));
   let imagesBuilt=false;
   fold.addEventListener('toggle',()=>{
@@ -1347,7 +1348,16 @@ function renderArtworkGallery(group) {
         const link=el('a');link.dataset.sourceZh=page.originalUrl;
         if(page.originalUrlEn && new URL(page.originalUrlEn).protocol==='https:')link.dataset.sourceEn=page.originalUrlEn;
         link.href=english && link.dataset.sourceEn ? link.dataset.sourceEn : page.originalUrl;link.target='_blank';link.rel='noopener noreferrer';
-        img.alt='';link.append(figure);grid.append(link);
+        img.alt='';link.append(figure);
+        if(page.alternateUrl && page.alternateUrlEn && [page.alternateUrl,page.alternateUrlEn].every(url=>new URL(url).protocol==='https:')){
+          const tile=el('div','wallpaper-pair'),other=localized('a','wallpaper-format',page.alternate,page.alternateEn);
+          other.dataset.sourceZh=page.alternateUrl;
+          other.dataset.sourceEn=page.alternateUrlEn;
+          other.href=english ? page.alternateUrlEn : page.alternateUrl;
+          other.target='_blank';other.rel='noopener noreferrer';
+          tile.append(link,other);
+          grid.append(tile);
+        }else grid.append(link);
       }else grid.append(figure);
     }
     if(group.source)fold.append(officialSources([group.source]));
@@ -1400,6 +1410,13 @@ let trainingUI;
 function renderSkills(agent) {
   const frag=new DocumentFragment();
   if(agent.skillCultivationRecommendation?.groups?.length)frag.append(trainingUI.renderTraining(agent));
+  const notice=agent.officialDossier?.skillNotice;
+  if(notice){
+    const details=el('details','agent-official-art-fold');
+    details.dataset.skillNotice=agent.id;
+    details.append(localized('summary','',notice.title,notice.titleEn),prose(notice.text,notice.textEn),officialSources([notice.source]));
+    frag.append(details);
+  }
   if(agent.skillTables?.length){
     const skills=agent.skillTables.map(s=>s.id===3?{...s,name:'连携与终结技',nameEn:'Chain Attack & Ultimate'}:s);
     const section=renderLeveledSkills({skills});
@@ -1469,6 +1486,8 @@ function renderEngine(agent) {
   info.append(el('p','',`${catalog[id]?.rank || engine.rank || ''} 级音擎`),localized('h4','',engine.name,engine.nameEn),localized('p','',engine.profession || agent.specialty,engine.professionEn || agent.specialtyEn));
   if(engine.availability?.label)info.append(localized('p','agent-source-note',engine.availability.label,engine.availability.labelEn));
   heading.append(picture(engine.icon || catalog[id]?.icon),info);card.append(heading);
+  const showcase=agent.officialDossier?.sources?.find(source=>source.engineId===id);
+  if(showcase)card.append(officialSources([showcase]));
   const stats=el('div','agent-engine-stats');
   const entries=Array.isArray(engine.stats)?engine.stats:Object.entries(engine.stats||{}).map(([name,value])=>({name,value}));
   for(const entry of entries){const item=el('div');item.append(localized('span','',entry.name,entry.nameEn));item.append(el('strong','',text(entry.value)));stats.append(item);}
@@ -1644,7 +1663,7 @@ function readHash() {
     if(returningToList)return;
     const media=$('agent-version-media'), key=params.get('media');
     if(media && !media.hidden && key){
-      const group=Array.from(media.querySelectorAll('[data-official-gallery]')).find(el=>el.dataset.officialGallery===key);
+      const group=Array.from(media.querySelectorAll('[data-official-gallery]')).find(el=>el.dataset.officialGallery===key || el.dataset.galleryAliases?.split(' ').includes(key));
       if(group){
         media.open=true;
         group.open=true;
@@ -1677,7 +1696,7 @@ function readHash() {
 $('agent-close').onclick=closeAgent;
 dialog.addEventListener('close',()=>{if(!dialog.open){releasePreviewMedia();releasePackedPicturesIn($('agent-dialog-hero'));}});
 window.addEventListener('pagehide',()=>{detailGeneration++;releasePreviewMedia();releasePackedPicturesIn(document);packedImageCache.clear();packedImageBytes=0;});
-window.addEventListener('pageshow',event=>{if(event.persisted){for(const img of $('agent-version-media').querySelectorAll('img[data-official-image-zh]'))setPictureSource(img,img.dataset.officialImageZh);renderGrid();if(selected && dialog.open){const tab=selectedTab;openAgent(selected.id);selectedTab=tab;renderDetail();}}});
+window.addEventListener('pageshow',event=>{if(event.persisted){for(const img of $('agent-version-media').querySelectorAll('img[data-official-image-zh]'))setPictureSource(img,window.DUKE_I18N.language==='en' && img.dataset.officialImageEn || img.dataset.officialImageZh);renderGrid();if(selected && dialog.open){const tab=selectedTab;openAgent(selected.id);selectedTab=tab;renderDetail();}}});
 window.addEventListener('dukelanguagechange',()=>{for(const video of document.querySelectorAll('video.agent-preview-video'))video.updatePreviewLanguage?.();const img=$('agent-detail-content').querySelector('[data-agent-official-art]');if(img && selected)setPictureSource(img,officialArtPath(selected));for(const img of document.querySelectorAll('img[data-official-image-zh]'))setPictureSource(img,window.DUKE_I18N.language==='en' && img.dataset.officialImageEn ? img.dataset.officialImageEn : img.dataset.officialImageZh);for(const a of document.querySelectorAll('a[data-source-zh]'))a.href=window.DUKE_I18N.language==='en' && a.dataset.sourceEn ? a.dataset.sourceEn : a.dataset.sourceZh;});
 dialog.addEventListener('cancel',e=>{e.preventDefault();closeAgent();});
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const box=dialog.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeAgent();});

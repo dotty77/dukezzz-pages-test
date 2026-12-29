@@ -161,6 +161,13 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   hiddenPanel.className='poi-hidden-points';hiddenPanel.hidden=true;
   const issueUpdates=[
     [
+      "fixed-20261229",
+      "12 月 29 日 · 黑水基地已修复",
+      "Dec 29 · Darkwater fixes",
+      "修复了部分场景持续黑屏、开启总控电闸后未触发对话的问题。",
+      "Fixed a persistent black screen in some scenes and an issue where turning on the Master Power Switch failed to trigger dialogue."
+    ],
+    [
       "known",
       "12 月 25 日 · 游戏内已知问题",
       "Dec 25 · Known in-game issues",
@@ -177,7 +184,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   ];
   const rallyIssue=document.createElement('details');
   rallyIssue.className='poi-rally-notice';
-  rallyIssue.innerHTML='<summary></summary><p data-dw-update="known"><strong></strong><br><span></span></p><p data-dw-update="fixed"><strong></strong><br><span></span></p><p></p><a target="_blank" rel="noopener noreferrer"></a>';
+  rallyIssue.innerHTML='<summary></summary><p data-dw-update="fixed-20261229"><strong></strong><br><span></span></p><p data-dw-update="known"><strong></strong><br><span></span></p><p data-dw-update="fixed"><strong></strong><br><span></span></p><p></p><a target="_blank" rel="noopener noreferrer"></a>';
   references.before(hiddenPanel);references.append(rallyIssue);
   const pins = document.createElement('div'), detail = document.createElement('section');
   pins.id = 'tactical-pins'; stage.querySelector('canvas').after(pins);
