@@ -2,7 +2,7 @@ import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-plann
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
-import {mountExtensionSync} from './disc-extension-sync.js?v=20261213-sync-1';
+import {mountExtensionSync} from './disc-extension-sync.js?v=20261229-sync-1';
 import {officialToConfiguration} from './official-equipment.js?v=20261229-agents-1';
 import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261229-agents-1';
 import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261229-agents-1';

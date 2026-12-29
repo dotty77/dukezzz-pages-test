@@ -24,7 +24,7 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   const targetBase=githubTest?'https://dotty77.github.io/dukezzz-pages-test/':location.origin+'/';
   let nonce='',sourceWindow=null,openedOfficial=null,intent=null;
   let state='idle',pending=null,handshakeId='',connected=false,accounts=[],agents=[],uid='',agentId='',loadingAgents=false;
-  let readyTimer=0,requestTimer=0,idleTimer=0,disposed=false;
+  let readyTimer=0,requestTimer=0,idleTimer=0,openingTimer=0,disposed=false;
   const node=(tag,cls='')=>{const n=document.createElement(tag);n.className=cls;return n;};
   const text=(n,zh,en)=>{n.textContent=zh;n.dataset.i18nEn=en;return n;};
   const label=(tag,zh,en,cls='')=>text(node(tag,cls),zh,en);
@@ -46,7 +46,7 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   intro.append(label('strong','安装 DUKE 配装同步助手','Install DUKE Sync'),
     label('p','电脑端 Chrome 或 Edge 安装一次，两服都能用。','Install once in desktop Chrome or Edge for both servers.'));
   const download=label('a','下载同步助手','Download extension','duke-install-download');
-  download.href='duke-sync.zip?v=0.2.0';
+  download.href='duke-sync.zip?v=0.2.1';
   download.download='duke-sync.zip';
   bar.append(intro,download);
   const help=node('details'),steps=node('ol');
@@ -86,8 +86,10 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     sourceWindow=null;nonce='';connected=false;
     intent={build:planSnapshot(),until:Date.now()+90000,waiting:true};
     state='opening';paint();
-    if(openedOfficial&&!openedOfficial.closed)openedOfficial.focus();
-    else openedOfficial=window.open(official.href,'_blank');
+    try{
+      if(openedOfficial&&!openedOfficial.closed)openedOfficial.focus();
+      else openedOfficial=window.open(official.href,'_blank');
+    }catch{openedOfficial=null;}
     if(!openedOfficial){
       intent=null;state='idle';paint();
       say('请允许弹出官方页面后重试。','Allow the official page to open, then try again.');
@@ -95,6 +97,17 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     }
     say('正在打开官方指南…','Opening the official guide…');
     requestTimer=setTimeout(timeout,30000);
+    const start=Date.now();
+    let warned=false;
+    openingTimer=setInterval(()=>{
+      if(!openedOfficial||openedOfficial.closed){openingFailed('closed');return;}
+      if(Date.now()-start>=30000){timeout();return;}
+      if(!warned&&Date.now()-start>=6000){
+        warned=true;
+        say('还在等待官方指南。若页面白屏，请检查网络，关闭指南后重试。','Still waiting for the guide. If it stays blank, check your network, close the guide and retry.');
+        suggestUpdate();
+      }
+    },500);
   };
   const privacy=label('p','登录与验证由你在官方页面完成；密码、Cookie 和登录凭据不传给本站，仅同步所选角色的配装。闲置 10 分钟后断开。','Sign-in and verification stay on the official page. DUKE receives no password, cookies, or sign-in credentials, and syncs only the selected agent’s equipment. The connection ends after 10 idle minutes.','hoyolab-sync-privacy');
   const fields=node('div','hoyolab-sync-fields'),accountField=node('div'),agentField=node('div');
@@ -104,15 +117,44 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   const sync=button('同步配装','Sync equipment',()=>agents.length?loadEquipment():loadAgents(),'primary-button');sync.dataset.action='sync';fields.append(accountField,agentField,sync);
   const status=node('p','hoyolab-sync-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.replaceChildren(heading,launcher,install,privacy,fields,status);
   const say=(zh,en)=>status.replaceChildren(label('span',zh,en));
+  function suggestUpdate(){
+    const installed=root.querySelector('.duke-ext');
+    if(cn||!installed||installed.dataset.syncVersion)return;
+    const link=label('a','下载新版同步助手','Download the updated extension');
+    link.href=download.href;link.download=download.download;
+    status.append(node('br'),link,label('span','。解压到原扩展目录，在扩展管理页点「重新加载」，再刷新规划器。',' · Extract into the existing folder, reload the extension, then refresh the planner.'));
+  }
+  function openingFailed(reason){
+    if(disposed||state!=='opening')return;
+    stopTimers();intent=null;state='timeout';paint();
+    const messages={
+      closed:['官方指南已关闭，配装已保留。可重新同步。','Guide closed. Your build is kept. You can try again.'],
+      changed:['官方指南已关闭或离开原页面。请关闭旧指南后重试。','The guide closed or changed pages. Close the old guide and retry.'],
+      ambiguous:['打开了多个官方指南。请关闭重复标签后重试。','Multiple guides are open. Close duplicate tabs and retry.'],
+      unavailable:['无法连接官方指南。请检查同步助手的网站访问权限，再刷新规划器。','Could not connect to the guide. Check extension site access, then refresh the planner.'],
+      not_found:['未找到对应的官方指南。请检查弹窗与网络，关闭旧指南后重试。','Guide not found. Check pop-ups and your network, close the old guide and retry.']
+    };
+    say(...(messages[reason]||['等待官方指南超时。若页面白屏，请检查网络，关闭指南后重试。原配装已保留。','Guide timed out. If it stays blank, check your network, close the guide and retry. Your build is kept.']));
+    if(reason!=='closed'&&reason!=='ambiguous')suggestUpdate();
+  }
+  // These status hints carry no account information and never authorize an import.
+  official.addEventListener('duke-sync-phase',()=>{
+    if(disposed||state!=='opening')return;
+    const phase=official.dataset.syncPhase;
+    if(phase==='guide')say('已打开官方指南，正在等待连接…','Guide opened. Waiting for a connection…');
+    else if(['changed','timeout','not_found','ambiguous','unavailable','disconnected'].includes(phase))openingFailed(phase);
+  });
   function paint(){
-    root.dataset.state=state;root.setAttribute('aria-busy',String(Boolean(pending)));
+    root.dataset.state=state;root.setAttribute('aria-busy',String(state==='opening'||Boolean(pending)));
     retry.hidden=!['error','timeout'].includes(state)||!nonce||!sourceWindow||sourceWindow.closed;
-    disconnect.hidden=!['connecting','ready','error'].includes(state)||!nonce||!sourceWindow;
+    const opening=state==='opening'&&Boolean(root.querySelector('.duke-ext[data-sync-version]'));
+    text(disconnect,opening?'取消连接':'断开连接',opening?'Cancel connection':'Disconnect');
+    disconnect.hidden=!opening&&(!['connecting','ready','error'].includes(state)||!nonce||!sourceWindow);
     fields.hidden=state!=='ready';accountSelect.disabled=state!=='ready'||Boolean(pending)||accounts.length<2;picker.setDisabled(state!=='ready'||Boolean(pending)||loadingAgents||!agents.length);
     text(sync,agents.length?'同步配装':'重试读取',agents.length?'Sync equipment':'Retry roster');sync.disabled=Boolean(pending)||!uid||(!agentId&&agents.length>0);
   }
   function clearPending(){clearTimeout(requestTimer);requestTimer=0;pending=null;}
-  function stopTimers(){clearTimeout(readyTimer);clearTimeout(idleTimer);readyTimer=0;idleTimer=0;clearPending();}
+  function stopTimers(){clearInterval(openingTimer);openingTimer=0;clearTimeout(readyTimer);clearTimeout(idleTimer);readyTimer=0;idleTimer=0;clearPending();}
   function keepAlive(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>endConnection('idle'),600000);}
   function send(message){
     if(disposed||!sourceWindow||!nonce||sourceWindow.closed)return false;
@@ -126,6 +168,7 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     say(reason==='idle'?'连接因闲置已结束，当前配装已保留。':'连接已断开，当前配装已保留。',reason==='idle'?'The idle connection ended. Your build is kept.':'Disconnected. Your build is kept.');
   }
   function timeout(){
+    if(state==='opening'){openingFailed('timeout');return;}
     stopTimers();intent=null;state='timeout';paint();
     say('连接超时。请确认官方页面已打开并登录，再尝试同步。','Connection timed out. Keep the guide open, sign in and try again.');
   }
@@ -162,6 +205,7 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   }
   function showError(code,details={},requestType=''){
     const notices={
+      official_unavailable:['官方服务暂时未响应。请检查网络后重新同步，原配装已保留。','The official service did not respond. Check your network and retry. Your build is kept.'],
       official_page_changed:['官方指南未加载完成或已更新。请刷新官方页面，再回到这里重新同步。','The guide is still loading or has changed. Refresh it, then return here and sync again.'],
       login_required:['请先在官方指南登录，再回到这里重新同步。','Sign in on the official guide, then come back and try again.'],
       verification_required:['请在官方页面完成验证后重试。原配装已保留。','Complete verification on the official page and try again. Your build is kept.'],
