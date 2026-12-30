@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const header = document.querySelector('.site-header');
-  const actions = header?.querySelector('.site-header-actions, .header-actions');
+  const shelfTools = document.querySelector('header .meta #tools');
+  const actions = shelfTools?.parentElement || header?.querySelector('.site-header-actions, .header-actions');
   if (!actions) return;
 
   const english = () => (window.DUKE_I18N?.language || document.documentElement.lang).startsWith('en');
@@ -17,7 +18,7 @@
     <rect x="2.4" y="6.2" width="19.2" height="13.7" rx="3.5"/>
     <path d="M6.2 19.9v1.3m11.6-1.3v1.3M6.9 11.8l2-.7m6.2 0 2 .7m-6.7 2.6c.5 1.2 1.3 1.3 1.6.3.5 1 1.2.9 1.7-.3"/>
   </svg>`;
-  const contactLabel = document.createElement('span');
+  const contactLabel = document.createElement(shelfTools ? 'b' : 'span');
   contact.append(contactLabel);
   function setContactLanguage() {
     contactLabel.textContent = english() ? 'Bilibili DM' : 'B站私信';
@@ -26,6 +27,13 @@
   }
   setContactLanguage();
   window.addEventListener('dukelanguagechange', setContactLanguage);
+  if (shelfTools) {
+    // The shelf and map selector already have their own tool directory.
+    contact.classList.add('tool-btn');
+    contact.querySelector('svg').classList.add('ico');
+    shelfTools.before(contact);
+    return;
+  }
   actions.prepend(contact);
   if (typeof window.HTMLDialogElement?.prototype.showModal !== 'function') return;
 
@@ -35,8 +43,7 @@
       cover: 'assets/tuning/agent-1561.webp',
       links: [
         ['agents.html', '代理人资料', 'Agent directory'],
-        ['showcase.html', '角色练度', 'Agent builds', '展柜 毕业度 showcase graduation'],
-        ['disc-planner.html', '驱动盘规划', 'Drive Disc planner', '刷盘 换盘 配装 调驱动盘 disc farming'],
+        ['disc-planner.html', '驱动盘规划', 'Drive Disc planner', '刷盘 换盘 配装 调驱动盘 展柜 毕业度 disc farming showcase'],
         ['team.html', '配队与合轴', 'Teams & rotations', '合轴跟练 队伍'],
         ['materials.html', '养成计算', 'Material planner']
       ]
@@ -54,13 +61,14 @@
       title: ['探索与图鉴', 'Maps & collections'],
       cover: 'assets/items/webp/870d0447d9cb1730a954d1af.webp',
       links: [
-        ['index.html', '探索地图', 'Exploration map', '搜打撤 贝果计划 2D 地图 operation bagel'],
+        ['home.html#maps', '探索地图', 'Exploration map', '搜打撤 贝果计划 2D 地图 operation bagel'],
+        ['index.html?map=janus', '雅努斯幻境', 'Janus Illusion', '2D 地图 点位'],
+        ['index.html?map=suburbs', '城郊幻境', 'Suburbs Illusion', '2D 地图 点位'],
         ['janus-3d.html', '雅努斯 3D 地图', 'Janus 3D map', '漫游 搜打撤 roam'],
         ['suburbs-3d.html', '城郊 3D 地图', 'Suburbs 3D map', '漫游 搜打撤 roam'],
         ['darkwater-tactical.html', '黑水基地地图', 'Darkwater Research Center map', '黑水 分层 立体 能源层 实验层 阿塔庄园 darkwater floor map'],
         ['darkwater-3d.html', '黑水基地漫游', 'Darkwater Research Center roam', '黑水 漫游 3D darkwater roam'],
-        ['gallery.html', '物资图鉴', 'Item collection', '搜打撤 武备 蓝图 蓝图图鉴 loot gear'],
-        ['tv-wall.html', '电视墙', 'TV wall', '壁纸 影像 wallpaper']
+        ['gallery.html', '物资图鉴', 'Item collection', '搜打撤 武备 蓝图 蓝图图鉴 loot gear']
       ]
     }
   ];
@@ -77,13 +85,10 @@
   const gridIcon = element('span', 'tool-directory-icon');
   gridIcon.setAttribute('aria-hidden', 'true');
   const triggerLabel = element('span');
-  const shortcut = element('kbd', 'tool-directory-shortcut');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  shortcut.textContent = mac ? '⌘ K' : 'Ctrl K';
-  shortcut.setAttribute('aria-hidden', 'true');
   trigger.setAttribute('aria-keyshortcuts', mac ? 'Meta+K' : 'Control+K');
-  trigger.append(gridIcon, triggerLabel, shortcut);
-  actions.prepend(trigger);
+  trigger.append(gridIcon, triggerLabel);
+  contact.after(trigger);
 
   const dialog = element('dialog', 'tool-directory');
   dialog.dataset.i18nSkip = '';
@@ -156,7 +161,8 @@
         if (locale || here.searchParams.has('lang')) destination.searchParams.set('lang', locale ? 'en' : 'zh-CN');
         link.href = destination.href;
         link.textContent = locale ? en : zh;
-        if (path.split('.')[0] === page && destination.hash === sectionHash) {
+        const mapMatches = page !== 'index' || destination.searchParams.get('map') === (window.mapToolAdapters?.source?.map() || here.searchParams.get('map'));
+        if (path.split('.')[0] === page && destination.hash === sectionHash && mapMatches) {
           link.setAttribute('aria-current', 'page');
         }
         const item = element('li');

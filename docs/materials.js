@@ -1,24 +1,39 @@
-import {$, el, picture, toast, loadJSON, mountPicker, availabilityBadge, availabilityLabel, elementBase} from './agent-picker.js?v=20261107-refresh-launch-1';
+import {$, el, picture, loadJSON, mountPicker, availabilityBadge, availabilityLabel} from './agent-picker.js?v=20261230-os-1';
+import portraitAssets from './agent-card-portraits.js?v=20261106-square-cards-2';
 import {BREAKPOINTS, MAX_LEVEL, MAX_SKILL, MAX_CORE, defaultPlan, normalizePlan, planCost, totalCost} from './cultivation-core.js?v=20261107-refresh-launch-1';
 import {preferredRegion, mountTrainingEvent} from './banner-core.js?v=20261229-evening-1';
 
-const STORE_PLANS = 'duke-cultivation-plans-v1';
-const STORE_BETA_PLANS = 'duke-cultivation-beta-plans-v1';
+const STORE_PLANS = 'duke-cultivation-plans-v2';
+// Undo a picker deselection within this page, without including drafts in totals.
+const drafts = new Map();
+const pendingWeapons = new Map();
+let unavailable = [];
 const CORE_LABELS = ['基础', 'A', 'B', 'C', 'D', 'E', 'F'];
 const GROUPS = [['denny', '通用'], ['exp-agent', '代理人经验'], ['promotion', '突破材料'], ['skill', '技能材料'], ['core', '核心技材料'], ['exp-weapon', '音擎经验'], ['weapon', '音擎突破']];
-let data, releaseData, betaData, betaRequest, plans = [], picker, mode = 'release', modeRequest = 0, modeError = '', modeLoading = false;
+let data, releaseData, preview, plans = [];
 let factions = {}, catalogAliases = {};
 const fmt = value => window.DUKE_I18N?.number(value) ?? String(value);
 const range = (min, max) => Array.from({length: max - min + 1}, (_, i) => min + i);
 const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* planning still works for this visit */ } };
-const savePlans = () => {
-  if(mode !== 'beta') { write(STORE_PLANS, plans); return; }
-  // Keep earlier beta saves that cannot currently be shown or merged.
-  const prior = read(STORE_BETA_PLANS, []);
-  const historical = (Array.isArray(prior) ? prior : []).filter(p => p && !data.agents[p.agent]);
-  write(STORE_BETA_PLANS, [...historical, ...plans]);
-};
+function storedPlans() {
+  const current = read(STORE_PLANS, null);
+  if (Array.isArray(current)) return current;
+  // Read both old lists once. Keep the original keys intact for older clients.
+  const legacy = key => {
+    const saved = read(key, []);
+    return Array.isArray(saved) ? saved : [];
+  };
+  return [...legacy('duke-cultivation-plans-v1'), ...legacy('duke-cultivation-beta-plans-v1')];
+}
+
+function activeRecords() {
+  return plans.map(plan => pendingWeapons.has(plan.agent) && !plan.weapon
+    ? {...plan, weapon: pendingWeapons.get(plan.agent)} : plan);
+}
+function savePlans() {
+  write(STORE_PLANS, [...activeRecords(), ...unavailable]);
+}
 const english = () => window.DUKE_I18N?.language === 'en';
 const bilingual = (zh, en) => english() ? en : zh;
 const entryName = entry => english() && entry.nameEn || entry.name;
@@ -41,7 +56,7 @@ function weaponSelect(agent, current) {
   const none = el('option', '', '不计算音擎'); none.value = ''; node.append(none);
   const weapons = Object.values(data.weapons);
   const rank = {S: 0, A: 1, B: 2};
-  const sorted = list => list.sort((a, b) => rank[a.rank] - rank[b.rank] || Number(b.id) - Number(a.id));
+  const sorted = list => list.sort((a, b) => rank[a.rank] - rank[b.rank] || Number(b.gameId || b.id) - Number(a.gameId || a.id));
   const groups = [
     ['专属音擎', weapons.filter(w => w.id === agent.weapon)],
     [`${agent.specialty}音擎`, sorted(weapons.filter(w => w.id !== agent.weapon && w.specialty === agent.specialty))],
@@ -51,7 +66,7 @@ function weaponSelect(agent, current) {
     if (!list.length) continue;
     // optgroup labels are not walked by i18n.js, so translate them here; cards are rebuilt on language change.
     const group = el('optgroup'); group.label = window.DUKE_I18N?.t(label) ?? label;
-    for (const weapon of list) { const option = el('option', '', `${entryName(weapon)}${english() ? ` (${weapon.rank})` : `（${weapon.rank}）`}${weapon.status === 'beta' ? bilingual(' · 测试服', ' · Beta') : availabilityLabel(weapon) ? ` · ${availabilityLabel(weapon)}` : ''}`); option.value = weapon.id; group.append(option); }
+    for (const weapon of list) { const option = el('option', '', `${entryName(weapon)}${english() ? ` (${weapon.rank})` : `（${weapon.rank}）`}${weapon.status === 'beta' ? bilingual(' · 预告', ' · Preview') : availabilityLabel(weapon) ? ` · ${availabilityLabel(weapon)}` : ''}`); option.value = weapon.id; group.append(option); }
     node.append(group);
   }
   node.value = current || '';
@@ -69,16 +84,59 @@ function promotedBox(label) {
   return {wrap, box};
 }
 
+// Same square artwork as the directory. Fetch the shared pack once, independently
+// of plan data, so loading thumbnails never blocks editing or material totals.
+const squareFiles = {
+  '1601': 'assets/agent-previews/square-release/agent-1601.webp',
+  '1661': portraitAssets.agents.robin,
+  cecilia: 'assets/agent-previews/official-portraits/cecilia.webp',
+  hugie: 'assets/agent-previews/official-portraits/hugie.webp',
+};
+const portraitPacks = new Map(), portraitURLs = new Map();
+async function readPortraitPack(path) {
+  const info = portraitAssets.bundles.find(pack => pack.path === path);
+  const response = await fetch(path);
+  if (!response.ok) throw new Error('Portraits unavailable');
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength !== info.bytes) throw new Error('Incomplete portrait pack');
+  if (crypto.subtle) {
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if (Array.from(hash, b => b.toString(16).padStart(2, '0')).join('') !== info.sha256)
+      throw new Error('Invalid portrait pack');
+  }
+  return new Blob([bytes]);
+}
+function planPortrait(agent) {
+  const path = squareFiles[agent.id] || portraitAssets.agents[agent.id] || agent.icon;
+  const asset = portraitAssets.assets[path];
+  if (!asset) return picture(path);
+  const image = picture('');
+  const {bundle, offset, length} = asset.parts[0];
+  if (!portraitPacks.has(bundle)) portraitPacks.set(bundle, readPortraitPack(bundle));
+  portraitPacks.get(bundle).then(pack => {
+    if (!image.isConnected) return;
+    if (!portraitURLs.has(path)) {
+      const photo = pack.slice(offset, offset + length, asset.mimeType);
+      portraitURLs.set(path, URL.createObjectURL(photo));
+    }
+    image.src = portraitURLs.get(path);
+  }).catch(() => {
+    if (image.isConnected) image.replaceWith(picture(agent.icon, '', image.className));
+  });
+  return image;
+}
+
 function buildCard(plan) {
   const agent = data.agents[plan.agent];
   const card = el('article', 'plan-card'); card.dataset.agent = agent.id;
   const head = el('header'), copy = el('div'), summary = el('p');
   copy.append(named('h3', '', agent), summary);
-  if (agent.status === 'beta') copy.append(el('em', 'pill warn', bilingual('测试服', 'Beta')));
+  if (agent.status === 'beta') copy.append(el('em', 'pill warn', bilingual('预告', 'Preview')));
   const opening = availabilityBadge(agent); if (opening) copy.append(opening);
   const collapse = el('button', 'ghost-button', '收起'); collapse.type = 'button';
   const remove = el('button', 'ghost-button', '移除'); remove.type = 'button';
-  head.append(picture(agent.icon, '', 'planner-icon'), copy, collapse, remove);
+  const avatar = planPortrait(agent); avatar.classList.add('planner-icon');
+  head.append(avatar, copy, collapse, remove);
 
   const levelFrom = select(range(1, MAX_LEVEL), '当前等级', plan.level.from, v => `Lv.${v}`);
   const levelTo = select(range(1, MAX_LEVEL), '目标等级', plan.level.to, v => `Lv.${v}`);
@@ -104,7 +162,13 @@ function buildCard(plan) {
   const skillsRow = el('div', 'plan-row'), skillsWrap = el('div', 'plan-skills-wrap');
   skillsWrap.append(skillBox, maxSkills);
   skillsRow.append(el('span', '', '技能'), skillsWrap);
-  body.append(rangeRow('等级', levelFrom, levelPromoted.wrap, el('span', '', '→'), levelTo));
+  const level = rangeRow('等级', levelFrom, levelPromoted.wrap, el('span', '', '→'), levelTo);
+  const core = rangeRow('核心技', coreFrom, el('span', '', '→'), coreTo);
+  const engine = rangeRow('音擎', weapon, weaponLevels);
+  level.classList.add('plan-level');
+  core.classList.add('plan-core');
+  engine.classList.add('plan-engine');
+  body.append(level, core);
   const guideId = String(agent.gameId || agent.id);
   if (['1601', '1661', '1651'].includes(guideId)) {
     const guide = el('p', 'planner-muted', bilingual('官方养成指南 · ', 'Official upgrade guide · '));
@@ -130,12 +194,7 @@ function buildCard(plan) {
     link.href = bilingual(url, urlEn); link.target = '_blank'; link.rel = 'noopener noreferrer';
     note.append(link); body.append(note);
   }
-  body.append(
-    skillsRow,
-    rangeRow('核心技', coreFrom, el('span', '', '→'), coreTo),
-    rangeRow('音擎', weapon, weaponLevels),
-    warnings,
-  );
+  body.append(skillsRow, engine, warnings);
   card.append(head, body);
 
   const sync = () => {
@@ -154,11 +213,13 @@ function buildCard(plan) {
     const cost = planCost(p, data);
     warnings.replaceChildren(...cost.warnings.map(w => el('p', 'plan-warning',
       w.type === 'skill' ? `${data.skillTypes[w.index].name}目标需要代理人 ${w.need} 级` : `核心技目标需要代理人 ${w.need} 级`)));
+    if (pendingWeapons.has(agent.id)) warnings.append(el('p', 'plan-warning', bilingual('已保存的音擎暂未计入，请重试加载。', 'Saved W-Engine excluded until data reloads.')));
     if (agent.status === 'beta' && !agent.weapon) warnings.append(el('p', 'plan-warning', bilingual('专属音擎资料暂缺。', 'Signature W-Engine data is unavailable.')));
   };
   const update = () => {
     const index = plans.findIndex(item => item.agent === agent.id);
     const weaponId = weapon.value;
+    if (weaponId) pendingWeapons.delete(agent.id);
     const next = {
       agent: agent.id, collapsed: plans[index].collapsed,
       level: {from: +levelFrom.value, promoted: levelPromoted.box.checked, to: +levelTo.value},
@@ -178,7 +239,7 @@ function buildCard(plan) {
     node.addEventListener('change', update);
   maxSkills.addEventListener('click', () => { skillSelects.forEach(([, to]) => { to.value = MAX_SKILL; }); update(); });
   collapse.addEventListener('click', () => { const p = plans.find(item => item.agent === agent.id); p.collapsed = !p.collapsed; savePlans(); sync(); });
-  remove.addEventListener('click', () => { plans = plans.filter(item => item.agent !== agent.id); savePlans(); card.remove(); renderAll(false); });
+  remove.addEventListener('click', () => { pendingWeapons.delete(agent.id); plans = plans.filter(item => item.agent !== agent.id); savePlans(); card.remove(); renderAll(false); });
   sync();
   return card;
 }
@@ -232,9 +293,15 @@ function renderTotals(showChanges = false) {
     const section = el('section', 'material-group');
     section.append(el('h3', '', title));
     if (key === 'exp-agent' || key === 'exp-weapon') {
-      const needed = key === 'exp-agent' ? total.agentExp : total.weaponExp;
-      if (needed === null) section.append(el('p', 'planner-muted', bilingual('经验材料待核对', 'EXP materials unverified')));
-      else { if (!needed) continue; section.append(expRow(key.slice(4), needed)); }
+      // Sum known EXP before rounding, even if another plan has no verified EXP table.
+      const field = key === 'exp-agent' ? 'agentExp' : 'weaponExp';
+      const pending = total[field] === null;
+      const needed = total[field] ?? total.perPlan.reduce((sum, cost) => sum + (cost[field] ?? 0), 0);
+      if (!pending && !needed) continue;
+      if (needed) section.append(expRow(key.slice(4), needed));
+      if (pending) section.append(el('p', 'planner-muted', needed
+        ? bilingual('仅合计已核实的经验', 'Verified EXP only')
+        : bilingual('经验材料待核对', 'EXP materials unverified')));
     } else {
       const rows = [...total.items].filter(([id, n]) => n > 0 && data.items[id].group === key)
         .sort(([a], [b]) => firstUser(a) - firstUser(b) || data.items[a].rarity - data.items[b].rarity || Number(a) - Number(b));
@@ -243,9 +310,7 @@ function renderTotals(showChanges = false) {
     }
     groups.push(section);
   }
-  const head = el('div', 'material-head');
-  head.append(el('span', '', '材料'), el('span', '', '需要'));
-  totals.replaceChildren(...(groups.length ? [head, ...groups] : []));
+  totals.replaceChildren(...groups);
   if (previous) {
     for (const row of totals.querySelectorAll('[data-material]')) {
       const value = row.querySelector('.material-need');
@@ -253,57 +318,65 @@ function renderTotals(showChanges = false) {
     }
   }
   $('materials-notes').replaceChildren(...(data.notes || []).map((text, i) => { const node = el('span', '', `${text} `); if (data.notesEn?.[i]) node.dataset.i18nEn = `${data.notesEn[i]} `; return node; }));
-  if (total.agentExp === null || total.weaponExp === null) $('materials-notes').append(el('span', '', bilingual('已计算突破、技能与核心技；经验材料暂未核对。', 'Promotion, skill and Core Skill costs are included; EXP materials are unverified.')));
+  if (total.agentExp === null || total.weaponExp === null) $('materials-notes').append(el('span', '', bilingual('预告资料可能调整，未核实的经验和升级费用未计入。', 'Preview data may change. Unverified EXP and leveling costs are excluded.')));
   renderSource();
 }
 
 function renderAll(rebuildCards = true) {
   if (rebuildCards) $('materials-cards').replaceChildren(...plans.map(buildCard));
   $('materials-empty').hidden = plans.length > 0;
-  renderTotals(); picker?.render();
+  const selected = new Set(plans.map(plan => plan.agent));
+  // Keep the search, scroll position and keyboard focus on the existing grid.
+  for (const card of $('materials-picker').querySelectorAll('.picker-card')) {
+    card.setAttribute('aria-pressed', String(selected.has(card.dataset.agent)));
+  }
+  for (const id of ['materials-add', 'materials-picker-close']) {
+    const button = $(id);
+    let count = button.parentElement.querySelector('.plan-count');
+    if (!count) {
+      count = el('span', 'plan-count');
+      count.setAttribute('aria-live', 'polite');
+      button.before(count);
+    }
+    count.textContent = bilingual(`已选 ${plans.length}`, `${plans.length} selected`);
+  }
+  renderTotals();
 }
 
-function addAgent(agent) {
-  if (plans.some(plan => plan.agent === agent.id)) {
-    toast('已在计划中');
-    document.querySelector(`.plan-card[data-agent="${agent.id}"]`)?.scrollIntoView({behavior: 'smooth', block: 'center'});
-    return;
+function toggleAgent(agent) {
+  const index = plans.findIndex(plan => plan.agent === agent.id);
+  if (index !== -1) {
+    drafts.set(agent.id, plans.splice(index, 1)[0]);
+    $('materials-cards').children[index].remove();
+  } else {
+    const plan = drafts.get(agent.id) || normalizePlan(defaultPlan(data.agents[agent.id]), data);
+    drafts.delete(agent.id);
+    plans.unshift(plan);
+    $('materials-cards').prepend(buildCard(plan));
   }
-  const plan = normalizePlan(defaultPlan(data.agents[agent.id]), data);
-  plans.unshift(plan); savePlans();
-  $('materials-cards').prepend(buildCard(plan));
+  savePlans();
   renderAll(false);
-  toast(`已添加：${agent.name}`);
 }
 
 function togglePicker(open, moveFocus = false) {
   $('materials-picker-panel').hidden = !open;
   $('materials-add').setAttribute('aria-expanded', String(open));
+  const layout = $('materials-picker-panel').closest('.materials-layout');
+  layout.scrollTop = 0;
+  const view = layout.closest('.bench-view');
+  if (view) view.scrollTop = 0;
   if (!moveFocus) return;
-  if (open) $('materials-picker').querySelector('input')?.focus();
+  if (open) $('materials-picker').querySelector('input')?.focus({preventScroll:true});
   else $('materials-add').focus({preventScroll:true});
 }
 
-function renderModeControls(loading = modeLoading) {
-  $('materials-modes').setAttribute('aria-label', bilingual('资料版本', 'Data version'));
-  $('materials-release').setAttribute('aria-pressed', String(mode === 'release'));
-  $('materials-beta').setAttribute('aria-pressed', String(mode === 'beta'));
-  $('materials-release').disabled = !releaseData;
-  $('materials-beta').disabled = !releaseData || loading;
-  $('materials-modes').setAttribute('aria-busy', String(loading));
-  $('materials-version-label').hidden = mode !== 'beta';
-  const version = String(data?.gameVersion || data?.source?.version || '').replace(/\s*BETA/i, '');
-  $('materials-version-label').textContent = `${version} ${english() ? 'Beta · Subject to change' : '测试服 · 可能调整'}`;
-  $('materials-live-source').hidden = mode === 'beta';
-  $('materials-release-event').hidden = mode === 'beta';
-  document.body.dataset.materialsVersion = mode;
-}
-
 function renderSource() {
-  const node = $('materials-source'); node.replaceChildren(); node.hidden = mode !== 'beta';
-  if (mode !== 'beta') return;
-  const source = data.source || {};
-  const label = ['Gachabase', source.version || data.gameVersion,
+  const node = $('materials-source');
+  node.replaceChildren();
+  node.hidden = !preview || !plans.some(plan => data.agents[plan.agent].beta || data.weapons[plan.weapon?.id]?.beta);
+  if (node.hidden) return;
+  const source = preview.source;
+  const label = ['Gachabase', source.version || preview.gameVersion,
     source.revision ? `D${source.revision}` : '', source.resourceRevision ? `R${source.resourceRevision}` : ''].filter(Boolean).join(' · ');
   const href = english() && source.urlEn || source.url || source.changelogUrl;
   if (typeof href === 'string' && /^https:\/\/zzz\.gachabase\.net\//.test(href)) {
@@ -318,46 +391,62 @@ function renderSource() {
   }
 }
 
-function migrateReleasedPlans(data) {
-  const former = read(STORE_BETA_PLANS, []);
-  if (!Array.isArray(former) || !former.length) return;
-  const saved = read(STORE_PLANS, []);
-  if (!Array.isArray(saved)) return;
-  const ids = {sunbringer:'1601', kafka:'1651', robin:'1661'};
-  const keep = [], merged = [...saved];
-  for (const plan of former) {
-    const id = ids[plan?.agent];
-    if (!id || !data.agents[id]) { keep.push(plan); continue; }
-    if (merged.some(p => p?.agent === id)) { keep.push(plan); continue; }
-    const weapon = plan.weapon ? {...plan.weapon, id:String(plan.weapon.id).replace(/^beta-/, '')} : plan.weapon;
-    const upgraded = normalizePlan({...plan, agent:id, weapon}, data);
-    if (upgraded) merged.push(upgraded); else keep.push(plan);
+function restorePlans(records) {
+  const released = {sunbringer:'1601', kafka:'1651', robin:'1661'};
+  const seen = new Set();
+  plans = [];
+  unavailable = [];
+  pendingWeapons.clear();
+  for (const saved of records) {
+    if (!saved?.agent) continue;
+    const id = Object.hasOwn(released, saved.agent) ? released[saved.agent] : String(saved.agent);
+    if (!Object.hasOwn(data.agents, id)) { unavailable.push(saved); continue; }
+    if (seen.has(id)) continue;
+    const record = {...saved, agent:id};
+    if (record.weapon && !Object.hasOwn(data.weapons, record.weapon.id)) {
+      const liveId = String(record.weapon.id).replace(/^beta-/, '');
+      if (Object.hasOwn(data.weapons, liveId)) record.weapon = {...record.weapon, id:liveId};
+      else if (!preview && String(record.weapon.id).startsWith('beta-')) pendingWeapons.set(id, record.weapon);
+    }
+    const normalized = normalizePlan(record, data);
+    if (normalized) { plans.push(normalized); seen.add(id); }
   }
-  try {
-    localStorage.setItem(STORE_PLANS, JSON.stringify(merged));
-    localStorage.setItem(STORE_BETA_PLANS, JSON.stringify(keep));
-  } catch { /* Retry if storage becomes available. */ }
 }
 
-function activateMode(next) {
-  mode = next;
-  data = next === 'beta' ? betaData : releaseData;
-  const stored = read(next === 'beta' ? STORE_BETA_PLANS : STORE_PLANS, []);
-  plans = (Array.isArray(stored) ? stored : []).map(plan => normalizePlan(plan, data)).filter(Boolean);
+function showRoster(records, keepPicker = false) {
+  data = preview ? {
+    ...releaseData,
+    agents: {...preview.agents, ...releaseData.agents},
+    weapons: {...preview.weapons, ...releaseData.weapons},
+    items: {...preview.items, ...releaseData.items},
+  } : releaseData;
+  restorePlans(records);
   mountAgentPicker();
-  renderModeControls(); renderAll();
-  togglePicker(!plans.length);
+  renderAll();
+  togglePicker(keepPicker || !plans.length);
+  renderLoadStatus();
 }
 
+let pickerEnglish;
 function mountAgentPicker() {
+  pickerEnglish = english();
   const agents = Object.values(data.agents).map(a => ({...a, name: entryName(a),
     faction: a.faction || factions[a.id] || '', status: a.status || 'released'}))
     .sort((a, b) => Number(b.gameId || b.id) - Number(a.gameId || a.id));
   const aliases = {...catalogAliases};
   for (const agent of Object.values(data.agents)) aliases[agent.id] = [...(aliases[agent.id] || []), agent.name, agent.nameEn, agent.factionEn, ...(agent.aliases || [])].filter(Boolean);
-  const betaElements = mode === 'beta' ? {elements: [...new Set(agents.map(a => elementBase(a.element)))],
-    elementLabels: Object.fromEntries(Object.values(data.agents).map(a => [elementBase(a.element), a.elementEn || '']))} : {};
-  picker = mountPicker($('materials-picker'), {agents, aliases, ...betaElements, isSelected: id => plans.some(plan => plan.agent === id), onPick: addAgent});
+  mountPicker($('materials-picker'), {
+    agents, aliases,
+    isSelected: id => plans.some(plan => plan.agent === id),
+    onPick: toggleAgent,
+    portrait: planPortrait,
+    betaLabel: bilingual('预告', 'Preview'),
+    badge() {
+      const tick = el('i', 'plan-tick');
+      tick.setAttribute('aria-hidden', 'true');
+      return tick;
+    },
+  });
 }
 
 function prepareBeta(beta) {
@@ -373,10 +462,10 @@ function prepareBeta(beta) {
         record.source.revision !== source.revision || record.source.resourceRevision !== source.resourceRevision)
       throw new Error('Mixed beta data');
   }
-  const weapons = Object.fromEntries(Object.entries(beta.weapons).map(([id, weapon]) => [id, {...weapon, id, status: 'beta'}]));
-  const agents = Object.fromEntries(Object.entries(beta.agents).map(([id, agent]) => [id, {...agent, id, status: 'beta',
+  const weapons = Object.fromEntries(Object.entries(beta.weapons).map(([id, weapon]) => [id, {...weapon, id, status: 'beta', expTable: weapon.expTable ?? beta.weaponExp?.[weapon.rarity] ?? null}]));
+  const agents = Object.fromEntries(Object.entries(beta.agents).map(([id, agent]) => [id, {...agent, id, status: 'beta', expTable: agent.expTable ?? beta.agentExp ?? null,
     weapon: agent.weapon && weapons[String(agent.weapon)] ? String(agent.weapon) : null}]));
-  const merged = {...releaseData, ...beta, agents, weapons, items: {...releaseData.items, ...beta.items}};
+  const merged = {source, gameVersion: beta.gameVersion, agents, weapons, items: {...beta.items, ...releaseData.items}};
   if(!beta.requiredItemIds.every(id=>merged.items[id])) throw new Error('Missing beta material');
   for(const weapon of Object.values(weapons)){
     if(!BREAKPOINTS.every(level=>Array.isArray(weapon.promotion?.[level]) && weapon.promotion[level].length)) throw new Error('Incomplete beta W-Engine costs');
@@ -389,51 +478,46 @@ function prepareBeta(beta) {
   return merged;
 }
 
-async function switchMode(next, updateUrl = true) {
-  if (!releaseData) return;
-  const request = ++modeRequest;
-  modeError = ''; $('materials-status').textContent = ''; $('materials-retry').hidden = true;
-  modeLoading = next === 'beta' && !betaData; renderModeControls();
-  try {
-    if (next === 'beta' && !betaData) {
-      betaRequest ||= loadJSON('cultivation-beta.json?v=20261225-program-1').then(prepareBeta).finally(() => { betaRequest = null; });
-      const loaded = await betaRequest;
-      if (request !== modeRequest) return;
-      betaData = loaded;
-    }
-    if (request !== modeRequest) return;
-    modeLoading = false;
-    activateMode(next);
-    if (updateUrl) {
-      const url = new URL(location.href);
-      if (next === 'beta') url.searchParams.set('version', 'beta'); else url.searchParams.delete('version');
-      history.replaceState(null, '', url);
-    }
-  } catch {
-    if (request !== modeRequest) return;
-    modeError = 'beta'; modeLoading = false; renderModeControls(); renderModeError();
-  }
+function renderLoadStatus() {
+  const failed = !!releaseData && !preview;
+  $('materials-status').textContent = failed
+    ? bilingual('部分资料暂时无法加载，相关计划已保留。', 'Some data is unavailable. Affected plans have been kept.') : '';
+  $('materials-retry').hidden = !failed;
 }
 
-function renderModeError() {
-  $('materials-status').textContent = modeError === 'beta'
-    ? bilingual('测试服资料暂未读取成功，正式服仍可使用。', 'Beta data could not be loaded. The release planner is still available.') : '';
-  $('materials-retry').hidden = modeError !== 'beta';
+const loadPreview = () => loadJSON('cultivation-beta.json?v=20261225-program-1');
+async function retryPreview() {
+  const button = $('materials-retry');
+  button.disabled = true;
+  try {
+    preview = prepareBeta(await loadPreview());
+    showRoster([...activeRecords(), ...unavailable], !$('materials-picker-panel').hidden);
+  } catch (error) {
+    console.warn('Preview data unavailable', error);
+    renderLoadStatus();
+  } finally { button.disabled = false; }
 }
 
 async function main() {
   try {
-    const [cultivation, catalog, details] = await Promise.all([
+    const [cultivation, catalog, details, extra] = await Promise.all([
       loadJSON('cultivation-data.json?v=21579527f9e45a1e'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1'),
-      loadJSON('team-abilities.json?v=20261210-map-update-1')]);
+      loadJSON('team-abilities.json?v=20261210-map-update-1'), loadPreview().catch(() => null)]);
     releaseData = cultivation;
-    migrateReleasedPlans(releaseData);
+    if (extra) {
+      try { preview = prepareBeta(extra); }
+      catch (error) { console.warn('Preview data unavailable', error); }
+    }
     factions = Object.fromEntries(details.agents.map(a => [a.id, a.faction]));
     catalogAliases = Object.fromEntries(Object.entries(catalog.items).map(([id, item]) => [id, item.aliases || []]));
-    // Owned amounts were dropped from the planner; clear what older visits stored.
-    try { localStorage.removeItem('duke-cultivation-owned-v1'); } catch { /* nothing to clear */ }
-    activateMode('release');
-    if (new URL(location.href).searchParams.get('version') === 'beta') await switchMode('beta', false);
+    const url = new URL(location.href);
+    if (url.searchParams.get('version') === 'beta') {
+      url.searchParams.delete('version');
+      history.replaceState(history.state, '', url);
+    }
+    try { localStorage.removeItem('duke-cultivation-owned-v1'); } catch { /* Legacy storage may be disabled. */ }
+    showRoster(storedPlans());
+    if (preview && plans.length && !Array.isArray(read(STORE_PLANS, null))) savePlans();
   } catch (error) {
     $('materials-status').textContent = bilingual('资料读取失败，请刷新重试。', 'Could not load the material data. Refresh to retry.');
     console.error(error);
@@ -442,11 +526,13 @@ async function main() {
 
 $('materials-add').addEventListener('click', () => togglePicker($('materials-picker-panel').hidden, true));
 $('materials-picker-close').addEventListener('click', () => togglePicker(false, true));
-$('materials-release').addEventListener('click', () => switchMode('release'));
-$('materials-beta').addEventListener('click', () => switchMode('beta'));
-$('materials-retry').addEventListener('click', () => switchMode('beta'));
+$('materials-retry').addEventListener('click', retryPreview);
 window.addEventListener('dukelanguagechange', () => {
-  if (data) { mountAgentPicker(); renderModeControls(); renderAll(); renderModeError(); }
+  if (!data) return;
+  // The English dictionary may finish loading after the first search. Its
+  // same-language notification must not reset a live query or its filters.
+  if (pickerEnglish !== english()) mountAgentPicker();
+  renderAll(); renderLoadStatus();
 });
 main();
 loadJSON('banner-calendar.json?v=20261229-evening-1')

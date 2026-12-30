@@ -147,7 +147,8 @@ function renderTargets() {
   $('quick-targets').innerHTML=featured.length?featured.map(targetButton).join(''):`<p class="oracle-field-note">${empty}</p>`;
   const detail=$('target-detail');
   detail.hidden=!a;
-  detail.innerHTML=a?`<div class="target-line"><b>${esc(label(a))} · ${t('下卦','Lower')} ${trigramLabel(targetBasis().lower)}</b><a href="agents.html#agent=${encodeURIComponent(picked)}">${t('图鉴','Profile')} ↗</a></div>`:'';
+  detail.dataset.lower=a?targetBasis().lower:'';
+  detail.innerHTML=a?`<div class="target-line"><b>${esc(label(a))} · ${t('下卦','Lower')} ${trigramLabel(detail.dataset.lower)}</b><a href="agents.html#agent=${encodeURIComponent(picked)}">${t('图鉴','Profile')} ↗</a></div>`:'';
   renderPrompt();
 }
 function renderPrompt() {

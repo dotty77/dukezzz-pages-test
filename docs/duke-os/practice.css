@@ -1,0 +1,214 @@
+/* Practice puts the live instruction beside the same clickable event chart. */
+html.duke-ui[data-page=team] #bench[data-view=practice] #bench-setup {
+  --fine:color-mix(in srgb,var(--os-ink) 13%,transparent);
+  --soft:color-mix(in srgb,var(--os-ink) 5%,var(--os-paper));
+  --hint:color-mix(in srgb,var(--os-ink) 72%,var(--os-paper));
+  --gutter:clamp(14px,2.2vw,48px);
+  --copy:clamp(14px,.83vw,18px);
+  --button:clamp(40px,5dvh,56px);
+  padding-block:clamp(6px,1dvh,14px) 26px;
+  & .rotation-guide {overflow:visible}
+  & .rotation-workflow {
+    display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.1fr); align-items:start;
+    gap:clamp(10px,2dvh,24px) var(--gutter); max-width:2220px; margin:auto;
+    overflow-wrap:anywhere; animation:none; scroll-margin-top:8px;
+  }
+  & .rotation-practice, & .rotation-chart {min-width:0}
+  & .rotation-phases {
+    grid-column:1/-1; margin:0; padding:0 0 clamp(8px,1.6dvh,20px);
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px; border-bottom:1px solid var(--fine);
+  }
+  & .rotation-phase, & .rotation-controls button {--os-radius:99px}
+  & .rotation-phase {
+    flex-direction:row; align-items:center; min-height:var(--button); padding:6px 1.1em 6px .65em;
+    font:800 clamp(14px,.93vw,21px)/1.3 var(--os-bold); gap:.55em;
+    color:var(--hint); background:transparent; border:0; border-radius:99px;
+  }
+  & .rotation-phase-number {
+    border:0; background:var(--wash); border-radius:50%; color:inherit; font-size:.85em;
+    flex:0 0 1.95em; width:1.95em; height:1.95em; display:grid; place-items:center;
+  }
+  & .rotation-phase-marker {bottom:0; height:2px; background:currentColor; opacity:.4}
+  & .rotation-phase[aria-current=step] {background:var(--volt); color:white}
+  & .rotation-phase[aria-current=step] .rotation-phase-number {color:var(--coal); background:var(--os-lime)}
+  & .rotation-phase[aria-current=false]:hover {background:var(--soft); color:var(--os-ink)}
+  & .rotation-practice .rotation-controls {
+    display:flex; align-items:center; gap:clamp(4px,.5vw,12px); margin:0 0 clamp(10px,1.5dvh,18px);
+    padding:0; top:0; border-radius:0; background:var(--os-paper); box-shadow:0 5px 0 var(--os-paper);
+  }
+  & .rotation-controls button {
+    display:flex; align-items:center; justify-content:center; gap:.45em;
+    color:var(--os-ink); background:var(--soft); border:0; border-radius:99px;
+    min-height:var(--button); font:700 var(--copy)/1.25 var(--os-bold); padding:.55em 1.1em;
+  }
+  & .rotation-controls button:disabled {opacity:.46}
+  & .rotation-controls button:hover:enabled {color:var(--os-blue); background:var(--wash)}
+  & .rotation-controls .rotation-button-primary {color:var(--os-ink); background:var(--wash)}
+  & .rotation-controls .rotation-button-primary:hover:enabled, & .rotation-controls:has([aria-pressed=true]) .rotation-button-primary {background:var(--volt); color:white}
+  & .rotation-controls [data-rotation-control=practice-toggle] {margin-inline-start:auto; background:var(--volt); color:white}
+  & .rotation-controls [data-rotation-control=practice-toggle]:hover {filter:brightness(1.13)}
+  & .rotation-controls [data-rotation-control=practice-toggle][aria-pressed=true] {background:var(--os-lime); color:var(--coal)}
+  & [data-rotation-control=practice-toggle]::before {
+    content:""; width:.7em; height:.8em; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%);
+  }
+  & [data-rotation-control=practice-toggle][aria-pressed=true]::before {
+    clip-path:none; background:linear-gradient(to right,currentColor 36%,transparent 36% 64%,currentColor 64%);
+  }
+  & [data-rotation-control=restart] {color:var(--hint); background:transparent}
+  & [data-rotation-control=previous]::before, & [data-rotation-control=next]::after {
+    content:""; display:block; width:.42em; height:.42em; border:solid; border-width:0 .13em .13em 0;
+    transform:rotate(-45deg);
+  }
+  & [data-rotation-control=previous]::before {transform:rotate(135deg)}
+  & .rotation-current {
+    padding:clamp(15px,1.6vw,38px); border:0; border-radius:clamp(18px,1.3vw,30px);
+    background:linear-gradient(125deg,color-mix(in srgb,var(--volt) 9%,transparent),transparent 65%),var(--soft);
+    font-size:var(--copy);
+  }
+  & .rotation-step-meta {align-items:center; gap:.65em; font-size:1em; color:var(--os-ink)}
+  & .rotation-step-meta img, & .rotation-upcoming img {
+    width:3em; height:3em; object-fit:cover; border-radius:50%; background:var(--wash);
+  }
+  & .rotation-step-meta strong {font:900 1.14em/1.25 var(--os-bold)}
+  & .rotation-counter {margin-left:auto; font:900 1.03em/1.2 var(--os-bold); color:var(--os-blue); font-variant-numeric:tabular-nums}
+  & .rotation-step-track {margin:.8em 0 1.1em; background:var(--fine); height:4px}
+  & .rotation-current h4 {
+    margin:0 0 .3em; font-size:clamp(24px,min(2.3vw,4.4dvh),48px); line-height:1.2;
+    letter-spacing:-.03em; text-wrap:balance;
+  }
+  & .rotation-action {
+    font-size:1.15em; line-height:1.55; margin:.5em 0 .85em; color:var(--os-ink);
+  }
+  & .rotation-action kbd {border-radius:8px; white-space:normal}
+  & .rotation-current .rotation-field {font-size:.97em; gap:5px}
+  & .rotation-current .rotation-field select {background:var(--os-paper)}
+  & .rotation-instructions {gap:.65em}
+  & dl.rotation-basic-cue {margin-bottom:.65em}
+  & .rotation-instruction {
+    display:grid; grid-template-columns:minmax(5em,auto) minmax(0,1fr);
+    align-items:baseline; font-size:1em; line-height:1.58; gap:.75em;
+  }
+  & .rotation-instruction dt {color:var(--hint); font-size:.93em; font-weight:600}
+  & .rotation-current .rotation-handoff-cue {border:0; padding:0; background:transparent}
+  & .rotation-handoff-input {color:var(--os-blue)}
+  & .rotation-next-hint {font-size:.94em; margin:.4em 0; border:0; padding:0}
+  & .rotation-upcoming {
+    display:flex; align-items:center; gap:.7em; border-top:1px solid var(--fine);
+    margin:1em 0 0; padding:1em 0 0; font-size:1em;
+  }
+  & .rotation-upcoming span {flex:none; color:var(--hint); font-weight:600; min-width:5em; font-size:.93em}
+  & .rotation-upcoming img {width:2.1em; height:2.1em}
+  & .rotation-upcoming strong {line-height:1.4; color:var(--os-ink)}
+  & .rotation-details {font-size:var(--copy); overflow-wrap:anywhere}
+  & .rotation-details summary {padding:.4em 0; color:var(--os-blue); font-size:.95em; font-weight:600}
+  & .rotation-details summary:hover {text-decoration:underline; text-underline-offset:.25em}
+  & .rotation-extras {margin:.85em 0 0}
+  & .rotation-extras>summary {color:var(--hint); padding:0; min-height:1.6em}
+  & .rotation-why, & .rotation-original-details {margin:0}
+  & .rotation-recovery {padding:.6em 0; border:0}
+
+  /* Keep the table semantics, sticky squad and original event navigation. */
+  & .rotation-timeline {margin:0}
+  & .rotation-timeline-head {
+    display:flex; justify-content:space-between; align-items:center; gap:.45em;
+    min-height:var(--button); margin-bottom:clamp(10px,1.5dvh,18px);
+  }
+  & .rotation-timeline-head h4, & .sun-lab-top h4 {
+    font:900 clamp(20px,1.3vw,30px)/1.2 var(--os-bold); transform:skewX(-6deg); transform-origin:bottom left;
+  }
+  & .rotation-legend {gap:5px 12px; font-size:clamp(11px,.68vw,15px); margin:0}
+  & .rotation-timeline-scroll {position:relative; border:0; border-radius:16px}
+  & .rotation-timeline-table {font-size:var(--copy); color:var(--os-ink)}
+  & .rotation-timeline-table :is(td,th) {
+    padding:5px; width:clamp(132px,10.1vw,220px); min-width:0;
+    border-right:0; border-bottom:1px solid var(--fine); text-align:center;
+  }
+  & .rotation-timeline-table :is(.rotation-lane-heading,thead th) {
+    background:var(--soft); color:var(--hint); font-weight:600;
+  }
+  & .rotation-timeline-table .rotation-lane-heading {
+    width:clamp(116px,8.5vw,168px); min-width:0; padding:8px; text-align:center;
+  }
+  & .rotation-event-button {font-size:1em; border:0; border-radius:40px; color:var(--hint)}
+  & .rotation-event-button[aria-current=step] {color:var(--os-blue); background:transparent}
+  & .rotation-lane-agent {
+    color:var(--os-ink); font-size:.97em; justify-content:flex-start; text-align:start; line-height:1.25;
+  }
+  & .rotation-lane-agent img {margin:0; width:2.4em; height:2.4em; background:var(--wash); border-radius:50%}
+  & .rotation-timeline-table tbody td {height:clamp(60px,8.4dvh,102px)}
+  & .rotation-timeline-table tbody tr:last-child :is(th,td) {border:0}
+  & .rotation-timeline-table .rotation-active-column {background:color-mix(in srgb,var(--os-blue) 7%,transparent)}
+  & .rotation-lane-action {
+    align-items:center; font-size:.97em; text-align:center; padding:.55em; border:1px solid transparent;
+    border-radius:13px; min-height:clamp(44px,5.8dvh,76px); line-height:1.35;
+  }
+  & .rotation-lane-action small {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  & .rotation-lane-front {font-weight:700; color:var(--os-blue); background:var(--theme-accent-bg)}
+  & .rotation-lane-front[aria-current=step] {color:white; background:var(--volt); box-shadow:none}
+  & .rotation-lane-overlap {border:1px dashed var(--hint)}
+  & .rotation-lane-empty {opacity:.28}
+  & .rotation-transfer-row td {font-size:1em; line-height:1.5}
+  & .rotation-transfer-row strong {display:block; font-size:1.02em}
+  & .rotation-transfer-row small {font-size:.85em; color:var(--hint)}
+  & .rotation-start {font-size:var(--copy); margin:.8em 0; color:var(--hint); font-weight:600}
+  & .rotation-position-plan {background:transparent; padding:0; border:0; margin:1em 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:.55em}
+  & .rotation-position-plan h4 {font-weight:800; font-size:var(--copy); margin:0}
+  & .rotation-position-plan p {font-size:var(--copy); color:var(--hint); line-height:1.5}
+  & .rotation-position-detail {margin:0}
+  & .rotation-chart>:is(.rotation-reference,.rotation-key-settings,.sun-team) {
+    margin:0; padding:.25em 0; border-top:1px solid var(--fine);
+  }
+  & .rotation-chart .rotation-key-settings {margin-top:.6em}
+  & .rotation-reference .rotation-guide-heading {margin:.6em 0}
+  & .rotation-sources {margin-top:.2em; padding:0}
+  & .rotation-reference .rotation-practice-links {margin:.4em 0}
+  & .sun-lab {margin:0; scroll-margin-top:0}
+  & .sun-lab p, & .sun-lab .sun-rank-note {font-size:var(--copy)}
+  & .sun-step-strip {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(170px,44%),1fr)); gap:6px}
+  & .sun-step-strip button {height:100%; font-size:var(--copy); padding:.55em; border-color:var(--fine); border-radius:12px}
+  & .sun-step-strip button[aria-current=step] {color:white; background:var(--volt)}
+  & .sun-lab-fields {margin-bottom:12px}
+  & .sun-lab-fields label {font-size:var(--copy)}
+  @media(max-width:1100px) {
+    & .rotation-controls button {padding:.5em .8em; font-size:13px}
+    & .rotation-timeline-table .rotation-lane-heading {width:92px}
+    & .rotation-lane-agent {flex-direction:column; text-align:center; gap:4px}
+    & .rotation-instruction {grid-template-columns:1fr; gap:2px}
+  }
+  @media(max-width:920px) {
+    & .rotation-workflow {grid-template-columns:minmax(0,1fr); row-gap:12px}
+    & .rotation-phases {gap:4px}
+    & .rotation-phase {padding:5px 9px; font-size:13px; gap:5px}
+    & .rotation-practice .rotation-controls {gap:3px}
+    & .rotation-chart {padding-top:4px}
+    & .rotation-timeline-head {min-height:32px; margin-bottom:8px}
+    & .rotation-instruction {grid-template-columns:minmax(4.4em,auto) minmax(0,1fr); gap:.55em}
+    & .rotation-timeline-table .rotation-lane-heading {width:84px}
+    & .rotation-lane-agent {display:flex}
+    & .rotation-timeline-table :is(td,th) {width:120px; font-size:13px}
+    & .rotation-timeline-table .rotation-lane-action {padding:.4em}
+  }
+  @media(max-width:560px) {
+    & .rotation-phases {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px}
+    & .rotation-phases:not(:has(>:nth-child(4))) {display:flex}
+    & .rotation-phase {flex-direction:row; min-height:37px; font-size:12px; padding:5px 6px}
+    & .rotation-phase-number {flex-shrink:0; font-size:11px}
+    & .rotation-controls button {padding:.5em .6em; font-size:12px}
+    & .rotation-practice .rotation-controls {display:grid; grid-template-columns:repeat(4,auto)}
+    & .rotation-step-meta img {width:2.5em; height:2.5em}
+    & .rotation-step-meta strong {font-size:1.04em}
+    & .rotation-step-track {margin:.6em 0 1em}
+    & .rotation-upcoming span {min-width:0}
+    & .rotation-current {padding:15px}
+    & .rotation-current h4 {font-size:23px}
+    & .rotation-action {font-size:1.1em}
+    & .rotation-instruction {font-size:13px}
+    & .rotation-handoff-input {display:block}
+    & .rotation-upcoming {gap:.5em; font-size:13px}
+  }
+  @media(max-width:370px) {
+    & .rotation-controls button {font-size:11px; padding:.45em .4em}
+    & .rotation-instruction {grid-template-columns:1fr; gap:2px}
+    & .rotation-phase {font-size:11px}
+  }
+}

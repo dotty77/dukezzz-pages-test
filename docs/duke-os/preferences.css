@@ -1,0 +1,62 @@
+/* The shelf and tools use different theme tokens. */
+#prefs{
+ --os-ink:var(--ink);--os-paper:var(--paper);--os-blue:var(--blue);
+ --os-soft:color-mix(in srgb,var(--ink) 6%,var(--paper));--os-rule:color-mix(in srgb,var(--ink) 25%,transparent);
+ font:700 16px/1.25 var(--body);
+}
+#prefs > label{font:inherit;border-bottom:0}
+#prefs footer{font-weight:400;line-height:1.5}
+/* Keep the native controls. A tool's form rules must not squeeze the label,
+   or the header's compact language field clip the translated option. */
+html.duke-ui body #proxy-prefs, #prefs{
+ --field:clamp(122px,37vw,168px);
+ overscroll-behavior:contain;
+ & > :is(.proxy-language,label){
+   display:grid;grid-template-columns:minmax(0,1fr) var(--field);gap:10px;
+   align-items:center;min-height:62px;border-top:1px solid var(--os-rule);margin:0;color:inherit
+ }
+ & > :is(.proxy-language,label)>b{white-space:nowrap;text-align:left;font:inherit}
+ & .language-switch{
+   display:block;width:100%;min-width:0;max-width:none;
+   margin:0;padding:0;min-height:0;background:none;border:0;border-radius:24px
+ }
+ & .language-switch>span{display:none}
+ & select{
+   box-sizing:border-box;display:block;min-width:0;width:100%;max-width:none;
+   height:42px;min-height:0;margin:0;padding:0 14px;
+   font:inherit;line-height:normal;text-align:left;cursor:pointer;
+   color:var(--os-ink);background-color:var(--os-soft);border:1px solid var(--os-rule);border-radius:24px!important
+ }
+ & select option{background:var(--os-paper);color:var(--os-ink)}
+ & input[type=checkbox]{
+   justify-self:end;cursor:pointer;min-width:0;min-height:0;
+   margin:0;width:24px;height:24px;accent-color:#3345ed
+ }
+ & :is(select,input):focus-visible{outline:2px solid var(--os-blue);outline-offset:3px}
+ & .language-switch:focus-within{outline:none}
+ @media(forced-colors:none){
+   & select{
+     appearance:none;padding-right:32px;
+     background-image:linear-gradient(45deg,transparent 47%,currentColor 50%),
+                      linear-gradient(135deg,currentColor 48%,transparent 51%);
+     background-position:calc(100% - 19px) center,calc(100% - 14px) center;
+     background-size:5px 5px;background-repeat:no-repeat;
+   }
+   & input[type=checkbox]{
+     appearance:none;box-sizing:border-box;width:48px;height:27px;padding:3px;
+     border:0;border-radius:30px;background:color-mix(in srgb,var(--os-ink) 30%,var(--os-paper));
+     &::before{content:"";display:block;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003}
+     &:checked{background:#3443ef}
+     &:checked::before{translate:21px 0}
+   }
+ }
+ @media(max-width:390px){
+   font-size:14px;--field:clamp(112px,36vw,138px);
+   & > :is(.proxy-language,label){min-height:56px;gap:6px}
+   & select{padding-left:10px}
+ }
+ @media(max-width:319px){
+   & > :is(.proxy-language,label){grid-template-columns:1fr;gap:6px;padding-block:10px}
+   & > label:has(input){grid-template-columns:1fr auto}
+ }
+}

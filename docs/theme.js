@@ -3,7 +3,6 @@
   'use strict';
   const storageKey = 'bagel-theme-v1';
   const root = document.documentElement;
-  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const valid = value => value === 'light' || value === 'dark';
   let preference = null;
   try {
@@ -12,7 +11,7 @@
   } catch { /* Theme switching still works when browser storage is disabled. */ }
 
   function applyTheme() {
-    const theme = preference || (systemTheme.matches ? 'dark' : 'light');
+    const theme = preference || 'dark';
     const dark = theme === 'dark';
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -33,9 +32,6 @@
     preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem(storageKey, preference); } catch { /* Keep this tab usable. */ }
     applyTheme();
-  });
-  systemTheme.addEventListener('change', () => {
-    if (!preference) applyTheme();
   });
   window.addEventListener('storage', event => {
     if (event.key !== storageKey && event.key !== null) return;

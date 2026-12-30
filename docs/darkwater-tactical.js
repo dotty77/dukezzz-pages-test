@@ -5,7 +5,7 @@ import { createTacticalArrows } from './darkwater-tactical-arrows.js?v=20261210-
 import { createTacticalPois, readPoints, resolvePointFloor } from './darkwater-tactical-pois.js?v=20261229-evening-1';
 import { createPersonalMapTools } from './darkwater-tactical-personal.js?v=20261223-roam-1';
 import {floorOfLayer,mapLayerCounts,modelBounds,sliceMesh,containsPosition,submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
-import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261212-darkwater-1';
+import {createLayerVisibility,applySliceGeometry,createLiftLinks} from './darkwater-tactical-structure.js?v=20261230-os-1';
 
 const assetRoot = new URL('assets/darkwater-tactical/', document.baseURI);
 const $ = id => document.getElementById(id);
@@ -94,7 +94,32 @@ function applyVisibility() {
   }
   renderer.shadowMap.needsUpdate=true;
 }
-scene.background = new THREE.Color(0xd2d1ce);
+// The night map uses the same fixed survey paper as the outdoor maps.
+// Only the geometry and its contact shadows move with the orbit camera.
+const daySky = new THREE.Color(0xd2d1ce);
+const dayFloor = new THREE.MeshLambertMaterial({color:0xdbdae0});
+const nightFloor = new THREE.ShadowMaterial({opacity:.24,depthWrite:false});
+const nightSurfaces = {'3dmap_zenkovFog':0x86878a,'3dmap_default_Building':0xd0d1d5,Map3DRailTrack:0xb9bfff};
+const nightInk = {value:0};
+function applyMapTheme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  scene.background = dark ? null : daySky;
+  nightInk.value = Number(dark);
+  liftLinks.setTheme(dark);
+  if (!ground) return;
+  ground.material = dark ? nightFloor : dayFloor;
+  grid.visible = !dark;
+  model.traverse(({material}) => {
+    if (!material?.userData.dayColor) return;
+    material.color.set(dark ? nightSurfaces[material.name] : material.userData.dayColor);
+    if (material.name === '3dmap_default_Building') material.emissive.setScalar(dark ? .024 : .20);
+  });
+}
+applyMapTheme();
+new MutationObserver(() => {
+  applyMapTheme();
+  invalidate();
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,3000);
 const sun = new THREE.DirectionalLight(0xfffaf2, 1.6);
 sun.castShadow = true;
@@ -456,7 +481,7 @@ function updateLinks() {
   const hash=resume ? '#stop='+destination.id+(mode==='run'?'':'&flight='+mode) : '';
   if (destination && !resume) search.set('point', destination.id);
   $('to-roam').href = 'darkwater-3d.html?' + search + hash;
-  document.querySelector('.brand').href = './?map=suburbs&lang=' + language;
+  document.querySelector('.brand').href = './duke-os/?lang=' + language;
   $('red-keycard-guide').hidden = floor !== 3;
 }
 function setStatus(status) {
@@ -687,7 +712,7 @@ function resize() {
 const corner = new THREE.Vector3(), bounds = new THREE.Box3(), center = new THREE.Vector3();
 const floorOffset = new THREE.Vector3(0, .91, -.42).normalize();
 const overviewOffset = new THREE.Vector3(-.8,.69,-1).normalize();
-function frameFor(group,offset,origin) {
+function frameFor(group,offset,origin,live=false) {
   const basis = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(offset,new THREE.Vector3(),camera.up));
   const inverse = basis.clone().invert(), projected = new THREE.Box3();
   group.updateWorldMatrix(true,true);
@@ -702,7 +727,14 @@ function frameFor(group,offset,origin) {
   if (projected.isEmpty()) {origin.copy(controls.target);return viewHeight;}
   projected.getCenter(origin).applyQuaternion(basis);
   const size = projected.getSize(corner);
-  return Math.max(size.x*height/width,size.y,1) * (width < 600 ? 1.22 : 1.18);
+  const full = Math.max(size.x*height/width,size.y,1) * (width < 600 ? 1.22 : 1.18);
+  // The standalone toolbar and floor switcher float over the scene. Reserve
+  // room for them and the uppermost pin only when fitting the live viewport.
+  const header = live && document.querySelector('.proxy-map .proxy-bar');
+  if (!header) return full;
+  const bottom = height - $('floor-switcher').getBoundingClientRect().top;
+  const inset = Math.min(height*.23,Math.max(header.offsetHeight+26,bottom+8));
+  return Math.max(full,size.y*height/(height-2*inset));
 }
 function setFrustum(heightInWorld) {
   viewHeight = heightInWorld;
@@ -713,7 +745,7 @@ function setFrustum(heightInWorld) {
   camera.updateProjectionMatrix();
 }
 function updateFrame() {
-  setFrustum(frameFor(model,floor === 'all' ? overviewOffset : floorOffset,center));
+  setFrustum(frameFor(model,floor === 'all' ? overviewOffset : floorOffset,center,true));
 }
 function fitFloor() {
   if (!model) return;
@@ -729,7 +761,7 @@ function fitFloor() {
 // Project labels, markers and sketches with the same full-floor framing as the PNG.
 // Capture synchronously so the live camera is restored before the browser paints.
 function withFullMapFrame(capture,onlyFloor) {
-  const saved = camera.clone();
+  const saved = camera.clone(), background = scene.background;
   const direction = onlyFloor ? floorOffset : camera.position.clone().sub(controls.target).normalize();
   const origin = new THREE.Vector3();
   const h = frameFor(onlyFloor ? displayedFloor(onlyFloor) : model,direction,origin);
@@ -748,10 +780,14 @@ function withFullMapFrame(capture,onlyFloor) {
     camera.lookAt(origin);
     camera.updateProjectionMatrix();
     liftLinks.update(onlyFloor);
+    // The export is tiled. Keep its paper opaque without repeating screen
+    // coordinates or edge contours in each tile.
+    if (!background) scene.background = new THREE.Color(0x19191f);
     paintMap(onlyFloor);
     return capture();
   } finally {
     for(const [object,visible] of visibility)object.visible=visible;
+    scene.background = background;
     liftLinks.update();camera.copy(saved);paintMap();
   }
 }
@@ -774,7 +810,8 @@ function removeModel() {
   }
   for (const item of [ground,grid]) if (item) {
     scene.remove(item);
-    item.geometry.dispose(); item.material.dispose();
+    item.geometry.dispose();
+    if (item===grid) item.material.dispose(); // Floor materials persist across layer changes.
   }
   model = ground = grid = null;
   labels = []; labelLayer.replaceChildren();
@@ -785,12 +822,13 @@ function placeEnvironment() {
   bounds.getCenter(center);
   span = Math.max(bounds.max.x-bounds.min.x,bounds.max.y-bounds.min.y,bounds.max.z-bounds.min.z,1);
   const size = span * 10;
-  ground = new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshLambertMaterial({color:0xdbdae0}));
+  ground = new THREE.Mesh(new THREE.PlaneGeometry(size,size),dayFloor);
   ground.rotation.x = -Math.PI/2;
   ground.position.set(center.x,bounds.min.y-span*.008,center.z);
   ground.receiveShadow = true;
   grid = new THREE.GridHelper(size,200,0x717184,0x9494a4);
   grid.material.transparent = true; grid.material.opacity = .38; grid.material.depthWrite = false;
+  applyMapTheme();
   grid.position.copy(ground.position); grid.position.y += span*.0003;
   scene.add(ground,grid);
   sun.target.position.copy(center);
@@ -805,6 +843,7 @@ function makeModel(data) {
   const group = new THREE.Group();
   const materials = data.materials.map(entry => {
     const material = new THREE.MeshLambertMaterial({name:entry.name,color:entry.color,side:THREE.DoubleSide});
+    if (Object.hasOwn(nightSurfaces,entry.name)) material.userData.dayColor = entry.color;
     if (entry.name === '3dmap_default_Building') material.emissive.setRGB(.20,.20,.20);
     if (!entry.screenSpaceScanline) return material;
     const walkway = entry.name === '3dmap_zenkovFog';
@@ -812,11 +851,17 @@ function makeModel(data) {
     material.onBeforeCompile = shader => {
       shader.vertexShader = 'varying float upward;\n' + shader.vertexShader.replace('#include <beginnormal_vertex>',
         '#include <beginnormal_vertex>\nupward = normal.y;');
-      shader.fragmentShader = 'varying float upward;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+      shader.uniforms.nightInk = nightInk;
+      shader.fragmentShader = 'uniform float nightInk; varying float upward;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
         #include <color_fragment>
         float topSurface = smoothstep(0.68, 0.94, upward);
-        ${walkway ? 'diffuseColor.rgb = mix(vec3(0.76), diffuseColor.rgb, topSurface);' : ''}
+        ${walkway ? 'diffuseColor.rgb = mix(vec3(0.76 - 0.4 * nightInk), diffuseColor.rgb, topSurface);' : ''}
       `).replace('#include <opaque_fragment>', `
+        // Separate the vertical faces without darkening the walkable top.
+        if (nightInk > 0.5) {
+          vec3 tint = vec3(0.12, 0.12, 0.135) * (1.0 + 0.45 * normal.x);
+          outgoingLight *= mix(tint, vec3(1.0), topSurface);
+        }
         float bands = smoothstep(0.55, 0.88, fract(gl_FragCoord.y / (3.4 * ${renderer.getPixelRatio().toFixed(3)})));
         outgoingLight += vec3(${(entry.scanline?.[1] ?? .05).toFixed(4)} * bands * topSurface);
         #include <opaque_fragment>
@@ -944,7 +989,7 @@ async function focusFromOverview(selected,signal) {
   const layer = model.children.find(item => item.userData.floor === selected);
   if (!layer || reducedMotion.matches || document.hidden) return;
   const destination = new THREE.Vector3();
-  const targetHeight = frameFor(layer,floorOffset,destination);
+  const targetHeight = frameFor(layer,floorOffset,destination,true);
   const startTarget = controls.target.clone(), startEye = camera.position.clone(), startZoom = camera.zoom;
   const targetEye = destination.clone().addScaledVector(floorOffset,span*2.5);
   const startHeight = viewHeight;
@@ -1009,7 +1054,7 @@ async function openFloor(number,id=null) {
   }
 }
 try {
-  renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 } catch { setStatus('unsupported'); }
 if (renderer) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));

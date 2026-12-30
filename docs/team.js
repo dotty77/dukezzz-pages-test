@@ -1,5 +1,5 @@
 import {ROTATION_EXAMPLE_IDS, rotationConfiguration, rotationPreset, rotationBuild} from "./team-rotation-config.js?v=1e96ea88b1ed0ecf";
-import {$, el, picture, toast, loadJSON, mountPicker, availabilityBadge, availabilityLabel} from './agent-picker.js?v=20261107-refresh-launch-1';
+import {$, el, picture, toast, loadJSON, mountPicker, availabilityBadge, availabilityLabel} from './agent-picker.js?v=20261230-os-1';
 import {evaluateTeam} from './team-core.js?v=20261027-agents-launch-1';
 
 const STORAGE = 'duke-team-v1';
@@ -13,7 +13,8 @@ function readTeam() {
   const fromHash = /(?:^|[#&])team=([\d,]+)/.exec(location.hash)?.[1];
   let ids = fromHash ? fromHash.split(',') : [];
   if (!ids.length) try { ids = JSON.parse(localStorage.getItem(STORAGE) || '[]'); } catch { ids = []; }
-  const unique = [...new Set(ids.map(String))].filter(id => byId[id]).slice(0, 3);
+  if (!Array.isArray(ids)) ids = [];
+  const unique = [...new Set(ids.filter(id => typeof id === 'string' || typeof id === 'number').map(String))].filter(id => Object.hasOwn(byId, id)).slice(0, 3);
   team = [0, 1, 2].map(i => unique[i] || null);
   $('team-roster').open = unique.length < 3;
   readRotationHash();
@@ -206,7 +207,7 @@ $('team-clear').addEventListener('click', () => {
 });
 $('team-practice').addEventListener('click', () => {
   const guide = $('team-rotation');
-  const target = guide.querySelector('nav.rotation-practice-links') || guide.querySelector('.rotation-practice') || guide;
+  const target = guide.querySelector('.rotation-workflow') || guide;
   target.tabIndex = -1;
   target.focus({preventScroll: true});
   target.scrollIntoView({block: 'start'});
@@ -416,6 +417,11 @@ if (data.loading || data.loadError) {
     const oldFill = root.querySelector('.rotation-step-fill');
     const fromWidth = oldFill?.getBoundingClientRect().width || 0;
     render();
+    const practice = root.querySelector('.rotation-practice');
+    // Selecting a timeline cell below the fold should reveal the new action on mobile.
+    if (practice && practice.getBoundingClientRect().top < (root.closest('.bench-view')?.getBoundingClientRect().top || 0) - 54) {
+      practice.scrollIntoView({block:'start'});
+    }
     if (index === previous || reducedMotion?.matches) return;
     const card = root.querySelector('.rotation-current');
     const fill = card?.querySelector('.rotation-step-fill');
@@ -455,18 +461,23 @@ if (data.loading || data.loadError) {
   function renderTimeline(activeSteps) {
     const section = element('section', 'rotation-timeline');
     const header = element('div', 'rotation-timeline-head');
-    header.append(element('h4', '', text('三人合轴图', 'Three-agent action lanes')), element('span', 'rotation-muted', text('按事件排列 · 不代表秒数', 'Event order · not a time scale')));
+    header.append(element('h4', '', text('三人合轴图', 'Squad timeline')));
     section.append(header);
-    const legends = element('div', 'rotation-legend');
-    legends.append(element('span', 'rotation-legend-front', text('前台操作', 'On-field input')), element('span', 'rotation-legend-persistent', text('后台持续效果', 'Persistent off-field effect')), element('span', 'rotation-legend-overlap', text('切人后续招', 'Attack continues after switch')));
-    section.append(legends);
+    const backgrounds = new Set(activeSteps.flatMap(step => (step.background || []).map(item => item.kind)));
+    if (backgrounds.size) {
+      const legends = element('div', 'rotation-legend');
+      legends.append(element('span', 'rotation-legend-front', text('前台', 'On field')));
+      if (backgrounds.has('persistent')) legends.append(element('span', 'rotation-legend-persistent', text('后台持续', 'Off field')));
+      if (backgrounds.has('overlap')) legends.append(element('span', 'rotation-legend-overlap', text('切人续招', 'After switch')));
+      header.append(legends);
+    }
     const scroller = element('div', 'rotation-timeline-scroll'); scroller.tabIndex = 0;
     scroller.setAttribute('aria-label', text('可横向滚动的三人事件图', 'Horizontally scrollable three-agent event chart'));
     const table = element('table', 'rotation-timeline-table');
     const caption = element('caption', 'rotation-visually-hidden', text('列是操作事件，行是三名队友；仅显示知识库明确记录的后台动作。', 'Columns are action events, rows are teammates. Off-field actions appear only when explicitly provided by the knowledge base.'));
     table.append(caption);
     const thead = element('thead'), heading = element('tr');
-    const corner = element('th', 'rotation-lane-heading', text('队友 / 事件', 'Agent / event')); corner.scope = 'col'; heading.append(corner);
+    const corner = element('th', 'rotation-lane-heading', text('站位', 'Squad')); corner.scope = 'col'; heading.append(corner);
     activeSteps.forEach((step, at) => {
       const cell = element('th'); cell.scope = 'col';
       const control = button(text(`第 ${at + 1} 步`, `Step ${at + 1}`), () => moveStep(at), `event-${at}`, 'rotation-event-button');
@@ -525,7 +536,12 @@ if (data.loading || data.loadError) {
     const routes=step.basicRoutes || [];
     const route=routes.find(r=>r.skillRef===chosenRef) || routes[0];
     const card = element('article', 'rotation-current'); card.setAttribute('aria-live', 'polite');
-    const meta = element('div', 'rotation-step-meta'); meta.append(element('span', '', `${value(activePhase.label)} · ${text(`第 ${index + 1}/${activeSteps.length} 步`, `Step ${index + 1}/${activeSteps.length}`)}`), element('span', '', agentName(step.actorId)));
+    const meta = element('div', 'rotation-step-meta');
+    const icon = portrait(agent(step.actorId), 52);
+    if (icon) meta.append(icon);
+    meta.append(element('strong', '', slot(step.actorId) + ' · ' + agentName(step.actorId)),
+      element('span', 'rotation-counter', text(`第 ${index + 1} / ${activeSteps.length} 步`, `Step ${index + 1} / ${activeSteps.length}`)));
+    const more = details(`extras-${step.id}`, text('操作详解', 'Step details'), 'rotation-extras');
     const progress = element('div', 'rotation-step-track');
     progress.setAttribute('aria-hidden', 'true');
     const fill = element('span', 'rotation-step-fill');
@@ -538,9 +554,9 @@ if (data.loading || data.loadError) {
     card.append(meta, progress, element('h4', '', actionTitle(step)));
     const incoming=activeSteps[index-1]?.handoff;
     if (String(incoming?.toId)===String(step.actorId) && ['quick','quickAssist','chain','resource-entry','entry-prompt','parry'].includes(incoming?.kind)) {
-      card.append(element('p','rotation-next-hint',text('承接上一步：若'+agentName(step.actorId)+'已登场，不必重复切入，接着做本步剩余动作。','Continue the previous handoff: if '+agentName(step.actorId)+' has already entered, skip the entry input and continue this step.')));
+      card.append(element('p','rotation-next-hint',text('已登场就跳过切入动作。','Already on field? Skip the entry input.')));
     }
-    if (routes.length>1) card.append(selector(text('本步招式（按当前条件选一招）','Move for this step (choose one you can use)'),route.skillRef,
+    if (routes.length>1) card.append(selector(text('本步招式','Move'),route.skillRef,
       routes.map(r=>[r.skillRef,value(r.label)]),ref=>{chosenRef=ref;render();},'basic-route'));
     const action = element('div', 'rotation-action'), key = config.keyBindings[step.actionId];
     if (key && !route) action.append(element('kbd', '', key));
@@ -554,11 +570,11 @@ if (data.loading || data.loadError) {
     const actionBody=element('strong');
     actionText.split('\n').forEach((line,i)=>{if(i)actionBody.append(element('br'));actionBody.append(doc.createTextNode(line));});
     action.append(actionBody);
-    if(duplicated) {action.classList.add('rotation-basic-cue');action.prepend(element('span','rotation-muted',text('普攻按法','Basic input')));}
+    if (duplicated) action.classList.add('rotation-basic-cue');
     card.append(action);
-    if(!duplicated && (!activePhase.stun || cue)){
+    if(!duplicated && cue){
       const basic=element('dl','rotation-instructions rotation-basic-cue');
-      basic.append(instruction(text('普攻按法','Basic input'),cue || text('本步不需要另按普攻。','No separate Basic input for this step.')));
+      basic.append(instruction(text('普攻按法','Basic input'),cue));
       card.append(basic);
     }
     const displayedSteps=route ? activeSteps.map((s,i)=>i===index?{...s,input:route.input}:s) : activeSteps;
@@ -566,7 +582,7 @@ if (data.loading || data.loadError) {
     if (resourceHints?.length) {
       const hints = element('div', 'rotation-resource-hints');
       for (const hint of resourceHints) hints.append(element('p','rotation-next-hint',hint.original+'：'+hint.short+'。'));
-      card.append(hints);
+      more.append(hints);
     }
     const visibleBranches=(step.actionBranches || []).filter(branch=>!route || branch.skillRef===route.skillRef || !routes.some(other=>other.skillRef===branch.skillRef));
     if(visibleBranches.length){
@@ -579,7 +595,7 @@ if (data.loading || data.loadError) {
         if (command && branch.skillRef!==route?.skillRef) item.append(element('strong','rotation-branch-command',command));
         item.append(element('p','',branch.description));branches.append(item);
       }
-      card.append(branches);
+      more.append(branches);
     }
     const info = element('dl', 'rotation-instructions');
     const trigger=value(plain(step.trigger, step.actorId)), input=actionText;
@@ -587,15 +603,24 @@ if (data.loading || data.loadError) {
       info.append(instruction(text('开始条件', 'Start when'), trigger));
     if (step.handoff?.signal || step.handoff?.input) {
       const signal=value(plain(step.handoff.signal,step.actorId)), key=value(plain(step.handoff.input,step.actorId));
-      const cue=instruction(text('什么时候切人', 'When to switch'),signal||key,'rotation-handoff-cue');
-      if (signal && key && signal!==key) cue.querySelector('dd').append(element('br'),element('strong','rotation-handoff-input',key));
+      const cue=instruction(text('切人', 'Switch'),signal||key,'rotation-handoff-cue');
+      if (signal && key && signal!==key) {
+        const timing = element('dl', 'rotation-instructions');
+        timing.append(instruction(text('切人时机', 'Switch timing'), signal));
+        more.append(timing);
+        const command = element('strong','rotation-handoff-input',key);
+        const wait = /快支提示消失|快支会交给另一位|Let it expire|Quick Assist prompt to end/i.test(signal);
+        cue.querySelector('dd').replaceChildren(wait ? text('等快支提示消失。', 'Wait for the assist prompt to clear. ') : '', command);
+      }
       info.append(cue);
-    } else if (!activePhase.stun && !step.handoff && activeSteps[index+1]?.actorId===step.actorId) {
-      info.append(instruction(text('切人', 'Switch'), text('不切人，继续用'+agentName(step.actorId)+'。','Stay on '+agentName(step.actorId)+'.')));
     }
     if (step.complete) info.append(instruction(text('完成标志', 'Finish when'), plain(step.complete, step.actorId)));
     if (step.warning) info.append(instruction(text('注意', 'Watch out'), plain(step.warning, step.actorId), 'rotation-step-warning'));
-    if (step.fallback) info.append(instruction(text('没接上怎么办', 'If the setup fails'), plain(step.fallback, step.actorId), 'rotation-recovery'));
+    if (step.fallback) {
+      const recovery = element('dl', 'rotation-instructions');
+      recovery.append(instruction(text('没接上', 'Recovery'), plain(step.fallback, step.actorId), 'rotation-recovery'));
+      more.prepend(recovery);
+    }
     card.append(info);
     const skills = plainTerms?.originalsFor(step) || [];
     // Movement and recovery can be instructions rather than a named skill.
@@ -613,17 +638,30 @@ if (data.loading || data.loadError) {
           followup:text('后续招式','Follow-up'), context:text('状态／自动效果','State / automatic effect')}[skill.role];
         source.append(instruction(label, isEnglish()?skill.nameEn:skill.name));
       }
-      originals.append(source); if(step.skillOriginalNote) originals.append(element('p','rotation-next-hint',step.skillOriginalNote)); card.append(originals);
+      originals.append(source); if(step.skillOriginalNote) originals.append(element('p','rotation-next-hint',step.skillOriginalNote)); more.append(originals);
     }
-    if (step.reason) { const why = details(`why-${step.id}`, text('为什么这样安排', 'Why this order'), 'rotation-why'); why.append(element('p', '', step.reason)); card.append(why); }
-    card.append(element('p', 'rotation-next-hint', activeSteps[index + 1] ? `${text('下一步：', 'Next: ')}${agentName(activeSteps[index + 1].actorId)} · ${value(actionTitle(activeSteps[index + 1]))}` : plain(activePhase.repeat) || text('本段结束；按实际状态选下一段。', 'Phase complete. Choose the next phase based on the actual state.')));
+    if (step.reason) { const why = details(`why-${step.id}`, text('为什么这样安排', 'Why this order'), 'rotation-why'); why.append(element('p', '', step.reason)); more.append(why); }
+    const upcoming = activeSteps[index + 1];
+    const hint = element('div', 'rotation-next-hint rotation-upcoming');
+    if (upcoming) {
+      const name = agentName(upcoming.actorId), title = value(actionTitle(upcoming));
+      hint.append(element('span', '', text('下一步', 'Up next')));
+      const nextIcon = portrait(agent(upcoming.actorId), 32);
+      if (nextIcon) hint.append(nextIcon);
+      hint.append(element('strong', '', title.includes(name) ? title : name + ' · ' + title));
+    } else hint.append(element('strong', '', plain(activePhase.repeat) || text('本段结束', 'Phase complete')));
+    card.append(hint);
+    if (more.childElementCount > 1) card.append(more);
     const controls = element('div', 'rotation-controls');
     const previous = button(text('上一步', 'Previous'), () => moveStep(index - 1), 'previous'); previous.disabled = index === 0;
     const next = button(index === activeSteps.length - 1 ? text('本段结束', 'Phase complete') : text('下一步', 'Next'), () => moveStep(index + 1), 'next', 'rotation-button-primary'); next.disabled = index === activeSteps.length - 1;
     const toggle = button(!started ? text('开始跟练', 'Start practice') : paused ? text('继续', 'Resume') : text('暂停', 'Pause'), () => { started = true; paused = !paused; render(); }, 'practice-toggle');
-    const restart = button(text('重练本段', 'Restart phase'), () => { index = 0; started = true; paused = false; revealStep = true; render(); }, 'restart');
+    const restart = button(text('重练', 'Restart'), () => { index = 0; started = true; paused = false; revealStep = true; render(); }, 'restart');
     const status = element('span', 'rotation-practice-state', !started ? text('按游戏状态手动推进', 'Advance manually by game state') : paused ? text('已暂停，当前步骤保留', 'Paused; current step preserved') : text('跟练中 · 手动点下一步', 'Practicing · advance manually'));
-    status.setAttribute('role', 'status'); controls.append(previous, next, toggle, restart, status); block.append(controls, card);
+    status.setAttribute('role', 'status');
+    status.classList.add('rotation-visually-hidden');
+    toggle.setAttribute('aria-pressed', String(started && !paused));
+    controls.append(previous, next, toggle, restart, status); block.append(controls, card);
     return block;
   }
   function renderKeys(activeGuide) {
@@ -725,11 +763,11 @@ if (data.loading || data.loadError) {
       toggle.setAttribute('aria-pressed',String(extra));
       fields.append(toggle);
     }
-    panel.append(heading, fields, element('p','sun-rank-note',rankNote));
+    panel.append(heading, fields);
     const advice = element('p','sun-advice',plan.advice);
     const prep = element('p','sun-prep',plan.prep);
     prep.prepend(element('strong','',text('准备　','Setup · ')));
-    panel.append(advice,prep);
+    panel.append(prep);
     if (kind === 'triple' && window === '19') {
       panel.append(element('p','sun-caution',text('三大按原片短窗口练。19 秒多出的时间留作容错，仍只延长一次。','This opener follows the short-window demo. Keep the extra time as a buffer. Stun still extends only once.')));
     }
@@ -737,6 +775,7 @@ if (data.loading || data.loadError) {
       panel.append(element('p','sun-caution',text('这里按开局整备已用完来练。整备还在时，首枪不会留下红星。','Practice this after spending initial Preparation. Otherwise the first throw will not leave a red star.')));
     }
     const info = details('sun-timing',text('怎么选轴、取消后摇和看秒数','Choosing a route, cancels and timings'),'sun-lab-info');
+    info.append(element('p','sun-rank-note',rankNote), advice);
     info.append(element('p','',text('A 是普攻，E 是特殊技，Q 是终结技。「自连携」指连携提示里再选挽昼。先给两次自连携留机会，没弹头像就不要硬切。','A means Basic, E Special and Q Ultimate. For a self-Chain, select Sunbringer again at the prompt. Reserve two Chain opportunities and do not force a switch.')));
     const timing = plan.seconds ? text('原片测算约 ' + plan.seconds + ' 秒。','Video estimate: ' + plan.seconds + 's. ') : '';
     info.append(element('p','',timing + text('原片的 16 秒和 19 秒已经包含连携时间。例如 12 秒基础失衡，加手动连携 1 秒和连携窗口 3 秒，就是 16 秒。愿核 Q 在失衡中发动可再延长 1 秒，同轮只算一次。','Both windows include Chain allowances. For example, the video adds 1s for manual Chains and 3s for the Chain window to 12s of base Stun. Wishcore Q cast during Stun can add 1s once per window.')));
@@ -834,18 +873,15 @@ if (data.loading || data.loadError) {
   }
   function renderGuide(activeGuide) {
     const section = element('section', 'rotation-workflow');
-    const header = element('div', 'rotation-guide-heading');
-    header.append(element('h3', '', activeGuide.title));
-    if (activeGuide.coverage?.label) header.append(element('span', 'rotation-coverage', activeGuide.coverage.label));
-    section.append(header);
-    if (activeGuide.validationText) section.append(element('p', 'rotation-muted', activeGuide.validationText));
-    section.append(element('p','rotation-next-hint',text('“第几段”看角色当前打出的动作。例如“直接接第3段”不需要先点两下普攻。','Hit numbers refer to the animation. A shortcut to hit 3 skips hits 1 and 2; do not add two Basic taps.')));
-    if (activeGuide.recommendation) section.append(element('p', 'rotation-recommendation', plain(activeGuide.recommendation)));
-    const positionPlan = renderPositionPlan(activeGuide.positionPlan); if (positionPlan) section.append(positionPlan);
-    if (team.includes('1601')) section.append(renderSunbringerKeys());
+    const chart = element('div', 'rotation-chart');
+    const notes = details('lesson', text('教学与参考', 'Guides & references'), 'rotation-reference');
+    if (activeGuide.coverage?.label) notes.append(element('strong', 'rotation-guide-heading', activeGuide.coverage.label));
+    if (activeGuide.validationText) notes.append(element('p', 'rotation-muted', activeGuide.validationText));
+    if (activeGuide.recommendation) notes.append(element('p', 'rotation-recommendation', plain(activeGuide.recommendation)));
+    if (team.includes('1601')) notes.append(renderSunbringerKeys());
     if (activeGuide.conditions?.length) {
       const conditions = details('conditions', text('开打前确认', 'Before you start'), 'rotation-conditions');
-      const list = element('ul'); for (const condition of activeGuide.conditions) list.append(element('li', '', plain(condition))); conditions.append(list); section.append(conditions);
+      const list = element('ul'); for (const condition of activeGuide.conditions) list.append(element('li', '', plain(condition))); conditions.append(list); notes.append(conditions);
     }
     const videos = (activeGuide.sources || []).filter(source => source.practiceLink).map(sourceLink).filter(Boolean);
     const drill = activeGuide.phases.find(p=>p.stun);
@@ -855,18 +891,18 @@ if (data.loading || data.loadError) {
         label: text('后摇处理与失衡流程 · 喳雀（13:10）↗', 'Recovery and stun rotations · 喳雀 (13:10, Chinese) ↗')
       });
       const links = practiceLinks(text('挽昼教学', 'Sunbringer guide'), [tutorial]);
-      if (drill) links.append(button(text('跟练失衡轴 ↓','Practice Stun ↓'),()=>{
+      if (drill) links.append(button(text('跟练失衡轴','Practice Stun'),()=>{
         choosePhase(drill.id);
         const lab = root.querySelector('.sun-lab');
         lab.tabIndex = -1;
         lab.focus({preventScroll:true});
         lab.scrollIntoView({block:'start'});
       },'sun-start','sun-start'));
-      section.append(links);
+      notes.append(links);
     }
-    if (videos.length) section.append(practiceLinks(text('同队实战', 'Squad gameplay'), videos));
+    if (videos.length) notes.append(practiceLinks(text('同队实战', 'Squad gameplay'), videos));
     const walkthrough = renderVideoWalkthrough(activeGuide.videoWalkthrough);
-    if (walkthrough) section.append(walkthrough);
+    if (walkthrough) notes.append(walkthrough);
     const phases = element('nav', 'rotation-phases'); phases.setAttribute('aria-label', text('选择操作段', 'Choose a phase'));
     const activePhase = phase();
     for (const [at, item] of activeGuide.phases.entries()) {
@@ -881,21 +917,40 @@ if (data.loading || data.loadError) {
       phases.append(control);
     }
     section.append(phases);
-    if (!activePhase?.steps?.length) { section.append(renderUnavailable()); return section; }
-    const activeSteps = activePhase.steps; phaseId = activePhase.id; index = Math.max(0, Math.min(activeSteps.length - 1, index));
-    if (activePhase.stun) section.append(renderStun(activePhase));
-    if (activePhase.objective) section.append(element('p', 'rotation-objective', plain(activePhase.objective)));
-    if (activePhase.prep?.length) {
-      const prep = details(`prep-${activePhase.id}`, text('这一段要准备什么', 'Prepare for this phase'), 'rotation-phase-prep');
-      const list = element('ul'); for (const entry of activePhase.prep) list.append(element('li', '', plain(entry))); prep.append(list); section.append(prep);
+    const position = renderPositionPlan(activeGuide.positionPlan);
+    if (position) notes.append(position);
+    notes.append(renderSources(activeGuide));
+    if (!activePhase?.steps?.length) {
+      notes.open = true;
+      section.append(renderUnavailable(), notes);
+      return section;
     }
+    const activeSteps = activePhase.steps; phaseId = activePhase.id; index = Math.max(0, Math.min(activeSteps.length - 1, index));
+    const practice = renderCurrent(activePhase,activeSteps);
     if (activePhase.stun) {
-      const timeline = details('sun-team',text('查看三人操作图','View squad timeline'),'sun-team');
+      chart.append(renderStun(activePhase));
+      const timeline = details('sun-team',text('三人合轴图','Squad timeline'),'sun-team');
       timeline.append(renderTimeline(activeSteps));
-      section.append(timeline,renderCurrent(activePhase,activeSteps),sunChapters());
-    } else section.append(renderTimeline(activeSteps),renderCurrent(activePhase,activeSteps));
-    const keys = renderKeys(activeGuide); if (keys) section.append(keys);
-    section.append(renderSources(activeGuide)); return section;
+      chart.append(timeline);
+      notes.append(sunChapters());
+    } else chart.append(renderTimeline(activeSteps));
+    const first = activeGuide.positionPlan?.openingActorId;
+    if (activePhase.id === 'opening' && first && first !== team[0]) {
+      const target = slot(first) + ' · ' + agentName(first);
+      chart.append(element('p', 'rotation-start', text('开局先普通切到 ' + target, 'Start by switching normally to ' + target)));
+    }
+    if (activeGuide.positionPlan?.kind === 'adapted') {
+      chart.append(element('p', 'rotation-start', text('已按当前站位调整切人顺序。', 'Switches adjusted for this formation.')));
+    }
+    if (activePhase.objective) notes.prepend(element('p', 'rotation-objective', plain(activePhase.objective)));
+    if (activePhase.prep?.length) {
+      const prep = details(`prep-${activePhase.id}`, text('本段准备', 'Phase setup'), 'rotation-phase-prep');
+      const list = element('ul'); for (const entry of activePhase.prep) list.append(element('li', '', plain(entry))); prep.append(list); notes.append(prep);
+    }
+    const keys = renderKeys(activeGuide); if (keys) chart.append(keys);
+    chart.append(notes);
+    section.append(practice, chart);
+    return section;
   }
   function render() {
     if (destroyed) return;
@@ -954,6 +1009,7 @@ if (data.loading || data.loadError) {
     lastSignature = signature; render();
     if (revealSharedStun && next.stun && phaseId === 'sun-stun') {
       revealSharedStun = false;
+      root.dispatchEvent(new win.CustomEvent('duke:shared-stun',{bubbles:true}));
       win.requestAnimationFrame(()=>root.querySelector('.sun-lab')?.scrollIntoView({block:'start'}));
     }
   }

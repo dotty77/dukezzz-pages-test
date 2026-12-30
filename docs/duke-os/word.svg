@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 285 43" class="word" role="img" aria-label="DUKE">
+        <g transform="translate(19 2) skewX(-24)" fill="currentColor" fill-rule="evenodd">
+          <path d="M0 0H38Q56 0 56 14V23Q56 39 35 39H0ZM19 9V30H27Q36 30 36 23V14Q36 9 29 9Z"/>
+          <path d="M60 0H79V25Q79 31 87 31T95 25V0H114V27Q114 40 87 40T60 27Z"/>
+          <path d="M118 0H137V15L153 0H175L153 18.6 175 39H151L137 24V39H118Z"/>
+          <path d="M178 0H221L218 10H197V15H217V24H197V29H219L216 39H178Z"/>
+        </g>
+        <path fill="#2635ec" d="M241 2h14l8 19-26 20h-15l26-20zm21 0h14l8 19-26 20h-15l26-20z"/>
+      </svg>

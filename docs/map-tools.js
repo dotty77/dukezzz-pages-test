@@ -46,7 +46,7 @@
   if(event.relatedTarget&&!bar.contains(event.relatedTarget)&&!event.relatedTarget.closest('dialog'))toggleOptions(false);
  });
  bar.addEventListener('click',event=>{
-  if(event.target.closest('#map-add-marker,#map-sketch-toggle,#source-route-open,#atlas-source-latest,#map-fullscreen')){
+  if(event.target.closest('#map-add-marker,#map-personal-list,#map-sketch-toggle,#source-route-open,#atlas-source-latest,#map-fullscreen')){
    toggleOptions(false);
    if(viewOptions.contains(document.activeElement))more.focus({preventScroll:true});
   }

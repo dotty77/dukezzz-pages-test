@@ -1,0 +1,140 @@
+/* The poster and the five scroll-snap panels share the full Proxy OS stage.
+   Override the standalone planner's reading-width limit only on this scene. */
+html.duke-ui[data-page=banners] body.banners-page main.planner-main.sc-main {
+  width:100%;
+  max-width:none;
+  --signal-gap:clamp(8px,.75vw,18px);
+  --signal-radius:clamp(14px,1.1vw,28px);
+
+  & > .planner-intro {flex-wrap:wrap}
+  & > .planner-intro .planner-select {display:flex;align-items:center;gap:.55em}
+  & :is(#banner-region,.sc-oracle-link,.sc-tab) {border-radius:999px!important}
+  & .sc-oracle-link {white-space:nowrap}
+  & .sc-track {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:clamp(3px,.4vw,10px);
+    min-width:0;
+    overflow:visible;
+    padding:0;
+  }
+  & .sc-tab {
+    min-width:0;
+    gap:.45em;
+    min-height:40px;
+    padding:.7em .2em;
+    font-size:clamp(12px,.92vw,20px);
+    line-height:1.18;
+    text-wrap:balance;
+    white-space:normal;
+    background:var(--os-soft);
+    transition:background .18s,color .18s,box-shadow .18s;
+  }
+  & .sc-tab[aria-pressed=true] {background:var(--sc-blue);color:#fff}
+  & .sc-tab[aria-pressed=false]:hover {box-shadow:inset 0 0 0 1px var(--os-blue)}
+  & .sc-tab:focus-visible {outline:2px solid var(--os-blue);outline-offset:2px}
+  & #banner-current .banner-current-head {
+    border-bottom:0;
+    margin:0 0 var(--signal-gap);
+  }
+  & #banner-current .banner-times {
+    margin:8px 0 0;
+    padding:9px 0;
+    border-inline:0;
+    border-block:1px solid var(--sc-line);
+    row-gap:5px;
+  }
+  & #banner-current .banner-countdown {font-variant-numeric:tabular-nums}
+  & #banner-current .banner-grid {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--signal-gap);
+  }
+  & #banner-current .banner-card {
+    min-width:0;
+    border:0;
+    background:var(--os-soft);
+    border-radius:var(--signal-radius);
+    transition:box-shadow .2s,background .2s;
+  }
+  & #banner-current .banner-card:hover {box-shadow:inset 0 0 0 1.5px var(--os-blue)}
+  & #banner-current .banner-card.sc-current {
+    color:#fff;
+    background:linear-gradient(115deg,#2732df,#3547fa);
+  }
+  & #banner-current .banner-card .sc-tune {border-radius:inherit!important}
+  & #banner-current .banner-card .planner-icon {flex:none;border-radius:calc(var(--signal-radius)*.65)}
+  & #banner-current .banner-card > div {min-width:0}
+  & #banner-current .banner-card h3 {overflow-wrap:anywhere}
+  & #banner-current .banner-card .banner-tags .pill {
+    background:color-mix(in srgb,var(--os-blue) 12%,transparent);
+    border:0;border-radius:999px;
+    padding:.3em .7em;
+    white-space:nowrap;
+  }
+  & #banner-current .banner-card.sc-current .banner-tags .pill {background:var(--os-lime);color:#15161b}
+  & #banner-next {gap:var(--signal-gap)}
+
+  @media (min-width:861px) and (aspect-ratio > 9/10) {
+    grid-template-columns:minmax(0,40fr) minmax(0,60fr);
+    column-gap:clamp(18px,3vw,96px);
+    & .sc-screen {padding-inline:0 4px}
+    & .sc-signal {padding-bottom:6px}
+    & .sc-boost :is(.banner-a,.banner-a-label,small) {font-size:clamp(12px,.72vw,17px)}
+    & .sc-boost .banner-a-label {width:auto}
+    & .sc-boost .banner-a img {width:1.45em;height:1.45em}
+    & .sc-boost {flex:1;min-width:0}
+    & .sc-pager .sc-arrow {width:clamp(42px,2.4vw,60px);height:auto;aspect-ratio:1}
+    & :is(#banner-next,.sc-history) :is(.planner-muted,.history-item,p,small,summary) {font-size:clamp(12px,.69vw,16px)}
+    & :is(#banner-next,.sc-history) .history-row h3 {font-size:clamp(14px,.85vw,20px)}
+    & :is(#banner-next,.sc-history) .history-row .pill {font-size:.8em;border-radius:999px}
+    & :is(#banner-next,.sc-history) .history-item img {width:clamp(30px,2vw,48px);height:auto;aspect-ratio:1}
+    & > .planner-intro:has(#banner-region) h1 {font-size:clamp(30px,3.65vw,76px)}
+    &:lang(en) > .planner-intro:has(#banner-region) h1 {font-size:clamp(25px,calc(5.4vw - 34px),72px);letter-spacing:-.045em}
+    @media (max-width:1030px) {
+      &:lang(en) > .planner-intro > div {width:100%}
+      &:lang(en) > .planner-intro {justify-content:space-between}
+    }
+    & > .planner-intro {gap:clamp(8px,.8vw,20px)}
+    & > .planner-intro :is(#banner-region,.sc-oracle-link) {
+      min-height:clamp(38px,2.5vw,56px);
+      padding-inline:clamp(12px,.95vw,24px);
+      font-size:clamp(13px,.85vw,19px);
+    }
+    & > .planner-intro .planner-select {font-size:clamp(12px,.76vw,17px)}
+    & .banner-current-head h2 {font-size:clamp(16px,1.12vw,26px)}
+    & .banner-current-head :is(.planner-muted,.pill,.banner-countdown span,.banner-times p),
+    & #banner-current .banner-card .banner-tags .pill {font-size:clamp(12px,.74vw,17px)}
+    & #banner-current .banner-times {padding-block:clamp(9px,1.3dvh,18px)}
+    & #banner-current .banner-card {gap:clamp(10px,.88vw,22px);padding:clamp(12px,1vw,23px)}
+    & #banner-current .banner-card .banner-a img {width:1.4em;height:1.4em}
+  }
+  @media (min-width:1280px) and (aspect-ratio > 9/10) {
+    & #banner-current .banner-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & #banner-current .banner-card .planner-icon {width:clamp(68px,min(5.65vw,11.5dvh),150px)}
+    & #banner-current .banner-card:only-child {grid-column:1/-1}
+    & #banner-next {display:block;padding-top:var(--signal-gap);padding-bottom:0}
+    & #banner-next > div:first-child {display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:var(--signal-gap)}
+    & #banner-next > div:first-child > * {margin:0}
+    & #banner-next .next-phases {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--signal-gap)}
+    & #banner-next .history-row {border:0;border-radius:var(--signal-radius);background:var(--os-soft);padding:clamp(12px,.8vw,18px)}
+    & #banner-next .next-phases > :not(.history-row) {grid-column:1/-1}
+  }
+  @media (max-width:1199px) {
+    & .sc-tab b {display:none}
+  }
+  @media (max-width:860px),(max-aspect-ratio:9/10) {
+    & > .planner-intro:has(#banner-region) h1 {font-size:clamp(24px,7.4vw,36px)}
+    &:lang(en) > .planner-intro:has(#banner-region) h1 {font-size:clamp(25px,8vw,35px)}
+    &:lang(en) > .planner-intro > div {width:100%}
+  }
+  @media (max-width:350px) {
+    & > .planner-intro > div {width:100%}
+    &:lang(en) .sc-tab {letter-spacing:-.03em}
+  }
+  @media (max-width:600px) {
+    & .sc-tab {font-size:clamp(11px,3vw,13px);padding:6px 1px;min-height:38px}
+    & #banner-current .banner-card {padding:10px 8px}
+    & #banner-current .banner-card .banner-tags .pill {padding:.3em .45em}
+  }
+}

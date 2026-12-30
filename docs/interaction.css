@@ -72,23 +72,23 @@ label:has(> input:is([type="radio"], [type="checkbox"]):enabled):active > span:f
 :root :is(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"])):focus-visible {
   outline-offset: -2px !important;
 }
-:is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field, .showcase-attribute-option):has(> :is(input, select):focus-visible) {
+:is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field):has(> :is(input, select):focus-visible) {
   outline: 2px solid var(--action-accent) !important;
   outline-offset: -2px !important;
 }
-:is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field, .showcase-attribute-option) > :is(input, select):focus {
+:is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field) > :is(input, select):focus {
   outline: none !important;
 }
 /* Pointer focus stays functional after the native picker closes. The next keyboard navigation restores the indicator. */
 @media (forced-colors: none) {
   :root[data-pointer-focus] :is(input, select, textarea, button, summary, a[href], [tabindex], [role="button"]):focus,
-  :root[data-pointer-focus] :is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field, .disc-file-button, .showcase-attribute-option):focus-within,
+  :root[data-pointer-focus] :is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field, .disc-file-button):focus-within,
   :root[data-pointer-focus] label > input:is([type="checkbox"], [type="radio"]):focus + span {
     outline: none !important;
   }
 }
 @media (forced-colors: active) {
-  :is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field, .showcase-attribute-option):has(> :is(input, select):focus-visible) {
+  :is(.language-switch, .search, .search-field, .wall-search, .tool-directory-filter, .wall-filter, .select-field):has(> :is(input, select):focus-visible) {
     outline-color: Highlight !important;
   }
 }
@@ -333,7 +333,7 @@ label:has(> input:is([type="radio"], [type="checkbox"]):enabled):active > span:f
   --nav-wash: #eceffa;
   --nav-guide: #888fa833;
 }
-:root[data-theme="dark"], .tv-wall-page {
+:root[data-theme="dark"] {
   --nav-current: #bac4ff;
   --nav-wash: #292f4b;
   --nav-guide: #a4afd22b;

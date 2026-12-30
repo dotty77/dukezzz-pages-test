@@ -17,28 +17,19 @@
   const allowed = new Set(['', 'index.html', 'agents.html', 'banners.html', 'darkwater-3d.html',
     'darkwater-tactical.html', 'disc-planner.html',
     'gallery.html', 'janus-3d.html', 'materials.html', 'oracle.html', 'showcase.html',
-    'suburbs-3d.html', 'team.html', 'tuning.html', 'tv-wall.html']);
+    'suburbs-3d.html', 'team.html', 'tuning.html', 'home.html']);
   link.href = 'https://dukezzz.com/' + (allowed.has(page) ? page : '');
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   banner.append(label, link);
-  // In the 3D view the bottom corners belong to the touch controls.
-  const title = document.querySelector('body[data-map] .site-header .page-title');
-  if (title) {
-    banner.classList.add('pages-map-notice');
-    const update = () => {
-      const en = document.documentElement.lang === 'en';
-      const full = en ? 'Main site ↗' : '返回正式站 ↗';
-      label.textContent = en ? 'GitHub test site' : 'GitHub 试站';
-      link.textContent = full;
-      link.title = label.textContent + ' · ' + full;
-      link.setAttribute('aria-label', link.title);
-      link.dataset.compact = en ? 'Test→Main' : '试站→主站';
-    };
-    update();
-    window.addEventListener('dukelanguagechange', update);
-    title.append(banner);
-  } else {
-    document.body.append(banner);
+  function update() {
+    const en=document.documentElement.lang==='en';
+    label.textContent=en?'GitHub test site':'GitHub 试站';
+    link.textContent=en?'Main site ↗':'返回正式站 ↗';
+    link.title=label.textContent+' · '+link.textContent;
+    link.setAttribute('aria-label',link.title);
   }
+  update();
+  window.addEventListener('dukelanguagechange',update);
+  document.body.append(banner);
 })();

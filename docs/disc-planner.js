@@ -2,15 +2,17 @@ import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-plann
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
-import {mountExtensionSync} from './disc-extension-sync.js?v=20261229-sync-1';
-import {officialToConfiguration} from './official-equipment.js?v=20261229-agents-1';
+import {mountExtensionSync} from './disc-extension-sync.js?v=20261230-os-1';
+import {officialToConfiguration} from './official-equipment.js?v=20261230-os-1';
+import {mountVisibleDiscImport} from './disc-visible-import.js?v=20261230-os-1';
 import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261229-agents-1';
 import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261229-agents-1';
 import {evaluateContext,assessUsable} from './disc-context.js?v=1ccfed409a0c0838';
 import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {applyPlanningScope} from './disc-scope.js?v=20261229-agents-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
-let data,builds,equipment,details,graduation,mechanics,abilityCatalog,config,alternative='',planIndex=0,team=['',''],tier='starter',busy=false,controller,cacheUntil=0,cacheUid='';
+const DEFAULT_TIER='advanced';
+let data,builds,equipment,details,graduation,mechanics,abilityCatalog,config,alternative='',planIndex=0,team=['',''],tier=DEFAULT_TIER,busy=false,controller,cacheUntil=0,cacheUid='';
 let planningScope='solo',activeImport=null,preferredAgentId='';
 let farmWorker=null,farmTimer,farmResult={status:'unknown'};
 function scrollToDiscSection(id,focus=false){
@@ -18,6 +20,118 @@ function scrollToDiscSection(id,focus=false){
   if(focus){target.tabIndex=-1;target.focus({preventScroll:true});}
   target.style.scrollMarginTop=`${Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().height||74)+16}px`;
   target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+}
+// The quick picker uses the planner's own selection and save paths. It never
+// keeps a second roster, copies a build, or reads an account to change agents.
+function mountQuickSwitch(){
+  const tools=$('disc-head-actions');
+  if(!tools)return;
+  const trigger=el('button','disc-quick-agent');
+  trigger.id='disc-quick-switch';trigger.type='button';
+  trigger.setAttribute('popoverTarget','disc-quick-picker');
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-expanded','false');
+  const portrait=el('img'),name=el('strong'),arrow=el('i');
+  portrait.alt='';arrow.setAttribute('aria-hidden','true');
+  trigger.append(portrait,name,arrow);
+  const panel=el('div','disc-quick-picker');
+  panel.id='disc-quick-picker';panel.setAttribute('popover','auto');
+  panel.setAttribute('role','dialog');
+  trigger.dataset.i18nSkip=panel.dataset.i18nSkip='';
+  const search=el('input'),list=el('div','disc-quick-results');
+  search.type='search';search.autocomplete='off';search.spellcheck=false;
+  panel.append(search,list);
+  tools.prepend(trigger);tools.append(panel);
+  const en=()=>document.documentElement.lang==='en';
+  const local=(zh,english)=>en()?english:zh;
+  const display=a=>en()&&a.nameEn?a.nameEn:a.name;
+  function sync(){
+    const agent=details.agents[config.id];
+    if(portrait.getAttribute('src')!==agent.icon)portrait.src=agent.icon;
+    name.textContent=display(agent);
+    trigger.title=panel.ariaLabel=local('切换代理人','Switch agent');
+    trigger.ariaLabel=trigger.title+' · '+name.textContent;
+    search.ariaLabel=search.placeholder=local('搜索代理人或阵营','Search agent or faction');
+  }
+  let choices=[];
+  function render(){
+    const query=search.value.trim().toLowerCase();
+    const rows=document.createDocumentFragment();
+    for(const {agent,id,saved,imported} of choices){
+      if(query&&![agent.name,agent.nameEn,agent.fullName,agent.fullNameEn,agent.faction,agent.factionEn,id]
+        .some(s=>s?.toLowerCase().includes(query)))continue;
+      const row=el('button'),image=el('img'),label=el('span');
+      row.type='button';row.dataset.quickId=id;
+      row.setAttribute('aria-pressed',String(id===config.id));
+      image.src=agent.icon;image.alt='';image.loading='lazy';
+      const hint=id===config.id?local('当前','Current'):saved?local('本地配装','Saved build'):
+        imported?local('本次导入','Imported'):local(agent.specialty,agent.specialtyEn);
+      label.append(el('strong','',display(agent)),el('small','',hint));
+      row.append(image,label);
+      row.onclick=()=>{
+        panel.hidePopover();
+        if(id!==config.id){
+          if(activeImport?.demo&&imported&&!saved)selectPlannerAgent(id,null,true);
+          else selectPlannerAgent(id);
+        }
+        trigger.focus({preventScroll:true});
+      };
+      rows.append(row);
+    }
+    if(!rows.childElementCount)rows.append(el('p','',local('未找到代理人','No matching agents')));
+    list.replaceChildren(rows);
+    list.scrollTop=0;
+  }
+  function align(){
+    const rect=trigger.getBoundingClientRect();
+    panel.style.top=Math.round(rect.bottom+8)+'px';
+    panel.style.right=Math.max(12,Math.min(innerWidth-rect.right,innerWidth-panel.offsetWidth-12))+'px';
+  }
+  function refreshChoices(){
+    // A remembered UID alone is not an active showcase. Other imports use the full roster.
+    const showcase=activeImport?.uid?activeImport.configs:null;
+    const last=readPlanAt(SAVED_PLAN_KEY)?.config.id;
+    choices=Object.values(details.agents).filter(a=>Object.hasOwn(data.agents,a.id)&&
+      (!showcase||showcase.has(String(a.id)))).map(agent=>{
+      const id=String(agent.id),saved=id===last||readPlanAt(AGENT_PLAN_PREFIX+id)?.config.id===id;
+      const imported=!!activeImport?.configs.has(id);
+      return {agent,id,saved,imported,order:id===config.id?0:saved?1:imported?2:3};
+    }).sort((a,b)=>a.order-b.order||Number(b.id)-Number(a.id));
+    render();
+  }
+  // A pending import can finish while the picker is already open.
+  new MutationObserver(()=>{
+    if(panel.matches(':popover-open'))refreshChoices();
+  }).observe($('disc-showcase-agents'),{childList:true});
+  panel.addEventListener('toggle',()=>{
+    const open=panel.matches(':popover-open');
+    trigger.setAttribute('aria-expanded',String(open));
+    window.removeEventListener('resize',align);
+    if(!open)return;
+    search.value='';refreshChoices();align();
+    window.addEventListener('resize',align);
+    if(matchMedia('(pointer:fine)').matches)search.focus({preventScroll:true});
+  });
+  search.oninput=render;
+  panel.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){
+      e.preventDefault();e.stopPropagation();panel.hidePopover();trigger.focus({preventScroll:true});return;
+    }
+    if(e.key==='Enter'&&e.target===search){e.preventDefault();list.querySelector('button')?.click();return;}
+    if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;
+    if(e.target===search&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+    const items=[...list.querySelectorAll('button')];
+    const index=items.indexOf(e.target),cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    const step={ArrowDown:cols,ArrowUp:-cols,ArrowRight:1,ArrowLeft:-1}[e.key];
+    e.preventDefault();
+    if(index<0)(step>0?items[0]:items.at(-1))?.focus();
+    else if(index+step<0)search.focus();
+    else items[index+step]?.focus();
+  });
+  new MutationObserver(sync).observe($('disc-profile-identity'),{childList:true});
+  window.addEventListener('dukelanguagechange',()=>{sync();if(panel.matches(':popover-open'))render();});
+  sync();
 }
 function mountBuildSettings(){
   const dialog=$('disc-character'), trigger=$('disc-settings-open');
@@ -109,12 +223,17 @@ function savedPlan(value){
   const scope=value.team.some(Boolean)?'team':'solo';if(value.scope!==scope)return null;
   // Older releases require this field when restoring a saved build.
   return {schema:'duke-disc-planner-current-1',config:configuration,team:[...value.team],scope,alternative:value.alternative,tier:value.tier,mode:'improve',planIndex:value.planIndex,
+    ...(value.tier==='starter'?{tierSelected:true}:{}),
     ...(value.editedBlank===true&&configuration.discs.every(d=>!d.subs.length)?{editedBlank:true}:{})};
 }
 function readPlanAt(key){
   try{
     const raw=localStorage.getItem(key);
-    return raw&&raw.length<=SAVED_PLAN_LIMIT?savedPlan(JSON.parse(raw)):null;
+    if(!raw||raw.length>SAVED_PLAN_LIMIT)return null;
+    const stored=JSON.parse(raw);
+    // Earlier versions auto-saved Starter even if the user never opened Farming.
+    if(stored?.tier==='starter'&&stored.tierSelected!==true)stored.tier=DEFAULT_TIER;
+    return savedPlan(stored);
   }catch{return null;}
 }
 function readSavedPlan(id){
@@ -178,6 +297,63 @@ function saveCurrentPlan(acceptShowcase=false,editedBlank=true){
   }
 }
 // End current-plan persistence.
+
+const PUBLIC_UID_KEY='duke-disc-public-uid-v1';
+const validPublicUid=value=>typeof value==='string'&&/^[1-9][0-9]{5,9}$/.test(value);
+let lastPublicUid='';
+try{const saved=localStorage.getItem(PUBLIC_UID_KEY);if(validPublicUid(saved))lastPublicUid=saved;}catch{}
+// Keep only the last successful public roster and the fields needed to rebuild
+// its equipment, separate from per-agent edits. Never store the player profile.
+const SHOWCASE_KEY='duke-disc-public-showcase-v1';
+const showcaseFields=['uid','agents','id','level','promotionLevel','coreSkillEnhancement','mindscape',
+  'weapon','breakLevel','refinement','discs','slot','suitId','rarity','mainStats','subStats',
+  'propertyId','value','baseValue','rollCount','propertyLevel'];
+function clearPublicShowcase(){
+  try{localStorage.removeItem(SHOWCASE_KEY);}catch{}
+}
+function savePublicShowcase(uid,agents){
+  try{
+    localStorage.setItem(SHOWCASE_KEY,JSON.stringify({uid,agents},showcaseFields));
+  }catch{
+    clearPublicShowcase();
+    savedPlanStatus('展柜仅在本页可用，浏览器未能保存。','Showcase available on this page only. Browser storage failed.');
+  }
+}
+function readPublicShowcase(){
+  if(!lastPublicUid)return null;
+  try{
+    const raw=localStorage.getItem(SHOWCASE_KEY);
+    if(!raw||raw.length>60*SAVED_PLAN_LIMIT)return null;
+    const result=JSON.parse(raw);
+    if(result?.uid!==lastPublicUid)return null;
+    const configs=showcaseConfigs(result);
+    for(const value of configs.values()){
+      // Older or non-S discs can still be displayed as unsupported, just as on a fresh lookup.
+      const check=maximumPlanningLevels(value);
+      if(!savedConfiguration({...check,discs:check.discs.map(d=>d.unsupported?
+        {slot:d.slot,setId:'',mainId:d.mainId,level:15,initial:4,subs:[],locked:false,absent:true}:d)}))return null;
+    }
+    const notice=['已恢复上次查询的展柜。','Restored the last showcase from this browser.'];
+    return {uid:lastPublicUid,configs,notice};
+  }catch{return null;}
+}
+function restorePublicShowcase(){
+  const saved=readPublicShowcase();
+  if(!saved)return;
+  activeImport=saved;
+  $('disc-showcase-agents').replaceChildren(...showcaseButtons(saved.configs));
+  setImportStatus(...saved.notice);
+}
+function showPublicUidControls(){
+  const refresh=!!lastPublicUid&&$('disc-uid').value.trim()===lastPublicUid;
+  $('disc-fetch').replaceChildren(uiText('span',refresh?'更新展柜':'读取展柜',refresh?'Refresh showcase':'Read showcase'));
+  $('disc-forget-uid').hidden=!lastPublicUid;
+}
+function rememberPublicUid(uid){
+  lastPublicUid=uid;
+  try{if(uid)localStorage.setItem(PUBLIC_UID_KEY,uid);else localStorage.removeItem(PUBLIC_UID_KEY);}catch{}
+  showPublicUidControls();
+}
 
 function link(url,label){const a=el('a','',label);if(/^https:\/\//.test(url)||/^[\w.-]+\.html(?:[?#].*)?$/.test(url)){a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer';}}return a;}
 function textList(entries){const list=el('ul');for(const t of entries||[])list.append(el('li','',typeof t==='string'?t:t.text||t.note||t.condition||JSON.stringify(t)));return list;}
@@ -288,6 +464,7 @@ function equippedPlanIndex(configuration,plans=builds.agents[configuration.id]?.
   return Math.max(0,plans.findIndex(p=>discs.filter(d=>String(d.setId)===String(p.fourPieceId)).length>=4));
 }
 function setAgent(id,imported=null,rememberAgent=true,plan=null,save=true){
+  const previousAgent=config?.id;
   if(!data.agents[id])throw Error('该角色尚未收录正式服配装数据');
   if($('disc-slot-dialog').open)$('disc-slot-dialog').close();
   preferredAgentId=rememberAgent?String(id):'';
@@ -300,6 +477,7 @@ function setAgent(id,imported=null,rememberAgent=true,plan=null,save=true){
   $('disc-file-status').textContent='';savedPlanStatus();
   syncPlannerAddress();
   renderAll(save);
+  if(config.id!==previousAgent)document.dispatchEvent(new Event('duke:planner-agent-changed'));
 }
 function renderAvailability(){
   const box=$('disc-availability');if(!box)return;
@@ -1378,9 +1556,11 @@ function selectPlannerAgent(id,plan=activeImport?.plan,fromImport=false){
   }else $('disc-import-status').replaceChildren();
 }
 function loadSingleAgent(imported,notice,plan=null){
+  if(planStorageReady)clearPublicShowcase();
   cacheUid='';cacheUntil=0;$('disc-showcase-agents').replaceChildren();
   activeImport={configs:new Map([[String(imported.id),clone(imported)]]),notice,plan};
   selectPlannerAgent(String(imported.id),plan,true);
+  if(planStorageReady)$('disc-import').dispatchEvent(new Event('duke:build-imported'));
 }
 function equipmentKey(value){
   const leveled=maximumPlanningLevels(value);
@@ -1404,6 +1584,7 @@ function returnFromDemo(){
   if(!plan)return;
   activeImport=null;$('disc-showcase-agents').replaceChildren();
   setAgent(plan.config.id,plan.config,true,plan,false);
+  restorePublicShowcase();
   setImportStatus('已返回原配装。','Restored your original build.');
 }
 function saveShowcasePreview(){
@@ -1413,6 +1594,7 @@ function saveShowcasePreview(){
     return;
   }
   activeImport=null;$('disc-showcase-agents').replaceChildren();
+  clearPublicShowcase();
   syncPlannerAddress();renderAll(false);
   setImportStatus('该角色的新配装已保存。','Saved the new build for this agent.');
 }
@@ -1432,37 +1614,48 @@ function previewShowcase(configs,selected,buttons,stage,canSave=false){
   activeImport={configs,notice,uid:'',demo,canSave};$('disc-showcase-agents').replaceChildren(...buttons);
   tier=stage;selectPlannerAgent(selected,null,true);
 }
-function consumeShowcase(result,isDemo,uid,planAtStart){
-  if(!Array.isArray(result?.agents))throw Error('展柜资料不完整');
+function showcaseConfigs(result){
+  if(!Array.isArray(result?.agents)||result.agents.length>60)throw Error('展柜资料不完整');
   const agents=result.agents.filter(a=>a&&Object.hasOwn(data.agents,String(a.id)));
   if(!agents.length)throw Error('展柜没有可规划的正式服角色');
-  const configs=new Map(agents.map(a=>[String(a.id),normalizedToConfiguration(a,data)]));
-  const buttons=[...configs.keys()].map(id=>{
+  // An empty array represents six empty slots. A missing or malformed list
+  // is not an empty build, and must not replace the current import or UID.
+  const validSlot=d=>/^[1-6]$/.test(String(d?.slot));
+  if(agents.some(a=>!Array.isArray(a.discs)||a.discs.length>6||!a.discs.every(validSlot)||
+    new Set(a.discs.map(d=>Number(d.slot))).size!==a.discs.length))throw Error('展柜资料不完整');
+  return new Map(agents.map(a=>[String(a.id),normalizedToConfiguration(a,data)]));
+}
+function showcaseButtons(configs){
+  return [...configs.keys()].map(id=>{
     const agent=details.agents[id],control=button('',()=>selectPlannerAgent(id,null,true),'disc-profile-agent'),image=el('img');
     image.src=agent.icon;image.alt='';image.width=36;image.height=36;
     control.append(image,uiText('span',agent.name,agent.nameEn));control.dataset.agentId=id;
     control.setAttribute('aria-pressed',String(config.id===id));return control;
   });
+}
+function consumeShowcase(result,isDemo,uid,planAtStart){
+  const configs=showcaseConfigs(result),buttons=showcaseButtons(configs);
+  const agents=result.agents.filter(a=>a&&configs.has(String(a.id)));
   if(isDemo){
     const first=agents.reduce((best,a)=>(a.discs?.length||0)>(best.discs?.length||0)?a:best);
     previewShowcase(configs,String(first.id),buttons,tier);
     return;
   }
-  const notice=['已载入公开配装。','Public build loaded.'];
+  const notice=[`已载入公开配装（UID ${uid}）。`,`Public build loaded for UID ${uid}.`];
   const selected=configs.has(preferredAgentId)?preferredAgentId:String(agents[0].id);
   const sameAgent=selected===String(config.id),current=equipmentKey(config);
   const previous=activeImport?.uid===uid&&activeImport.configs.get(selected);
   const unchangedSource=sameAgent&&previous&&current===equipmentKey(previous);
   const hasLocalPlan=activeImport||current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))||
-    team.some(Boolean)||alternative||planIndex!==equippedPlanIndex(config)||tier!=='starter';
+    team.some(Boolean)||alternative||planIndex!==equippedPlanIndex(config)||tier!==DEFAULT_TIER;
   const sameEquipment=sameAgent&&current===equipmentKey(configs.get(selected));
-  const fillsMissing=(!activeImport?.uid||activeImport.uid===uid)&&sameAgent&&
+  const fillsMissing=lastPublicUid===uid&&sameAgent&&
     fillsSavedShowcase(agents.find(a=>String(a.id)===selected),configs.get(selected),current);
   const preserve=planAtStart!==planningInputsKey()||hasLocalPlan&&!unchangedSource&&!sameEquipment&&!fillsMissing;
   const settings=sameAgent&&hasLocalPlan?{team:[...team],alternative,tier,planIndex}:null;
   activeImport={configs,notice,uid};$('disc-showcase-agents').replaceChildren(...buttons);
   if(preserve){
-    setImportStatus('当前方案已保留。点击下方角色可载入展柜配装。','Current plan kept. Select an agent below to load their showcase gear.');
+    setImportStatus(`已读取 UID ${uid} 的展柜。选择下方角色可载入展柜配装，当前方案已保留。`,`Showcase for UID ${uid} loaded. Select an agent below to use their showcase gear. Current plan kept.`);
   }else{
     selectPlannerAgent(selected,settings,true);
   }
@@ -1478,7 +1671,7 @@ function readHandoff(requested){
   }catch{return null;}
 }
 function loadHandoff(agent,remembered){
-  const stage=validTier(agent.planningTier)?agent.planningTier:'small';
+  const stage=validTier(agent.planningTier)?agent.planningTier:DEFAULT_TIER;
   const incoming=normalizedToConfiguration(agent,data);
   const demo=agent.isDemo===true||agent.demo===true;
   if(demo||remembered&&equipmentKey(incoming)!==equipmentKey(remembered.config)){
@@ -1501,7 +1694,7 @@ async function readShowcase(isDemo){
   if(busy)return;
   const uid=$('disc-uid').value.trim();
   if(!isDemo){
-    if(!/^[1-9][0-9]{5,9}$/.test(uid))return;
+    if(!validPublicUid(uid))return;
     if(uid===cacheUid&&Date.now()<cacheUntil){$('disc-import-status').textContent=`上游缓存尚余 ${Math.ceil((cacheUntil-Date.now())/1000)} 秒，稍后再试。`;return;}
   }
   if(!isDemo&&activeImport?.demo)returnFromDemo();
@@ -1520,18 +1713,43 @@ async function readShowcase(isDemo){
     if(!isDemo&&String(result.uid)!==uid)throw Error('展柜UID与请求不一致');
     if(!isDemo&&$('disc-uid').value.trim()!==uid)return;
     consumeShowcase(result,isDemo,uid,planAtStart);
-
+    if(!isDemo){rememberPublicUid(uid);savePublicShowcase(uid,result.agents);}
+    $('disc-import').dispatchEvent(new Event('duke:build-imported'));
     cacheUid=isDemo?'':uid;cacheUntil=isDemo?0:Date.now()+Math.max(0,Number(result.ttl)||0)*1000;
   }catch(error){
-    if(controller===request)$('disc-import-status').textContent=error.name==='AbortError'?'读取已取消或超时，原方案保留。':`${error.message}，原方案保留。`;
+    if(controller===request)$('disc-import-status').textContent=error.name==='AbortError'?'读取已取消或超时，原方案保留。':`${error.message.replace(/[。！；，.]+$/,'')}，原方案保留。`;
   }finally{clearTimeout(timer);endImport(request);}
 }
 $('disc-uid-form').onsubmit=e=>{e.preventDefault();return readShowcase(false);};
+$('disc-uid').value=lastPublicUid;
+showPublicUidControls();
+$('disc-uid').oninput=()=>{
+  if(busy){cancelImport();setImportStatus('UID 已更改，当前方案已保留。','UID changed. Your current plan is preserved.');}
+  showPublicUidControls();
+};
+$('disc-forget-uid').onclick=()=>{
+  cancelImport();if($('disc-uid').value.trim()===lastPublicUid)$('disc-uid').value='';
+  if(activeImport?.uid){activeImport=null;$('disc-showcase-agents').replaceChildren();}
+  cacheUid='';cacheUntil=0;clearPublicShowcase();rememberPublicUid('');
+  setImportStatus('已忘记上次的展柜 UID，当前方案已保留。','The last showcase UID was forgotten. Your current plan is preserved.');
+};
 $('disc-cancel').onclick=()=>{cancelImport();$('disc-import-status').textContent='读取已取消或超时，原方案保留。';};
 $('disc-demo').onclick=()=>readShowcase(true);
 $('disc-file-status').after(uiText('p','此浏览器会为每位代理人保留最近一套有效配装。试用示例不会覆盖你的配装。','This browser keeps your latest valid build for each agent. Trying an example does not overwrite your build.','disc-muted'));
 $('disc-reset').onclick=()=>{cancelImport();setAgent(config.id);setImportStatus('已重置当前角色。','Current agent reset.');};
-$('disc-export').onclick=()=>{const errors=validateConfiguration(config,data);if(errors.length){$('disc-validation').textContent=errors.join('；');return;}const blob=new Blob([JSON.stringify({schema:'bagel-disc-plan-1',config,team,scope:planningScope,alternative,tier,mode:'improve'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=`${details.agents[config.id].name}-驱动盘方案.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('disc-export').onclick=()=>{
+  const errors=validateConfiguration(config,data);
+  $('disc-file-status').replaceChildren();
+  if(errors.length){
+    $('disc-validation').textContent=$('disc-file-status').textContent=errors.join('；');
+    return;
+  }
+  const plan={schema:'bagel-disc-plan-1',config,team,scope:planningScope,alternative,tier,planIndex,mode:'improve'};
+  const blob=new Blob([JSON.stringify(plan,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=el('a');
+  a.href=url;a.download=`${details.agents[config.id].name}-驱动盘方案.json`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 $('disc-file').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   e.target.value='';
@@ -1540,11 +1758,19 @@ $('disc-file').onchange=async e=>{
     if(file.size>100000)throw Error('方案文件过大');
     const x=JSON.parse(await file.text());
     if(controller!==request)return;
-    if(x.schema!=='bagel-disc-plan-1')throw Error('不是本站驱动盘方案');
-    const imported=maximumPlanningLevels(x.config),errors=validateConfiguration(imported,data);
+    if(x?.schema!=='bagel-disc-plan-1'||!Array.isArray(x.config?.discs)||x.config.discs.some(d=>!d))throw Error('不是本站驱动盘方案');
+    const candidate=maximumPlanningLevels(x.config),errors=validateConfiguration(candidate,data);
     if(errors.length)throw Error(errors.join('；'));
-    const plan={team:x.team,alternative:mechanics.agents[imported.id]?.alternatives?.some(a=>a.id===x.alternative)?x.alternative:'',
-      tier:validTier(x.tier)?x.tier:'small',planIndex:equippedPlanIndex(imported)};
+    // Normalize slot order and missing lock flags before applying a build.
+    // Reject malformed values that cannot be saved and restored.
+    candidate.discs=candidate.discs.map(d=>({locked:false,...d})).sort((a,b)=>a.slot-b.slot);
+    const imported=savedConfiguration(candidate);
+    if(!imported)throw Error('不是本站驱动盘方案');
+    // Locked discs can differ from the chosen four-piece reference.
+    const alt=mechanics.agents[imported.id]?.alternatives?.find(a=>a.id===x.alternative);
+    const plans=alt?.sets||builds.agents[imported.id]?.sets||[];
+    const plan={team:x.team,alternative:alt?.id||'',tier:validTier(x.tier)?x.tier:DEFAULT_TIER,
+      planIndex:Number.isInteger(x.planIndex)&&plans[x.planIndex]?x.planIndex:equippedPlanIndex(imported,plans)};
     loadSingleAgent(imported,['已导入方案。','Plan imported.'],plan);
   }catch(error){
     if(controller===request)$('disc-import-status').textContent=`导入失败：${error.message}`;
@@ -1579,12 +1805,30 @@ try{
     setAgent(requested);
   }else setAgent('1611',null,false);
   if(handoff){
-    try{loadHandoff(handoff,remembered);}
+    try{loadHandoff(handoff,remembered);if(!activeImport?.demo)clearPublicShowcase();}
     catch{setImportStatus('展柜配装未能载入，原配装已保留。','Could not load showcase gear. Your original build was kept.');}
-  }
+  }else restorePublicShowcase();
   planStorageReady=true;
   // A bare link to an unconfigured agent must not replace another agent's last build.
   if(known&&(handoff||restore||!readPlanAt(SAVED_PLAN_KEY)))saveCurrentPlan(false,Boolean(handoff||remembered?.editedBlank));
+  mountVisibleDiscImport($('disc-visible-import'),{data,equipment,agents:details.agents,getAgentId:()=>config.id,onApply(discs,agentId){
+    if(!Object.hasOwn(data.agents,agentId)||!Array.isArray(discs)||discs.length!==6)throw Error('Invalid drive disc selection');
+    const current=!activeImport?.demo&&String(config.id)===String(agentId);
+    const remembered=current?null:readSavedPlan(String(agentId));
+    const base=current?config:remembered?.config||newConfiguration(agentId,builds.agents[agentId],equipment,data);
+    const imported=maximumPlanningLevels({...base,discs:clone(discs)});
+    const errors=validateConfiguration(imported,data);
+    if(errors.length)throw Error(errors.join(' / '));
+    const notice=['已采用画面中的驱动盘。音擎和影画使用该角色的规划设置。','Drive Discs applied. W-Engine and Mindscape use this agent’s planning settings.'];
+    cancelImport();
+    if(!current){loadSingleAgent(imported,notice,remembered);return;}
+    clearPublicShowcase();
+    config=imported;
+    activeImport={configs:new Map([[String(agentId),clone(imported)]]),notice};
+    cacheUid='';cacheUntil=0;$('disc-showcase-agents').replaceChildren();
+    renderAll();setImportStatus(...notice);
+    $('disc-import').dispatchEvent(new Event('duke:build-imported'));
+  }});
   // A quick-sync click applies only to the build on screen when the guide opened.
   // This snapshot stays in this tab. It never goes to the extension or the guide.
   const planSnapshot=planningInputsKey;
@@ -1596,7 +1840,7 @@ try{
     cancelImport();
     const provider=meta.source==='hoyolab'?'HoYoLAB':'米游社',providerEn=meta.source==='hoyolab'?'HoYoLAB':'Miyoushe';
     const sameAgent=!activeImport?.demo&&String(config.id)===String(imported.id);
-    const customPlan=team.some(Boolean)||alternative||tier!=='starter'||planIndex!==equippedPlanIndex(config);
+    const customPlan=team.some(Boolean)||alternative||tier!==DEFAULT_TIER||planIndex!==equippedPlanIndex(config);
     const settings=sameAgent&&customPlan?{team:[...team],alternative,tier,planIndex}:null;
     loadSingleAgent(imported,[`已同步${provider}配装。`,`${providerEn} build synced.`],settings);
   };
@@ -1604,6 +1848,8 @@ try{
   mountExtensionSync($('disc-hoyolab-sync'),'global',syncOptions);
   mountExtensionSync($('disc-mys-browser-sync'),'cn',syncOptions);
   mountBuildSettings();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountQuickSwitch,{once:true});
+  else mountQuickSwitch();
   // Extension UI v2 retires its observers on pagehide. A new document restarts them.
   // Only reload a recoverable plan, never interrupt a trial, demo, import or undo.
   window.addEventListener('pageshow',event=>{
@@ -1613,9 +1859,9 @@ try{
     const stored=readSavedPlan(new URL(location.href).searchParams.get('agent'));
     const current=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex,editedBlank:stored?.editedBlank});
     const pristine=!stored&&!activeImport&&!preferredAgentId&&String(config.id)==='1611'
-      &&!team.some(Boolean)&&!alternative&&tier==='starter'&&planIndex===equippedPlanIndex(config)
+      &&!team.some(Boolean)&&!alternative&&tier===DEFAULT_TIER&&planIndex===equippedPlanIndex(config)
       &&equipmentKey(config)===equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data));
-    const editing=Boolean($('disc-uid').value.trim())||document.querySelector('dialog[open]')||!swapReceipt.hidden;
+    const editing=$('disc-uid').value.trim()!==lastPublicUid||document.querySelector('dialog[open]')||!swapReceipt.hidden;
     if(!busy&&!editing&&!activeImport?.demo&&!activeImport?.uid&&
       (pristine||(current&&JSON.stringify(current)===JSON.stringify(stored)))){
       location.reload();

@@ -200,5 +200,12 @@ export function createLiftLinks(scene, getOffset, inView, isEnabled, getSelected
     }
     return count;
   }
-  return {clear,build,update};
+  function setTheme(dark) {
+    for (const material of [railMaterial,ghostMaterial,muted]) material.color.setHex(dark ? 0x828aff : 0x08696e);
+    for (const material of [transferMaterial,mutedTransfer]) material.color.setHex(dark ? 0xa4a9f7 : 0x673e8a);
+    glassMaterial.color.setHex(dark ? 0x9ca5ff : 0x57e6da);
+    highlight.color.setHex(dark ? 0x3941ad : 0x006a73);
+    core.color.setHex(dark ? 0xe2e4ff : 0x82fff2);
+  }
+  return {clear,build,update,setTheme};
 }

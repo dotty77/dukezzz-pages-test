@@ -389,11 +389,13 @@ function setFiltersOpen(open) {
   const panel=$('filter-panel'), trigger=$('open-filters'), shade=$('sidebar-shade');
   const wasOpen=!shade.hidden;
   open=open&&narrowFilters.matches;
-  document.querySelector('.map-layout').classList.toggle('filters-open',open);
+  const layout=document.querySelector('.map-layout');
+  layout.classList.toggle('filters-open',open);
   shade.hidden=!open;
   panel.inert=narrowFilters.matches&&!open;
   document.querySelector('.workspace').inert=open;
-  trigger.setAttribute('aria-expanded',String(open));
+  // Finishing asynchronous roam setup only resets the mobile overlay.
+  trigger.setAttribute('aria-expanded',String(open||layout.classList.contains('scene-drawer')));
   if(open&&!wasOpen)$('close-filters').focus({preventScroll:true});
   if(!open&&wasOpen&&narrowFilters.matches)trigger.focus({preventScroll:true});
 }

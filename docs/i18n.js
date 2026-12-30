@@ -14,7 +14,7 @@
   const skip='script,style,noscript,pre,code,textarea,input,[contenteditable="true"],[data-i18n-skip],.language-switch';
   const builtin={
     '探索地图':'Explore Map','物资图鉴':'Item Atlas','代理人资料':'Agents',
-    '资料图鉴':'Agent Guide','角色练度':'Showcase','驱动盘规划':'Drive Disc Planner','配队检查':'Team Check','养成计算':'Material Planner','卡池日历':'Banner Calendar','DUKE首页':'DUKE home',
+    '资料图鉴':'Agent Guide','驱动盘规划':'Drive Disc Planner','配队检查':'Team Check','养成计算':'Material Planner','卡池日历':'Banner Calendar','DUKE首页':'DUKE home',
     '主要导航':'Main navigation','代理人功能':'Agent tools','绝区零':'Zenless Zone Zero',
     '本地预览':'Local preview','本地预览 · 未发布':'Local preview · Not published','未发布':'Not published',
     '本地预览，尚未发布到 dukezzz.com':'Local preview; not published to dukezzz.com',
@@ -114,7 +114,7 @@
     if(loaded)return;if(loading)return loading;
     loading=(async()=>{
       const names=['map-tuning-en','tools-en','game-en'];
-      const data=await Promise.all(names.map(async name=>{const r=await fetch(`locales/${name}.json?v=${name==='game-en'?'20261219-refresh-1':name==='tools-en'?'20261209-archive-refresh-1':VERSION}`,{cache:'no-cache'});if(!r.ok)throw Error('English catalog unavailable');return r.json();}));
+      const data=await Promise.all(names.map(async name=>{const r=await fetch(`locales/${name}.json?v=${name==='game-en'?'20261219-refresh-1':name==='tools-en'?'20261230-os-1':VERSION}`,{cache:'no-cache'});if(!r.ok)throw Error('English catalog unavailable');return r.json();}));
       for(const d of data)register(d);compile();loaded=true;
       window.dispatchEvent(new Event('dukelanguageready'));
     })().finally(()=>{loading=null;});return loading;
@@ -142,7 +142,7 @@
       return;
     }
     let u;try{u=new URL(href,location.href);}catch{return;}
-    if(u.origin!==location.origin||!/^\/(?:index|gallery|agents|showcase|disc-planner|tv-wall|oracle|banners|team|materials)?(?:\.html)?\/?$/.test(u.pathname))return;
+    if(u.origin!==location.origin||!/^\/(?:index|gallery|agents|disc-planner|oracle|banners|team|materials)?(?:\.html)?\/?$/.test(u.pathname))return;
     // Only concrete DOM URLs are updated; template literals in source files never pass through URL serialization.
     if(new URLSearchParams(location.search).has('lang')||language==='en'){u.searchParams.set('lang',language);const next=u.pathname+u.search+u.hash;if(next!==href)link.setAttribute('href',next);}
   }

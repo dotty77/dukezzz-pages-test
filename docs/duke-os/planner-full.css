@@ -1,0 +1,414 @@
+/* Keep the original planner DOM, state attributes and keyboard targets. */
+html.duke-ui:is([data-page="team"],[data-page="disc-planner"]) :is(main, .disc-settings-dialog, .disc-visible-dialog) {
+  --surface: var(--os-paper);
+  --surface-muted: var(--os-soft);
+  --text: var(--os-ink);
+  --muted: color-mix(in srgb, var(--os-ink) 72%, var(--os-paper));
+  --line: var(--os-rule);
+  --accent: var(--os-blue);
+  --theme-accent-bg: color-mix(in srgb, var(--os-blue) 9%, var(--os-paper));
+  --cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  --signal: #2532ee;
+  --carbon: #151417;
+  --screen: radial-gradient(#fff3 .85px, transparent 1px) 0 0 / 5px 5px;
+  color: var(--text);
+  accent-color: var(--accent);
+}
+html.duke-ui:is([data-page="team"],[data-page="disc-planner"]) {
+  & :is(.planner-intro,.disc-entry) h1 {
+    font: 900 clamp(32px, 3.5vw, 52px)/1.2 var(--os-bold);
+    letter-spacing: -.045em;
+    color: var(--os-ink);
+    transform: skewX(-9deg);
+    transform-origin: left bottom;
+    -webkit-text-stroke: .025em;
+    margin: 0;
+    padding-inline-end: .25em;
+  }
+  & :is(.planner-intro,.disc-entry) h1::before {
+    display: inline-block;
+    margin: 0 .5em .1em .12em;
+    padding: .16em .42em .2em;
+    font: 900 .44em/1 var(--os-bold);
+    letter-spacing: -.04em;
+    vertical-align: middle;
+    background: var(--signal);
+    color: white;
+  }
+  & :is(.team-workspace,.rotation-section-head,.disc-settings-head,.disc-farm-head,.disc-goal-header) h2 {
+    font: 900 clamp(20px, 1.65vw, 26px)/1.32 var(--os-bold);
+    letter-spacing: -.03em;
+    transform: skewX(-8deg);
+    transform-origin: left bottom;
+    -webkit-text-stroke: .018em;
+  }
+  & :is(.team-workspace,.rotation-guide,.disc-entry,.disc-settings-dialog,.disc-visible-dialog,.disc-planning-grid) :is(button,select,input,textarea) { border-radius: 0; }
+  & :is(.team-workspace,.rotation-guide,.disc-entry,.disc-settings-dialog,.disc-visible-dialog,.disc-planning-grid) :is(button,select,input,textarea,summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (max-width: 760px) {
+    & :is(.planner-intro,.disc-entry) h1 { font-size: clamp(26px, 7vw, 35px); }
+  }
+}
+html.duke-ui:lang(en):is([data-page="team"],[data-page="disc-planner"]) :is(.planner-intro,.disc-entry) h1 {
+  font-size: clamp(23px, 3.2vw, 44px);
+}
+
+/* 06 / Squad selection and rotation practice */
+html.duke-ui[data-page="team"] {
+  & .planner-main { width: min(100%, 1480px); }
+  & .planner-intro h1::before { content: "06"; }
+  & .team-workspace { gap: clamp(14px, 2vw, 32px); }
+  & .team-workspace > .panel { border: none; border-radius: 0; box-shadow: none; }
+  & .team-workspace .team-squad {
+    --text: #fff;
+    --muted: #dce1ff;
+    --surface: #171723;
+    --accent: var(--os-lime);
+    --line: #ffffff50;
+    --surface-muted: #1c2154;
+    background: linear-gradient(145deg,transparent 50%,#131990ad), var(--screen), var(--signal);
+    color: #fff;
+    padding: clamp(16px, 1.65vw, 26px);
+    position: relative;
+    isolation: isolate;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  }
+  & .team-panel-heading h2 { color: #fff; }
+  & .team-count { color: var(--os-lime); font: 900 italic 18px/1 var(--os-bold); white-space: nowrap; order: 1; }
+  & .team-panel-heading::after {
+    content: "";
+    flex: 1; height: 1px;
+    background: var(--line);
+  }
+  & .team-workspace .team-slot {
+    min-width: 0;
+    min-height: 88px;
+    background: #111121;
+    color: white;
+    border: 1px solid transparent;
+  }
+  & .team-workspace .team-vacancy {
+    border: 1px dashed #ffffff70;
+    border-radius: 0;
+    background: #0d105f6b;
+    padding-inline: 16px;
+    color: #eeeefe;
+    font-weight: 600;
+  }
+  & .team-slot-letter {
+    border: none;
+    color: white;
+    font: 900 italic 34px/1 var(--os-bold);
+    margin-right: 4px;
+    flex: none;
+  }
+  & .team-workspace .team-slot.filled:hover { border-color: var(--os-lime); }
+  & .team-workspace .team-slot.filled img { width: 65px; height: 70px; border-radius: 0; clip-path: var(--cut); background: #2e2f42; }
+  & .team-workspace .team-slot-position { color: var(--os-lime); }
+  & .team-workspace .slot-remove { color: white; font-size: 20px; }
+  & .team-workspace .team-order-button,
+  & .team-workspace .team-bar .ghost-button {
+    background: #13187773;
+    color: white;
+    border: 1px solid var(--line);
+    font-weight: 650;
+  }
+  & .team-workspace .team-bar .ghost-button:hover,
+  & .team-workspace .team-order-button:enabled:hover { background: var(--carbon); color: var(--os-lime); }
+  & .team-workspace .team-summary b { color: var(--os-lime); font: 900 italic 18px var(--os-bold); margin-right: .3em; }
+  & .team-workspace button.team-practice-link {
+    background: var(--os-lime);
+    color: var(--carbon);
+    clip-path: var(--cut);
+    border: 0;
+    font-weight: 900;
+    border-radius: 0;
+  }
+  & .team-workspace button.team-practice-link:focus-visible { outline-offset: -4px; outline-color: #000; }
+  & .team-workspace button.team-practice-link:hover { background: white; }
+  & .team-workspace .team-result { border-radius: 0; background: var(--surface); border: 0; }
+  & .team-workspace .team-result[data-status="active"] { box-shadow: inset 0 3px var(--os-lime); }
+  & .team-workspace .team-roster {
+    min-width: 0;
+    border-block: 2px solid var(--text);
+    background: transparent;
+    padding: 10px 0;
+  }
+  & .team-roster > summary { padding-right: 7px; }
+  & .team-roster > summary:hover { color: var(--os-blue); }
+  & .team-roster .picker-tools input[type="search"] {
+    background: var(--surface);
+    border: 1px solid var(--text);
+    box-shadow: inset 5px 0 var(--text);
+    color: var(--text);
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+  & .team-roster .picker-tools input[type="search"]::placeholder { color: var(--muted); opacity: .92; }
+  & .team-roster .picker-chips::before { font-weight: 700; color: var(--muted); }
+  & .team-roster .picker-chips button {
+    padding-inline: 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 700;
+  }
+  & .team-roster .picker-chips button:hover { background: var(--theme-accent-bg); color: var(--accent); }
+  & .team-roster .picker-chips button[aria-pressed=true] { background: var(--carbon); color: var(--os-lime); }
+  & .team-roster .picker-grid { padding: 4px 3px; scrollbar-color: var(--os-blue) var(--surface-muted); }
+  & .team-roster .picker-card {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+  & .team-roster .picker-card img {
+    margin-bottom: 8px;
+    border-radius: 0;
+    background: linear-gradient(123deg, var(--surface-muted) 68%, var(--line) 68%);
+    clip-path: var(--cut);
+  }
+  & .team-roster .picker-card > span { font-weight: 800; font-size: 14px; }
+  & .team-roster .picker-card small { font-size: 12px; }
+  & .team-roster .picker-card:hover,
+  & .team-roster .picker-card[aria-pressed=true] {
+    color: white;
+    background: var(--signal);
+    border-color: var(--signal);
+    box-shadow: none;
+  }
+  & .team-roster .picker-card:is(:hover,[aria-pressed=true]) small { color: white; }
+  & .team-roster .picker-card[aria-pressed=true]::after { color: var(--carbon); background: var(--os-lime); border-radius: 0; font-weight: 900; }
+  & .rotation-guide { border: none; border-radius: 0; background: transparent; }
+  & :is(.rotation-config,.rotation-workflow) { padding-inline: 0; }
+  & .rotation-guide .rotation-build { border: 0; border-top: 3px solid var(--os-blue); }
+  & .rotation-guide :is(.rotation-build,.rotation-build-heading img,.rotation-coverage,.rotation-timeline-scroll,.rotation-recommendation) { border-radius: 0; }
+  & .rotation-guide :is(.rotation-current,.rotation-handoff-cue,.rotation-position-plan) { border-radius: 0; }
+  & .rotation-guide .rotation-current {
+    border: 0;
+    border-top: 4px solid var(--signal);
+    background: var(--surface-muted);
+  }
+  & .rotation-current h4 {
+    font: 900 clamp(21px,2vw,30px)/1.35 var(--os-bold);
+    letter-spacing: -.025em;
+    transform: skewX(-7deg);
+    transform-origin: left bottom;
+    padding-inline-end: .6em;
+  }
+  & .rotation-current .rotation-step-meta { color: var(--os-blue); font-weight: 800; }
+  & .rotation-current .rotation-action kbd { border-radius: 0; background: var(--carbon); color: var(--os-lime); }
+  & .rotation-current .rotation-handoff-cue { border-inline-start: 4px solid var(--signal); background: var(--surface); }
+  & .rotation-guide .rotation-build-heading img { clip-path: var(--cut); }
+  & .rotation-guide .rotation-button-primary,
+  & .rotation-guide .rotation-phase[aria-current="step"] { background: var(--signal); color: white; border-color: var(--signal); font-weight: 700; }
+  & .rotation-guide .rotation-phase[aria-current="step"] .rotation-phase-number { background: var(--os-lime); color: var(--carbon); border: 0; }
+  & .rotation-guide .rotation-lane-front[aria-current="step"] { box-shadow: inset 4px 0 var(--os-blue); }
+  @media (min-width: 761px) {
+    & .team-roster .picker-grid { grid-template-columns: repeat(auto-fill,minmax(98px,1fr)); gap: 14px 12px; }
+    & .team-workspace:has(.team-roster[open]) .team-slots { gap: 10px; }
+  }
+  @media (max-width: 760px) {
+    & .team-workspace .team-squad { padding: 14px 12px; }
+    & .team-workspace .team-slot { min-height: 48px; padding-inline: 4px; }
+    & .team-workspace .team-slot-letter { font-size: 18px; margin: 0; }
+    & .team-workspace .team-slot.filled img { width: 42px; height: 42px; }
+    & .team-workspace .team-order-button { white-space: normal; overflow-wrap: anywhere; }
+    & .team-roster .picker-card > span { font-size: 13px; }
+    & .team-roster .picker-chips button { padding-inline: 8px; }
+    & .team-workspace .team-vacancy { font-size: 10px; overflow-wrap: anywhere; }
+  }
+}
+
+/* 05 / Drive Disc Planner */
+html.duke-ui[data-page="disc-planner"] {
+  & .disc-entry h1::before { content: "05"; }
+  & .disc-entry #disc-uid {
+    color: var(--text);
+    border: 1px solid var(--text);
+    box-shadow: inset 5px 0 var(--text);
+    padding-inline: 15px 6px;
+    background: var(--surface);
+    border-radius: 0;
+  }
+  & .disc-entry #disc-uid-form button { border-radius: 0; }
+  & .disc-entry :is(#disc-fetch,#disc-demo) {
+    background: var(--carbon);
+    border: 0;
+    color: var(--os-lime);
+    font-weight: 800;
+    box-shadow: none;
+    border-radius: 0;
+    min-height: 40px;
+  }
+  & .disc-entry #disc-demo { color: var(--text); background: var(--surface-muted); }
+  & .disc-entry :is(#disc-fetch,#disc-demo):enabled:hover { background: var(--signal); color: white; }
+  & .disc-entry #disc-import-toggle { color: var(--text); }
+  & .disc-entry .disc-import-methods { border-radius: 0; border: 1px solid var(--line); }
+  & .disc-profile-toolbar #disc-showcase-agents { gap: 4px; }
+  & .disc-profile-toolbar .disc-profile-agent {
+    padding: 4px 11px 4px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 2px solid var(--line);
+    color: var(--os-ink);
+  }
+  & .disc-profile-toolbar .disc-profile-agent img { border-radius: 0; }
+  & .disc-profile-toolbar .disc-profile-agent:hover { background: var(--theme-accent-bg); border-color: var(--accent); }
+  & .disc-profile-toolbar .disc-profile-agent[aria-pressed=true] { background: var(--signal); color: white; border-color: var(--signal); }
+  & .disc-profile-card {
+    --profile-ink: white;
+    --profile-soft: #e6e6ee;
+    --profile-mark: var(--os-lime);
+    background: var(--carbon);
+    border-radius: 0;
+    border: 0;
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+  }
+  & .disc-profile-card::before {
+    background: var(--screen), var(--signal);
+    mask-image: none;
+    clip-path: polygon(0 0, 45% 0, 35% 100%, 0 100%);
+  }
+  & .disc-profile-visual { width: 45%; mask-image: none; clip-path: polygon(0 0,100% 0,78% 100%,0 100%); }
+  & .disc-profile-visual img { object-position: 60% 22%; opacity: 1; }
+  & .disc-profile-visual::after {
+    background: linear-gradient(0deg, #131127 0%, #14105db0 23%, transparent 72%),
+                linear-gradient(60deg, #0a08a8c9 10%, transparent 55%);
+  }
+  & .disc-profile-name {
+    font: 900 clamp(34px, 3.6vw, 55px)/1.05 var(--os-bold);
+    transform: skewX(-8deg);
+    transform-origin: left bottom;
+    -webkit-text-stroke: .025em;
+    text-shadow: 2px 3px var(--carbon);
+  }
+  & .disc-profile-meta { color: white; font-weight: 700; }
+  & .disc-profile-set b { border: 0; border-radius: 0; color: var(--os-lime); background: var(--carbon); }
+  & .disc-caption-actions :is(#disc-farm-jump,#disc-settings-open,#disc-trial-open) {
+    border: 1px solid #ffffff80;
+    border-radius: 0;
+    background: #141423c2;
+    color: white;
+    font-weight: 750;
+  }
+  & .disc-caption-actions #disc-farm-jump {
+    background: var(--os-lime);
+    color: var(--carbon);
+    clip-path: var(--cut);
+    border: none;
+  }
+  & .disc-caption-actions #disc-farm-jump:focus-visible { outline-color: #000; outline-offset: -4px; }
+  & .disc-caption-actions button:is(#disc-farm-jump,#disc-settings-open,#disc-trial-open):hover {
+    color: var(--carbon);
+    background: white;
+  }
+  & .disc-profile-switch { --switch-fill: var(--os-lime); background: #08080c; border: 1px solid #fff6; }
+  & .disc-profile-switch, & .disc-profile-switch::before, & .disc-profile-switch span { border-radius: 0; }
+  & .disc-profile-switch :checked + span { color: var(--carbon); }
+  & .disc-orbit::before {
+    border: 1px solid #ffffff61;
+    box-shadow: 0 0 0 6px var(--carbon), 0 0 0 7px #ffffff1c, inset 0 0 0 7px #ffffff0a;
+  }
+  & .disc-orbit button[data-jump-slot] {
+    color: white;
+    border-color: #ffffff4f;
+    background: #242429;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  & .disc-orbit button.is-priority { border-color: var(--os-lime); }
+  & .disc-orbit button.is-priority::after { background: var(--os-lime); }
+  & .disc-orbit button[data-jump-slot]:hover { border-color: white; background: #2029b7; }
+  & .disc-orbit button .disc-orbit-grade { font: 900 italic 1.45em/1 var(--os-bold); }
+  & .disc-orbit button .disc-orbit-label { color: var(--profile-soft); }
+  & #disc-profile-engine img { background: #2e2e31; box-shadow: 0 0 0 3px var(--carbon), 0 0 0 4px var(--os-lime); }
+  & #disc-profile-engine strong { margin-top: 9px; }
+  & .disc-planner-main #disc-stats-pane { border: 0; border-radius: 0; background: #26262b; }
+  & .disc-planner-main #disc-stats-pane h3 { color: var(--os-lime); }
+  & .disc-planner-main .panel {
+    background: transparent;
+    border: 0;
+    border-top: 2px solid var(--text);
+    box-shadow: none;
+    padding-inline: 0;
+    border-radius: 0;
+  }
+  & .disc-farm-head .disc-tier[aria-pressed=true] { background: var(--signal); color: white; border-color: transparent; }
+  & .disc-farm-head .disc-tier:not([aria-pressed=true]):hover { background: var(--theme-accent-bg); }
+  & :is(.disc-settings-dialog,.disc-visible-dialog) {
+    background: var(--os-paper);
+    border: 1px solid var(--os-ink);
+    border-top: 6px solid var(--signal);
+    border-radius: 0;
+  }
+  & :is(.disc-settings-dialog,.disc-visible-dialog)::backdrop { background: #10101ac7; }
+  & .disc-settings-head { border-bottom: 1px solid var(--text); }
+  & .disc-settings-head button { border-radius: 0; background: var(--surface-muted); color: var(--text); }
+  & .disc-settings-head button:hover { color: white; background: var(--signal); }
+  & .disc-settings-dialog .disc-trial-results { border: 0; border-top: 3px solid var(--signal); border-radius: 0; }
+  & .disc-trial-slots button.is-changed[aria-pressed=true]::after { background: var(--os-lime); }
+  & .disc-settings-dialog .disc-trial-slots button.is-invalid[aria-pressed=true] { border-color: #f4a646; }
+  & #disc-detail-slots .disc-detail-number { border-radius: 0; }
+  & #disc-detail-slots :checked + .disc-detail-number,
+  & .disc-settings-dialog .disc-trial-slots button[aria-pressed=true],
+  & .disc-settings-dialog .primary-button,
+  & .disc-visible-dialog .primary-button { color: white; background: var(--signal); border-color: var(--signal); }
+  @media (min-width: 701px) and (max-width: 1100px) {
+    & .disc-profile-visual img:not(.is-avatar) { object-position: 70% 20%; translate: -13% 0; }
+  }
+  @media (min-width: 761px) and (max-width: 970px) {
+    &:lang(en) .disc-entry { grid-template-columns: 1fr auto; grid-template-areas: "title actions" "uid uid"; gap: 10px; }
+    &:lang(en) .disc-entry h1 { grid-area: title; }
+    &:lang(en) .disc-entry .disc-entry-actions { grid-area: actions; }
+    &:lang(en) .disc-entry #disc-uid-form { grid-area: uid; justify-self: start; }
+    &:lang(en) .disc-entry #disc-uid { width: 215px; }
+  }
+  @media (max-width: 365px) {
+    & .disc-planner-main > .disc-entry { grid-template-areas: "title title" "uid uid" "actions actions"; }
+    & .disc-entry-actions { justify-self: start; }
+  }
+  @media (max-width: 520px) {
+    & .disc-farm-head .disc-quick-tier { width: 100%; }
+    & .disc-farm-head .disc-tier-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+    & .disc-farm-head .disc-tier { display: flex; justify-content: center; align-items: center; padding-inline: 3px; text-align: center; }
+    & .disc-orbit button .disc-orbit-grade { font-size: 16px; }
+  }
+  @media (max-width: 700px) {
+    & .disc-profile-card::before { clip-path: polygon(0 0,100% 0,100% 120px,0 154px); }
+    & .disc-profile-visual { width: 60%; height: 160px; clip-path: none; mask-image: linear-gradient(90deg,transparent,#000 35%); mask-composite: add; }
+    & .disc-profile-visual::after { background: linear-gradient(transparent 28%,#151417 100%); }
+    & .disc-profile-caption { min-height: 145px; }
+    & #disc-profile-sets { max-width: 62vw; }
+    & .disc-profile-meta, & .disc-profile-set { text-shadow: 0 1px 4px #080831; }
+    & .disc-profile-name { font-size: 30px; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.duke-ui:not([data-reduced])[data-page="team"] .team-roster .picker-card,
+  html.duke-ui:not([data-reduced])[data-page="disc-planner"] :is(.disc-profile-agent,.disc-orbit button) {
+    transition: translate 180ms var(--os-snap), background-color 180ms, border-color 180ms;
+  }
+  html.duke-ui:not([data-reduced])[data-page="team"] :is(.team-slot.filled,.team-result),
+  html.duke-ui:not([data-reduced])[data-page="disc-planner"] .disc-settings-dialog[open] {
+    animation: planner-enter 220ms var(--os-snap);
+  }
+  @media (hover:hover) {
+    html.duke-ui:not([data-reduced])[data-page="team"] .team-roster .picker-card:hover,
+    html.duke-ui:not([data-reduced])[data-page="disc-planner"] :is(.disc-profile-agent,.disc-orbit button):hover { translate: 0 -2px; }
+  }
+}
+@keyframes planner-enter {
+  from { opacity: .4; translate: 0 6px; }
+}
+@media (forced-colors: active) {
+  html.duke-ui[data-page="disc-planner"] .disc-profile-switch :checked + span,
+  html.duke-ui[data-page="team"] .team-roster .picker-card[aria-pressed=true] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

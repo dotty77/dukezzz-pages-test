@@ -196,6 +196,24 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     if(state!=='ready'||!uid||!agentId||loadingAgents)return;
     say('正在同步配装…','Syncing equipment…');request('equipment',{uid,agentId});
   }
+  function selectCurrentAgent(){
+    // setValue accepts roster members only and never triggers a network request.
+    picker.setValue(getAgentId());
+    agentId=picker.getValue();
+    paint();
+  }
+  function promptForAgent(){
+    if(agentId)say('已选中当前角色，点击同步配装更新。','Current agent selected. Choose Sync equipment to update.');
+    else say(agents.length?'请选择要同步的角色。':'未找到可同步的角色。',agents.length?'Choose an agent to sync.':'No agents are available to sync.');
+  }
+  function plannerChanged(){
+    if(state!=='ready'||!agents.length)return;
+    // Keep the request busy until the guide replies, but never apply its old
+    // selection, even if the user switches away and back before it finishes.
+    if(pending?.type==='equipment')pending.agentChanged=true;
+    selectCurrentAgent();
+    promptForAgent();
+  }
   function diagnosticId(error,requestType){
     const stageForRequest={handshake:'list_accounts',agents:'list_agents',equipment:'read_equipment'};
     if(!Object.hasOwn(stageForRequest,requestType)||error.stage!==stageForRequest[requestType]||!Number.isInteger(error.officialCode))return '';
@@ -241,6 +259,9 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     if(message.type==='disconnected'){endConnection('remote',false);return;}
     if(!pending||message.requestId!==pending.requestId)return;
     const expected=pending;
+    if(expected.agentChanged&&(message.type==='equipment'||message.type==='error')){
+      clearPending();keepAlive();paint();return;
+    }
     if(message.type==='connected'&&expected.type==='handshake'){
       connected=true;clearTimeout(readyTimer);readyTimer=0;keepAlive();say('已连接，正在读取官方账号…','Connected. Loading your official accounts…');return;
     }
@@ -263,11 +284,10 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     }
     if(message.type==='agents'&&expected.type==='agents'&&String(message.uid)===expected.uid){
       clearPending();keepAlive();loadingAgents=false;agents=Array.isArray(message.agents)?message.agents.filter(agent=>agent&&identifier(agent.id)):[];
-      const current=String(getAgentId()||'');agentId=agents.some(agent=>String(agent.id)===current)?current:'';picker.setAgents(agents);picker.setValue(agentId);paint();
+      picker.setAgents(agents);selectCurrentAgent();
       if(agentId&&unchanged())loadEquipment();
       else if(agentId&&intent)keepEdits();
-      else if(agentId)say('已选中当前角色，点击同步配装更新。','Current agent selected. Choose Sync equipment to update.');
-      else say(agents.length?'请选择要同步的角色。':'未找到可同步的角色。',agents.length?'Choose an agent to sync.':'No agents are available to sync.');
+      else promptForAgent();
       intent=null;return;
     }
     if(message.type==='equipment'&&expected.type==='equipment'&&String(message.uid)===expected.uid&&String(message.agentId)===expected.agentId){
@@ -279,7 +299,13 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     }
   }
   accountSelect.onchange=()=>{uid=accountSelect.value;loadAgents();};
-  const destroy=()=>{if(disposed)return;send({type:'disconnect',requestId:randomId()});disposed=true;stopTimers();window.removeEventListener('message',receive);window.removeEventListener('pagehide',destroy);picker.destroy();};
+  const destroy=()=>{
+    if(disposed)return;
+    send({type:'disconnect',requestId:randomId()});disposed=true;stopTimers();
+    document.removeEventListener('duke:planner-agent-changed',plannerChanged);
+    window.removeEventListener('message',receive);window.removeEventListener('pagehide',destroy);picker.destroy();
+  };
+  document.addEventListener('duke:planner-agent-changed',plannerChanged);
   window.addEventListener('message',receive);window.addEventListener('pagehide',destroy);paint();
   return destroy;
 }

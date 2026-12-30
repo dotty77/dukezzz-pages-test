@@ -1,0 +1,131 @@
+html.duke-ui{
+  --os-paper:#f8f4ee;--os-ink:#151417;--os-blue:#2635ec;--os-lime:#e2fb14;--os-rule:#15141738;
+  --os-bold:"Arial Black","Microsoft YaHei",Arial,sans-serif;
+  --os-soft:color-mix(in srgb,var(--os-ink) 6%,var(--os-paper));
+  --os-snap:cubic-bezier(.2,.74,.21,1);
+}
+html.duke-ui[data-theme=dark]{
+  --os-paper:#19191f;--os-ink:#fbf9f5;--os-blue:#a1a7ff;--os-rule:#fbf9f54a;
+}
+html.duke-ui body{background:var(--os-paper);color:var(--os-ink)}
+html.duke-ui ::selection{color:#fff;background:#2635ec}
+/* Keep the original header metrics. Several tools measure the remaining viewport. */
+html.duke-ui body .site-header{
+ background:var(--os-paper);color:var(--os-ink);border-bottom:1px solid var(--os-ink);
+ box-shadow:none;backdrop-filter:none;
+}
+.duke-ui .site-header :is(.site-brand,.brand){
+ display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+ font-size:0;gap:0;color:var(--os-ink);text-decoration:none;
+}
+.duke-ui .site-header :is(.site-brand,.brand)::before{
+ content:"";display:block;width:clamp(94px,8.8vw,152px);aspect-ratio:285/43;
+ background:url("word.svg") center/100% auto no-repeat;transition:transform .23s var(--os-snap);
+}
+.duke-ui[data-theme=dark] .site-header :is(.site-brand,.brand)::before{filter:invert(1) hue-rotate(180deg)}
+.duke-ui .site-header :is(.site-brand,.brand):hover::before{transform:translateX(3px)}
+.duke-ui .site-header :is(.brand-logo,.site-brand-copy,.brand > span){display:none}
+.duke-ui .site-header .site-navigation{background:none;box-shadow:none;border:0;gap:clamp(3px,.6vw,12px)}
+html.duke-ui .site-header .site-navigation a{
+ background:none;border:0;border-radius:0;color:var(--os-ink);font-weight:900;box-shadow:none;
+}
+html.duke-ui .site-header .site-navigation a:is([aria-current=page],:hover){color:var(--os-blue)}
+html.duke-ui :is(.site-navigation,.agent-page-switch,.oracle-subnav) .duke-nav-mark{background:var(--os-blue);border-radius:0}
+html.duke-ui :is(.agent-page-switch,.oracle-subnav){background:var(--os-paper);border-color:var(--os-rule);box-shadow:none;border-radius:0}
+html.duke-ui :is(.agent-page-switch,.oracle-subnav) a{border-radius:0;color:var(--os-ink);background:none;font-weight:800;box-shadow:none}
+html.duke-ui :is(.agent-page-switch,.oracle-subnav) a:is([aria-current=page],:hover){color:var(--os-blue);background:var(--os-soft)}
+html.duke-ui .site-header :is(.theme-toggle,.language-switch,.tool-directory-trigger,.bilibili-contact,.icon-button,.map-selector select){
+ border:1px solid var(--os-rule);border-radius:3px;background-color:transparent;box-shadow:none;color:var(--os-ink);font-weight:800
+}
+html.duke-ui .site-header :is(.theme-toggle,.language-switch,.tool-directory-trigger,.bilibili-contact,.icon-button):hover{
+ background:var(--os-soft);border-color:var(--os-ink);color:var(--os-blue)
+}
+html.duke-ui .site-header :is(.back-link,.tool-directory-trigger){
+ border-radius:3px;background:#151417;color:#fff;border:1px solid #151417;font-weight:800
+}
+html.duke-ui .site-header :is(.back-link,.tool-directory-trigger):hover{color:#151417;background:var(--os-lime)}
+html.duke-ui .site-header .tool-directory-shortcut{color:inherit;background:transparent;border-color:currentColor;border-radius:2px}
+html.duke-ui .site-header .preview-badge{border:0;background:none;color:var(--os-blue);padding-inline:0}
+html.duke-ui .site-header #sunbringer-pull-note{color:var(--os-ink);background:none;box-shadow:none;border:0}
+html.duke-ui #duke-tool-directory{
+ border:2px solid var(--os-ink);border-radius:0;color:var(--os-ink);background:var(--os-paper);
+ box-shadow:7px 7px 0 #2635ec
+}
+html.duke-ui #duke-tool-directory::backdrop{background:#0d0d195c;backdrop-filter:blur(8px)}
+html.duke-ui #duke-tool-directory :is(button,input,a){border-radius:2px}
+html.duke-ui #duke-tool-directory a:is(:hover,:focus-visible){color:#151417;background:var(--os-lime)}
+@media(max-width:800px){
+ .duke-ui .site-header :is(.site-brand,.brand)::before{width:82px}
+ html.duke-ui .site-header .preview-badge{display:none}
+}
+@media(max-width:520px){
+ .duke-ui .site-header :is(.site-brand,.brand)::before{width:66px}
+ .duke-ui .site-header .brand::before{width:50px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html.duke-ui:not([data-reduced]) body::after{
+  content:"";position:fixed;pointer-events:none;z-index:2147483000;inset:0;
+  background:linear-gradient(97deg,var(--os-paper) 0 89%,#2635ec 89% 96%,var(--os-lime) 96%);
+  animation:duke-arrive .36s var(--os-snap) both
+ }
+ @keyframes duke-arrive{from{transform:translateX(-10%)}to{transform:translateX(-102%);visibility:hidden}}
+}
+html.duke-ui .site-header .header-actions .back-link{padding:6px 10px;line-height:1.2;min-height:30px;align-items:center;justify-content:center}
+@media(max-width:540px){html.duke-ui .site-header .header-actions .back-link{padding:5px;min-height:28px}}
+/* The map selector must share the remaining width with the original action group. */
+@media(max-width:850px){
+ html.duke-ui body[data-map] .site-header .page-title{min-width:0;flex:1 1 0}
+ html.duke-ui body[data-map] .site-header :is(.map-selector,#map-selector){min-width:0;max-width:100%;width:100%;box-sizing:border-box;text-overflow:ellipsis}
+ html.duke-ui body[data-map] .site-header .header-actions{flex:none}
+}
+@media(max-width:450px){
+ html.duke-ui body[data-map] .site-header{padding-inline:6px;gap:5px}
+ html.duke-ui body[data-map] .site-header .header-divider{display:none}
+ html.duke-ui body[data-map] .site-header .header-actions{gap:3px}
+ html.duke-ui body[data-map] .site-header .bilibili-contact{height:33px;width:33px}
+ html.duke-ui body[data-map] .site-header .tool-directory-trigger{height:33px;width:33px}
+ html.duke-ui[data-page$="-3d"] .site-header .back-link{font-size:0}
+ html.duke-ui[data-page$="-3d"] .site-header .back-link::after{content:"2D";font-size:12px}
+}
+@media(min-width:1280px) and (max-width:1440px) {
+ html.duke-ui.has-tool-directory .gallery-page .site-header .site-navigation{display:flex}
+ html.duke-ui.has-tool-directory .gallery-page .site-header .preview-badge{display:none}
+}
+/* A shared radius for actions, independent of frames, maps and collectible artwork. */
+html.duke-ui{--os-radius:12px;--os-pill:999px}
+html.duke-ui body :is(button,select,summary,[role="button"],.select-field,.search-field,input:is([type="search"],[type="text"],[type="number"]),.map-personal-toggle):not(:where(.map-marker,.marker-icon,.floor-label,.personal-kind,.agent-card,.item-card,.picker-card,.team-slot,.tactical-marker,.roam-pin,.color-swatch)){
+  border-radius:var(--os-radius)!important
+}
+html.duke-ui body :is(.site-header,.agent-page-switch,.oracle-subnav) :is(a:not(.brand,.site-brand),button,select,.language-switch),
+html.duke-ui body :is(.primary-button,.map-button,.map-3d-entry,.team-practice-link,#disc-farm-jump,#draw-button,.explore-go,.explore-switch,.dw-primary,#stitch-save,#export,#map-add-marker,#agent-filter-toggle),
+html.duke-ui body :is(#map-tabs,.atlas-layer-tabs,.side-tabs,.media-tabs,#agent-detail-tabs,#materials-modes,.item-actions,.dialog-top,.agent-dialog-top) button,
+html.duke-ui body[data-map] #map-stage .roam-actions button,
+html.duke-ui[data-page=remielle-foil] nav a {
+  clip-path:none!important;border-radius:var(--os-pill)!important
+}
+html.duke-ui body :is(#collection-links,#gallery-versions,.filter-bar label,.filter-bar .select-field,.media-tabs,.side-tabs,.atlas-layer-tabs,.search,.planner-select,#map-drag-mode),
+html.duke-ui body #map-sidebar .side-tabs::before{clip-path:none!important;border-radius:var(--os-pill)!important}
+html.duke-ui body :is(#collection-links,#gallery-versions) :is(a,button){
+  border-radius:var(--os-pill)!important;border:0
+}
+html.duke-ui body :is(#map-tools,.view-toolbar,#tactical-actions,#tactical-tools,.map-navigation,#floor-switcher,#category-tabs,.oracle-query,.media-controls) :is(button,summary),
+html.duke-ui body #tactical-map .map-dock > :is(#floor-switcher,#tactical-actions,.map-navigation){
+  clip-path:none!important;border-radius:var(--os-radius)!important
+}
+html.duke-ui body #tactical-map .map-dock > :is(#floor-switcher,#tactical-actions,.map-navigation),
+html.duke-ui body :is(dialog:not([open="false"]),#duke-tool-directory){border-radius:18px!important}
+html.duke-ui body :is(.zoom-tools,.roam-minimap-zoom){
+  background:none!important;border:0!important;box-shadow:none!important;gap:6px;overflow:visible;border-radius:var(--os-pill)!important
+}
+html.duke-ui body :is(.zoom-tools,.roam-minimap-zoom) button,
+html.duke-ui body :is(#zoom-in,#zoom-out,.icon-button,.tool-directory-close,.dialog-close,.close-button){
+  border-radius:var(--os-pill)!important;clip-path:none!important
+}
+html.duke-ui body .map-stage .zoom-tools button,
+html.duke-ui .map-page .zoom-tools button{box-shadow:0 2px 7px #10101926;border:0}
+html.duke-ui body :is(.site-header,.map-context-bar,#map-sidebar,.filter-bar) :is(button,select,.back-link,.map-3d-entry):active{scale:.97}
+@media(max-width:600px){html.duke-ui{--os-radius:10px}}
+html.duke-ui body :is(#disc-uid,input[inputmode=numeric]:not([type=range])){border-radius:var(--os-radius)!important}
+html.duke-ui body :is(.disc-profile-switch,.oracle-mode,.expectation-track),
+html.duke-ui body :is(.disc-profile-switch,.oracle-mode,.expectation-track)::before,
+html.duke-ui body :is(.disc-profile-switch,.oracle-mode) label > span{border-radius:var(--os-pill)!important}

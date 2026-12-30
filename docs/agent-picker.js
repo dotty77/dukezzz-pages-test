@@ -54,7 +54,7 @@ export async function loadJSON(path) {
  * mountPicker(container, {agents, aliases, isSelected, onPick, badge})
  * agents: [{id,name,element,specialty,rank,icon,status}] in display order.
  */
-export function mountPicker(container, {agents, aliases = {}, isSelected = () => false, onPick, badge, elements = ELEMENTS, elementLabels = {}}) {
+export function mountPicker(container, {agents, aliases = {}, isSelected = () => false, onPick, badge, portrait, betaLabel = '测试服', elements = ELEMENTS, elementLabels = {}}) {
   const state = {query: '', element: '', specialty: ''};
   const search = el('input'); search.type = 'search'; search.placeholder = '搜索代理人'; search.setAttribute('aria-label', '搜索代理人');
   const chips = (values, key, label, labels = {}) => {
@@ -80,12 +80,12 @@ export function mountPicker(container, {agents, aliases = {}, isSelected = () =>
       && (!state.query || window.DUKE_I18N?.matches([agent.name, agent.faction, ...(aliases[agent.id] || [])], state.query)));
     if (!shown.length) { grid.replaceChildren(el('p', 'planner-empty', '没有符合条件的代理人')); return; }
     grid.replaceChildren(...shown.map(agent => {
-      const card = el('button', 'picker-card'); card.type = 'button';
+      const card = el('button', 'picker-card'); card.type = 'button'; card.dataset.agent = agent.id;
       card.setAttribute('aria-pressed', String(isSelected(agent.id)));
       const meta = el('small'); const dot = el('i', 'element-dot'); dot.style.background = elementColor(agent.element);
       meta.append(dot, el('span', '', agent.specialty));
-      card.append(picture(agent.icon, ''), el('span', '', agent.name), meta);
-      if (agent.status === 'beta') card.append(el('em', 'pill warn', '测试服'));
+      card.append(portrait ? portrait(agent) : picture(agent.icon, ''), el('span', '', agent.name), meta);
+      if (agent.status === 'beta') card.append(el('em', 'pill warn', betaLabel));
       const opening = availabilityBadge(agent); if (opening) card.append(opening);
       const extra = badge?.(agent); if (extra) card.append(extra);
       card.addEventListener('click', () => onPick(agent));

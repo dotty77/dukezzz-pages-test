@@ -1,0 +1,601 @@
+/* Exploration field. The only viewport is the game's own live map. */
+html.duke-ui.proxy-map {
+  --ms-key:#2635ec; --ms-accent:var(--os-blue);
+  --ms-margin:var(--proxy-edge,3vw);
+  --ms-top:calc(var(--proxy-bar,76px) + clamp(12px,2.4dvh,32px));
+  --ms-bottom:calc(env(safe-area-inset-bottom) + clamp(32px,4.1dvh,58px));
+  --ms-paper:color-mix(in srgb,var(--os-paper) 92%,transparent);
+  --ms-line:color-mix(in srgb,var(--os-ink) 15%,transparent);
+  --ms-shadow:0 12px 40px #13111c12,0 3px 9px #13111c12;
+  --ms-transit:cubic-bezier(.16,.85,.25,1);
+  --ms-unit:clamp(42px,3.35vw,58px);
+}
+html.duke-ui.proxy-map[data-zone=suburbs] { --ms-key:#e34212; --ms-accent:#d6390b }
+html.duke-ui.proxy-map[data-zone=darkwater] { --ms-key:#007672; --ms-accent:#007672 }
+html.duke-ui.proxy-map[data-theme=dark][data-zone=suburbs] { --ms-accent:#ff8259 }
+html.duke-ui.proxy-map[data-theme=dark][data-zone=darkwater],
+html.duke-ui[data-theme=dark] #tactical-map { --ms-key:#2635ec; --ms-accent:var(--os-blue) }
+.proxy-map .scene-icon { display:block;flex:none;width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round }
+html.duke-ui.proxy-map body.map-page,
+html.duke-ui.proxy-map body.map-page main,
+html.duke-ui.proxy-map body.map-page .workspace {
+  display:block;position:fixed;inset:0;width:100%;height:100dvh;min-width:0;min-height:0;
+  margin:0;padding:0;overflow:hidden;border:0;box-shadow:none;border-radius:0;
+}
+html.duke-ui.proxy-map body.map-page .map-context-bar { display:none }
+html.duke-ui.proxy-map body.map-page .workspace,
+html.duke-ui[data-theme=dark] body #tactical-map {
+  background:radial-gradient(ellipse at 52% 54%,color-mix(in srgb,var(--ms-key) 7%,transparent),transparent 74%),var(--os-paper);
+}
+html.duke-ui.proxy-map body.map-page .workspace { transition:background-color .22s }
+html.duke-ui.proxy-map body.map-page .workspace::before,
+html.duke-ui[data-theme=dark] body #tactical-map::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,var(--os-paper),transparent 16%,transparent 85%,var(--os-paper));
+}
+html.duke-ui.proxy-map body.map-page #map-stage {
+  position:absolute;inset:calc(var(--proxy-bar) - 12px) 0 calc(var(--ms-bottom) + 56px);
+  width:auto;height:auto;background:transparent;border:0;overflow:visible;
+}
+html.duke-ui.proxy-map body.map-page #map-canvas { width:100%; height:100% }
+html.duke-ui.proxy-map .scene-heading {
+  position:absolute;inset:var(--ms-top) auto auto var(--ms-margin);z-index:9;
+  color:var(--os-ink);display:flex;flex-direction:column;align-items:flex-start;
+  max-width:min(38vw,595px);pointer-events:none;
+}
+html.duke-ui.proxy-map .scene-heading > :is(button,nav),
+html.duke-ui.proxy-map .scene-heading .map-heading a { pointer-events:auto }
+html.duke-ui.proxy-map body .scene-heading .scene-title {
+  display:flex;align-items:flex-start;flex-direction:column;gap:clamp(10px,1.6dvh,17px);
+  padding:0;border:none;border-radius:0;background:none;color:inherit;box-shadow:none;text-align:left;
+  font:900 1rem/1 var(--os-bold);cursor:pointer;
+}
+.proxy-map .scene-index { display:flex;align-items:center;gap:14px }
+.proxy-map .scene-index b {
+  display:flex;align-items:center;justify-content:center;
+  min-width:3.1em;height:1.72em;color:white;background:var(--ms-key);
+  transform:skew(-12deg);font:900 clamp(14px,1.05vw,18px)/1 var(--os-bold);
+}
+.proxy-map .scene-index small {
+  display:flex;align-items:center;gap:12px;letter-spacing:.12em;
+  font:900 clamp(11px,.94vw,16px)/1.25 var(--os-bold);
+}
+.proxy-map .scene-index small::before { content:"/";font-weight:900 }
+.proxy-map .scene-name { display:flex;align-items:center;gap:clamp(12px,1vw,22px) }
+.proxy-map .scene-name strong {
+  display:block;font:900 clamp(38px,min(4.2vw,7.2dvh),82px)/1.08 var(--os-bold);
+  letter-spacing:-.045em;-webkit-text-stroke:.03em;text-wrap:balance;
+  transform:skewX(-10deg);text-shadow:0 1px var(--ms-paper),0 2px 12px var(--ms-paper);
+}
+.proxy-map:lang(en) .scene-name strong { font-size:clamp(31px,min(3.15vw,5.55dvh),64px); letter-spacing:-.055em }
+.proxy-map .scene-name i {
+  display:grid;place-items:center;width:2em;height:2em;flex:none;
+  font-size:clamp(14px,1vw,21px);color:var(--os-ink);background:var(--ms-paper);
+  border-radius:100%;border:1px solid var(--os-rule);transition:transform .24s,background .15s;
+}
+.proxy-map .scene-title:hover .scene-name i,.proxy-map .choosing .scene-name i { color:#151417;background:var(--os-lime);border-color:#151417 }
+.proxy-map .choosing .scene-name i { transform:rotate(-180deg) }
+html.duke-ui.proxy-map body .scene-heading :is(#map-tabs,#scene-tactical-tabs) {
+  position:absolute;top:calc(100% + 6px);width:max-content;max-width:90vw;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:stretch;
+  padding:7px;background:var(--os-paper);border-radius:18px!important;
+  box-shadow:var(--ms-shadow);border:1px solid var(--ms-line);counter-reset:field-choice;
+  visibility:hidden;opacity:0;transform:translateY(-10px);transition:.2s var(--ms-transit);
+}
+html.duke-ui.proxy-map body .scene-heading.choosing :is(#map-tabs,#scene-tactical-tabs) {
+  visibility:visible;opacity:1;transform:none;
+}
+html.duke-ui.proxy-map body .scene-heading :is(#map-tabs,#scene-tactical-tabs) button {
+  display:flex;align-items:center;justify-content:start;gap:14px;cursor:pointer;
+  counter-increment:field-choice;min-height:44px;padding:7px 18px;border:0;
+  border-radius:13px!important;font-weight:800;font-size:15px;
+  background:transparent;color:var(--os-ink);box-shadow:none;text-align:left;
+}
+html.duke-ui.proxy-map body .scene-heading :is(#map-tabs,#scene-tactical-tabs) button::before {
+  content:counter(field-choice,decimal-leading-zero);font:900 italic 14px var(--os-bold);margin:0;color:var(--ms-accent);
+}
+html.duke-ui.proxy-map body .scene-heading :is(#map-tabs,#scene-tactical-tabs) button:hover {
+  background:var(--os-soft);
+}
+html.duke-ui.proxy-map body .scene-heading :is(#map-tabs,#scene-tactical-tabs) button[aria-current=true] {
+  color:white;background:#151417;
+}
+html.duke-ui.proxy-map body .scene-heading :is(#map-tabs,#scene-tactical-tabs) button[aria-current=true]::before { color:var(--os-lime) }
+html.duke-ui.proxy-map .scene-heading .scene-find {
+  display:flex;align-items:center;gap:.7em;min-height:var(--ms-unit);
+  margin-top:clamp(16px,2.4dvh,30px);padding:4px 1em;
+  background:var(--ms-paper);color:var(--os-ink);border:1px solid var(--os-rule);
+  box-shadow:var(--ms-shadow);border-radius:40px!important;font-weight:800;
+  font-size:clamp(14px,1.05vw,19px);backdrop-filter:blur(14px);
+}
+.proxy-map .scene-find kbd {
+  font:900 13px/1 var(--os-bold);color:var(--atlas-gray);background:var(--os-soft);
+  margin-left:1.45em;padding:6px 9px;border-radius:7px;
+}
+html.duke-ui.proxy-map .scene-heading .scene-find:hover { color:var(--ms-accent);border-color:var(--ms-accent) }
+html.duke-ui.proxy-map .map-page .scene-heading .stage-tag {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  position:static;padding:0;margin:13px 0 0 .7em;background:none;border:0;
+  color:var(--atlas-gray);font-size:clamp(11px,.85vw,15px);font-weight:700;pointer-events:none;
+  text-shadow:0 0 7px var(--os-paper);
+}
+.proxy-map .scene-heading .stage-tag .pulse { width:.62em;height:.62em;background:var(--ms-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ms-accent) 14%,transparent) }
+.proxy-map .scene-flight { position:absolute;z-index:10;right:var(--ms-margin);top:var(--ms-top) }
+html.duke-ui.proxy-map body .scene-flight :is(.map-3d-entry,#to-roam) {
+  display:flex;align-items:center;justify-content:center;gap:.66em;min-height:var(--ms-unit);
+  padding:0 1.35em;border-radius:99px!important;
+  color:white;background:#151417;border:1px solid #151417;font:900 clamp(14px,1.12vw,20px)/1.2 var(--os-bold);
+  text-decoration:none;box-shadow:var(--ms-shadow);margin:0;
+}
+html.duke-ui.proxy-map body .scene-flight a::before {
+  content:"";display:block;width:1.28em;aspect-ratio:1;background:var(--os-lime);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5' stroke='black' fill='none' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain;
+}
+html.duke-ui.proxy-map body .scene-flight a:hover { background:var(--ms-key);border-color:var(--ms-key) }
+
+/* One lower strip for the native category controls and filter drawer. */
+html.duke-ui.proxy-map .map-page .workspace .toolbar {
+  position:absolute;inset:0;display:block;width:auto;height:auto;
+  padding:0;background:none;pointer-events:none;border:0;overflow:visible;box-shadow:none;
+}
+html.duke-ui.proxy-map .workspace .scene-dock {
+  position:absolute;bottom:var(--ms-bottom);left:50%;translate:-50% 0;
+  display:flex;align-items:center;justify-content:center;gap:.3em;
+  padding:7px;border:1px solid #ffffff20;border-radius:100px!important;
+  color:white;background:#141418f7;box-shadow:0 10px 28px #11112322,0 2px 3px #11122319;
+  pointer-events:auto;
+}
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock .atlas-layer-tabs {
+  gap:2px;padding:0;border:0;background:transparent;
+}
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button,#mobile-filters) {
+  display:flex;align-items:center;justify-content:center;gap:.65em;padding:0 1.32em;
+  flex-direction:row;min-height:clamp(46px,3.6vw,64px);
+  color:white;background:none;border:0!important;box-shadow:none;
+  font:900 clamp(14px,1.04vw,19px)/1.05 var(--os-bold);
+  border-radius:100px!important;transition:.2s var(--ms-transit);
+}
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button,#mobile-filters):hover { background:#fff2 }
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button[aria-pressed=true],#mobile-filters[aria-expanded=true]) {
+  color:#151417;background:var(--os-lime);
+}
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock .atlas-layer-icon { display:grid;place-items:center;color:inherit;width:1.35em;height:1.35em }
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock .atlas-layer-icon :is(img,svg) { width:100%;height:100% }
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock .atlas-layer-icon img { background:#191a20;border-radius:5px }
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock #mobile-filters::before {
+  content:"";width:1px;height:1.5em;background:#ffffff50;margin-right:.4em;
+}
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock #mobile-filters { padding-left:.1em }
+.proxy-map .scene-filter-icon { display:contents }
+html.duke-ui.proxy-map .map-page .workspace .toolbar #map-tools {
+  position:absolute;top:calc(var(--ms-top) + var(--ms-unit) + 14px);right:var(--ms-margin);
+  display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  width:max-content;pointer-events:auto;background:none;
+}
+html.duke-ui.proxy-map .map-page #map-tools>.map-quick-actions>button,
+html.duke-ui.proxy-map .map-page #map-tools #map-view-toggle {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:var(--ms-unit);
+  color:var(--os-ink);border:1px solid var(--ms-line);
+  background:var(--ms-paper);backdrop-filter:blur(14px);box-shadow:var(--ms-shadow);
+  padding:5px 1.4em;font-size:clamp(13px,1vw,18px);font-weight:800;border-radius:99px!important;
+  clip-path:none;line-height:1.25;white-space:nowrap;
+}
+html.duke-ui.proxy-map .map-page #map-tools>.map-quick-actions>button:is(:hover,[aria-pressed=true]),
+html.duke-ui.proxy-map .map-page #map-tools #map-view-toggle:is(:hover,[aria-expanded=true]) {
+  background:var(--ms-key);color:white;border-color:var(--ms-key);
+}
+html.duke-ui.proxy-map .map-page #map-tools>.map-quick-actions>#source-route-open::before {
+  content:"";width:1.34em;aspect-ratio:1;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 18h11a3 3 0 0 0 0-6H7a3 3 0 1 1 0-6h11' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='18' cy='6' r='3.5'/%3E%3Ccircle cx='6' cy='18' r='3.5'/%3E%3C/svg%3E") center/contain;
+}
+/* The narrow tools sheet overlaps the title and counts, including the first
+   row of controls. Keep the open sheet above those labels and pointer targets. */
+html.duke-ui.proxy-map .map-page .workspace .toolbar:has(#map-view-toggle[aria-expanded=true]) { z-index:12 }
+html.duke-ui.proxy-map .map-page #map-tools #map-view-options {
+  top:0;right:calc(100% + 10px);width:min(370px,90vw);padding:11px;
+  background:var(--os-paper);border:1px solid var(--ms-line);border-radius:22px!important;
+  max-height:calc(100dvh - var(--ms-top) - var(--ms-unit) - 52px);box-shadow:var(--ms-shadow);
+}
+html.duke-ui.proxy-map .map-page #map-tools #map-view-options button[aria-pressed=true] { color:white;background:var(--ms-key) }
+html.duke-ui.proxy-map .map-page #map-tools #map-view-options #export { width:auto }
+html.duke-ui.proxy-map .map-page .workspace :is(#map-sketch-tools,#map-tools-help) {
+  position:absolute;bottom:calc(var(--ms-bottom) + 84px);left:50%;translate:-50% 0;
+  width:min(calc(100% - 32px),860px);z-index:11;
+  background:var(--os-paper);border:1px solid var(--ms-line);
+  border-radius:18px;box-shadow:var(--ms-shadow);padding:12px 18px;
+  max-height:40dvh;overflow:auto;
+}
+html.duke-ui.proxy-map .map-page .workspace #map-tools-help {
+  width:max-content;max-width:calc(100% - 26px);font-size:13px;
+}
+html.duke-ui.proxy-map .map-page #map-stage .zoom-tools {
+  position:absolute;inset:auto var(--ms-margin) 1.5vh auto;
+  display:flex;align-items:center;gap:6px;z-index:6;font-weight:900;
+}
+html.duke-ui.proxy-map .map-page #map-stage .zoom-tools :is(button,#reset-view) {
+  display:flex;align-items:center;justify-content:center;
+  width:var(--ms-unit);height:var(--ms-unit);min-width:0;min-height:0;
+  padding:0;background:var(--ms-paper);box-shadow:var(--ms-shadow);
+  color:var(--os-ink);border-radius:50%!important;backdrop-filter:blur(8px);
+  border:1px solid var(--ms-line);font-size:22px;
+}
+html.duke-ui.proxy-map .map-page #map-stage .zoom-tools #reset-view { font-size:12px;line-height:1.04;margin-bottom:8px }
+html.duke-ui.proxy-map .map-page #map-stage .zoom-tools button:hover { background:var(--os-lime);color:#151417 }
+.proxy-map .scene-scale { font:900 12px/1 var(--os-bold);text-shadow:0 1px 4px var(--os-paper) }
+html.duke-ui.proxy-map .map-page .workspace .map-footer {
+  position:absolute;bottom:calc(9px + env(safe-area-inset-bottom));left:var(--ms-margin);right:var(--ms-margin);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin:0;padding:0;border:0;height:auto;background:none;color:var(--atlas-gray);
+  pointer-events:none;font-size:10px;
+}
+html.duke-ui.proxy-map .map-page .workspace #map-credit-note { order:-1 }
+#tactical-map>.scene-grid,.proxy-map .scene-grid,.proxy-map .scene-districts { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
+#tactical-map>.scene-grid,.proxy-map .scene-grid { mask-image:linear-gradient(transparent,#000 17%,#000 95%,transparent) }
+.proxy-map .mm-district {
+  position:absolute;transform:translate(-50%,-50%);font:900 clamp(14px,1.08vw,26px)/1.3 var(--os-bold);
+  color:var(--os-ink);white-space:nowrap;letter-spacing:.04em;isolation:isolate;pointer-events:none;
+}
+.proxy-map .mm-district:before {
+  content:"";z-index:-1;position:absolute;inset:-4px -10px;
+  border:1.5px solid var(--os-ink);border-left:5px solid var(--ms-key);background:var(--os-paper);transform:skew(-9deg);
+}
+.proxy-map .mm-district i { position:absolute;z-index:-2;left:50%;top:50%;border-top:1px dashed var(--os-ink);transform-origin:left;opacity:.7 }
+html.duke-ui.proxy-map .map-page #map-stage .zoom-tools #reset-view { margin-bottom:0;margin-top:8px }
+.proxy-map .scene-north svg { fill:var(--os-lime);stroke:#151417;stroke-width:1.6;transition:transform .24s }
+html.duke-ui.proxy-map .map-page #map-stage .zoom-tools .scene-north { margin-bottom:8px }
+html.duke-ui.proxy-map .map-page #map-stage #mobile-detail:not([hidden]) {
+  display:none;
+}
+html.duke-ui.proxy-map .map-page.detail-collapsed #map-stage #mobile-detail:not([hidden]){
+  display:block;position:absolute;top:45%;right:var(--ms-margin);z-index:10;
+}
+
+/* Sliding catalogue and marker inspector. The sidebar is the same element
+   that the route planner, source viewer and mobile accessibility logic use. */
+html.duke-ui.proxy-map .map-page main #map-sidebar,
+html.duke-ui.proxy-map .map-page main .right-panel,
+html.duke-ui.proxy-map main.map-layout #filter-panel {
+  display:block;position:absolute;inset:var(--ms-top) auto auto var(--ms-margin);z-index:31;
+  width:clamp(325px,25vw,464px);max-width:calc(100vw - var(--ms-margin)*2);
+  height:auto;max-height:calc(100dvh - var(--ms-top) - 24px);padding:18px 22px 24px;
+  border:1px solid var(--ms-line);border-radius:24px!important;
+  box-shadow:0 16px 55px #100d2021,0 4px 10px #1310140a;
+  background:var(--os-paper);overflow:auto;overscroll-behavior:contain;
+  font-size:14px;scrollbar-width:thin;
+}
+html.duke-ui.proxy-map .map-page main #map-sidebar,
+html.duke-ui.proxy-map main.map-layout #filter-panel {
+  visibility:hidden;opacity:0;transform:translateX(-45px) scale(.97);transform-origin:left top;
+  pointer-events:none;transition:transform .32s var(--ms-transit),opacity .16s,visibility .32s;
+}
+html.duke-ui.proxy-map .map-page.filters-open main #map-sidebar,
+html.duke-ui.proxy-map main.map-layout:is(.filters-open,.scene-drawer) #filter-panel {
+  visibility:visible;opacity:1;pointer-events:auto;transform:none;
+}
+html.duke-ui.proxy-map .map-page #map-sidebar #close-filters {
+  display:flex;position:sticky;top:-18px;z-index:8;align-items:center;gap:8px;
+  margin:-3px 0 12px;padding:10px 14px;border:0;background:var(--os-soft);
+  color:var(--os-ink);font-size:14px;font-weight:800;cursor:pointer;
+}
+html.duke-ui.proxy-map .map-page #map-sidebar .side-tabs {
+  display:grid;position:sticky;top:25px;z-index:6;box-shadow:0 0 0 6px var(--os-paper);
+}
+html.duke-ui.proxy-map .map-page #map-sidebar .side-tabs button { min-height:38px;font-size:13px }
+html.duke-ui.proxy-map .map-page #map-sidebar #status-filters button { font-size:13px }
+html.duke-ui.proxy-map .map-page #map-sidebar :is(.type-row,.text-btn,.section-label,.section-heading,#search,.spawn-filter-heading b) { font-size:14px }
+html.duke-ui.proxy-map .map-page #map-sidebar :is(.type-row,.search-result) { min-height:40px }
+html.duke-ui.proxy-map .map-page #map-sidebar :is(#count-summary,.type-row .n) { font-size:12px }
+html.duke-ui.proxy-map .map-page main .right-panel {
+  left:auto;right:calc(var(--ms-margin) + 153px);width:clamp(330px,24vw,480px);
+  animation:scene-peek .26s var(--ms-transit);
+}
+html.duke-ui.proxy-map .map-page main .right-panel:has(.map-overview),
+html.duke-ui.proxy-map .map-page.detail-collapsed main .right-panel,
+html.duke-ui.proxy-map .map-page main .right-panel:has(#detail:empty) { display:none }
+html.duke-ui.proxy-map .map-page main .right-panel :is(.detail-title,h2) {
+  font:900 clamp(21px,1.65vw,34px)/1.2 var(--os-bold);transform:skewX(-6deg);
+}
+html.duke-ui.proxy-map .map-page main .right-panel :is(p,dt,dd,button,summary,.detail-meta) { font-size:13px }
+html.duke-ui.proxy-map .map-page main .right-panel #add-to-route {
+  color:white;background:var(--ms-key);border-color:var(--ms-key);box-shadow:none;
+}
+html.duke-ui.proxy-map .map-page .workspace:is(:fullscreen,.map-expanded) { --proxy-bar:12px }
+html.duke-ui.proxy-map .map-page .workspace:is(:fullscreen,.map-expanded) .scene-heading { display:none }
+html.duke-ui.proxy-map .map-page .workspace:is(:fullscreen,.map-expanded) .scene-flight { display:none }
+html.duke-ui.proxy-map .map-page .workspace:is(:fullscreen,.map-expanded) .toolbar #map-tools { top:12px }
+@keyframes scene-peek { from {opacity:0;translate:24px 0} to {opacity:1;translate:0} }
+
+/* Keep the live multi-storey renderer and its native point and floor overlays. */
+html.duke-ui.proxy-map #tactical-map {
+  position:fixed;inset:0;height:100dvh;background:var(--os-paper);
+}
+html.duke-ui[data-theme=dark] #tactical-map {
+  & :is(.dw-panel,.dw-follow) { --dw-highlight:var(--os-blue);--dw-tint:#2a2e4a }
+  & :is(.dw-detail button,.poi-pair,.poi-route-nav button) { background:#2a2e4a;color:#e7e8ff;border-color:#7a83bb }
+  & .poi-lift-mode { color:var(--os-blue) }
+  /* Match stock badges to the paper, leaving native art and custom tints alone. */
+  & .tactical-poi[data-kind=portal][style*="#68c8d0"] { border-color:#bea7ff }
+  & .tactical-poi[data-kind=exit][style*="#67d8b3"] { border-color:#c2c6d2 }
+  & .tactical-poi[data-landing][style*="#67e8fe"] { color:#c0c5ff;border-color:#adb4ff }
+  & .tactical-poi:is([data-lift-focus=selected],[data-lift-focus=paired]) {
+    color:white;background:#353da3;border-color:#d6d9ff;box-shadow:0 0 0 2px #21255e,0 2px 8px #12131e70;
+  }
+  & .dw-route-overlay :is(svg,.anchor:not(.halo)) { stroke:#c0c5ff }
+  & .dw-route-overlay .halo { stroke:#22233a }
+  & .dw-route-stop:not([aria-current=step]) { background:#303467;border-color:#c0c5ff;color:white }
+  & .dw-route-stop[data-edge=start]:not([aria-current=step]) { background:#bcc2ff;color:#19191f }
+}
+html.duke-ui[data-theme=dark] #tactical-map::before,
+html.duke-ui #tactical-map>.scene-grid { z-index:-1 }
+html.duke-ui.proxy-map:not([data-theme=dark]) #tactical-map::after {
+  content:"";position:absolute;z-index:2;inset:0 0 auto;height:calc(var(--proxy-bar) + 70px);
+  pointer-events:none;background:linear-gradient(var(--os-paper),var(--ms-paper) 36%,transparent);
+}
+html.duke-ui.proxy-map #tactical-map .scene-heading { z-index:6 }
+html.duke-ui.proxy-map #tactical-map .scene-heading .map-heading {
+  position:relative;inset:auto;max-width:100%;
+}
+html.duke-ui.proxy-map #tactical-map .scene-heading h1 { display:none }
+html.duke-ui.proxy-map #tactical-map #tactical-tools {
+  right:var(--ms-margin);top:calc(var(--ms-top) + var(--ms-unit) + 11px);
+  gap:7px;
+}
+html.duke-ui.proxy-map #tactical-map #tactical-tools details>summary.map-button {
+  border-radius:100px!important;min-height:var(--ms-unit);padding:0 1.28em;
+  font:800 clamp(13px,1vw,18px)/1.1 var(--os-bold);box-shadow:var(--ms-shadow);
+}
+html.duke-ui.proxy-map #tactical-map #tactical-tools #tactical-filters:not([open])>summary {
+  color:white;background:var(--ms-key);border-color:var(--ms-key);
+}
+html.duke-ui.proxy-map #tactical-map .map-dock > :is(#floor-switcher,#tactical-actions,.map-navigation) {
+  border:1px solid var(--ms-line);border-radius:32px!important;box-shadow:var(--ms-shadow);
+}
+html.duke-ui.proxy-map #tactical-map .map-dock :is(#floor-switcher,#tactical-actions,.map-navigation) :is(button,summary).map-button,
+html.duke-ui.proxy-map #tactical-map .map-dock #floor-switcher button {
+  border-radius:40px!important;clip-path:none;
+}
+html.duke-ui.proxy-map #tactical-map .map-dock #floor-switcher {
+  background:#151417;
+}
+html.duke-ui.proxy-map #tactical-map .gesture-hint { color:#27272b }
+html.duke-ui.proxy-map #tactical-map :is(.dw-panel,.dw-follow,.poi-filter-panel,.map-layer-panel,
+  .tactical-drawing-panel,.tactical-export-menu,#tactical-status,#tactical-poi-detail) {
+  border-color:var(--ms-line);border-radius:21px!important;box-shadow:var(--ms-shadow);
+}
+
+/* The roaming game remains first-person/third-person as before. The native
+   map and exit controls sit in the same strip as view and quality controls. */
+html.duke-ui.proxy-map body[data-map] main.map-layout {
+  display:block;position:fixed;inset:var(--proxy-bar) 0 0;height:auto;
+}
+html.duke-ui.proxy-map main.map-layout .workspace { height:100%;width:100% }
+html.duke-ui.proxy-map main.map-layout #filter-panel { top:8px;max-height:calc(100dvh - var(--proxy-bar) - 24px) }
+html.duke-ui.proxy-map main.map-layout :is(#open-filters,#close-filters) { display:inline-flex;align-items:center;justify-content:center }
+html.duke-ui.proxy-map main.map-layout .view-toolbar {
+  display:flex;align-items:center;gap:9px;height:auto;min-height:54px;
+  padding:5px var(--ms-margin) 9px;border:0;flex-wrap:wrap;
+}
+html.duke-ui.proxy-map main.map-layout .view-toolbar :is(.scene-roam-links,.toolbar-start,.view-actions) {
+  display:flex;align-items:center;gap:6px;
+}
+html.duke-ui.proxy-map main.map-layout .scene-roam-links :is(.tag,.preview-tag) { display:none }
+html.duke-ui.proxy-map main.map-layout .view-toolbar .map-name { display:none }
+html.duke-ui.proxy-map main.map-layout .view-toolbar .view-actions { margin-left:auto }
+html.duke-ui.proxy-map main.map-layout .view-toolbar :is(button,select,.back-link) {
+  display:inline-flex;align-items:center;padding:7px 13px;min-height:36px;
+  border:1px solid var(--ms-line);border-radius:60px!important;
+  color:var(--os-ink);background:var(--os-soft);font-weight:800;font-size:13px;
+  clip-path:none;text-decoration:none;margin:0;white-space:nowrap;
+}
+html.duke-ui.proxy-map main.map-layout .view-toolbar :is(.back-link,button[aria-pressed=true]) {
+  background:#151417;color:var(--os-lime);
+}
+html.duke-ui.proxy-map main.map-layout .view-toolbar button:hover { background:var(--os-lime);color:#151417 }
+html.duke-ui.proxy-map main.map-layout #map-stage :is(#roam-panel,.point-detail,.roam-minimap-viewport,.loading-panel) {
+  border-radius:19px!important;box-shadow:var(--ms-shadow);border-color:var(--ms-line);
+}
+html.duke-ui.proxy-map main.map-layout #map-stage :is(.stage-count,.view-label,.pin-tools button) {
+  clip-path:none;border-radius:30px!important;
+}
+@media(min-width:900px) and (min-height:670px) {
+  html.duke-ui.proxy-map body.map-page #map-stage { top:calc(var(--proxy-bar) + 12px);bottom:calc(var(--ms-bottom) + 83px) }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools { bottom:4px }
+}
+@media(max-height:690px),(max-width:950px) {
+  html.duke-ui.proxy-map { --ms-unit:40px;--ms-margin:var(--proxy-edge);--ms-bottom:27px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools { bottom:-8px;gap:3px }
+  html.duke-ui.proxy-map .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button,#mobile-filters) { min-height:42px;padding-inline:15px }
+  html.duke-ui.proxy-map .map-page main .right-panel { right:var(--ms-margin);z-index:40 }
+  html.duke-ui.proxy-map .map-page .workspace .map-footer { font-size:9px }
+  html.duke-ui.proxy-map .map-page .workspace .toolbar #map-tools { gap:5px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools :is(#reset-view,.scene-north) { margin:0 }
+  html.duke-ui.proxy-map .map-page .workspace #map-credit-note { display:block }
+}
+@media(max-width:890px) {
+  html.duke-ui.proxy-map .scene-heading { max-width:55vw }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar { padding:5px 9px 8px;gap:6px }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar :is(button,select,.back-link) { min-height:32px;font-size:12px;padding:5px 8px }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar :is(.scene-roam-links,.toolbar-start,.view-actions) { gap:5px }
+}
+@media(max-width:759px) {
+  html.duke-ui.proxy-map { --ms-unit:39px;--ms-top:calc(var(--proxy-bar) + 8px);--ms-bottom:calc(env(safe-area-inset-bottom) + 27px) }
+  html.duke-ui.proxy-map .scene-heading { max-width:64vw }
+  html.duke-ui.proxy-map .scene-heading .scene-title { gap:8px }
+  html.duke-ui.proxy-map .scene-index { gap:8px }
+  html.duke-ui.proxy-map .scene-index b { font-size:11px;min-width:32px }
+  html.duke-ui.proxy-map .scene-index small { font-size:9px;gap:7px;letter-spacing:.07em }
+  html.duke-ui.proxy-map .scene-heading .scene-name { gap:6px }
+  html.duke-ui.proxy-map .scene-heading .scene-name strong { font-size:clamp(25px,7.65vw,38px) }
+  html.duke-ui.proxy-map:lang(en) .scene-heading .scene-name strong { font-size:clamp(18px,4.9vw,30px);letter-spacing:-.055em }
+  html.duke-ui.proxy-map .scene-name i { font-size:11px }
+  html.duke-ui.proxy-map .scene-heading .scene-find { font-size:13px;min-height:36px;margin-top:10px;padding:5px 10px;gap:6px }
+  html.duke-ui.proxy-map .scene-heading .scene-find kbd { display:none }
+  html.duke-ui.proxy-map .map-page .scene-heading .stage-tag { margin-top:9px;font-size:10px }
+  html.duke-ui.proxy-map .map-page .workspace .map-footer { bottom:calc(7px + env(safe-area-inset-bottom));font-size:8px }
+  html.duke-ui.proxy-map .map-page .workspace :is(#cursor-position,#map-legend-note) { display:none }
+  html.duke-ui.proxy-map body .scene-flight :is(.map-3d-entry,#to-roam) { font-size:12px;padding:0 11px;min-height:36px;gap:6px }
+  html.duke-ui.proxy-map .map-page .workspace .toolbar #map-tools { top:calc(var(--ms-top) + 45px);gap:6px }
+  html.duke-ui.proxy-map .map-page #map-tools #map-view-toggle { padding:0 13px;min-height:36px;font-size:13px }
+  html.duke-ui.proxy-map .workspace:has(#map-view-toggle[aria-expanded=true]) .scene-heading :is(.scene-find,.stage-tag) { visibility:hidden }
+  html.duke-ui.proxy-map .map-page #map-tools #map-view-options {
+    right:0;top:calc(100% + 5px);width:min(375px,calc(100vw - var(--ms-margin)*2));max-height:calc(100dvh - 180px - var(--ms-bottom));
+  }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools {
+    right:var(--ms-margin);bottom:0;gap:5px;
+  }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools :is(button,#reset-view) { width:37px;height:37px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools #reset-view { font-size:10px;margin:0 }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools .scene-north { margin:0 }
+  html.duke-ui.proxy-map .map-page #map-stage .scene-scale { font-size:10px }
+  html.duke-ui.proxy-map .map-page .workspace .scene-dock { width:min(calc(100% - 24px),475px);padding:5px;gap:3px }
+  html.duke-ui.proxy-map .map-page .toolbar .scene-dock .atlas-layer-tabs { flex:4;gap:0 }
+  html.duke-ui.proxy-map .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button,#mobile-filters) {
+    display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;min-height:48px;font-size:12px;padding:3px 2px;
+  }
+  html.duke-ui.proxy-map:lang(en) .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button,#mobile-filters) { font-size:10px;letter-spacing:-.03em }
+  html.duke-ui.proxy-map .map-page .toolbar .scene-dock #mobile-filters::before { content:none }
+  html.duke-ui.proxy-map .map-page #map-sidebar .side-tabs button { font-size:12px }
+  html.duke-ui.proxy-map .map-page main #map-sidebar,
+  html.duke-ui.proxy-map .map-page main .right-panel,
+  html.duke-ui.proxy-map main.map-layout #filter-panel {
+    width:min(370px,calc(100vw - var(--ms-margin)*2));max-width:100%;padding:15px;
+  }
+  html.duke-ui.proxy-map .map-page main .right-panel {
+    inset:auto var(--ms-margin) calc(var(--ms-bottom) + 67px) auto;
+    max-height:min(50dvh,480px);
+  }
+  html.duke-ui.proxy-map .map-page #map-sidebar #close-filters { top:-15px }
+  html.duke-ui.proxy-map .map-page .workspace :is(#map-sketch-tools,#map-tools-help) { bottom:calc(var(--ms-bottom) + 65px);padding:10px }
+  html.duke-ui.proxy-map .map-page .workspace #map-sketch-tools .sketch-actions { gap:4px }
+  .proxy-map .mm-district { font-size:11px }
+  .proxy-map .mm-district:before { inset:-2px -6px }
+  html.duke-ui.proxy-map #tactical-map #tactical-tools { top:calc(var(--ms-top) + 44px);gap:5px;max-width:52% }
+  html.duke-ui.proxy-map #tactical-map #tactical-tools details>summary.map-button { min-height:36px;padding:0 .8em;font-size:11px }
+  html.duke-ui.proxy-map #tactical-map .scene-heading { max-width:56vw }
+  html.duke-ui.proxy-map #tactical-map .scene-heading #red-keycard-guide { font-size:10px;max-width:38vw }
+  html.duke-ui.proxy-map #tactical-map .scene-heading .scene-index small { max-width:43vw }
+  html.duke-ui.proxy-map main.map-layout #filter-panel .panel-heading { top:-15px;margin:-15px -15px 12px }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .view-actions { margin:0 0 0 auto }
+  html.duke-ui.proxy-map main.map-layout .scene-roam-links .back-link { font-size:11px }
+}
+@media(max-width:540px) {
+  html.duke-ui.proxy-map main.map-layout .view-toolbar { row-gap:5px;justify-content:flex-start }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar :is(button,select,.back-link) { padding:4px 8px;font-size:11px;min-height:30px;max-width:100% }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .view-actions { margin-left:auto }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .scene-roam-links { flex:1 }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .toolbar-start { gap:4px }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .map-selector select { width:132px }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .scene-roam-links { flex:0 1 auto }
+  html.duke-ui.proxy-map body[data-map=darkwater] main.map-layout .view-toolbar :is(.scene-roam-links,.toolbar-start,.view-actions) { display:contents }
+  html.duke-ui.proxy-map body[data-map=darkwater] main.map-layout .view-toolbar .map-selector select { max-width:clamp(72px,23vw,126px) }
+}
+@media(max-height:590px) {
+  html.duke-ui.proxy-map { --ms-unit:34px;--ms-top:calc(var(--proxy-bar) + 2px);--ms-bottom:16px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools { flex-direction:row;bottom:0;gap:2px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools :is(button,#reset-view) { margin:0;width:32px;height:32px;font-size:16px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools #reset-view { font-size:10px }
+  html.duke-ui.proxy-map .map-page .workspace .scene-dock { padding:4px }
+  html.duke-ui.proxy-map .map-page .toolbar .scene-dock :is(.atlas-layer-tabs button,#mobile-filters) { min-height:36px }
+  html.duke-ui.proxy-map .map-page #map-tools #map-view-options { max-height:calc(100dvh - 162px) }
+  html.duke-ui.proxy-map .map-page .workspace .map-footer { bottom:2px }
+  html.duke-ui.proxy-map .scene-heading .scene-name strong { font-size:clamp(20px,4vw,34px) }
+  html.duke-ui.proxy-map .scene-heading .scene-find { margin-top:8px }
+}
+@media(prefers-reduced-motion:reduce) {
+  html.duke-ui.proxy-map :is(.scene-heading,.scene-heading *,.scene-dock *,#map-sidebar,.right-panel,#filter-panel) { animation:none!important;transition:none!important }
+}
+html.duke-ui.proxy-map[data-reduced] :is(.scene-heading,.scene-heading *,.scene-dock *,#map-sidebar,.right-panel,#filter-panel) { animation:none!important;transition:none!important }
+/* Drawer headers stay readable when long route lists scroll underneath. */
+html.duke-ui.proxy-map .map-page.filters-open .scene-heading { visibility:hidden }
+html.duke-ui.proxy-map .map-page main #map-sidebar {
+  scroll-padding-top:120px;
+}
+html.duke-ui.proxy-map .map-page #map-sidebar #close-filters {
+  width:100%;padding:10px 12px;
+  box-shadow:0 0 0 17px var(--os-paper);
+}
+html.duke-ui.proxy-map .map-page #map-sidebar .side-tabs {
+  top:34px;box-shadow:0 0 0 13px var(--os-paper);
+}
+html.duke-ui.proxy-map .map-page main .right-panel {
+  max-height:calc(100dvh - var(--ms-top) - var(--ms-bottom) - 80px);
+}
+html.duke-ui.proxy-map .map-page #map-stage #mobile-detail:not([hidden]) {
+  display:block;position:absolute;inset:auto auto 6px var(--ms-margin);z-index:8;
+  min-height:37px;padding:6px 13px;border-radius:30px!important;
+  background:var(--os-ink);color:var(--os-paper);box-shadow:var(--ms-shadow);font-weight:800;
+}
+html.duke-ui.proxy-map .map-page #map-stage #mobile-detail[aria-expanded=true] { display:none }
+html.duke-ui.proxy-map .map-page #map-sidebar .panel-top { padding-top:8px;margin:7px 0 12px }
+html.duke-ui.proxy-map .map-page #map-sidebar .panel-top #map-name { margin:0 }
+html.duke-ui.proxy-map .map-page main .right-panel #detail :is(.detail-title,.detail-close-button,.detail-meta dd) { color:var(--os-ink) }
+html.duke-ui.proxy-map .map-page main .right-panel #detail :is(.detail-note,.detail-meta dt,.small.muted) { color:var(--atlas-gray) }
+html.duke-ui.proxy-map .map-page #map-sidebar .side-tabs::before { background:var(--ms-key) }
+html.duke-ui.proxy-map .map-page .toolbar .scene-dock .atlas-layer-tabs button[aria-pressed=true] .atlas-layer-icon svg { filter:brightness(.1) }
+html.duke-ui.proxy-map[data-zone=suburbs] .map-page #map-tools>.map-quick-actions>#map-add-marker { background:var(--ms-key);color:white;border-color:var(--ms-key) }
+html.duke-ui.proxy-map[data-zone=suburbs] .map-page #map-tools>.map-quick-actions>#map-add-marker:is(:hover,[aria-pressed=true]) { background:var(--os-lime);color:#151417;border-color:transparent }
+html.duke-ui.proxy-map #tactical-map .scene-heading .scene-name { max-width:100% }
+/* Outline only the lettering, leaving the grid unobstructed. */
+html.duke-ui.proxy-map #tactical-map .scene-title :is(.scene-index small,.scene-name strong) {
+  color:#151417;
+  text-shadow:0 1px 1px #fffc,0 -1px 1px #fffc,1px 0 1px #fffc,-1px 0 1px #fffc;
+}
+html.duke-ui.proxy-map[data-theme=dark] #tactical-map .scene-title :is(.scene-index small,.scene-name strong) {
+  color:var(--os-ink);
+  text-shadow:0 1px 1px #14161c,0 -1px 1px #14161c,1px 0 1px #14161c,-1px 0 1px #14161c;
+}
+html.duke-ui[data-theme=dark] #tactical-map .gesture-hint { color:#c1c6d1 }
+@media(max-width:1000px) {
+  html.duke-ui.proxy-map .map-page #map-stage #mobile-detail[aria-expanded=true]:not([hidden]) {
+    display:block;bottom:auto;left:auto;top:31%;right:var(--ms-margin);
+  }
+}
+@media(max-width:759px) {
+  html.duke-ui.proxy-map .map-page main .right-panel {
+    max-height:min(48dvh,480px);
+  }
+  html.duke-ui.proxy-map .map-page #map-sidebar .side-tabs { top:36px }
+  html.duke-ui.proxy-map .map-page #map-stage .zoom-tools { bottom:12px }
+  html.duke-ui.proxy-map .map-page .scene-dock { backface-visibility:hidden }
+  html.duke-ui.proxy-map .map-page #map-tools #map-view-options #export { display:inline-flex;font-size:11px }
+  html.duke-ui.proxy-map .map-page #map-tools #map-view-options #export::before { content:none }
+  html.duke-ui.proxy-map main.map-layout .view-toolbar .view-actions { margin-left:0 }
+}
+/* A planner embedded in the roaming dialog already has a host bar. */
+html.duke-ui body.roam-planner .proxy-bar,
+html.duke-ui body:has(#tactical-map[data-roam]) .proxy-bar,
+html.duke-ui.proxy-map body.roam-planner :is(.scene-title,.scene-flight,#map-tabs) { display:none!important }
+html.duke-ui.proxy-map body.roam-planner {
+  --proxy-bar:8px;
+  --ms-top:12px;
+  --ms-margin:14px;
+}
+html.duke-ui.proxy-map body.roam-planner #map-stage { top:0 }
+html.duke-ui.proxy-map body.roam-planner .workspace .toolbar #map-tools { top:12px }
+html.duke-ui.proxy-map body.roam-planner .scene-heading .scene-find { margin-top:0 }
+html.duke-ui.proxy-map body.roam-planner #map-stage #roam-locate {
+  background:#151417;color:white;border-radius:20px!important;border-color:#151417;
+}
+html.duke-ui.proxy-map body.roam-planner #map-stage #mobile-detail { left:auto;right:72px }
+html.duke-ui.proxy-map body.map-page #map-sidebar .panel-top { background:none }
+html.duke-ui.proxy-map body.map-page #map-sidebar #count-summary { position:relative;z-index:1 }
+html.duke-ui.proxy-map body.map-page #map-sidebar .panel-top { margin-bottom:20px }
+html.duke-ui.proxy-map body.map-page.filters-open #map-drawer-shade {
+  inset:0;background:#0c0b1c3a;
+}
+@media(max-width:759px) {
+  html.duke-ui.proxy-map .map-page main .right-panel { max-height:min(34dvh,350px) }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  html.duke-ui.proxy-map .map-page main .right-panel {
+    inset:var(--ms-top) var(--ms-margin) auto auto;
+    max-height:calc(100dvh - var(--ms-top) - 12px);width:min(330px,47vw);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  html.duke-ui.proxy-map:not([data-reduced]) body.map-page #map-canvas { transition:opacity .2s }
+  html.duke-ui.proxy-map.scene-loading:not([data-reduced]) #map-canvas { animation:scene-fallback 1.6s both }
+  html.duke-ui.proxy-map:not([data-reduced]) .scene-dock { animation:scene-dock-in .42s var(--ms-transit) }
+}
+@keyframes scene-dock-in { from {opacity:0;transform:translateY(25px)} }
+@keyframes scene-fallback { 0%,70% {opacity:0} 100% {opacity:1} }

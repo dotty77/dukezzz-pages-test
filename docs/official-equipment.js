@@ -65,7 +65,7 @@ function displayedValue(row, id, data, slot) {
   return raw;
 }
 
-function emptyDisc(slot, data) {
+export function emptyDisc(slot, data) {
   // These are inert editor placeholders, matching normalizedToConfiguration.
   // absent=true excludes this slot from panel contributions and disc ratings.
   const mainId = Number(Object.keys(data.mainBases[slot] || {})[0]);
@@ -73,7 +73,7 @@ function emptyDisc(slot, data) {
   return {slot, setId: '', mainId, level: 15, initial: 4, subs: [], locked: false, absent: true, unsupported: false};
 }
 
-function convertDisc(raw, data, slot) {
+export function convertDisc(raw, data, slot) {
   requiredInteger(raw.id, 1, Number.MAX_SAFE_INTEGER, 'equipment', slot);
   if (raw.rarity !== 'S') fail('rarity', slot);
   const level = requiredInteger(raw.level, 0, 15, 'discLevel', slot);

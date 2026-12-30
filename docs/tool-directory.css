@@ -951,12 +951,6 @@ html[data-theme="dark"] #target-expectation { --channel-weapon: #86cebc; }
 }
 .materials-total .material-head > :last-child { padding-inline-end: 5px; }
 
-/* Keep the agent's place in the roster when the detail below changes. */
-.showcase-agent-tabs button[aria-pressed="true"] img {
-  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
-}
-.showcase-page .showcase-hero h2 { letter-spacing: -.025em; }
-
 @media (min-width: 600px) and (max-width: 1023px) {
   #target-expectation .expectation-controls { grid-row: 2 / 4; align-self: center; }
   #target-expectation .expectation-results { grid-column: 2; grid-row: 2; }
@@ -976,7 +970,7 @@ html[data-theme="dark"] #target-expectation { --channel-weapon: #86cebc; }
     0%, 22% { color: var(--teal); background-color: var(--theme-accent-bg); }
     to { color: var(--text); background-color: transparent; }
   }
-  .showcase-agent-changed > :is(img, div), #birth-fields:not([hidden]) {
+  #birth-fields:not([hidden]) {
     animation: tool-view-enter 190ms cubic-bezier(.2,.75,.2,1);
   }
   @keyframes tool-view-enter { from { opacity: .52; transform: translateY(4px); } }

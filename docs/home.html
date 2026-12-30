@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN" data-view="shelf" data-tone="night">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#171516">
+  <meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="pages-test.css?v=20261230-os-1"><script src="pages-test.js?v=20261230-os-1" defer></script>
+  <title>DUKE · PROXY OS</title>
+  <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png">
+  <script src="resource-cache.js?v=pages-d26330025aefdd35" data-cache-build="d26330025aefdd35fc9964ab53a34f15574225f60e99937a090a392e54761e9e"></script>
+  <script>try{if(localStorage.getItem('bagel-theme-v1')==='light')document.documentElement.dataset.tone='studio'}catch{}</script>
+  <style>@media(prefers-reduced-motion:no-preference){@view-transition {navigation:auto}}</style>
+  <link rel="stylesheet" href="duke-os/os.css?v=20261230-os-1">
+  <link rel="stylesheet" href="duke-os/preferences.css?v=20261230-os-1">
+  <link rel="stylesheet" href="duke-os/atlas.css?v=20261230-os-1">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" stroke-linejoin="miter" stroke-linecap="square"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2Z" fill="currentColor"/><path d="M16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="i-off" viewBox="0 0 24 24"><path d="M2 9h5l6-5v16l-6-5H2Z" fill="currentColor"/><path d="m17 10 5 5m-5 0 5-5"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><path fill-rule="evenodd" fill="currentColor" stroke="none" d="M9.4 1h5.2l.6 2.7 1.9 1.2 2.7-.85 2.65 4.55-2.1 1.9v2.8l2.1 2-2.65 4.55-2.7-.85-1.9 1.2-.6 2.8H9.4l-.6-2.8-1.9-1.2-2.7.85-2.65-4.55 2.1-2v-2.8l-2.1-1.9L4.2 4l2.7.9 1.9-1.2Zm2.6 6.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 1 0 0-8.4"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </svg>
+  <header>
+    <button class="logo" id="home" aria-label="DUKE">
+      <svg viewBox="0 0 285 43" class="word" role="img" aria-label="DUKE">
+        <g transform="translate(19 2) skewX(-24)" fill="currentColor" fill-rule="evenodd">
+          <path d="M0 0H38Q56 0 56 14V23Q56 39 35 39H0ZM19 9V30H27Q36 30 36 23V14Q36 9 29 9Z"/>
+          <path d="M60 0H79V25Q79 31 87 31T95 25V0H114V27Q114 40 87 40T60 27Z"/>
+          <path d="M118 0H137V15L153 0H175L153 18.6 175 39H151L137 24V39H118Z"/>
+          <path d="M178 0H221L218 10H197V15H217V24H197V29H219L216 39H178Z"/>
+        </g>
+        <path class="mark" d="M241 2h14l8 19-26 20h-15l26-20zm21 0h14l8 19-26 20h-15l26-20z"/>
+      </svg>
+      <span>PROXY OS</span>
+    </button>
+    <div class="meta">
+      <button id="tools" class="tool-btn" aria-keyshortcuts="Control+K Meta+K"><svg class="ico"><use href="#i-find"/></svg><b data-zh="全部工具" data-en="All tools"></b></button>
+      <div class="sound-box"><button class="icon-btn" id="sound" aria-pressed="false"><svg class="ico"><use href="#i-off"/></svg></button></div>
+      <button class="icon-btn" id="settings"><svg class="ico"><use href="#i-cog"/></svg></button>
+    </div>
+    <span hidden id="sound-hint" role="status" data-zh="点击页面或按方向键启用音效" data-en="Click or press an arrow key to enable sound"></span>
+    <button id="return"><svg class="ico"><use href="#i-next"/></svg><b></b></button>
+  </header>
+  <main>
+    <section id="library" aria-label="录像带架">
+      <div class="studio"></div>
+      <div id="stage" aria-hidden="true"></div>
+      <div class="soften"></div>
+      <div class="catalogue">
+        <div class="index">
+          <svg class="cassette" aria-hidden="true" viewBox="0 0 42 26" fill="currentColor">
+            <rect width="42" height="26" rx="5"/><rect x="4" y="5" width="34" height="12" rx="6" fill="var(--paper)"/>
+            <path d="M7 26l2-5h24l2 5" fill="var(--paper)"/>
+            <g class="hubs" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="3 1.4"><circle cx="10" cy="11" r="2.8"/><circle cx="32" cy="11" r="2.8"/></g>
+          </svg>
+          <b id="num">01</b><span>/</span><b id="total"></b><div class="ruler" aria-hidden="true"></div>
+        </div>
+        <div id="titles" aria-live="polite" aria-atomic="true"><h1></h1><p></p></div>
+        <a href="#maps" id="open"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg></i><span></span></a>
+      </div>
+      <nav aria-label="选择录像带">
+        <button id="prev" class="icon-btn"><svg class="ico"><use href="#i-next"/></svg></button>
+        <div id="window"><div id="reel"></div></div>
+        <button id="next" class="icon-btn"><svg class="ico"><use href="#i-next"/></svg></button>
+      </nav>
+    </section>
+    <section id="atlas" hidden></section>
+  </main>
+  <dialog id="quick" aria-labelledby="directory-title">
+    <div class="cap"><span>DUKE  /  01</span><button class="icon-btn close"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <h2 id="directory-title" data-zh="全部工具" data-en="All tools"></h2>
+    <label class="search"><svg class="ico"><use href="#i-find"/></svg><input id="query" autocomplete="off" type="search"><kbd>ESC</kbd></label>
+    <div id="list"></div>
+  </dialog>
+  <dialog id="prefs" aria-labelledby="prefs-title">
+    <div class="cap"><span>DUKE  /  02</span><button class="icon-btn close"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <h2 id="prefs-title" data-zh="终端设置" data-en="Preferences"></h2>
+    <label><b data-zh="界面语言" data-en="Language"></b><select id="lang"><option value="zh-CN">简体中文</option><option value="en">English</option></select></label>
+    <label><b data-zh="外观" data-en="Appearance"></b><select id="theme"><option value="studio" data-zh="原画" data-en="Original"></option><option value="night" data-zh="夜间" data-en="Night"></option></select></label>
+    <label><b data-zh="减少动态效果" data-en="Reduce motion"></b><input type="checkbox" id="reduced"></label>
+    <label><b data-zh="操作音效" data-en="Sound effects"></b><input type="checkbox" id="audio"></label>
+    <footer data-zh="方向键切换，回车进入，Esc 返回" data-en="Arrows to browse, Enter to open, Esc to return"></footer>
+  </dialog>
+  <script defer src="duke-os/sound.js?v=20261230-os-1"></script>
+  <script defer src="tool-directory.js?v=20261230-os-1"></script>
+  <script type="module" src="duke-os/os.js?v=20261230-os-1"></script>
+</body>
+</html>

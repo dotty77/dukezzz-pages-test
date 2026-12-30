@@ -1,0 +1,49 @@
+#atlas{background:radial-gradient(ellipse at 50% 43%,#eddccdaf 0%,transparent 65%),var(--paper);--sheet:min(57vw,80dvh)}
+.fold-area{position:absolute;inset:var(--bar) 0 30%;touch-action:none;perspective:1450px;cursor:grab;user-select:none}
+.fold-area:active{cursor:grabbing}
+.sheet-center{position:absolute;top:49%;left:50%;width:var(--sheet);aspect-ratio:1600/950;transform:translate(-50%,-50%);transform-style:preserve-3d}
+.paper-sheet{position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer}
+.paper-sheet:before{content:"";position:absolute;inset:12% 8% -4%;background:#4d2a15;filter:blur(3.4vw);opacity:.28;transform:translateZ(-6vw) translateY(2vh);pointer-events:none}
+.sheet-leaf{position:absolute;width:calc(100% / 6 + .7px);height:100%;top:0;left:50%;transform-origin:0 50%;box-shadow:0 2px 1px #7253395e}
+.sheet-leaf canvas{display:block;width:100%;height:100%}
+.sheet-leaf:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#180f0ba8,rgba(80,45,18,.49) 7%,#653c162f 75%,#fff8 99.3%,#fff9);opacity:var(--fold-shadow);pointer-events:none}
+.sheet-leaf:nth-child(odd):after{background:linear-gradient(90deg,#fff6,transparent 4%,#64471911 95%,#5e361863)}
+.atlas-caption{position:absolute;inset:auto 5% 16%;display:flex;gap:2vw;align-items:center;justify-content:center;transition:opacity .17s,translate .3s}
+.atlas-no{font:italic 1000 clamp(36px,4.5vw,110px)/1 var(--bold);color:var(--zone);border-right:2px solid var(--ink);padding-right:2vw}
+.atlas-name h1{font:1000 min(4.85vw,8.85dvh)/1.1 var(--bold);transform:skew(-10deg);-webkit-text-stroke:.026em;letter-spacing:.02em}
+.atlas-name p{font:800 clamp(11px,1vw,22px)/1.1 var(--bold);letter-spacing:.24em;margin-top:1.06dvh}
+#unfold{font:900 clamp(20px,2.04vw,48px)/1.1 var(--bold);color:var(--paper);background:var(--ink);gap:.85em;padding:.68em 1.6em .72em 1.18em;margin-left:3.2vw;border-radius:999px;transition:background-color .18s}
+#unfold i{width:.93em;height:.93em;background:var(--lime);clip-path:polygon(0 0,100% 50%,0 100%)}
+#unfold:is(:focus-visible,:hover){background:var(--zone);color:white}
+.atlas-nav{position:absolute;bottom:var(--bottom);left:var(--pad);right:var(--pad);height:clamp(52px,7.6dvh,115px);border-top:1.5px solid;display:flex;padding-top:.6vh;gap:2vw;font:900 clamp(17px,1.72vw,40px) var(--bold);transition:opacity .16s}
+.atlas-nav>div{flex:1;display:flex;align-items:center}
+.atlas-nav>div button{width:33.333%;height:100%;gap:1.4vw;position:relative}
+.atlas-nav>div button:before,.atlas-nav>div button:last-child:after{content:"";position:absolute;left:0;top:30%;height:40%;width:1.5px;background:var(--ink)}
+.atlas-nav>div button:last-child:after{left:auto;right:0}
+.atlas-nav>button{min-width:42px}
+.atlas-nav>button:disabled{opacity:.2;cursor:default}
+.atlas-nav .ico{stroke-width:3}
+.atlas-nav [aria-current=true],.atlas-nav button:enabled:hover{color:var(--zone)}
+.atlas-nav [aria-current=true] b{text-decoration:underline .12em;text-underline-offset:.3em}
+#last-sheet svg{transform:rotate(180deg)}
+.expanding .atlas-caption,.expanding .atlas-nav{opacity:0;pointer-events:none}
+@media (max-aspect-ratio:9/10){
+  #atlas{--sheet:min(90vw,62dvh)}
+  .fold-area{bottom:43%;perspective:960px}
+  .sheet-center{top:56%}
+  .atlas-caption{inset:auto 4% 18%;display:grid;grid-template-columns:auto auto;gap:4vw;align-items:center;justify-content:center}
+  .atlas-no{font-size:8.8vw;padding-right:3vw}
+  .atlas-name h1{font-size:min(9.2vw,6dvh)}
+  .atlas-name p{font-size:min(2.2vw,1.9dvh);margin-top:.7dvh}
+  #unfold{grid-column:1/-1;margin:1.5vh 0 0;min-height:48px;font-size:clamp(19px,4.75vw,32px)}
+  .atlas-nav{font-size:3.35vw;gap:0}
+  .atlas-nav>button{min-width:30px}
+  .atlas-nav>div button{flex-direction:column;gap:.14em}
+  .atlas-nav>div button span{font-size:.77em}
+  .atlas-nav>div button[aria-current=true] b{text-underline-offset:.15em}
+}
+@media (max-height:550px) and (min-aspect-ratio:9/10){
+  #atlas{--sheet:69dvh}.fold-area{bottom:36%}
+  .atlas-nav{height:40px;font-size:14px}.atlas-caption{bottom:17%}
+  .atlas-name h1,.atlas-no{font-size:7dvh}.atlas-name p{font-size:9px}#unfold{font-size:16px}
+}

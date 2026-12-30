@@ -1048,6 +1048,17 @@ function renderGrid() {
     card.addEventListener('click', e => { if(!e.ctrlKey && !e.metaKey && !e.shiftKey && e.button===0){e.preventDefault();opener=card;history.pushState(null,'',card.href);openAgent(agent.id);} });
     return card;
   }));
+  // The console uses this exact filtered order and the archive's existing image loaders.
+  const grid = $('agent-grid');
+  grid.archiveSelection = {
+    rows: filtered, total: roster.length, findById:id=>roster.find(row=>row.id===String(id)),
+    showArt(host, agent) {
+      releasePackedPicturesIn(host);
+      const file = agent && (agent.portrait || agent.artwork || agent.cardPortrait || agent.icon);
+      host.replaceChildren(...(file ? [picture(file)] : []));
+    }
+  };
+  grid.dispatchEvent(new Event('duke:roster'));
   $('agents-status').hidden = filtered.length > 0;
   if(!filtered.length) $('agents-status').textContent = roster.length ? '没有符合条件的代理人，试试调整筛选。' : '代理人目录读取失败，请刷新页面重试。';
 }
@@ -1268,7 +1279,10 @@ function renderIntro(agent) {
   if(agent.descriptionSource)frag.append(localized('p','agent-source-note',agent.descriptionSource,agent.descriptionSourceEn));
   const facts=el('dl','agent-facts');
   for(const [key,value,valueEn] of [['所属阵营',agent.faction,agent.factionEn],['身份',agent.role,agent.roleEn],['英文名',agent.englishName],['属性',agent.element],['特性',agent.specialty],['稀有度',rankLabel(agent)],['收录版本',agent.introducedVersion],['开放说明',agent.availability?.label,agent.availability?.labelEn],['中文配音',agent.voiceActors?.zh],['日文配音',agent.voiceActors?.ja],['生日',agent.birthday],['身高',agent.height],['性别',agent.gender]]) {
-    if(!value)continue;const item=el('div');item.append(el('dt','',key),localized('dd','',value,valueEn));facts.append(item);
+    if(!value)continue;
+    // Identity fields are repeated on the portrait, while availability can run to several lines.
+    const item=el('div',['所属阵营','属性','特性','稀有度'].includes(key)?'dossier-identity':key==='开放说明'?'dossier-period':'');
+    item.append(el('dt','',key),localized('dd','',value,valueEn));facts.append(item);
   }
   frag.append(facts);
   if(agent.stats?.length)frag.append(statsTable(agent.stats,'60 级 · 核心 F · 未装备音擎和驱动盘','Level 60 · Core F · Before W-Engine and Drive Discs'));

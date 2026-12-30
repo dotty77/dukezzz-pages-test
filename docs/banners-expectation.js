@@ -1,4 +1,4 @@
-import {$, el} from './agent-picker.js?v=20261107-refresh-launch-1';
+import {$, el} from './agent-picker.js?v=20261230-os-1';
 import {estimateTarget,EXPECTATION_RULES,EXPECTATION_METHOD,EXPECTATION_SOURCES} from './tuning-expectation.js';
 
 const number=n=>n==null?'—':new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1,minimumFractionDigits:0}).format(n);

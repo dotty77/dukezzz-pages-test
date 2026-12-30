@@ -196,16 +196,6 @@ function resetFilters() {
   $('auction-cells-filter').value = 'all';
   $('item-search').value='';$('rarity-filter').value='all';$('motion-filter').value='all';renderCategories();updateFilters();
 }
-function renderFeatured() {
-  const pool = state.items.filter(item => animation(item) && icon(item));
-  const item = pool.find(i => /王下一桶/.test(i.name)) || pool.sort((a,b) => (b.price ?? 0) - (a.price ?? 0))[0] || state.items.find(i => icon(i));
-  if (!item) { $('featured-name').textContent='物资档案';return; }
-  $('featured').disabled=false;$('featured').dataset.id=item.id;$('featured').setAttribute('aria-label',`查看${item.name}`);
-  $('featured').style.setProperty('--quality',quality(item).color);
-  $('featured').dataset.rarity=String(item.rarity);
-  $('featured-art').innerHTML=`<span class="game-item-tile">${imageMarkup(item,true)}</span>`;handleImageErrors($('featured-art'));
-  $('featured-name').textContent=item.name;$('featured-category').textContent=item.category;$('featured-rarity').textContent=quality(item).name;
-}
 function fact(label,value,className='') { return value !== null && value !== undefined && value !== '' ? `<dt>${escape(label)}</dt><dd class="${className}">${escape(value)}</dd>` : ''; }
 function renderItemRules(item) {
   let element=$('item-tutorial-rules');
@@ -298,7 +288,7 @@ function showItem(id, {updateURL=true} = {}) {
   $('item-description').replaceChildren(...descriptions.flatMap((text,index)=>{const part=document.createElement('span');part.textContent=text;return index?['\n\n',part]:[part];}));
   let sources=$('item-drop-sources');if(!sources){sources=document.createElement('section');sources.id='item-drop-sources';sources.className='item-drop-sources';sources.setAttribute('aria-label','物资产出来源');$('item-description').after(sources);}sources.hidden=!showsAcquisition(item);if(!sources.hidden)renderItemSources(item,sources);else{sources.dataset.item='';sources.replaceChildren();}
   renderVersionComparison(item);
-  renderItemRules(item);renderFacts(item);renderFavorite();renderTvLink(item);$('item-action-status').textContent='';$('item-evidence').innerHTML=sourceMarkup(item);
+  renderItemRules(item);renderFacts(item);renderFavorite();$('item-action-status').textContent='';$('item-evidence').innerHTML=sourceMarkup(item);
   $('item-evidence').parentElement.open=false;
   $('exhibit-stage').classList.remove('enlarged');$('media-enlarge').setAttribute('aria-pressed','false');$('media-enlarge').textContent='放大查看';
   $('media-dynamic').hidden=!animation(item);
@@ -318,21 +308,23 @@ function showItem(id, {updateURL=true} = {}) {
   }
   updatePreviousNext();
 }
-// Valuables with a TV channel link to it; the wall's manifest loads the first time one is opened.
-let tvChannels=null;
-function tvChannelMap() {
-  tvChannels??=fetch('assets/tv-wall/manifest.json?v=20261021-v33-launch-1').then(response=>{if(!response.ok)throw Error(`TV manifest ${response.status}`);return response.json();})
-    .then(records=>new Map(records.filter(record=>record.itemId).map(record=>[String(record.itemId),record.code]))).catch(()=>{tvChannels=null;return new Map();});
-  return tvChannels;
-}
-function renderTvLink(item) {
-  const button=$('item-tv-link');button.hidden=true;
-  if(auctionMode() || item.originalCategory!=='贵重物品')return;
-  tvChannelMap().then(channels=>{if(state.selected?.id===item.id)button.hidden=!channels.has(item.id);});
-}
 function selectedList() { if(state.filtered.some(i=>i.id===state.selected?.id))return state.filtered;return state.favoritesOnly ? [state.selected,...state.filtered].filter(Boolean) : state.items; }
 function updatePreviousNext() { const list=selectedList();$('previous-item').disabled=list.length<2;$('next-item').disabled=list.length<2; }
-function stepItem(delta) { const list=selectedList(),index=list.findIndex(i=>i.id===state.selected?.id);if(list.length)showItem(list[(index+delta+list.length)%list.length].id); }
+function stepItem(delta) {
+  const list = selectedList();
+  if (!list.length) return;
+  const index = list.findIndex(item => item.id === state.selected?.id);
+  const next = list[(index + delta + list.length) % list.length];
+  // The detail viewer spans the full selection, while the shelf loads batches.
+  // Make the destination available to the shelf when the viewer closes.
+  const row = state.filtered.indexOf(next);
+  if (row >= state.shown) {
+    const pageSize = filterDefaults.shown;
+    state.shown = (Math.floor(row / pageSize) + 1) * pageSize;
+    renderGrid();
+  }
+  showItem(next.id);
+}
 function disposeMedia() { mediaGeneration++;mediaAbort?.abort();mediaAbort=null;player?.dispose();player=null;$('media-play').hidden=true;$('exhibit-stage').replaceChildren(); }
 function playbackControls() { $('media-play').textContent=player?.playing ? '暂停' : '播放'; }
 async function setMedia(kind) {
@@ -498,7 +490,6 @@ function setCollection(version, auctionFilters) {
   renderAuctionCellOptions();
   renderCategories();
   updateFilters();
-  if (!beta && !auction) renderFeatured();
   renderAbout();
 }
 
@@ -577,14 +568,13 @@ $('category-tabs').addEventListener('click', event => {
   updateFilters();
 });
 $('item-grid').addEventListener('click',event=>{const b=event.target.closest('[data-id]');if(b)showItem(b.dataset.id);});
-$('featured').addEventListener('click',()=>showItem($('featured').dataset.id));
 function warmItem(id) {
   const item=state.items.find(item=>item.id===String(id));
   if(item)prefetchAnimation(animation(item));
 }
 function intentTarget(event) { return event.target.closest('[data-id]'); }
-for(const id of ['item-grid','featured']) {
-  const container=$(id);
+{
+  const container=$('item-grid');
   container.addEventListener('pointerover',event=>{
     const target=intentTarget(event);if(!target||target.contains(event.relatedTarget)||event.pointerType==='touch')return;
     clearTimeout(intentTimer);intentTimer=setTimeout(()=>warmItem(target.dataset.id),180);
@@ -621,7 +611,6 @@ for(const id of ['clear-filters','reset-empty']) $(id).addEventListener('click',
 $('load-more').addEventListener('click',()=>{state.shown+=72;renderGrid();});
 $('favorite-item').addEventListener('click',()=>{if(!state.selected)return;const id=favoriteKey(state.selected.id);if(favorites.has(id))favorites.delete(id);else favorites.add(id);const saved=saveFavorites();renderFavorite();updateFilters();updatePreviousNext();$('item-action-status').textContent=saved?(favorites.has(id)?'已加入本机收藏。':'已取消收藏。'):'浏览器无法保存，收藏仅在本次页面有效。';});
 $('copy-item-link').addEventListener('click',async()=>{const url=new URL(location.href);url.hash=`item=${encodeURIComponent(state.selected.id)}`;try{await navigator.clipboard.writeText(url.href);$('item-action-status').textContent='已复制这件物资的链接。';}catch{$('item-action-status').textContent=`可以复制地址栏链接：${url.href}`;}});
-$('item-tv-link').addEventListener('click',()=>{const url=new URL('tv-wall.html?v=20261202-pages-live34-1',location.href),lang=new URLSearchParams(location.search).get('lang');if(lang)url.searchParams.set('lang',lang);url.hash=`item=${encodeURIComponent(state.selected.id)}`;location.href=url.pathname+url.search+url.hash;});
 $('previous-item').addEventListener('click',()=>stepItem(-1));$('next-item').addEventListener('click',()=>stepItem(1));
 $('close-item').addEventListener('click',()=>$('item-dialog').close());
 $('item-dialog').addEventListener('close', () => {
@@ -717,7 +706,14 @@ async function syncItemFromURL() {
 window.addEventListener('popstate', syncItemFromURL);
 window.addEventListener('hashchange', syncItemFromURL);
 $('retry-load').addEventListener('click',syncItemFromURL);
-window.itemGallery={state,showItem,getPlayback:()=>player?{playing:player.playing,frame:player.frame,count:player.count,fps:player.fps}:null};
+// A still from the existing sprite atlas, independent of the detail viewer's playback.
+function previewSprite(id,canvas,signal) {
+  if(state.version!=='release')return;
+  const item=state.items.find(item=>item.id===id);
+  const atlas=item&&animation(item);
+  if(atlas)return createSpritePlayer(canvas,atlas,{signal});
+}
+window.itemGallery={state,showItem,previewSprite,getPlayback:()=>player?{playing:player.playing,frame:player.frame,count:player.count,fps:player.fps}:null};
 syncItemFromURL();
 
 (() => {
@@ -741,8 +737,7 @@ syncItemFromURL();
   function cardFor(id) {
     if (!id) return null;
     if (opener?.isConnected && opener.dataset.id === id) return opener;
-    return document.querySelector(`#item-grid .item-card[data-id="${CSS.escape(id)}"]`) ||
-      document.querySelector(`#featured[data-id="${CSS.escape(id)}"]`);
+    return document.querySelector(`#item-grid .item-card[data-id="${CSS.escape(id)}"]`);
   }
 
   function exhibit() {
@@ -785,7 +780,7 @@ syncItemFromURL();
   }
 
   document.addEventListener('click', event => {
-    const card = event.target.closest?.('#item-grid .item-card, #featured');
+    const card = event.target.closest?.('#item-grid .item-card');
     if (!card || dialog.open) return;
     const art = cardArt(card);
     const from = flight?.id === card.dataset.id ? visibleRect(flight.node) : visibleRect(art);

@@ -1,0 +1,553 @@
+/* DUKE · exploration. Only the controls use this palette. The source maps,
+   WebGL scenes, marker sprites and pointer geometry stay with each renderer. */
+html.duke-ui:is([data-page=index],[data-page^=darkwater],[data-page$="-3d"]) {
+  --atlas-black:#151417;
+  --atlas-white:#f8f4ee;
+  --atlas-blue:#2732ee;
+  --atlas-gray:color-mix(in srgb,var(--os-ink) 69%,var(--os-paper));
+  --atlas-line:color-mix(in srgb,var(--os-ink) 13%,var(--os-paper));
+  --atlas-shade:color-mix(in srgb,var(--os-blue) 10%,var(--os-paper));
+  --atlas-cut:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%);
+  --atlas-shadow:0 7px 18px #100e1620,3px 3px 0 #100e1614;
+}
+html.duke-ui :is(.map-context-bar, .map-page > main, main.map-layout, #tactical-map,
+                  .explore-dialog, .duct-dialog, .pin-dialog, .tactical-note-dialog) {
+  --panel:var(--os-paper); --panel-alt:var(--os-soft);
+  --ink:var(--os-ink); --line:var(--atlas-line); --muted:var(--atlas-gray);
+  --accent:var(--os-blue); --accent-soft:var(--atlas-shade);
+  --shadow:var(--atlas-shadow);
+  color:var(--os-ink);
+}
+html.duke-ui .map-page > :is(main, .map-context-bar) {
+  --bg:var(--os-paper); --text:var(--os-ink); --teal:var(--os-blue);
+  --surface:var(--os-paper); --surface-muted:var(--os-soft);
+  --theme-hover:var(--atlas-shade); --theme-accent-bg:var(--atlas-shade);
+  --atlas-soft:var(--atlas-shade); --atlas-ink:var(--os-blue);
+}
+html.duke-ui #tactical-map {
+  --overlay-ink:var(--os-ink); --overlay-panel:var(--os-paper);
+  --overlay-line:var(--os-rule);
+}
+
+/* Locations · the three tabs remain part of the original map page. */
+html.duke-ui .map-page .map-context-bar {
+  background:var(--os-paper);
+  border-color:var(--os-rule);
+}
+html.duke-ui .map-page .map-context-bar #map-tabs {
+  padding-inline:0;
+  border-radius:0;
+  background:transparent;
+  counter-reset:atlas-tab;
+}
+html.duke-ui .map-page #map-tabs button {
+  counter-increment:atlas-tab;
+  font-weight:800;
+  color:var(--atlas-gray);
+  border-color:transparent;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+html.duke-ui .map-page #map-tabs button:hover {
+  color:var(--os-blue);
+  background:var(--atlas-shade);
+}
+html.duke-ui .map-page #map-tabs button.active {
+  background:var(--atlas-black);
+  color:var(--atlas-white);
+  clip-path:var(--atlas-cut);
+  box-shadow:inset 0 -3px var(--os-lime);
+}
+html.duke-ui .map-page .map-context-actions #export,
+html.duke-ui .map-page .map-context-actions .map-3d-entry {
+  border-radius:0; background:var(--os-paper);
+  color:var(--os-ink); border-color:var(--os-rule);
+  font-weight:750; box-shadow:none;
+}
+html.duke-ui .map-page .map-context-actions .map-3d-entry {
+  color:#fff; background:var(--atlas-blue); border-color:var(--atlas-blue);
+  clip-path:var(--atlas-cut);
+}
+html.duke-ui .map-page .map-context-actions :is(#export,.map-3d-entry):hover {
+  color:var(--atlas-black); background:var(--os-lime); border-color:var(--atlas-black);
+}
+@media(min-width:920px) {
+  html.duke-ui .map-page #map-tabs button {
+    min-height:34px; padding-inline:18px; font-size:13px;
+  }
+  html.duke-ui .map-page #map-tabs button::before {
+    content:counter(atlas-tab, decimal-leading-zero);
+    margin-right:8px; color:var(--os-blue); font:900 italic 12px var(--os-bold);
+  }
+  html.duke-ui .map-page #map-tabs button.active::before { color:var(--os-lime) }
+  html.duke-ui .map-page .map-context-actions .map-3d-entry::before {
+    content:""; width:8px; height:10px; margin-right:8px;
+    background:var(--os-lime); clip-path:polygon(0 0,100% 50%,0 100%);
+  }
+}
+
+/* Shared points catalogue and filter drawers. */
+html.duke-ui .map-page :is(.left-panel,.workspace,.right-panel),
+html.duke-ui main.map-layout #filter-panel {
+  border-color:var(--os-rule);
+  border-radius:0;
+  background:var(--os-paper);
+  box-shadow:none;
+  scrollbar-color:var(--os-rule) transparent;
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(h1,#map-name),
+html.duke-ui #tactical-map .map-heading h1,
+html.duke-ui #energy-stitch .stitch-head h2,
+html.duke-ui :is(.pin-dialog,.tactical-note-dialog,#map-marker-dialog,#map-marker-list-dialog,#map-restore-dialog) h2 {
+  font-family:var(--os-bold);
+  font-weight:900; letter-spacing:-.035em;
+  transform:skewX(-9deg); transform-origin:left bottom;
+  -webkit-text-stroke:.025em;
+  color:var(--os-ink);
+  text-shadow:none;
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(h1,#map-name) {
+  font-size:clamp(21px,1.7vw,25px); line-height:1.25;
+}
+html.duke-ui #map-sidebar .panel-top,
+html.duke-ui #filter-panel .panel-heading {
+  padding-top:12px;
+  background:linear-gradient(115deg,var(--os-blue) 0 34%,transparent 34% 42%,
+    var(--os-blue) 42% 66%,transparent 66% 74%,var(--os-blue) 74%) no-repeat left top/36px 5px;
+}
+@media(max-width:720px) {
+  html.duke-ui #filter-panel .panel-heading {
+    top:-20px; padding-top:16px;
+    background-color:var(--os-paper); background-position:17px 8px;
+  }
+}
+html.duke-ui #map-sidebar .panel-top { padding-right:0 }
+html.duke-ui #map-sidebar .atlas-map-pal { display:none }
+html.duke-ui #map-sidebar #count-summary,
+html.duke-ui #filter-panel #filter-count {
+  font-size:11px; font-weight:600;
+  color:var(--atlas-gray); font-variant-numeric:tabular-nums;
+}
+html.duke-ui #map-sidebar .side-tabs {
+  background:var(--os-soft);
+  border-radius:0;
+  box-shadow:inset 0 -1px var(--os-rule);
+}
+html.duke-ui #map-sidebar .side-tabs::before {
+  background:var(--atlas-blue); clip-path:var(--atlas-cut);
+  border-radius:0; box-shadow:none;
+}
+html.duke-ui #map-sidebar .side-tabs button[data-side] {
+  color:var(--atlas-gray); background:transparent;
+  border:0; font-weight:750;
+}
+html.duke-ui:lang(en) #map-sidebar .side-tabs button[data-side] {
+  padding-inline:2px; font-size:11px; white-space:nowrap;
+}
+html.duke-ui #map-sidebar .side-tabs button[data-side]:hover { color:var(--os-blue) }
+html.duke-ui #map-sidebar .side-tabs button[data-side][aria-pressed=true] { color:white }
+html.duke-ui :is(#map-sidebar,#filter-panel,.right-panel)
+  :is(.search,.search-field,.search-result,.callout,select,textarea,button,.chip,.type-row,.region-btn,.route-card,.source-item) {
+  border-radius:0;
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(.search,.search-field) {
+  border-color:var(--os-rule); background:var(--os-paper); color:var(--os-ink);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(.search,.search-field)>span {
+  color:var(--os-ink);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(.search,.search-field) input::placeholder {
+  color:var(--atlas-gray);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(.search,.search-field):focus-within {
+  border-color:var(--os-blue); box-shadow:inset 0 -2px var(--os-blue);
+}
+html.duke-ui #map-sidebar #spawn-filter-panel {
+  padding:0; border:0; border-radius:0; background:transparent;
+}
+html.duke-ui :is(#map-sidebar,#filter-panel)
+  :is(.spawn-filter-heading b,.section-label,.section-heading h2,.atlas-filter-more>summary) {
+  font-size:13px; font-weight:850; color:var(--os-ink);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) :is(.text-btn,.text-button) {
+  font-weight:700; color:var(--os-blue);
+}
+html.duke-ui #map-sidebar #status-filters button {
+  border-radius:0; border-color:var(--os-rule);
+  color:var(--os-ink); background:var(--os-paper);
+}
+html.duke-ui #map-sidebar #status-filters button.active {
+  color:var(--atlas-white); background:var(--atlas-black); font-weight:750;
+}
+html.duke-ui #map-sidebar #status-filters button:hover {
+  border-color:var(--os-blue); box-shadow:inset 0 -2px var(--os-blue);
+}
+html.duke-ui #map-sidebar #status-filters .status-check { border-radius:0 }
+html.duke-ui #map-sidebar #status-filters button.active .status-check {
+  border-color:var(--os-lime); background:var(--os-lime); color:var(--atlas-black);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) #type-filters .type-row {
+  color:var(--atlas-gray);
+  background:transparent;
+  box-shadow:inset 0 -1px var(--atlas-line);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) #type-filters .type-row:has(input:checked) {
+  color:var(--os-ink); background:var(--os-soft);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) #type-filters .type-row:hover {
+  color:var(--os-blue); background:var(--atlas-shade);
+}
+html.duke-ui :is(#map-sidebar,#filter-panel) #type-filters :is(.n,.type-count) {
+  color:var(--atlas-gray); font-weight:650; font-variant-numeric:tabular-nums;
+}
+html.duke-ui :is(#map-sidebar,#filter-panel,#tactical-tools,#tactical-actions,#energy-stitch) input[type=checkbox] {
+  accent-color:var(--os-blue);
+}
+
+/* The map toolbar keeps its original wrapping rules at each breakpoint. */
+html.duke-ui :is(.map-page .toolbar,main.map-layout .view-toolbar) {
+  background:var(--os-paper);
+  border-color:var(--os-rule);
+}
+html.duke-ui .map-page .atlas-layer-tabs {
+  background:var(--os-soft); border-radius:0; border-color:transparent;
+}
+html.duke-ui .map-page .atlas-layer-tabs button {
+  background:transparent; color:var(--atlas-gray); border-radius:0;
+  font-weight:700;
+}
+html.duke-ui .map-page .atlas-layer-tabs button:is(.active,[aria-pressed=true],[aria-selected=true]) {
+  color:var(--atlas-white); background:var(--atlas-black);
+  box-shadow:inset 0 -2px var(--os-lime); border-color:transparent;
+  clip-path:var(--atlas-cut);
+}
+html.duke-ui .map-page .atlas-layer-tabs button:hover:not([aria-pressed=true]) {
+  color:var(--os-blue); background:var(--atlas-shade);
+}
+html.duke-ui .map-page #map-tools :is(button,summary,.map-personal-toggle),
+html.duke-ui .map-page #map-tools #map-view-toggle,
+html.duke-ui .map-page #map-tools #map-sketch-toggle,
+html.duke-ui .map-page #mobile-filters,
+html.duke-ui main.map-layout .view-toolbar :is(button,select) {
+  background:var(--os-paper); color:var(--os-ink);
+  border-radius:0; border-color:var(--os-rule);
+  font-weight:700;
+}
+html.duke-ui .map-page #map-tools #map-view-toggle,
+html.duke-ui .map-page #mobile-filters,
+html.duke-ui main.map-layout #open-filters {
+  color:var(--atlas-white); background:var(--atlas-black);
+}
+html.duke-ui .map-page #map-tools #map-add-marker,
+html.duke-ui main.map-layout .view-toolbar button[aria-pressed=true] {
+  background:var(--atlas-blue); color:white; border-color:var(--atlas-blue);
+  clip-path:var(--atlas-cut);
+}
+html.duke-ui .map-page #map-tools #map-add-marker:is(.active,[aria-pressed=true]),
+html.duke-ui .map-page #map-tools button:is(.active,[aria-pressed=true]),
+html.duke-ui .map-page #map-tools #map-view-toggle[aria-expanded=true],
+html.duke-ui .map-page #map-tools #map-sketch-toggle[aria-pressed=true],
+html.duke-ui .map-page #map-tools :is(#map-add-marker,#map-sketch-toggle,#map-view-toggle,button):enabled:hover,
+html.duke-ui main.map-layout .view-toolbar button:not(:disabled):hover {
+  color:var(--atlas-black); background:var(--os-lime); border-color:var(--atlas-black);
+}
+html.duke-ui .map-page #map-tools #map-view-options {
+  border-radius:0; background:var(--os-paper); border-color:var(--os-ink);
+  box-shadow:var(--atlas-shadow);
+}
+html.duke-ui .map-page #map-stage {
+  --grid:color-mix(in srgb,var(--os-ink) 5%,transparent);
+  background-color:var(--os-soft);
+  background-image:
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px);
+  background-size:32px 32px; background-position:center;
+}
+html.duke-ui #map-stage .stage-tag,
+html.duke-ui #map-stage :is(.stage-count,.view-label) {
+  border-radius:0; border-color:#ffffff30;
+  background:#151417ed; color:var(--atlas-white); font-weight:600;
+  clip-path:var(--atlas-cut); text-shadow:none;
+}
+html.duke-ui #map-stage :is(.pulse,.live-dot) {
+  background:var(--os-lime); box-shadow:none;
+}
+html.duke-ui .map-page .zoom-tools {
+  border:1px solid var(--atlas-black); border-radius:0;
+  background:var(--atlas-black); box-shadow:var(--atlas-shadow);
+}
+html.duke-ui .map-page .zoom-tools button {
+  color:var(--atlas-white); background:var(--atlas-black);
+  border-color:#ffffff35; border-radius:0; font-weight:700;
+}
+html.duke-ui .map-page .zoom-tools button:hover {
+  color:var(--atlas-black); background:var(--os-lime);
+}
+html.duke-ui .workspace .map-footer {
+  color:var(--atlas-gray); background:var(--os-paper); border-color:var(--os-rule);
+}
+/* Darkwater · floating decks stay outside the terrain and pin layers. */
+html.duke-ui #tactical-map .map-heading h1 {
+  color:var(--atlas-black);
+  padding-left:.45em;
+  background:linear-gradient(to right,var(--atlas-blue) 0 50%,transparent 50% 63%,var(--atlas-blue) 63%) no-repeat left center/.28em .85em;
+  text-shadow:0 1px #fff7;
+}
+html.duke-ui #tactical-map :is(.floor-label,#red-keycard-guide) {
+  border-radius:0;
+  background:var(--atlas-black); color:var(--atlas-white);
+  clip-path:var(--atlas-cut); border-color:transparent;
+  box-shadow:inset 3px 0 var(--os-lime);
+}
+html.duke-ui #tactical-map :is(.floor-label,#red-keycard-guide):hover {
+  color:var(--atlas-black); background:var(--os-lime);
+}
+html.duke-ui #tactical-tools details > summary.map-button,
+html.duke-ui #tactical-tools #tactical-filters > summary {
+  background:var(--atlas-black); color:var(--atlas-white);
+  border-radius:0; border-color:var(--atlas-black);
+  box-shadow:none; font-weight:800;
+  clip-path:var(--atlas-cut);
+}
+html.duke-ui #tactical-tools #tactical-filters > summary {
+  background:var(--atlas-blue); border-color:var(--atlas-blue);
+}
+html.duke-ui #tactical-tools details:is([open],:hover) > summary.map-button,
+html.duke-ui #tactical-tools #tactical-filters:is([open],:hover) > summary {
+  background:var(--os-lime); color:var(--atlas-black); border-color:transparent;
+}
+html.duke-ui #tactical-map .map-dock > :is(#floor-switcher,#tactical-actions,.map-navigation) {
+  color:var(--os-ink); background:var(--os-paper);
+  border:1px solid var(--atlas-black); border-radius:0;
+  box-shadow:var(--atlas-shadow);
+}
+html.duke-ui #tactical-map .map-dock > #floor-switcher {
+  color:var(--atlas-white); background:var(--atlas-black);
+  clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%);
+}
+html.duke-ui #tactical-map .map-dock #floor-switcher button {
+  border-radius:0;
+  color:var(--atlas-white);
+  background:transparent;
+  font-weight:800;
+}
+html.duke-ui #tactical-map .map-dock #floor-switcher button:hover {
+  background:#ffffff21;
+}
+html.duke-ui #tactical-map .map-dock #floor-switcher button[aria-pressed=true] {
+  background:var(--os-lime); color:var(--atlas-black);
+  clip-path:var(--atlas-cut);
+}
+html.duke-ui #tactical-map #tactical-actions details > summary.map-button,
+html.duke-ui #tactical-map .map-navigation :is(button,#map-drag-mode button) {
+  color:var(--os-ink); background:transparent;
+  border-radius:0; font-weight:750;
+}
+html.duke-ui #tactical-map #tactical-actions details > summary.map-button:hover,
+html.duke-ui #tactical-map .map-navigation :is(button,#map-drag-mode button):enabled:hover {
+  background:var(--atlas-shade);
+}
+html.duke-ui #tactical-map #tactical-actions details[open] > summary.map-button,
+html.duke-ui #tactical-map #tactical-actions details > summary.drawing-active,
+html.duke-ui #tactical-map .map-navigation #map-drag-mode button[aria-pressed=true] {
+  background:var(--atlas-blue); color:white; clip-path:var(--atlas-cut);
+}
+html.duke-ui #tactical-map #map-zoom { accent-color:var(--os-blue) }
+html.duke-ui #tactical-map .gesture-hint { color:var(--atlas-black) }
+
+html.duke-ui #tactical-map :is(.dw-panel,.dw-follow,.poi-filter-panel,.map-layer-panel,
+  .tactical-drawing-panel,.tactical-export-menu,#tactical-status,#tactical-poi-detail) {
+  border-radius:0;
+  border-color:var(--os-ink);
+  background:var(--os-paper);
+  color:var(--os-ink); box-shadow:var(--atlas-shadow);
+}
+html.duke-ui #tactical-map :is(#tactical-tools,#tactical-actions,#tactical-poi-detail)
+  :is(button,select,input:not([type=range]),textarea,.poi-category>summary,.dw-intro),
+html.duke-ui #energy-stitch :is(.stitch-head,.stitch-controls) :is(button,summary,select,input:not([type=range])) {
+  border-radius:0;
+}
+html.duke-ui #tactical-map .dw-tabs [aria-current=page],
+html.duke-ui #tactical-map .dw-foot button.dw-primary,
+html.duke-ui #energy-stitch #stitch-save {
+  color:white; background:var(--atlas-blue); border-color:var(--atlas-blue); clip-path:var(--atlas-cut);
+}
+html.duke-ui #tactical-map .dw-panel :is(input,textarea):focus,
+html.duke-ui #tactical-map .poi-search:focus {
+  border-color:var(--os-blue); box-shadow:inset 0 -2px var(--os-blue);
+}
+html.duke-ui #tactical-map .poi-category[open]>summary {
+  background:var(--atlas-shade);
+}
+html.duke-ui #tactical-map :is(.map-layer-panel legend,.tactical-drawing-panel h3,.dw-intro strong) {
+  color:var(--os-ink); font-weight:850;
+}
+
+/* Roaming · leave room for the minimap, touch controls and dynamic hints. */
+html.duke-ui main.map-layout .view-toolbar .map-name {
+  color:var(--os-ink); font-weight:750;
+}
+html.duke-ui #map-stage :is(.roam-minimap-viewport,.roam-minimap-zoom button,
+  .pin-tools button,.roam-actions button,.roam-help-content,.roam-help>summary,
+  .roam-panel kbd,.point-detail,.point-detail button) {
+  border-radius:0;
+}
+html.duke-ui #map-stage .roam-minimap-viewport {
+  border-color:var(--atlas-black); box-shadow:var(--atlas-shadow);
+}
+html.duke-ui #map-stage .roam-minimap-zoom button,
+html.duke-ui #map-stage .pin-tools button {
+  color:var(--atlas-white); background:#151417f5; border-color:#ffffff35;
+  box-shadow:0 2px 5px #100e161e;
+}
+html.duke-ui #map-stage .pin-tools .pin-add {
+  color:var(--atlas-black); background:var(--os-lime); border-color:transparent;
+}
+html.duke-ui #map-stage :is(.roam-minimap-zoom,.pin-tools) button:enabled:hover {
+  background:var(--atlas-blue); border-color:var(--atlas-blue); color:white;
+}
+html.duke-ui #map-stage #roam-panel {
+  color:var(--os-ink); background:var(--os-paper);
+  border-radius:0; border-color:var(--atlas-black);
+  box-shadow:var(--atlas-shadow);
+}
+html.duke-ui #map-stage #roam-panel .roam-actions button {
+  background:transparent; color:var(--os-ink);
+  border-color:var(--os-rule); font-weight:700;
+}
+html.duke-ui #map-stage #roam-panel .roam-actions button:enabled:hover {
+  color:var(--os-blue); background:var(--atlas-shade);
+}
+html.duke-ui #map-stage #roam-panel .roam-actions button[aria-pressed=true] {
+  color:white; background:var(--atlas-blue); border-color:var(--atlas-blue); clip-path:var(--atlas-cut);
+}
+html.duke-ui #map-stage #roam-panel .roam-actions kbd {
+  color:var(--atlas-white); border-color:var(--atlas-black); background:var(--atlas-black);
+}
+html.duke-ui #map-stage #roam-panel #roam-area {
+  color:var(--os-ink); font-weight:850;
+}
+html.duke-ui #map-stage #roam-panel .roam-help>summary {
+  color:var(--os-blue); font-weight:700;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html.duke-ui :is(#map-tabs,.map-context-actions,.map-page .toolbar,#filter-panel,#map-sidebar,
+    .view-toolbar,#tactical-actions,#tactical-tools,.map-navigation,#floor-switcher,.roam-actions,.pin-tools)
+    :is(button,summary,.map-3d-entry) {
+    transition:color .14s ease,background-color .14s ease,border-color .14s ease,box-shadow .14s ease;
+  }
+  html.duke-ui:not([data-reduced]) :is(#map-view-options,.dw-panel,.poi-filter-panel,.map-layer-panel,.tactical-export-menu,
+    .tactical-drawing-panel,.roam-help-content,.map-page .side-tabs + section:not([hidden])) {
+    animation:os-atlas-open .18s var(--os-snap);
+  }
+}
+@keyframes os-atlas-open { from { opacity:0; translate:0 3px } to { opacity:1 } }
+@media (forced-colors:active) {
+  html.duke-ui :is(#map-sidebar,.map-page .toolbar,#map-tabs,#filter-panel,#floor-switcher,#map-drag-mode)
+    :is(button.active,button[aria-pressed=true]) { outline:2px solid Highlight; outline-offset:-3px }
+}
+/* The linked floor sheet is a dark drawing board in both lighting modes. */
+html.duke-ui #energy-stitch {
+  --sheet-border:#ffffff42;
+  background:var(--atlas-black); color:var(--atlas-white);
+  border-radius:0; border-color:var(--atlas-black);
+}
+html.duke-ui #energy-stitch :is(.stitch-head h2,#stitch-legend summary) {
+  color:var(--atlas-white); background:var(--atlas-black);
+}
+html.duke-ui #energy-stitch :is(#stitch-scroll,#stitch-legend,.stitch-filter-panel) {
+  border-radius:0;
+}
+html.duke-ui #energy-stitch :is(#stitch-floor,#close-energy-stitch,.stitch-navigation,
+  .stitch-controls>label,#stitch-filters>summary,#sheet-tools) {
+  color:var(--atlas-white); background:#29292e; border-radius:0;
+}
+html.duke-ui #energy-stitch :is(#close-energy-stitch:hover,#stitch-filters[open]>summary,
+  #sheet-tools[aria-expanded=true]) {
+  background:var(--os-lime); color:var(--atlas-black);
+}
+@media(max-width:560px) {
+  html.duke-ui:lang(en) #tactical-map .map-heading h1 {
+    font-size:clamp(13px,3.6vw,16px); line-height:1.18;
+  }
+}
+
+/* Planning, route drawing and custom markers. Colour swatches and the
+   canvas legends retain their own semantic colours. */
+html.duke-ui #map-sidebar #assault-route-panel {
+  --panel:var(--os-paper); --panel2:var(--os-soft);
+  --text:var(--os-ink); --muted:var(--atlas-gray); --line:var(--os-rule);
+  border-color:var(--os-rule); border-radius:0; box-shadow:inset 0 3px var(--os-blue);
+}
+html.duke-ui #map-sidebar #assault-route-panel .assault-heading b {
+  font-weight:900; transform:skewX(-6deg); color:var(--os-ink);
+}
+html.duke-ui #map-sidebar :is(#assault-route-panel,.season-preview,.atlas-source-latest)
+  :is(.assault-target,.assault-region-order,.transit-option,select,.season-tag,.callout,summary),
+html.duke-ui #map-sidebar :is(.season-preview,.atlas-source-latest,#source-route-reference) {
+  border-radius:0; border-color:var(--os-rule);
+}
+html.duke-ui #map-sidebar .season-preview .season-tag {
+  background:var(--atlas-blue); color:white;
+}
+html.duke-ui .map-page :is(#map-tools-help,#map-sketch-tools) {
+  background:var(--os-soft); color:var(--os-ink); border-color:var(--os-rule);
+}
+html.duke-ui .map-page #map-sketch-tools .sketch-caption { color:var(--atlas-gray) }
+html.duke-ui .map-page #map-sketch-tools :is(.sketch-actions,.sketch-shapes)>button {
+  color:var(--os-ink); background:var(--os-paper); border-color:var(--os-rule); border-radius:0;
+}
+html.duke-ui .map-page #map-sketch-tools .sketch-shapes button[aria-pressed=true],
+html.duke-ui .map-page #map-sketch-tools #map-sketch-done,
+html.duke-ui #map-sidebar #assault-route-panel .primary-button {
+  color:white; background:var(--atlas-blue); border-color:var(--atlas-blue); clip-path:var(--atlas-cut);
+}
+html.duke-ui .map-page #map-sketch-tools .sketch-colors button[aria-pressed=true] {
+  outline-color:var(--os-ink);
+}
+html.duke-ui .map-page :is(#map-view-options,#map-sketch-tools) input[type=checkbox] {
+  accent-color:var(--os-blue);
+}
+html.duke-ui :is(.map-page,body[data-map]) :is(.explore-dialog,.duct-dialog,.pin-dialog,.tactical-note-dialog,
+  #map-marker-dialog,#map-marker-list-dialog,#map-restore-dialog,#new-point-dialog,#source-dialog) {
+  color:var(--os-ink); background:var(--os-paper); border-radius:0;
+  border-color:var(--os-ink); box-shadow:inset 0 3px var(--os-blue),0 12px 58px #100e1645;
+}
+html.duke-ui :is(.explore-dialog,.duct-dialog,.pin-dialog,.tactical-note-dialog,
+  #map-marker-dialog,#map-marker-list-dialog,#map-restore-dialog,#new-point-dialog,#source-dialog)
+  :is(.dialog-actions,.dialog-head,.map-marker-actions,.pin-actions,.pin-fields,.explore-tools,header,footer)
+  :is(button,input,select,textarea),
+html.duke-ui :is(.pin-dialog,.tactical-note-dialog)
+  :is(.pin-close,.pin-coordinates button,textarea,input) {
+  border-radius:0;
+}
+html.duke-ui #map-marker-dialog #map-marker-form :is(input:not([type=color]),select,textarea) {
+  border:1px solid var(--os-rule); color:var(--os-ink); background:var(--os-soft); border-radius:0;
+}
+html.duke-ui :is(#map-marker-form,.tactical-note-dialog) .marker-auto-color[aria-pressed=true],
+html.duke-ui .pin-dialog .pin-primary,
+html.duke-ui .explore-dialog .explore-go,
+html.duke-ui .explore-dialog .explore-switch {
+  background:var(--atlas-blue); color:white; border-color:var(--atlas-blue);
+  clip-path:var(--atlas-cut); border-radius:0;
+}
+html.duke-ui #map-marker-form .map-marker-actions .primary-button {
+  background:var(--atlas-blue)!important; color:white!important; border-color:var(--atlas-blue);
+  clip-path:var(--atlas-cut);
+}
+html.duke-ui #map-stage :is(.roam-dpad button,.roam-motion-controls button,.zoom-tools button) {
+  color:var(--atlas-white); border-radius:0; border-color:#ffffff42;
+  background:var(--atlas-black);
+}
+html.duke-ui #map-stage :is(.roam-dpad button,.roam-motion-controls button):is(:active,[aria-pressed=true]),
+html.duke-ui #map-stage .zoom-tools button:hover {
+  color:var(--atlas-black); background:var(--os-lime);
+}
+html.duke-ui #map-stage .loading-panel { border-radius:0; box-shadow:var(--atlas-shadow) }
+html.duke-ui :is(#map-tabs,.map-context-actions,#map-sidebar,.map-page .toolbar,.view-toolbar,
+  #tactical-tools,#tactical-actions,.map-navigation,#floor-switcher,.roam-actions)
+  :is(button,summary,.map-3d-entry):focus-visible {
+  outline:2px solid currentColor;
+  outline-offset:-4px;
+}
