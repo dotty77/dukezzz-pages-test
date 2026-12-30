@@ -82,7 +82,15 @@
   function gallery(main){
     const grid=get('#item-grid'), more=get('#load-more'), notes=get('#season34-materials');
     const intro=get('.intro'), category=get('#category-tabs'), collection=get('.collection');
-    const modes=make('div','sc-modes',get('#collection-links'),get('#gallery-versions'));
+    // These links are interactive even before the catalogue module and its
+    // language data finish loading. Keep the current route on a fast switch.
+    const sources=get('#collection-links'), params=new URLSearchParams(location.search);
+    for(const link of sources.querySelectorAll('a[data-collection]')){
+      const destination=new URL(link.href);
+      if(params.has('lang'))destination.searchParams.set('lang',root.lang);
+      link.href=destination.href;
+    }
+    const modes=make('div','sc-modes',sources,get('#gallery-versions'));
     const filters=get('.filter-bar'), favorites=get('#favorites-only'), search=get('.search',intro);
     const bar=make('div','sc-shelf-head',search,filters,favorites);
     const expand=make('button','sc-expand');

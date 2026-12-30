@@ -4,6 +4,7 @@ html.duke-ui[data-page]:has(#bench), html.duke-ui[data-page]:has(#bench) body {
 }
 html.duke-ui[data-page] #bench {
   --coal:#16151a;
+  --portrait-ink:#b8b4ae;
   --volt:#2836ec;
   --edge:var(--proxy-edge);
   --wash:color-mix(in srgb,var(--os-ink) 7%,var(--os-paper));
@@ -42,7 +43,7 @@ html.duke-ui[data-page] #bench {
   & .bench-stage{ position:relative; min-height:0; flex:1; isolation:isolate; }
   & .bench-stage::before {
     content:""; position:absolute; inset:0; z-index:-2; pointer-events:none;
-    background:radial-gradient(ellipse at 22% 48%,color-mix(in srgb,var(--volt) 15%,transparent),transparent 58%),
+    background:radial-gradient(ellipse at 22% 48%,color-mix(in srgb,var(--os-ink) 6%,transparent),transparent 58%),
       radial-gradient(var(--os-rule) .8px,transparent 1px) 0 0/6px 6px;
     mask-image:linear-gradient(to right,#0009,transparent 78%);
   }
@@ -76,12 +77,20 @@ html.duke-ui[data-page] #bench {
   & :is(.bench-hero,.disc-profile-visual) {
     position:absolute; inset:0 auto 0 0; width:calc(var(--side) + 3%); height:auto;
     overflow:hidden; clip-path:none; mask-image:none; pointer-events:none; z-index:0;
-    background:radial-gradient(circle closest-side,transparent 84%,var(--os-rule) 84% calc(84% + 1px),transparent calc(84% + 1px) 98%,var(--os-rule) 98% calc(98% + 1px),transparent calc(98% + 1px));
+    /* The image stays in front of a matte record with a fine double rim. */
+    --groove:color-mix(in srgb,var(--os-ink) 6%,transparent);
+    --glint:color-mix(in srgb,var(--portrait-ink) 65%,var(--os-ink));
+    background:radial-gradient(ellipse closest-side at 50% 42%,color-mix(in srgb,var(--portrait-ink) 18%,transparent),transparent 100%);
   }
   & :is(.bench-hero,.disc-profile-visual)::before {
     content:""; position:absolute; width:79%; aspect-ratio:1; border-radius:50%; left:10%; top:50%; transform:translateY(-50%);
-    background:radial-gradient(#ffffff44 .9px,transparent 1px) 0 0/6px 6px,linear-gradient(138deg,#455dfa,#2733ea 72%,#6534e7);
-    box-shadow:0 0 0 5px var(--os-paper),0 0 0 6px var(--os-blue);
+    background:
+      radial-gradient(circle closest-side,transparent 92%,var(--groove) 92% calc(92% + 1px),transparent calc(92% + 1px) 97%,var(--groove) 97% calc(97% + 1px),transparent calc(97% + 1px)),
+      repeating-radial-gradient(circle closest-side,transparent 0 4px,var(--groove) 4px 5px),
+      conic-gradient(from 135deg,transparent 6%,#fff1 12%,transparent 18% 36%,#fff2 41%,transparent 47% 66%,#fff1 74%,transparent 80%),
+      radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--portrait-ink) 65%,var(--os-paper)),color-mix(in srgb,var(--portrait-ink) 25%,var(--os-paper)) 51%,var(--os-paper) 76%);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glint) 44%,transparent),
+      0 0 0 5px var(--os-paper),0 0 0 6px color-mix(in srgb,var(--glint) 28%,transparent);
   }
   & .bench-photo,& #disc-profile-art {
     display:block; position:absolute; inset:0; width:100%; height:100%; max-width:none;
@@ -188,6 +197,14 @@ html.duke-ui[data-page=team] #bench {
   & .team-panel-heading::after {background:var(--os-rule)}
   & .team-count {background:var(--coal); color:var(--os-lime); padding:5px 12px; border-radius:90px; font-size:15px}
   & .team-workspace .team-slots {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:stretch}
+  /* Keep the same portrait lighting in the lineup and rotation editor.
+     The portrait is always layer two, including on compact layouts. */
+  & :is(.team-slot-card,.rotation-build) {
+    --card-grain:radial-gradient(#ffffff19 .8px,transparent 1px);
+    --card-light:
+      radial-gradient(ellipse at 58% 32%,color-mix(in srgb,var(--portrait-ink) 69%,#27252c),transparent 67%),
+      linear-gradient(130deg,color-mix(in srgb,var(--portrait-ink) 25%,#201f25),#232329 60%,#16161b);
+  }
   & .team-slot-card {min-height:0}
   & .team-workspace .team-slot {
     min-height:clamp(88px,14dvh,150px); padding:10px 6px; flex-direction:column; align-items:center;
@@ -241,8 +258,8 @@ html.duke-ui[data-page=team] #bench {
     & #team-rotation .rotation-build-heading {
       min-height:clamp(90px,18dvh,270px); margin:-14px -14px 15px; padding:16px; align-items:end;
       border-radius:14px 14px 0 0; color:white;
-      background:linear-gradient(45deg,#111121 5%,transparent 65%),var(--portrait) 88% 11% / 81% auto no-repeat,
-        radial-gradient(#ffffff38 1px,transparent 1px) 0 0/5px 5px,var(--volt);
+      background:linear-gradient(45deg,#111115 5%,transparent 65%),var(--portrait,none) 88% 11% / 81% auto no-repeat,
+        var(--card-grain) 0 0/6px 6px,var(--card-light);
     }
     & .rotation-build-heading small {color:var(--os-lime); text-shadow:0 1px var(--coal)}
     & .rotation-build-heading .rotation-role-label {color:white; text-shadow:0 1px var(--coal)}
@@ -255,11 +272,12 @@ html.duke-ui[data-page=team] #bench {
     & .team-squad {width:calc(100% - 2 * var(--edge)); flex:1 0 auto; align-self:stretch; display:flex; flex-direction:column; max-height:none; padding:0}
     & .team-slots {flex:1}
     & .team-slot.filled {
-      background:linear-gradient(0deg,#111121 0%,#111121ef 8%,transparent 45%), var(--portrait) 60% 13% / cover no-repeat,
-        radial-gradient(#ffffff38 1px,transparent 1px) 0 0/5px 5px, linear-gradient(120deg,#683cff,var(--volt));
+      background:linear-gradient(0deg,#111115 0%,#111115f5 9%,#131317ad 20%,transparent 46%),
+        var(--portrait,none) 60% 13% / cover no-repeat,var(--card-grain) 0 0/6px 6px,var(--card-light);
+      background-origin:border-box;
+      box-shadow:inset 0 0 0 1px #ffffff24;
       min-height:clamp(164px,35dvh,580px); justify-content:end; padding:15px; text-align:left; align-items:start;
     }
-    & .team-slot-card:nth-child(2) .team-slot.filled {background-color:#16161b; background-blend-mode:normal,normal,normal,multiply}
     & .team-slot.filled img {display:none}
     & .team-slot-copy strong {font:900 clamp(20px,2.5vw,49px)/1.16 var(--os-bold); transform:skewX(-7deg); margin-block:4px}
     & .team-slot-copy small {font-size:clamp(10px,.92vw,16px)}
@@ -626,9 +644,9 @@ html.duke-ui[data-page] #bench {
       & .team-panel-heading {margin-right:0}
       & .team-slot.filled {
         padding:9px; min-height:0; text-align:start; justify-content:center; align-items:start; border-radius:10px;
-        background-image:linear-gradient(75deg,#111123 3%,#111123b5 28%,transparent 65%),var(--portrait),radial-gradient(#ffffff38 1px,transparent 1px),linear-gradient(120deg,#683cff,var(--volt));
+        background-image:linear-gradient(75deg,#111115 3%,#111115c9 30%,transparent 69%),var(--portrait,none),var(--card-grain),var(--card-light);
         background-position:0 0, right 10% top 13%,0 0,0 0;
-        background-size:auto, 76% auto, 5px 5px, auto;
+        background-size:auto, 76% auto, 6px 6px, auto;
       }
       & .team-slot-copy {max-width:58%; text-shadow:0 1px 2px #181525}
       & .team-slot-copy strong {font-size:clamp(15px,4.6vw,24px)}

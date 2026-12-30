@@ -47,13 +47,6 @@ html.duke-ui .site-header :is(.back-link,.tool-directory-trigger):hover{color:#1
 html.duke-ui .site-header .tool-directory-shortcut{color:inherit;background:transparent;border-color:currentColor;border-radius:2px}
 html.duke-ui .site-header .preview-badge{border:0;background:none;color:var(--os-blue);padding-inline:0}
 html.duke-ui .site-header #sunbringer-pull-note{color:var(--os-ink);background:none;box-shadow:none;border:0}
-html.duke-ui #duke-tool-directory{
- border:2px solid var(--os-ink);border-radius:0;color:var(--os-ink);background:var(--os-paper);
- box-shadow:7px 7px 0 #2635ec
-}
-html.duke-ui #duke-tool-directory::backdrop{background:#0d0d195c;backdrop-filter:blur(8px)}
-html.duke-ui #duke-tool-directory :is(button,input,a){border-radius:2px}
-html.duke-ui #duke-tool-directory a:is(:hover,:focus-visible){color:#151417;background:var(--os-lime)}
 @media(max-width:800px){
  .duke-ui .site-header :is(.site-brand,.brand)::before{width:82px}
  html.duke-ui .site-header .preview-badge{display:none}
@@ -93,7 +86,7 @@ html.duke-ui .site-header .header-actions .back-link{padding:6px 10px;line-heigh
 }
 /* A shared radius for actions, independent of frames, maps and collectible artwork. */
 html.duke-ui{--os-radius:12px;--os-pill:999px}
-html.duke-ui body :is(button,select,summary,[role="button"],.select-field,.search-field,input:is([type="search"],[type="text"],[type="number"]),.map-personal-toggle):not(:where(.map-marker,.marker-icon,.floor-label,.personal-kind,.agent-card,.item-card,.picker-card,.team-slot,.tactical-marker,.roam-pin,.color-swatch)){
+html.duke-ui body :is(button,select,summary,[role="button"],.select-field,.search-field,input:is([type="search"],[type="text"],[type="number"]),.map-personal-toggle):not(:where(.tool-directory *,.map-marker,.marker-icon,.floor-label,.personal-kind,.agent-card,.item-card,.picker-card,.team-slot,.tactical-marker,.roam-pin,.color-swatch)){
   border-radius:var(--os-radius)!important
 }
 html.duke-ui body :is(.site-header,.agent-page-switch,.oracle-subnav) :is(a:not(.brand,.site-brand),button,select,.language-switch),
@@ -113,7 +106,7 @@ html.duke-ui body #tactical-map .map-dock > :is(#floor-switcher,#tactical-action
   clip-path:none!important;border-radius:var(--os-radius)!important
 }
 html.duke-ui body #tactical-map .map-dock > :is(#floor-switcher,#tactical-actions,.map-navigation),
-html.duke-ui body :is(dialog:not([open="false"]),#duke-tool-directory){border-radius:18px!important}
+html.duke-ui body dialog:not([open="false"],.tool-directory){border-radius:18px!important}
 html.duke-ui body :is(.zoom-tools,.roam-minimap-zoom){
   background:none!important;border:0!important;box-shadow:none!important;gap:6px;overflow:visible;border-radius:var(--os-pill)!important
 }

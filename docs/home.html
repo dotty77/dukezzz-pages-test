@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-view="shelf" data-tone="night">
+<html lang="zh-CN" data-view="shelf" data-cut="pv" data-tone="night">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,12 +7,14 @@
   <meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="pages-test.css?v=20261230-os-1"><script src="pages-test.js?v=20261230-os-1" defer></script>
   <title>DUKE · PROXY OS</title>
   <link rel="icon" href="assets/brand/duke-patrick-sketch-v1-132.png">
-  <script src="resource-cache.js?v=pages-6df62290ba9d8731" data-cache-build="6df62290ba9d873143c92d122a9aa586e4e63520859a91a5fcbb0e5e6c835ed0"></script>
+  <script src="resource-cache.js?v=pages-8f3abb30424af1b2" data-cache-build="8f3abb30424af1b2281b30baeb0cd7ced6426481e92fb43fdac40fe8287a886a"></script>
   <script>try{if(localStorage.getItem('bagel-theme-v1')==='light')document.documentElement.dataset.tone='studio'}catch{}</script>
   <style>@media(prefers-reduced-motion:no-preference){@view-transition {navigation:auto}}</style>
-  <link rel="stylesheet" href="duke-os/os.css?v=20261230-os-1">
+  <link rel="stylesheet" href="duke-os/os.css?v=20261231-reel-1">
+  <link rel="stylesheet" href="duke-os/reel-cut.css?v=20261231-reel-1">
+  <link rel="stylesheet" href="tool-directory.css?v=20261231-reel-1">
   <link rel="stylesheet" href="duke-os/preferences.css?v=20261230-os-1">
-  <link rel="stylesheet" href="duke-os/atlas.css?v=20261230-os-1">
+  <link rel="stylesheet" href="duke-os/atlas.css?v=20261231-reel-1">
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -69,12 +71,7 @@
     </section>
     <section id="atlas" hidden></section>
   </main>
-  <dialog id="quick" aria-labelledby="directory-title">
-    <div class="cap"><span>DUKE  /  01</span><button class="icon-btn close"><svg class="ico"><use href="#i-close"/></svg></button></div>
-    <h2 id="directory-title" data-zh="全部工具" data-en="All tools"></h2>
-    <label class="search"><svg class="ico"><use href="#i-find"/></svg><input id="query" autocomplete="off" type="search"><kbd>ESC</kbd></label>
-    <div id="list"></div>
-  </dialog>
+  <dialog id="quick"></dialog>
   <dialog id="prefs" aria-labelledby="prefs-title">
     <div class="cap"><span>DUKE  /  02</span><button class="icon-btn close"><svg class="ico"><use href="#i-close"/></svg></button></div>
     <h2 id="prefs-title" data-zh="终端设置" data-en="Preferences"></h2>
@@ -85,7 +82,7 @@
     <footer data-zh="方向键切换，回车进入，Esc 返回" data-en="Arrows to browse, Enter to open, Esc to return"></footer>
   </dialog>
   <script defer src="duke-os/sound.js?v=20261230-os-1"></script>
-  <script defer src="tool-directory.js?v=20261230-os-1"></script>
-  <script type="module" src="duke-os/os.js?v=20261230-os-1"></script>
+  <script defer src="tool-directory.js?v=20261231-reel-1"></script>
+  <script type="module" src="duke-os/os.js?v=20261231-reel-1"></script>
 </body>
 </html>

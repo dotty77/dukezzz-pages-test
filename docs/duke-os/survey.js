@@ -6,6 +6,7 @@ const styles={
 const cache=new Map();
 export const theme=id=>styles[id];
 const make=(w,h)=>{
+  if(typeof document==='undefined')return new OffscreenCanvas(w,h);
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   return canvas;
 };
@@ -16,7 +17,7 @@ const get=async url=>{
 };
 function geography(id) {
   if(!cache.has(id)){
-    const base='assets/maps3d/'+id+(id==='darkwater'?'/layers/layer01-1/':'/');
+    const base=new URL('../assets/maps3d/'+id+(id==='darkwater'?'/layers/layer01-1/':'/'),import.meta.url).href;
     cache.set(id,Promise.all([get(base+'navigation.json'),get(base+'points.json').then(d=>d.coordinateSystem)]));
   }
   return cache.get(id);
@@ -137,8 +138,8 @@ function type(c,str,x,y,size,color,maxWidth=1450) {
   c.font='900 '+size+'px "Arial Black",Arial,sans-serif';
   c.fillText(str,x,y,maxWidth);
 }
-export function printSheet(m,index,survey) {
-  const sheet=make(1600,950),c=sheet.getContext('2d');
+export function printPixels(m,index,survey) {
+  const sheet=make(1600,950),c=sheet.getContext('2d',{willReadFrequently:true});
   const {ink,dark,accent,label,abbr,serial}=theme(m.id);
   c.fillStyle='#f5eddc';c.fillRect(0,0,1600,950);
   grid(c,1600,950,38,dark);
@@ -179,6 +180,24 @@ export function printSheet(m,index,survey) {
   c.fillStyle='#14141a';
   for(let x=404;x<1113;x+=25)c.fillRect(x,886,2,(x-404)%100===0?34:17);
   c.fillStyle='#4936190c';
-  for(let i=0;i<64000;i++) c.fillRect(Math.random()*1600,Math.random()*950,2,2);
-  return sheet;
+  if(survey)for(let i=0;i<64000;i++) c.fillRect(Math.random()*1600,Math.random()*950,2,2);
+  // The home page may retain this print long after the worker is gone.
+  // A transferred GPU-backed ImageBitmap can become transparent by then.
+  return c.getImageData(0,0,sheet.width,sheet.height);
+}
+
+// This module also runs as the atlas print worker. Render one image at a time
+// to keep the terrain paths and paper grain off the animation thread.
+if(typeof document==='undefined'){
+  self.onmessage=async ({data:maps})=>{
+    for(const [index,map] of maps.entries()){
+      try{
+        const land=await terrain(map.id);
+        const print=land && printPixels(map,index,land);
+        self.postMessage({index,print},print?[print.data.buffer]:[]);
+      }catch{
+        self.postMessage({index,print:null});
+      }
+    }
+  };
 }

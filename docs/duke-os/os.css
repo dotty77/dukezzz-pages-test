@@ -111,7 +111,7 @@ html[data-tone=night]{--paper:#18191e;--ink:#faf8f0;--blue:#989cff}
 html[data-tone=night] #open:not(:is(:hover,:focus-visible)) i{background:#3032ee}
 html[data-tone=night] #open:not(:is(:hover,:focus-visible)) svg{fill:#fff}
 dialog{position:fixed;width:min(740px,92vw);overflow:auto;max-height:86dvh;overscroll-behavior:contain;border:0;padding:clamp(20px,3vw,40px);background:var(--paper);color:var(--ink);box-shadow:0 20px 100px #0003}
-dialog[open]{animation:modal .22s var(--ease)}
+#prefs[open]{animation:modal .22s var(--ease)}
 @keyframes modal{from{transform:translateY(16px);opacity:0}}
 dialog::backdrop{background:#14111755;backdrop-filter:blur(12px)}
 .cap,dialog label,dialog a{display:flex;align-items:center;justify-content:space-between}
@@ -122,18 +122,9 @@ dialog label{font-size:16px;border-bottom:1px solid #8886;min-height:58px;gap:12
 dialog input,dialog select{font:inherit;background:none;color:inherit;min-width:0}
 dialog select{padding:7px;border:1px solid #888;background:var(--paper)}
 dialog input[type=checkbox]{accent-color:var(--blue);width:24px;height:24px}
-dialog .search{border-bottom:2px solid}
-dialog .search input{flex:1;border:0;outline:none}
-dialog .search:focus-within{color:var(--blue)}
-dialog a{padding:.9em 0;border-bottom:1px solid #8886;font-weight:700;gap:16px}
-dialog a:hover,dialog a:focus-visible{color:var(--blue);outline-offset:-2px}
-dialog a .ico{transform:rotate(-40deg)}
-dialog a small{margin-right:auto;opacity:.67;font-size:.72em;font-family:var(--body);font-weight:500}
-#list{overflow:auto;max-height:49dvh;scrollbar-width:thin}
 dialog footer,dialog p{font-size:13px;opacity:.74;margin-top:18px}
 #prefs{width:min(490px,92vw)}
 :root[data-reduced] *,:root[data-reduced] *:after,:root[data-reduced] *:before{animation:none!important;transition:none!important}
-@media(max-width:540px){#list small{display:none}}
 @media(max-height:630px) and (max-aspect-ratio:9/10){
   .catalogue{top:76%}
   .index{margin-bottom:1.7dvh}
@@ -268,8 +259,6 @@ main{background:var(--paper)}
 .meta :is(button,a):active,#return:active,.cap button:active{scale:.92}
 dialog{border-radius:26px}
 dialog select,dialog a,dialog kbd{border-radius:12px}
-dialog .search{border:1.5px solid var(--ink);padding-inline:16px;border-radius:999px;margin-bottom:10px}
-#list a{padding-inline:14px}
 @media(hover:hover){#open:hover,#unfold:hover{scale:1.035;box-shadow:0 .26em .74em #1f27dc25}}
 @media(max-width:700px){
  .meta{gap:5px}
@@ -291,11 +280,4 @@ dialog .search{border:1.5px solid var(--ink);padding-inline:16px;border-radius:9
 @media(max-width:380px){
  :root:not([data-view=shelf]) .logo{left:calc(50% - 16px)}
  #return{padding-inline:8px;font-size:12px}
- #list a{padding-inline:8px}
 }
-#quick[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);height:min(86dvh,760px);overflow:hidden}
-#quick h2{margin:2.4% 0 3.5%}
-#list{min-height:0;max-height:none;scrollbar-gutter:stable;overscroll-behavior:contain}
-#list a{border:0;outline-offset:-3px}
-#list a:hover,#list a:focus-visible{background:color-mix(in srgb,var(--blue) 8%,transparent)}
-@media(max-height:480px){#quick h2{display:none}#quick[open]{grid-template-rows:auto auto minmax(0,1fr)}#quick .search{min-height:39px;margin-block:7px}#quick .cap{padding-bottom:3px}}

@@ -68,7 +68,7 @@
   // The folded sheet and map use exactly the same registered relief and
   // contours. Its full uncropped area is the atlas' normalized image space.
   function createPrintLayer(atlas) {
-    const source=import('./survey.js?v=20261230-os-1');
+    const source=import('./survey.js?v=20261231-reel-1');
     const canvas=$('#map-canvas'), ctx=canvas.getContext('2d');
     const paint=ctx.drawImage.bind(ctx);
     const cache=new WeakMap();
@@ -364,7 +364,7 @@
 
   function start(){
     if(!root.classList.contains('duke-ui'))return;
-    if(page==='darkwater-tactical')mountBackdrop($('#tactical-map'),import('./survey.js?v=20261230-os-1'),true);
+    if(page==='darkwater-tactical')mountBackdrop($('#tactical-map'),import('./survey.js?v=20261231-reel-1'),true);
     if(inViewer&&page!=='index')return;
     if(page==='index')outdoor();
     else if(page==='darkwater-tactical')tactical();

@@ -1,53 +1,16 @@
-const maps=[
-  {id:'janus',zh:'雅努斯幻境',en:'Janus Illusion'},
-  {id:'suburbs',zh:'城郊幻境',en:'Suburbs Illusion'},
-  {id:'darkwater',zh:'黑水基地',en:'Darkwater Research Center'}
-];
 import {sleeve} from './sleeves.js?v=20261230-os-1';
-import {makeAtlas,prepareAtlas} from './atlas.js?v=20261230-os-1';
+import {makeAtlas,prepareAtlas} from './atlas.js?v=20261231-reel-1';
 
 const route=()=>location.hash==='#showcase'?'discs':location.hash.slice(1)||'shelf';
 let sheet, serial=0;
 const $ = s => document.querySelector(s);
 const root = document.documentElement;
+let reelCut = root.dataset.cut==='pv';
 const library = $('#library'), stage = $('#stage');
-const quick = $('#quick'), prefs = $('#prefs'), query = $('#query');
+const quick = $('#quick'), prefs = $('#prefs');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const portrait = matchMedia('(max-aspect-ratio: 9/10)');
-const tapes = [
-  ['maps', '探索地图', 'Explore', 'Map archive', '选择地图', 'Select map'],
-  ['gallery', '物资图鉴', 'Items', 'Item index', '查看图鉴', 'Browse items'],
-  ['agents', '代理人资料', 'Agents', 'Agent archive', '进入档案', 'Open archive'],
-  ['banners', '卡池日历', 'Calendar', 'Signal calendar', '查看日历', 'View dates'],
-  ['discs', '驱动盘规划', 'Discs', 'Drive disc lab', '开始规划', 'Plan discs'],
-  ['team', '配队合轴', 'Teams', 'Team builder', '检查配队', 'Build team'],
-  ['materials', '养成材料', 'Materials', 'Material planner', '计算材料', 'Plan materials'],
-  ['oracle', '绳匠灵签', 'Fortune', 'Proxy fortune', '抽取灵签', 'Draw a slip'],
-  ['tuning', '抽卡期望', 'Pulls', 'Expected pulls', '计算期望', 'Check odds'],
-];
-// All routes beyond the selector run the original full tools in the same origin.
-const destinations = {
-  gallery:'gallery.html', agents:'agents.html', banners:'banners.html',
-  discs:'disc-planner.html', team:'team.html',
-  materials:'materials.html', tuning:'banners.html#target-expectation', oracle:'oracle.html',
-  janus:'index.html?map=janus', suburbs:'index.html?map=suburbs', darkwater:'darkwater-tactical.html',
-  'janus-3d':'janus-3d.html','suburbs-3d':'suburbs-3d.html','darkwater-3d':'darkwater-3d.html',
-};
-const directory=[
-  ...tapes,
-  ...maps.map(m=>[m.id,m.zh,m.en]),
-  ['janus-3d','雅努斯 3D 漫游','Janus 3D roam'],
-  ['suburbs-3d','城郊 3D 漫游','Suburbs 3D roam'],
-  ['darkwater-3d','黑水基地漫游','Darkwater 3D roam']
-];
-const keywords={
-  gallery:'物资 图鉴 蓝图 拍卖行 武备 秘闻 gallery collection loot gear',
-  team:'配队与合轴 合轴跟练 队伍 rotations',agents:'代理人资料 角色',
-  discs:'驱动盘规划 刷盘 换盘 配装 展柜 毕业度 showcase graduation disc planner',tuning:'保底 概率 pity gacha odds',
-  materials:'养成计算 材料计算 养成计算器 升级 素材 farming upgrade',oracle:'求签 抽签 运势 fortune slip',
-  maps:'搜打撤 贝果计划 2D 地图 operation bagel',
-  darkwater:'黑水 分层 立体 战术 能源层 实验层 阿塔庄园 floor map',banners:'卡池 日历 banner'
-};
+const { maps, tapes, destinations, url } = window.dukeTools;
 const count = tapes.length;
 library.style.setProperty('--tape-count',count);
 $('#total').textContent=String(count).padStart(2,'0');
@@ -62,12 +25,6 @@ let reduce = setting('motion') === null ? motion.matches : setting('motion') ===
 const clickSound=(deep=false)=>window.dukeSound?.play(deep);
 let position = history.state?.tape ?? Math.max(0,Math.min(count-1,(parseInt(new URL(location.href).searchParams.get("tape"),10)||1)-1)), onShelf = false, model, pending;
 const text = (zh, en) => lang === 'en' ? en : zh;
-function url(file){
-  if(file==='maps')return '#maps';
-  const u=new URL(destinations[file],location.href);
-  u.searchParams.set('lang',lang);
-  return u.href;
-}
 function setPreference(key,value){
   try{localStorage.setItem(key,value);}catch{}
 }
@@ -101,57 +58,12 @@ $('#theme').onchange = e => {
   model?.refresh();
   sheet?.refresh();
 };
-function search() {
-  const list = $('#list');
-  list.replaceChildren();
-  const filter = query.value.trim().toLowerCase();
-  directory.forEach(([file,zh,en,sub])=>{
-    const terms=[zh,en,sub,file,keywords[file]].join(' ').toLowerCase();
-    if (!filter.split(/\s+/).every(term=>terms.includes(term))) return;
-    const item = document.createElement('a'), more = document.createElement('small');
-    item.href = url(file);
-    more.textContent = text(sub || en,zh);
-    item.append(text(zh,en),more,$('#next svg').cloneNode(true));
-    list.append(item);
-  });
-  if (!list.children.length) {
-    const info = document.createElement('p');
-    info.textContent = text('未找到工具，试试其他关键词。','No results. Try a different keyword.');
-    list.append(info);
-  }
-  list.scrollTop = 0;
-}
-function showTools() {
-  query.value = '';
-  search();
-  quick.showModal();
-  query.focus();
-}
-$('#tools').onclick = showTools;
 $('#settings').onclick = () => prefs.showModal();
-query.oninput = search;
-query.onkeydown = e => {
-  if (e.isComposing) return;
-  if (e.key === 'Escape') {e.preventDefault();quick.close();return;}
-  if (e.key === 'Enter') $('#list a')?.click();
-};
-quick.addEventListener('keydown',e=>{
-  if(e.isComposing||e.altKey||e.metaKey||e.ctrlKey||!['ArrowDown','ArrowUp'].includes(e.key))return;
-  const links=[...quick.querySelectorAll('#list a')];
-  const index=links.indexOf(document.activeElement);
-  if(!links.length||(index<0&&e.target!==query))return;
-  e.preventDefault();
-  if(e.key==='ArrowDown')links[(index+1)%links.length].focus();
-  else if(index===0)query.focus();
-  else links.at(index<0?-1:index-1).focus();
+prefs.querySelector('.close').onclick = () => prefs.close();
+prefs.addEventListener('click', e => {
+  const {left,right,top,bottom} = prefs.getBoundingClientRect();
+  if (e.target === prefs && (e.clientX<left || e.clientX>right || e.clientY<top || e.clientY>bottom)) prefs.close();
 });
-for (const dialog of [quick,prefs]) {
-  dialog.querySelector('.close').onclick=()=>dialog.close();
-  dialog.addEventListener('click',e=>{
-    const {left,right,top,bottom} = dialog.getBoundingClientRect();
-    if (e.target === dialog && (e.clientX<left || e.clientX>right || e.clientY<top || e.clientY>bottom)) dialog.close();
-  });
-}
 
 const steps = tapes.map(()=>$('.ruler').appendChild(document.createElement('i')));
 const slots = tapes.map((t,i)=>{
@@ -171,6 +83,12 @@ const slots = tapes.map((t,i)=>{
 const rail=$('#reel'), viewport=$('#window');
 let visible=count, firstRow=0;
 function reveal(i) {
+  if(reelCut){
+    const button=slots[i];
+    const left=button.offsetLeft + (button.offsetWidth-viewport.clientWidth)/2;
+    viewport.scrollTo({left,behavior:reduce?'instant':'smooth'});
+    return;
+  }
   if(visible===count)return;
   const row=viewport.clientHeight/visible;
   // Base a reversal on the last destination, even during a smooth scroll.
@@ -179,6 +97,7 @@ function reveal(i) {
 }
 function fitRail(){
   if(!viewport.clientHeight)return;
+  if(reelCut){reveal(wrap(position));return;}
   visible=Math.min(count,Math.max(1,Math.floor(viewport.clientHeight/30)));
   rail.style.height=(100*count/visible)+'%';
   firstRow=Math.max(0,wrap(position)-visible+1);
@@ -229,13 +148,10 @@ function localize() {
     '#prev':['上一盘','Previous tape'], '#next':['下一盘','Next tape'], '#settings':['终端设置','Preferences'],
     '#sound':['操作音效','Sound effects'], '.close':['关闭','Close'], '#home':['返回首页','Home'],
     '#library':['录像带架','Tape shelf'], '#library nav':['选择录像带','Select tape'],
-    '#query':['搜索工具','Search tools']
   };
   for (const [selector,words] of Object.entries(labels)) {
     document.querySelectorAll(selector).forEach(el=>el.setAttribute('aria-label',text(...words)));
   }
-  $('#tools').setAttribute('aria-label',text('全部工具','All tools'));
-  query.placeholder=text('搜索工具或地图…','Search tools or maps…');
   slots.forEach((btn,i)=>btn.lastElementChild.textContent=text(tapes[i][1],tapes[i][2]));
   describe();
 }
@@ -246,7 +162,6 @@ function applyLanguage(value){
   history.replaceState(history.state,'',u);
   localize();
   renderView(true);
-  if(quick.open)search();
 }
 $('#lang').onchange=e=>{
   setPreference('duke-language-v1',e.target.value);
@@ -267,11 +182,18 @@ function select(k) {
 $('#prev').onclick = ()=>select(position-1);
 $('#next').onclick = ()=>select(position+1);
 function loadShelf() {
-  pending ??= import('./shelf.js?v=20261230-os-1').then(async ({createShelf})=>{
-    model=await createShelf(stage,position,reduce,count);
+  pending ??= import('./reel-cut.js?v=20261231-reel-1').then(async ({createShelf})=>{
+    model=await createShelf(stage,position,reduce,count,tapes);
     if (onShelf) model.show(position);
   }).catch(()=>{
     // Keep the catalogue navigable when 3D is unavailable.
+    if(reelCut){
+      reelCut=false;
+      delete root.dataset.cut;
+      document.querySelector('link[href*="reel-cut.css"]')?.remove();
+      stage.replaceChildren();
+      fitRail();
+    }
     stage.classList.add('poster');
     const cover=document.createElement('div');
     stage.append(cover);
@@ -377,13 +299,13 @@ document.addEventListener('click',e=>{
     const before=++serial;
     const href=link.href;
     document.body.classList.add('leaving');
-    model?.approachTape?.();
+    const delay=model?.approachTape?.();
     if(!toMaps)clickSound(true);
     setTimeout(()=>{
       if(before!==serial)return;
       if(toMaps)go('maps');
       else location.assign(href);
-    },245);
+    },typeof delay==='number' ? delay : 245);
   }else if(toMaps){
     e.preventDefault();
     go('maps');
@@ -394,10 +316,6 @@ window.addEventListener('keydown',e=>{
   if(document.body.classList.contains('leaving')){
     if(e.key==='Escape')renderView(true);
     return;
-  }
-  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
-    e.preventDefault();
-    return quick.open?quick.close():showTools();
   }
   if(quick.open||e.ctrlKey||e.metaKey) return;
   if(e.key==='Escape' && !onShelf) return back();
@@ -447,6 +365,7 @@ stage.addEventListener('touchstart',e=>{
 let slide;
 rail.onpointerdown=e=>{
   if(e.button || !e.isPrimary)return;
+  if(reelCut)return; // Native horizontal scroll keeps taps and focus in sync.
   slide={y:e.clientY,at:position,dragging:false};
 };
 rail.onpointermove=e=>{
@@ -477,7 +396,7 @@ stage.onpointermove=e=>{
   const d=Math.abs(dx)>Math.abs(dy)?dx:dy;
   if (Math.abs(d)>8) drag.moved=true;
   if (drag.moved) {
-    const step=Math.max(92,Math.min(innerWidth*.18,186));
+    const step=reelCut?Math.max(64,Math.min(innerWidth*.14,148)):Math.max(92,Math.min(innerWidth*.18,186));
     select(drag.at+Math.round(d/step));
   }
 };

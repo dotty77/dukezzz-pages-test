@@ -99,6 +99,28 @@
       }
       return /agent-(\d+)/.exec(src)?.[1];
     };
+    // Colour the backing, never the artwork. Use the same swatch in all
+    // three tools, including preview agents without a numeric ID.
+    const portraitTints = new Map();
+    for (const [tint,ids] of [
+      ['#da9da9','1031 1211 1221 1311 1401 1491 1581 1651'],
+      ['#dc9575','1021 1081 1101 1151 1161 1171 1191 1241 1411 1461 1531'],
+      ['#daba86','1041 1111 1121 1281 1301 1321 1391 1421 1471 1571 1591 1611 1641'],
+      ['#85bcac','1011 1051 1061 1071 1251 1351 1381 1551 1621 cecilia'],
+      ['#9dc2c9','1131 1271 1341 1371 1431 1541 1631'],
+      ['#b9a3d5','1091 1201 1261 1291 1331 1451 1481 1501 1511 1521 1561 1661 hugie'],
+      ['#c3bdb2','1141 1181 1361 1441 1601']
+    ]) {
+      for (const id of ids.split(' ')) portraitTints.set(id,tint);
+    }
+    function tintPortrait(host,id) {
+      host.style.setProperty('--portrait-ink',portraitTints.get(id) || '#b8b4ae');
+    }
+    function teamPortrait(card,id) {
+      if(!id)return;
+      tintPortrait(card,id);
+      card.style.setProperty('--portrait','url("'+new URL(portraitURL(id),document.baseURI).href+'")');
+    }
     function hero(pane) {
       const figure = node('div','bench-hero',pane);
       figure.setAttribute('aria-hidden','true');
@@ -115,6 +137,7 @@
         const next=new Image();
         next.onload=()=>{
           if (id!==last) return;
+          tintPortrait(figure,id);
           photo.classList.toggle('thumb-only',id.startsWith('data:image/'));
           photo.src=next.src;
           if (!root.hasAttribute('data-reduced') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
@@ -164,7 +187,10 @@
       actions.append(screens.get('load').item);
       const preview=hero(load);
       const picture=$('#disc-profile-art');
-      const updatePreview=()=>preview(picture.dataset.agent);
+      const updatePreview=()=>{
+        tintPortrait(picture.parentElement,picture.dataset.agent);
+        preview(picture.dataset.agent);
+      };
       watch(picture,updatePreview,{attributes:true,attributeFilter:['data-agent']});
       updatePreview();
       const info=node('div','bench-form',load);
@@ -208,14 +234,12 @@
       check();
       const redraw=()=>{
         for(const card of slots.querySelectorAll('.team-slot-card')) {
-          const id=card.querySelector('[data-team-order-agent]')?.dataset.teamOrderAgent;
-          if (id) card.style.setProperty('--portrait','url("'+new URL(portraitURL(id),document.baseURI).href+'")');
+          teamPortrait(card,card.querySelector('[data-team-order-agent]')?.dataset.teamOrderAgent);
         }
       };
       const builds=()=>{
         for(const card of rotation.querySelectorAll('.rotation-build')) {
-          const id=portraitID(card);
-          if (id) card.style.setProperty('--portrait','url("'+new URL(portraitURL(id),document.baseURI).href+'")');
+          teamPortrait(card,portraitID(card));
         }
       };
       watch(rotation,builds,{childList:true,subtree:true});
