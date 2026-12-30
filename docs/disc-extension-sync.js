@@ -14,7 +14,7 @@ const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>
 const identifier=value=>(typeof value==='string'||(typeof value==='number'&&Number.isSafeInteger(value)))&&/^[1-9]\d{0,9}$/.test(String(value));
 
 // Equipment travels between the two browser windows; this receiver reads no credentials.
-export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',onImport,planSnapshot}){
+export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',onImport,planSnapshot,useSyncGuide,report}){
   if(!root||!Object.hasOwn(guides,server))return ()=>{};
   const guide=guides[server],cn=server==='cn';
   const {origin:OFFICIAL_ORIGIN,channel:CHANNEL}=guide;
@@ -24,6 +24,12 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   const targetBase=githubTest?'https://dotty77.github.io/dukezzz-pages-test/':location.origin+'/';
   let nonce='',sourceWindow=null,openedOfficial=null,intent=null;
   let state='idle',pending=null,handshakeId='',connected=false,accounts=[],agents=[],uid='',agentId='',loadingAgents=false;
+  let following=false;
+  const session={switchAgent,cancel:plannerChanged};
+  function activate(){
+    following=false;
+    useSyncGuide(session);
+  }
   let readyTimer=0,requestTimer=0,idleTimer=0,openingTimer=0,disposed=false;
   const node=(tag,cls='')=>{const n=document.createElement(tag);n.className=cls;return n;};
   const text=(n,zh,en)=>{n.textContent=zh;n.dataset.i18nEn=en;return n;};
@@ -95,6 +101,7 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
       say('请允许弹出官方页面后重试。','Allow the official page to open, then try again.');
       return;
     }
+    activate();
     say('正在打开官方指南…','Opening the official guide…');
     requestTimer=setTimeout(timeout,30000);
     const start=Date.now();
@@ -112,11 +119,18 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   const privacy=label('p','登录与验证由你在官方页面完成；密码、Cookie 和登录凭据不传给本站，仅同步所选角色的配装。闲置 10 分钟后断开。','Sign-in and verification stay on the official page. DUKE receives no password, cookies, or sign-in credentials, and syncs only the selected agent’s equipment. The connection ends after 10 idle minutes.','hoyolab-sync-privacy');
   const fields=node('div','hoyolab-sync-fields'),accountField=node('div'),agentField=node('div');
   const accountLabel=label('label','游戏账号','Game account'),agentLabel=label('label','代理人','Agent'),accountSelect=node('select');
-  const picker=createAgentPicker({id:guide.field+'-agent',getAgentName,onChange:value=>{agentId=value;if(agentId)loadEquipment();else{clearPending();paint();}}});
+  const picker=createAgentPicker({id:guide.field+'-agent',getAgentName,onChange:value=>{
+    agentId=value;
+    if(agentId){activate();loadEquipment();}
+    else{clearPending();paint();}
+  }});
   accountSelect.id=guide.field+'-account';accountLabel.htmlFor=accountSelect.id;agentLabel.htmlFor=picker.input.id;accountField.append(accountLabel,accountSelect);agentField.append(agentLabel,picker.element);
-  const sync=button('同步配装','Sync equipment',()=>agents.length?loadEquipment():loadAgents(),'primary-button');sync.dataset.action='sync';fields.append(accountField,agentField,sync);
+  const sync=button('同步配装','Sync equipment',()=>{activate();if(agents.length)loadEquipment();else loadAgents();},'primary-button');sync.dataset.action='sync';fields.append(accountField,agentField,sync);
   const status=node('p','hoyolab-sync-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');root.replaceChildren(heading,launcher,install,privacy,fields,status);
-  const say=(zh,en)=>status.replaceChildren(label('span',zh,en));
+  const say=(zh,en)=>{
+    status.replaceChildren(label('span',zh,en));
+    if(following)report(zh,en);
+  };
   function suggestUpdate(){
     const installed=root.querySelector('.duke-ext');
     if(cn||!installed||installed.dataset.syncVersion)return;
@@ -179,7 +193,7 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
   }
   function connect(){
     if(disposed||state==='connecting'||!nonce||!sourceWindow)return;
-    if(state!=='idle')intent={build:planSnapshot(),until:Date.now()+90000};
+    if(state!=='idle'){activate();intent={build:planSnapshot(),until:Date.now()+90000};}
     stopTimers();connected=false;handshakeId=randomId();pending={type:'handshake',requestId:handshakeId};state='connecting';
     say('正在连接官方页面…','Connecting to the official page…');paint();requestTimer=setTimeout(timeout,30000);announceReady();
   }
@@ -207,12 +221,41 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     else say(agents.length?'请选择要同步的角色。':'未找到可同步的角色。',agents.length?'Choose an agent to sync.':'No agents are available to sync.');
   }
   function plannerChanged(){
+    // Imports and settings also change the planner. Only the top picker asks
+    // the active session to follow, after this local selection has settled.
+    following=false;
+    if(intent)intent.build=null;
+    if(pending?.type==='equipment'){
+      pending.agentChanged=true;
+      pending.nextBuild=null;
+    }
     if(state!=='ready'||!agents.length)return;
-    // Keep the request busy until the guide replies, but never apply its old
-    // selection, even if the user switches away and back before it finishes.
-    if(pending?.type==='equipment')pending.agentChanged=true;
     selectCurrentAgent();
     promptForAgent();
+  }
+  function switchAgent(){
+    if(disposed)return;
+    if(state==='opening'||state==='connecting'||(state==='ready'&&(!uid||loadingAgents))){
+      if(intent){
+        intent.build=planSnapshot();
+        following=true;
+        report('正在等待账号列表…','Waiting for the account roster…');
+      }
+      return;
+    }
+    if(state!=='ready'||!uid||!agents.length)return;
+    following=true;
+    if(!agentId){
+      say('账号列表中没有这位代理人，已保留本地方案。','Agent not on this account’s roster. Local plan kept.');
+      following=false;
+      return;
+    }
+    // The extension accepts one request at a time. Coalesce rapid switches
+    // into the last selection and never reuse a stale response, even A→B→A.
+    if(pending?.type==='equipment'){
+      pending.nextBuild=planSnapshot();
+      say('正在同步配装…','Syncing equipment…');
+    }else loadEquipment();
   }
   function diagnosticId(error,requestType){
     const stageForRequest={handshake:'list_accounts',agents:'list_agents',equipment:'read_equipment'};
@@ -260,7 +303,12 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
     if(!pending||message.requestId!==pending.requestId)return;
     const expected=pending;
     if(expected.agentChanged&&(message.type==='equipment'||message.type==='error')){
-      clearPending();keepAlive();paint();return;
+      clearPending();keepAlive();paint();
+      if(expected.nextBuild&&uid===expected.uid&&agentId===String(getAgentId())){
+        if(expected.nextBuild===planSnapshot())loadEquipment();
+        else keepEdits();
+      }
+      return;
     }
     if(message.type==='connected'&&expected.type==='handshake'){
       connected=true;clearTimeout(readyTimer);readyTimer=0;keepAlive();say('已连接，正在读取官方账号…','Connected. Loading your official accounts…');return;
@@ -294,11 +342,15 @@ export function mountExtensionSync(root,server,{getAgentId,getAgentName=()=>'',o
       if(!message.agent||typeof message.agent!=='object'||Array.isArray(message.agent)||String(message.agent.id)!==expected.agentId)return;
       clearPending();keepAlive();paint();
       if(expected.build!==planSnapshot()){keepEdits();return;}
-      try{await onImport(message.agent,{source:guide.source,uid:expected.uid,agentId:expected.agentId});say('已同步；规划按 60 级满突破、核心 F 计算。','Synced. Planning uses Lv.60, full promotion, and Core Skill F.');}
-      catch(error){showError(error.code);}return;
+      try{
+        await onImport(message.agent,{source:guide.source,uid:expected.uid,agentId:expected.agentId,quick:following});
+        following=false;
+        say('已同步。规划按 60 级满突破、核心 F 计算。','Synced. Planning uses Lv.60, full promotion, and Core Skill F.');
+      }catch(error){showError(error.code);}
+      return;
     }
   }
-  accountSelect.onchange=()=>{uid=accountSelect.value;loadAgents();};
+  accountSelect.onchange=()=>{activate();uid=accountSelect.value;loadAgents();};
   const destroy=()=>{
     if(disposed)return;
     send({type:'disconnect',requestId:randomId()});disposed=true;stopTimers();

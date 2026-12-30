@@ -2,7 +2,7 @@ import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-plann
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
-import {mountExtensionSync} from './disc-extension-sync.js?v=20261230-os-1';
+import {mountExtensionSync} from './disc-extension-sync.js?v=20261230-follow-1';
 import {officialToConfiguration} from './official-equipment.js?v=20261230-os-1';
 import {mountVisibleDiscImport} from './disc-visible-import.js?v=20261230-os-1';
 import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261229-agents-1';
@@ -21,8 +21,13 @@ function scrollToDiscSection(id,focus=false){
   target.style.scrollMarginTop=`${Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().height||74)+16}px`;
   target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 }
-// The quick picker uses the planner's own selection and save paths. It never
-// keeps a second roster, copies a build, or reads an account to change agents.
+// Only the last explicitly chosen official connection follows top-bar selections.
+// A restored plan or UID must never start an account read.
+let syncGuide=null;
+function useSyncGuide(next){
+  if(syncGuide!==next)syncGuide?.cancel();
+  syncGuide=next;
+}
 function mountQuickSwitch(){
   const tools=$('disc-head-actions');
   if(!tools)return;
@@ -73,6 +78,8 @@ function mountQuickSwitch(){
         if(id!==config.id){
           if(activeImport?.demo&&imported&&!saved)selectPlannerAgent(id,null,true);
           else selectPlannerAgent(id);
+          // Take the request snapshot after loading the local fallback.
+          if(!busy)syncGuide?.switchAgent();
         }
         trigger.focus({preventScroll:true});
       };
@@ -103,12 +110,16 @@ function mountQuickSwitch(){
   new MutationObserver(()=>{
     if(panel.matches(':popover-open'))refreshChoices();
   }).observe($('disc-showcase-agents'),{childList:true});
+  // Rebuild before the list can be seen or clicked. The toggle event is async.
+  panel.addEventListener('beforetoggle',event=>{
+    if(event.newState==='open'){search.value='';refreshChoices();}
+  });
   panel.addEventListener('toggle',()=>{
     const open=panel.matches(':popover-open');
     trigger.setAttribute('aria-expanded',String(open));
     window.removeEventListener('resize',align);
     if(!open)return;
-    search.value='';refreshChoices();align();
+    align();
     window.addEventListener('resize',align);
     if(matchMedia('(pointer:fine)').matches)search.focus({preventScroll:true});
   });
@@ -888,7 +899,7 @@ function renderSlotDetail(d){
     const advice=el('p','disc-slot-main-guide');advice.append(slotFiveGuide);card.append(advice);
   }
   const editor=el('details','disc-slot-editor');editor.dataset.slot=d.slot;editor.open=editing;
-  editor.append(activeImport?.canSave?uiText('summary','编辑展柜盘 · 尚未保存','Edit showcase disc · Unsaved'):
+  editor.append(activeImport?.canSave?uiText('summary','编辑预览盘 · 尚未保存','Edit preview disc · Unsaved'):
     activeImport?.demo?uiText('summary','编辑示例盘','Edit example disc'):uiText('summary','编辑当前盘 · 自动保存','Edit current disc · Autosave'));
   if(d.absent)card.append(el('p','disc-warning','展柜未提供此盘。当前不计入面板；下面填写的是待补目标。'),button('加入此号位的目标盘',()=>{d.absent=false;invalidate();renderSlots();}));
   if(d.unsupported)card.append(el('p','disc-warning',d.unsupportedReason||'原盘为非S级或属性资料不一致，未按金盘计算。'),button('改为S级15级空白目标',()=>{d.unsupported=false;delete d.unsupportedReason;delete d.unsupportedReasons;d.absent=false;d.level=15;d.initial=4;d.subs=[];invalidate();renderSlots();}));
@@ -1598,13 +1609,12 @@ function saveShowcasePreview(){
   syncPlannerAddress();renderAll(false);
   setImportStatus('该角色的新配装已保存。','Saved the new build for this agent.');
 }
-// Demo gear is read-only. A conflicting real handoff uses the same temporary
-// state, with one explicit way to replace this agent's existing build.
-function previewShowcase(configs,selected,buttons,stage,canSave=false){
+// Conflicting imports can be inspected without replacing the user's saved build.
+function previewShowcase(configs,selected,buttons,stage,canSave=false,preview=null){
   const demo=activeImport?.demo||{config:clone(config),team:[...team],tier,planIndex,alternative};
-  const notice=canSave
+  const notice=preview?.notice||(canSave
     ?['正在预览展柜配装，原配装已保留。保存将替换这位代理人的本地配装。','Previewing showcase gear. Saving replaces this agent’s local build.']
-    :['示例配装，修改不会自动保存。','Example build. Changes are not saved automatically.'];
+    :['示例配装，修改不会自动保存。','Example build. Changes are not saved automatically.']);
   const back=button('',returnFromDemo,'disc-profile-agent');
   back.id='disc-demo-return';back.append(uiText('span','返回原配装','Back to my build'));buttons.unshift(back);
   if(canSave){
@@ -1612,7 +1622,7 @@ function previewShowcase(configs,selected,buttons,stage,canSave=false){
     save.id='disc-showcase-save';save.append(uiText('span','保存并替换本地配装','Save and replace local build'));buttons.push(save);
   }
   activeImport={configs,notice,uid:'',demo,canSave};$('disc-showcase-agents').replaceChildren(...buttons);
-  tier=stage;selectPlannerAgent(selected,null,true);
+  tier=stage;selectPlannerAgent(selected,preview?.plan,true);
 }
 function showcaseConfigs(result){
   if(!Array.isArray(result?.agents)||result.agents.length>60)throw Error('展柜资料不完整');
@@ -1682,6 +1692,7 @@ function loadHandoff(agent,remembered){
   loadSingleAgent(incoming,['已载入展柜配装。','Showcase build loaded.'],remembered?{...remembered,tier}:null);
 }
 function beginImport(){
+  syncGuide?.cancel();
   controller?.abort();controller=new AbortController();setBusy(true);return controller;
 }
 function endImport(request){
@@ -1713,6 +1724,7 @@ async function readShowcase(isDemo){
     if(!isDemo&&String(result.uid)!==uid)throw Error('展柜UID与请求不一致');
     if(!isDemo&&$('disc-uid').value.trim()!==uid)return;
     consumeShowcase(result,isDemo,uid,planAtStart);
+    useSyncGuide(null);
     if(!isDemo){rememberPublicUid(uid);savePublicShowcase(uid,result.agents);}
     $('disc-import').dispatchEvent(new Event('duke:build-imported'));
     cacheUid=isDemo?'':uid;cacheUntil=isDemo?0:Date.now()+Math.max(0,Number(result.ttl)||0)*1000;
@@ -1771,6 +1783,7 @@ $('disc-file').onchange=async e=>{
     const plans=alt?.sets||builds.agents[imported.id]?.sets||[];
     const plan={team:x.team,alternative:alt?.id||'',tier:validTier(x.tier)?x.tier:DEFAULT_TIER,
       planIndex:Number.isInteger(x.planIndex)&&plans[x.planIndex]?x.planIndex:equippedPlanIndex(imported,plans)};
+    useSyncGuide(null);
     loadSingleAgent(imported,['已导入方案。','Plan imported.'],plan);
   }catch(error){
     if(controller===request)$('disc-import-status').textContent=`导入失败：${error.message}`;
@@ -1821,6 +1834,7 @@ try{
     if(errors.length)throw Error(errors.join(' / '));
     const notice=['已采用画面中的驱动盘。音擎和影画使用该角色的规划设置。','Drive Discs applied. W-Engine and Mindscape use this agent’s planning settings.'];
     cancelImport();
+    useSyncGuide(null);
     if(!current){loadSingleAgent(imported,notice,remembered);return;}
     clearPublicShowcase();
     config=imported;
@@ -1832,7 +1846,9 @@ try{
   // A quick-sync click applies only to the build on screen when the guide opened.
   // This snapshot stays in this tab. It never goes to the extension or the guide.
   const planSnapshot=planningInputsKey;
-  // Official sync sources mount.
+  // A quick selection can refresh unchanged synced equipment, but must not
+  // silently replace an independently edited local build. No account IDs persist.
+  const syncedEquipment=new Map();
   const importOfficial=(agent,meta)=>{
     const imported=maximumPlanningLevels(officialToConfiguration(agent,data));
     if(String(imported.id)!==String(meta.agentId))throw Error('官方返回角色与所选角色不一致');
@@ -1842,9 +1858,24 @@ try{
     const sameAgent=!activeImport?.demo&&String(config.id)===String(imported.id);
     const customPlan=team.some(Boolean)||alternative||tier!==DEFAULT_TIER||planIndex!==equippedPlanIndex(config);
     const settings=sameAgent&&customPlan?{team:[...team],alternative,tier,planIndex}:null;
+    const key=equipmentKey(imported);
+    if(meta.quick&&sameAgent){
+      const current=equipmentKey(config);
+      if(current!==key&&current!==syncedEquipment.get(config.id)&&
+          current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))){
+        clearPublicShowcase();
+        previewShowcase(new Map([[config.id,imported]]),config.id,[],tier,true,{
+          plan:settings,notice:[`正在预览${provider}配装，已保留你的本地方案。`,`Previewing ${providerEn} gear. Your local build is kept.`]
+        });
+        $('disc-import').dispatchEvent(new Event('duke:build-imported'));
+        return;
+      }
+    }
     loadSingleAgent(imported,[`已同步${provider}配装。`,`${providerEn} build synced.`],settings);
+    syncedEquipment.set(config.id,key);
   };
-  const syncOptions={getAgentId:()=>config.id,getAgentName:id=>details.agents[id]?.name||'',onImport:importOfficial,planSnapshot};
+  const syncOptions={getAgentId:()=>config.id,getAgentName:id=>details.agents[id]?.name||'',
+    onImport:importOfficial,planSnapshot,useSyncGuide,report:setImportStatus};
   mountExtensionSync($('disc-hoyolab-sync'),'global',syncOptions);
   mountExtensionSync($('disc-mys-browser-sync'),'cn',syncOptions);
   mountBuildSettings();
