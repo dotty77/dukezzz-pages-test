@@ -24,30 +24,32 @@ export function timeline(calendar, region) {
 // A published entry takes precedence per item, so a partial feed cannot erase its peers.
 export function scheduledChannels(calendar, region) {
   const feed = timeline(calendar, region);
-  const plan = calendar.upcoming;
+  const plans = [calendar.upcoming, calendar.specialProgram].filter(p => p?.confirmed);
   const timezone = calendar.regions.find(r => r.id === region)?.timezone;
-  if (!plan?.confirmed || !Number.isFinite(timezone)) return feed;
-  const listed = new Set(feed.filter(({phase}) => phase.version === plan.version)
-    .flatMap(({phase}) => phase.banners.flatMap(b => b.featuredS.map(String))));
-  const full = (value, seconds) => value?.length === 16 ? value + seconds : value;
+  if (!Number.isFinite(timezone)) return feed;
   const extra = [];
-  for (const slot of plan.phases || []) {
-    if (!slot.start || !slot.end) continue;
-    const begin = full(slot.start, ':00'), end = full(slot.end, ':59');
-    const startAt = serverInstant(begin, timezone), endAt = serverInstant(end, timezone) + 999;
-    if (!(startAt <= endAt)) continue;
-    const banners = [];
-    for (const [kind, entries] of [['agent', slot.agents], ['engine', slot.engines]]) {
-      for (const entry of entries || []) {
-        if (listed.has(String(entry.id))) continue;
-        banners.push({kind, featuredS: [entry.id], title: entry.title, titleEn: entry.titleEn,
-          rerun: slot.rerun, entry});
+  for (const plan of plans) {
+    const listed = new Set(feed.filter(({phase}) => phase.version === plan.version)
+      .flatMap(({phase}) => phase.banners.flatMap(b => b.featuredS.map(String))));
+    const full = (value, seconds) => value?.length === 16 ? value + seconds : value;
+    for (const slot of plan.phases || []) {
+      if (!slot.start || !slot.end) continue;
+      const begin = full(slot.start, ':00'), end = full(slot.end, ':59');
+      const startAt = serverInstant(begin, timezone), endAt = serverInstant(end, timezone) + 999;
+      if (!(startAt <= endAt)) continue;
+      const banners = [];
+      for (const [kind, entries] of [['agent', slot.agents], ['engine', slot.engines]]) {
+        for (const entry of entries || []) {
+          if (listed.has(String(entry.id))) continue;
+          banners.push({kind, featuredS: [entry.id], title: entry.title, titleEn: entry.titleEn,
+            rerun: entry.rerun ?? slot.rerun, entry});
+        }
       }
+      if (banners.length) extra.push({
+        phase: {version: plan.version, half: slot.label, halfEn: slot.labelEn, announced: true, banners},
+        span: {begin, end, timezone, startAt, endAt}
+      });
     }
-    if (banners.length) extra.push({
-      phase: {version: plan.version, half: slot.label, halfEn: slot.labelEn, announced: true, banners},
-      span: {begin, end, timezone, startAt, endAt}
-    });
   }
   return [...feed, ...extra].sort((a, b) => b.span.startAt - a.span.startAt);
 }

@@ -1,4 +1,4 @@
-import {scheduledChannels, preferredRegion, REGION_STORAGE} from './banner-core.js?v=20261229-evening-1';
+import {scheduledChannels, preferredRegion, REGION_STORAGE} from './banner-core.js?v=20261230-program-1';
 import {buildOracle, dailyKey, validateBirth, validateHexagrams, hexagramLines} from './oracle-core.js?v=dc0d33b70aae70c4';
 
 const $ = id => document.getElementById(id);
@@ -378,8 +378,8 @@ async function init() {
   try{
     const [book,notes,places,directory,events]=await Promise.all([
       get('oracle-signs.json?v=b35054400a7dc1fa'),get('assets/oracle/readings.json?v=110113d9da6fea92'),
-      get('oracle-spots.json?v=20261202-upper-sanctum'),get('agent-previews.json?v=20261229-evening-1').catch(()=>null),
-      get('banner-calendar.json?v=20261229-evening-1').catch(()=>null)
+      get('oracle-spots.json?v=20261202-upper-sanctum'),get('agent-previews.json?v=20261230-program-1').catch(()=>null),
+      get('banner-calendar.json?v=20261230-program-1').catch(()=>null)
     ]);
     validateHexagrams(book.signs);
     if(book.signs.some(s=>notes[s.id]?.name!==s.name||!s.text||!notes[s.id].summaryEn)||!places.spots.length)throw Error('Invalid oracle data');

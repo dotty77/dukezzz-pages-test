@@ -1,5 +1,5 @@
 import {$, el, picture, loadJSON} from './agent-picker.js?v=20261230-os-1';
-import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261229-evening-1';
+import {currentState, timeline, remaining, serverLabel, serverInstant, REGION_STORAGE, preferredRegion, mountServerEvent} from './banner-core.js?v=20261230-program-1';
 
 import {mountExpectation} from './banners-expectation.js?v=20261230-os-1';
 let calendar, catalog, region;
@@ -24,6 +24,7 @@ function tags(banner) {
 function bannerCard(banner) {
   const card = el('article', 'banner-card'); card.dataset.kind = banner.kind;
   const main = item(banner.featuredS[0]), copy = el('div');
+  const art = main.icon || banner.entry?.icon || 'assets/tuning/wallet-encryptedTapes.webp';
   const title = banner.title && el('p', '', '「' + banner.title + '」');
   if (title && banner.titleEn) title.dataset.i18nEn = '“' + banner.titleEn + '”';
   const name = el('h3');
@@ -44,7 +45,7 @@ function bannerCard(banner) {
     for (const id of banner.featuredA) { const span = el('span'); span.append(picture(item(id).icon, ''), itemName(id)); ups.append(span); }
     copy.append(ups);
   }
-  card.append(picture(main.icon, '', 'planner-icon'), copy);
+  card.append(picture(art, '', 'planner-icon'), copy);
   return card;
 }
 
@@ -119,72 +120,131 @@ function nextEntry(entry, kind) {
   return span;
 }
 const english = () => window.DUKE_I18N?.language === 'en';
-let programTimer;
+// One absolute cutoff for the two codes. The channels use local server clocks instead.
+let programTimer, programKey;
 function renderProgram() {
-  const panel = $('banner-program');
-  if (!panel) return;
-  const program = calendar.specialProgram;
-  const start = new Date(program?.startsAt);
+  const program = calendar.specialProgram, panel = $('banner-program');
+  const nav = $('program-nav'), phases = $('program-channels'), events = $('program-events');
+  if (!program?.phases || !panel || !nav || !phases || !events) return;
+  const selected = calendar.regions.find(s => s.id === region);
+  const en = english(), now = Date.now(), zone = selected.timezone;
+  const text = (zh, englishText) => en ? englishText : zh;
+  const title = entry => text(entry.title, entry.titleEn);
+  const open = Date.parse(program.publishedAt);
+  const expires = serverInstant(program.codes.expires, program.codes.timezone) + 1000;
+  const code = now < expires && program.codes.byRegion[region];
+  const bounds = program.phases.map(slot => ({
+    slot, updateDay: Date.parse(slot.afterUpdate+'T00:00:00+08:00'), start: serverInstant(slot.start, zone), end: serverInstant(slot.end, zone) + 1000
+  }));
+  const until = Math.max(...bounds.map(p => p.end));
+  const next = Math.min(...[open, expires, ...bounds.flatMap(p => [p.updateDay, p.start, p.end])].filter(t => t > now));
   clearTimeout(programTimer);
-  const left = Date.parse(program?.showUntil) - Date.now();
-  panel.hidden = !(Number.isFinite(start.getTime()) && left > 0);
-  if (panel.hidden) return;
-  programTimer = setTimeout(renderProgram, Math.min(left, 2147483647));
-
-  const en = english(), locale = en ? 'en-US' : 'zh-CN';
-  const options = {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'};
-  const beijingTime = new Intl.DateTimeFormat(locale, {...options, timeZone: 'Asia/Shanghai'}).format(start);
-  let label = en ? `${beijingTime} (UTC+8)` : `北京时间 ${beijingTime}（UTC+8）`;
-  if (start.getTimezoneOffset() !== -480) {
-    const localTime = new Intl.DateTimeFormat(locale, options).format(start);
-    label += en ? ` · Your time ${localTime}` : ` · 你的时间 ${localTime}`;
+  if (Number.isFinite(next)) programTimer = setTimeout(renderProgram, Math.min(next - now, 2147483647));
+  const visible = now >= open && now < until;
+  const pending = bounds.filter(p => now < p.end);
+  const key = JSON.stringify([visible, en, region, code, pending.map(p => [p.end, now >= p.start, now >= p.updateDay])]);
+  if (key === programKey) return;
+  programKey = key;
+  for (const node of [nav, panel, phases, events]) node.hidden = !visible;
+  if (!visible) {
+    for (const node of [nav, panel, phases, events]) node.replaceChildren();
+    return;
   }
-  $('banner-program-title').textContent = en ? program.titleEn : program.title;
-  const time = $('banner-program-time');
-  time.dateTime = program.startsAt;
-  time.textContent = label;
-  const link = $('banner-program-source');
-  link.href = en ? program.urlEn : program.url;
-  link.textContent = en ? 'Official announcement ↗' : '官方预告 ↗';
 
-  let description = $('banner-program-description');
-  if (!description) {
-    description = el('p');
-    description.id = 'banner-program-description';
-    time.parentElement.after(description);
+  const link = (id, label) => {
+    const a = el('a', '', label);
+    a.href = location.pathname + location.search + '#' + id;
+    a.addEventListener('click', () => {
+      if (location.hash === a.hash) $(id).scrollIntoView({block:'start', behavior:'instant'});
+    });
+    return a;
+  };
+  const version = program.version;
+  nav.replaceChildren(link('program-channels', text(version+' 调频', version+' channels')),
+    link('program-events', text('活动与福利', 'Events & gifts')),
+    link('banner-program', code ? text('兑换 300 菲林', 'Code · 300 Polychromes') : text('前瞻回顾', 'Recap')));
+
+  const heading = el('h2', '', version + '  ' + text('「'+program.name+'」', '“'+program.nameEn+'”'));
+  heading.id = 'banner-program-title';
+  const details = el('div', 'program-summary');
+  details.append(heading, el('p', '', text('1 月 13 日更新 · 塞西莉亚、休琪登场','Jan 13 update · Cecilia and Hugie debut')));
+  if (code) {
+    const offer = el('div','program-offer');
+    const scope = region === 'prod_gf_cn' ? text('国服', 'China') : text('国际服', 'Global');
+    const choice = el('span','program-scope',scope + text('前瞻兑换码',' livestream code'));
+    const row = el('div','program-copy');
+    const value = el('code','',code);
+    row.append(value,copyButton(value));
+    const end = el('time','', text('有效至 ', 'Valid through ') + shortDate(program.codes.expires,true) + program.codes.expires.slice(-3) + ' (UTC+8)');
+    end.dateTime = new Date(expires - 1000).toISOString();
+    const r = program.codes.rewards;
+    const rewards = el('p','program-rewards',text(
+      r.Polychrome+' 菲林 · '+r.Denny.toLocaleString('en-US')+' 丁尼 · 资深调查员记录 ×'+r['Senior Investigator Log']+' · 音擎能源模块 ×'+r['W-Engine Energy Module'],
+      r.Polychrome+' Polychromes · '+r.Denny.toLocaleString('en-US')+' Denny · '+r['Senior Investigator Log']+' Senior Investigator Logs · '+r['W-Engine Energy Module']+' W-Engine Energy Modules'));
+    const condition = el('small','',text('数量有限，每个账号限领一次。序章解锁邮件与兑换码功能后兑换，邮件保留 30 天。','Limited supply, once per account. Unlock Mail and Redemption Code in the Prologue. Claim the mail within 30 days.'));
+    offer.append(choice,row,end,rewards,condition);
+    details.append(offer);
   }
-  description.textContent = (en ? program.descriptionEn : program.description) || '';
-  description.hidden = !description.textContent;
-  const teaser = program.teaserSource;
-  if (teaser && program.poster) {
-    let banner = $('program-poster');
-    if (!banner) {
-      banner = el('a');
-      banner.id = 'program-poster';
-      banner.target = '_blank';
-      banner.rel = 'noopener noreferrer';
-      const image = picture(program.poster, '');
-      image.width = 690;
-      image.height = 330;
-      image.loading = 'eager';
-      banner.append(image);
-      panel.prepend(banner);
+  const links = el('div','program-links');
+  links.append(sourceLink(program.report, region !== 'prod_gf_cn'),sourceLink(program.replay),sourceLink(program.trailer),
+    link('program-channels',text('两期调频','Both phases')),link('program-events',text('活动与福利','Events & gifts')));
+  details.append(links);
+  panel.replaceChildren(details);
+
+  const dates = el('div','program-grid');
+  for (const {slot,start,updateDay} of pending) {
+    const tile = el('article','program-phase');
+    const head = el('h3','',text(slot.label,slot.labelEn));
+    const badge = now >= start ? text('进行中','Active') :
+      now >= updateDay
+        ? text('以开服公告为准','Check maintenance notice') : text('待开启','Upcoming');
+    head.append(el('small','',badge));
+    const begin = slot.afterUpdate ? text(shortDate(slot.afterUpdate)+'更新后','After the '+shortDate(slot.afterUpdate)+' update') : shortDate(slot.start);
+    tile.append(head,el('p','program-dates',begin + ' – ' + shortDate(slot.end)));
+    for (let i = 0; i < slot.agents.length; i++) {
+      const agent = slot.agents[i], engine = slot.engines[i];
+      const pair = el('a','program-pair');
+      pair.href = 'agents.html?lang='+(en?'en':'zh-CN')+'#agent='+encodeURIComponent(agent.profile);
+      const img = picture(agent.icon || item(agent.id).icon,'');
+      img.width = img.height = 46;
+      const words = el('span');
+      const name = el('strong','',text(agent.name,agent.nameEn));
+      if (agent.rerun) name.append(el('small','',text('复刻','Rerun')));
+      words.append(name,el('span','',text(engine.name,engine.nameEn)));
+      pair.append(img,words);
+      tile.append(pair);
     }
-    banner.href = en ? teaser.urlEn : teaser.url;
-    banner.setAttribute('aria-label', en ? teaser.titleEn : teaser.title);
+    dates.append(tile);
   }
-  let channels = $('banner-program-channels');
-  if (!channels) {
-    channels = el('p');
-    channels.id = 'banner-program-channels';
-    description.after(channels);
+  const titleBar = el('div','program-bar');
+  titleBar.append(el('h2','',version+text(' 代理人及音擎',' Agents & W-Engines')),
+    el('small','',text(selected.label+'时间',selected.labelEn+' server time')+' · '+tzLabel(zone)));
+  const foot = el('div','program-links');
+  foot.append(el('small','',text('默认 A 级 UP 待公布','Default A-Ranks pending')),sourceLink(program.report),link('banner-program',text('前瞻回顾','Recap')));
+  phases.replaceChildren(titleBar,dates,foot);
+
+  const openGroups = new Set([...events.querySelectorAll('details[open]')].map(d => d.dataset.group));
+  const eventTitle = el('div','program-bar');
+  eventTitle.append(el('h2','',version+text(' 活动前瞻',' Event preview')),sourceLink(program.report));
+  events.replaceChildren(eventTitle,el('p','program-dates',text('各活动起止时间待公布。','Individual event dates to be announced.')));
+  for (const [type,label] of [['rewards',text('登录与福利','Login rewards & gifts')], ['events',text('版本活动','Version events')], ['gameplay',text('玩法更新','Game modes')]]) {
+    const group = el('details','program-group');
+    group.dataset.group = type;
+    group.open = openGroups.has(type);
+    group.append(el('summary','',label+' · '+program[type].length));
+    const list = el('ul');
+    for (const event of program[type]) {
+      const li = el('li');
+      li.append(el('strong','',title(event)));
+      if (event.text) li.append(el('span','',text(event.text,event.textEn)));
+      list.append(li);
+    }
+    group.append(list);
+    events.append(group);
   }
-  const links = en ? program.channelsEn : program.channels;
-  if (channels.lang === (en ? 'en' : 'zh-CN')) return;
-  channels.lang = en ? 'en' : 'zh-CN';
-  channels.replaceChildren(...(links || []).map(channel => sourceLink(channel, en)));
-  if (teaser) channels.append(sourceLink(teaser, en));
-  channels.hidden = !channels.childElementCount;
+  const extra = el('p','program-fine',text('活动赠送 A 级支援音擎「'+title(program.eventGift)+'」。塞西莉亚新时装「'+title(program.outfit)+'」。',
+    'Event gift · '+title(program.eventGift)+' (A-Rank Support W-Engine). Cecilia’s new outfit · '+title(program.outfit)+'.'));
+  events.append(extra);
 }
 
 function sourceLink(source, globalSource = english()) {
@@ -275,7 +335,7 @@ function renderNext(state) {
   if (!upcoming) return;
   const en = english(), timezone = calendar.regions.find(server => server.id === region).timezone;
   const now = Date.now(), serverDay = new Date(now + timezone * 3600000).toISOString().slice(0, 10);
-  const listed = [...timeline(calendar, region), ...state.active].filter(({phase}) => phase.version === upcoming.version);
+  const listed = [...timeline(calendar, region), ...state.active].filter(({phase,span}) => phase.version === upcoming.version && span.startAt <= now);
   const officialItems = new Set(listed.flatMap(({phase}) => phase.banners.flatMap(banner => banner.featuredS)));
   const prevRewardsOpen = box.querySelector('details')?.open || false;
   const copy = el('div');
@@ -357,7 +417,7 @@ function renderHistory(state) {
     for (const banner of phase.banners) {
       for (const id of banner.featuredS) {
         const entry = el('span', 'history-item'); entry.dataset.kind = banner.kind;
-        entry.append(picture(item(id).icon, ''), itemName(id, banner.entry));
+        entry.append(picture(item(id).icon || banner.entry?.icon || 'assets/tuning/wallet-encryptedTapes.webp', ''), itemName(id, banner.entry));
         if (banner.special) entry.append(el('span', 'pill warn', '独家重映'));
         else if (banner.rerun) entry.append(el('span', 'pill off', '复刻'));
         list.append(entry);
@@ -391,7 +451,7 @@ function renderSeasonSchedule() {
       : Number.isFinite(event.timezone) ? serverInstant(event.endDate + ' 23:59:59', event.timezone)
       : Date.parse(event.endDate + 'T00:00:00Z') + 36 * 3600000 - 1000;
     return {event, start, end};
-  }).filter(row => now < row.end + 1000 && (seasonActive || row.event.category === 'giveaway'));
+  }).filter(row => now < row.end + 1000 && (seasonActive || row.event.category === 'giveaway' || row.event.carryOver === true));
   panel.hidden = !seasonActive && !rows.length;
   if (panel.hidden) return;
   // Switch at the exact boundary, even if the 30-second countdown just refreshed.
@@ -512,7 +572,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261229-evening-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261230-program-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -560,6 +620,9 @@ async function main() {
     function revealSection() {
       if (location.hash === '#banner-program' && !$('banner-program').hidden) {
         $('banner-program').scrollIntoView({block:'start'});
+      }
+      if (['#program-channels','#program-events'].includes(location.hash)) {
+        $(location.hash.slice(1))?.scrollIntoView({block:'start', behavior:'instant'});
       }
       if (location.hash === '#community-code') $('community-code')?.scrollIntoView({block:'start'});
       if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});

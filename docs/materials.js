@@ -1,7 +1,7 @@
 import {$, el, picture, loadJSON, mountPicker, availabilityBadge, availabilityLabel} from './agent-picker.js?v=20261230-os-1';
 import portraitAssets from './agent-card-portraits.js?v=20261106-square-cards-2';
 import {BREAKPOINTS, MAX_LEVEL, MAX_SKILL, MAX_CORE, defaultPlan, normalizePlan, planCost, totalCost} from './cultivation-core.js?v=20261107-refresh-launch-1';
-import {preferredRegion, mountTrainingEvent} from './banner-core.js?v=20261229-evening-1';
+import {preferredRegion, mountTrainingEvent} from './banner-core.js?v=20261230-program-1';
 
 const STORE_PLANS = 'duke-cultivation-plans-v2';
 // Undo a picker deselection within this page, without including drafts in totals.
@@ -535,6 +535,6 @@ window.addEventListener('dukelanguagechange', () => {
   renderAll(); renderLoadStatus();
 });
 main();
-loadJSON('banner-calendar.json?v=20261229-evening-1')
+loadJSON('banner-calendar.json?v=20261230-program-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

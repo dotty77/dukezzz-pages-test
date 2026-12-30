@@ -833,7 +833,7 @@ let gearUI,panelData;
 const loadGearUI=()=>loadBundledGear();
 const assets = {
   panel:'disc-planner-data.json?v=96364a05a5fa64cd',
-  directory:'agent-previews.json?v=20261229-evening-1',
+  directory:'agent-previews.json?v=20261230-program-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
   builds:'agent-builds.json?v=20261229-agents-1',
@@ -1278,7 +1278,7 @@ function renderIntro(agent) {
   const card=el('div','agent-prose-card');card.append(prose(agent.description || '这位代理人的介绍资料暂未收录。',agent.descriptionEn));frag.append(card);
   if(agent.descriptionSource)frag.append(localized('p','agent-source-note',agent.descriptionSource,agent.descriptionSourceEn));
   const facts=el('dl','agent-facts');
-  for(const [key,value,valueEn] of [['所属阵营',agent.faction,agent.factionEn],['身份',agent.role,agent.roleEn],['英文名',agent.englishName],['属性',agent.element],['特性',agent.specialty],['稀有度',rankLabel(agent)],['收录版本',agent.introducedVersion],['开放说明',agent.availability?.label,agent.availability?.labelEn],['中文配音',agent.voiceActors?.zh],['日文配音',agent.voiceActors?.ja],['生日',agent.birthday],['身高',agent.height],['性别',agent.gender]]) {
+  for(const [key,value,valueEn] of [['所属阵营',agent.faction,agent.factionEn],['身份',agent.role,agent.roleEn],['英文名',agent.englishName],['属性',agent.element],['特性',agent.specialty],['稀有度',rankLabel(agent)],['收录版本',agent.introducedVersion],['开放说明',agent.officialPreview ? null : agent.availability?.label,agent.availability?.labelEn],['中文配音',agent.voiceActors?.zh],['日文配音',agent.voiceActors?.ja],['生日',agent.birthday],['身高',agent.height],['性别',agent.gender]]) {
     if(!value)continue;
     // Identity fields are repeated on the portrait, while availability can run to several lines.
     const item=el('div',['所属阵营','属性','特性','稀有度'].includes(key)?'dossier-identity':key==='开放说明'?'dossier-period':'');
@@ -1289,6 +1289,7 @@ function renderIntro(agent) {
   if(agent.officialPreview){
     const status=el('div','agent-preview-notice');
     status.append(el('h4','','官方已公开资料'));
+    if(agent.availability?.label)status.append(localized('strong','agent-prose',agent.availability.label,agent.availability.labelEn));
     if(agent.previewNote)status.append(prose(agent.previewNote,agent.previewNoteEn));
     const featured=(agent.sources || []).filter(source=>source.featured);
     if(featured.length)status.append(officialSources(featured));
@@ -1297,8 +1298,8 @@ function renderIntro(agent) {
     if(agent.roleTags?.length){const list=el('ul','agent-role-tags');for(const tag of agent.roleTags)list.append(el('li','',tag));status.append(el('h5','agent-role-title','官方定位'),list);}
     if(agent.signatureEngine){
       const e=agent.signatureEngine;
-      const english=e.nameEn && e.specialtyEn ? `Signature W-Engine: ${e.nameEn} · ${e.rank}-Rank · ${e.specialtyEn}` : '';
-      status.append(localized('p','agent-role-engine',`专属音擎：${e.name} · ${e.rank}级 · ${e.specialty}`,english));
+      const english=e.nameEn && e.specialtyEn ? `Rate-up W-Engine · ${e.nameEn} · ${e.rank}-Rank · ${e.specialtyEn}` : '';
+      status.append(localized('p','agent-role-engine',`音擎 UP · ${e.name} · ${e.rank}级 · ${e.specialty}`,english));
     }
     // Official team suggestions come from the mechanics post; they are a recommendation, not a game rule.
     if(agent.officialTeams?.length)status.append(renderOfficialTeams(agent,agent.officialTeams));

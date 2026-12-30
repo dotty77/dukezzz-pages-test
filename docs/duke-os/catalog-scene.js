@@ -153,101 +153,27 @@
       if(e.key==='Escape'&&strip.classList.contains('expanded')){unfold(false);expand.focus()}
     });
     observe(category,()=>requestAnimationFrame(revealCategory));
-    let current=null, cards=[], id='', icon='', edition, hoverTimer, frameTimer, controller;
-    // Both views use the exhibit's native frame zero. Keep detached stills
-    // (32 x 256² RGBA = 8 MiB), never live players or whole animation sheets.
-    const frames=new Map(), waiting=new Set(), loading=new Map();
-    function copyStill(source){
-      const canvas=make('canvas');
-      canvas.setAttribute('aria-hidden','true');
-      canvas.width=source.width;canvas.height=source.height;
-      canvas.dataset.frame=source.dataset.frame;
-      canvas.getContext('2d').drawImage(source,0,0);
-      return canvas;
-    }
-    async function firstFrame(key,signal){
-      const cached=frames.get(key);
-      if(cached)return copyStill(cached);
-      const canvas=make('canvas');
-      const player=await window.itemGallery.previewSprite(key,canvas,signal);
-      if(!player)return;
-      try{
-        if(signal.aborted)return;
-        const frame=copyStill(canvas);
-        frames.set(key,frame);
-        if(frames.size>32)frames.delete(frames.keys().next().value);
-        return copyStill(frame);
-      }finally{player.dispose()}
-    }
-    function loadVisible(){
-      while(loading.size<2&&waiting.size){
-        const card=waiting.values().next().value;
-        waiting.delete(card);
-        const job=new AbortController();
-        loading.set(card,job);
-        firstFrame(card.dataset.id,job.signal).then(frame=>{
-          if(job.signal.aborted||!card.isConnected)return;
-          visible.unobserve(card);
-          if(frame)get('.game-item-tile',card).append(frame);
-        }).catch(()=>{ /* Keep the static icon if this segment is offline. */ }).finally(()=>{
-          loading.delete(card);
-          loadVisible();
-        });
-      }
-    }
-    const visible=new IntersectionObserver(entries=>{
-      for(const {target:card,isIntersecting} of entries){
-        if(isIntersecting&&card.isConnected){
-          if(!loading.has(card))waiting.add(card);
-        }else{
-          waiting.delete(card);
-          loading.get(card)?.abort();
-        }
-      }
-      loadVisible();
-    });
-    function stopCards(){
-      visible.disconnect();
-      waiting.clear();
-      for(const job of loading.values())job.abort();
-    }
-    function watchCards(){
-      stopCards();
-      if(edition!=='release')return;
-      for(const card of cards){
-        if(get('.card-motion',card)&&!get('.game-item-tile canvas',card))visible.observe(card);
-      }
-    }
+    let current=null, cards=[], id='', icon='', edition, hoverTimer;
     function previewArt(source,card){
-      clearTimeout(frameTimer);
-      controller?.abort();
       if(!source){
         drawing.replaceChildren(label(card?'图像暂缺':'暂无藏品',card?'No image':'No items'));
         return;
       }
-      const cached=edition==='release'&&frames.get(id);
-      if(cached){
-        drawing.replaceChildren(copyStill(cached));
-        return;
-      }
       const img=new Image();
-      img.alt='';img.decoding='async';img.draggable=false;
-      img.onload=()=>img.style.maxWidth=Math.min(290,Math.max(img.naturalWidth,img.naturalHeight)*1.48)+'px';
+      img.alt='';img.draggable=false;img.decoding='async';img.fetchPriority='high';
+      if(source.startsWith('assets/items/stills/')){
+        img.className='sc-still';
+        img.width=img.height=256;
+      }else{
+        img.onload=()=>img.style.maxWidth=Math.min(290,Math.max(img.naturalWidth,img.naturalHeight)*1.48)+'px';
+      }
       img.onerror=()=>{if(img.parentNode===drawing)drawing.replaceChildren(label('图像暂缺','No image'))};
       img.src=source;
       drawing.replaceChildren(img);
-      if(edition!=='release'||!get('.card-motion',card))return;
-      frameTimer=setTimeout(async()=>{
-        controller=new AbortController();
-        const {signal}=controller;
-        try{
-          const frame=await firstFrame(id,signal);
-          if(frame&&!signal.aborted)drawing.replaceChildren(frame);
-        }catch{ /* The thumbnail remains usable if a sprite sheet is unavailable. */ }
-      },190);
     }
     const serialNumber=n=>String(n).padStart(2,'0');
     function preview(card,reveal=false){
+      clearTimeout(hoverTimer);
       const i=cards.indexOf(card);
       const source=card&&get('img',card)?.getAttribute('src');
       const newId=card?.dataset.id||'';
@@ -285,7 +211,6 @@
       const same=cards.find(c=>c.dataset.id===id);
       if(!same||old.length>=cards.length&&old[0]?.dataset.id!==cards[0]?.dataset.id)shelf.scrollTop=0;
       preview(same||cards[0]);
-      watchCards();
     }
     function move(delta){
       const i=cards.indexOf(current)+delta;
@@ -316,7 +241,7 @@
       e.preventDefault();move(e.key==='ArrowLeft'?-1:1);
     });
     observe(grid,refresh);
-    window.addEventListener('pagehide',()=>{clearTimeout(frameTimer);controller?.abort();stopCards()});
+    window.addEventListener('pagehide',()=>clearTimeout(hoverTimer));
     window.addEventListener('pageshow',e=>{if(e.persisted){edition=null;refresh()}});
     let openFromSearch=false;
     observe(notes,()=>{
@@ -504,7 +429,7 @@
     const belt=make('div','sc-belt');
     const panels=[
       make('section','sc-screen sc-signal',live),
-      make('section','sc-screen sc-events',get('#community-code'),schedule),
+      make('section','sc-screen sc-events',get('#program-events'),get('#community-code'),schedule),
       make('section','sc-screen sc-odds',get('#target-expectation',live)),
       make('section','sc-screen sc-news',program,...main.querySelectorAll('[data-reward-reminder]'),get('#training-event')),
       make('section','sc-screen sc-history',get('.banner-history'),get('.planner-footer'))

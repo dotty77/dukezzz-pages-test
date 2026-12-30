@@ -138,3 +138,49 @@ html.duke-ui[data-page=banners] body.banners-page main.planner-main.sc-main {
     & #banner-current .banner-card .banner-tags .pill {padding:.3em .45em}
   }
 }
+
+/* The live channels, event preview and recap sit in the existing scroll panels. */
+html.duke-ui[data-page=banners] .sc-main {
+  & #program-nav, & .program-links, & .program-bar, & .program-copy {
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;
+  }
+  & #program-nav {gap:5px;font-weight:800;font-size:clamp(12px,.85vw,16px);margin:0 0 var(--signal-gap)}
+  & #program-nav a {text-align:center;padding:8px 10px;background:var(--os-soft);border-radius:24px;flex:auto;color:inherit}
+  & #program-nav a:last-child {background:var(--os-lime);color:#171921}
+  & #program-nav a:hover {box-shadow:inset 0 0 0 2px var(--sc-blue)}
+  & :is(#program-channels,#program-events) {margin:14px 0;display:grid;gap:10px;line-height:1.45;overflow-wrap:anywhere}
+  & :is(#program-nav,#program-channels,#program-events,#banner-program)[hidden] {display:none!important}
+  & .program-bar h2 {font-size:clamp(17px,1.2vw,24px);margin:0;font-weight:900}
+  & .program-bar :is(small,a), & .program-links, & .program-dates, & .program-fine {font-size:clamp(12px,.82vw,15px)}
+  & .program-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:var(--signal-gap)}
+  & .program-phase {padding:14px;background:var(--os-soft);border-radius:var(--signal-radius);min-width:0}
+  & .program-phase h3 {display:flex;align-items:center;justify-content:space-between;font-size:17px;margin:0}
+  & .program-phase small, & .program-dates, & .program-fine, & .program-group li span {font-weight:550;opacity:.8}
+  & .program-phase small {font-size:12px;margin-inline-start:.55em}
+  & .program-dates {margin:.25em 0;font-variant-numeric:tabular-nums}
+  & .program-pair {display:flex;align-items:center;gap:12px;padding:9px 0 2px;color:inherit;text-decoration:none}
+  & .program-pair:focus-visible strong, & .program-pair:hover strong {text-decoration:underline}
+  & .program-pair img {border-radius:12px;flex:none;object-fit:cover;object-position:50% 24%;background:var(--os-rule)}
+  & .program-pair strong, & .program-pair span span {display:block;font-size:15px}
+  & .program-pair span span {font-size:13px;opacity:.86}
+  & .program-group {padding:0 14px;border-radius:var(--signal-radius);background:var(--os-soft)}
+  & .program-group summary {cursor:pointer;padding:12px 0;font-weight:850;font-size:15px}
+  & .program-group ul {list-style:none;display:grid;gap:10px;margin:0 0 14px;padding:0;font-size:14px}
+  & .program-group li span {display:block}
+  & .program-links {justify-content:start}
+  & .sc-screen #banner-program {display:block;padding:0;border-radius:var(--signal-radius);background:#17192a;color:#fff;line-height:1.5}
+  & .sc-screen #banner-program > .program-summary {padding:clamp(15px,1.42vw,26px)}
+  & #banner-program .program-offer {display:grid;gap:7px;margin:14px 0;padding-block:14px;border-block:1px solid #ffffff30}
+  & #banner-program .program-copy {justify-content:start}
+  & .program-offer code {font:bold clamp(23px,2vw,36px)/1.2 ui-monospace,monospace;letter-spacing:.025em;color:var(--os-lime)}
+  & .program-copy button {background:var(--os-lime);color:#171921;border:0;border-radius:22px;padding:8px 18px;font-size:14px;font-weight:850;cursor:pointer}
+  & #banner-program .program-scope, & #banner-program a {color:#bdcaff}
+  & #banner-program .program-offer time {color:white;font-size:14px;font-variant-numeric:tabular-nums}
+  & #banner-program .program-rewards {font-size:14px;color:#fafbff}
+  & .program-offer small {color:#c7ccde;font-size:12px}
+  @media(max-width:450px) {
+    & #program-nav a {padding:8px 6px}
+    & #program-nav {font-size:11px}
+    & #banner-program-title {font-size:17px}
+  }
+}

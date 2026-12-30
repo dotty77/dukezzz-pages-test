@@ -92,7 +92,7 @@ function betaCitation(item) {
 
 function quality(item) { if (auctionMode() && item.rarityLabel) return {name: localized(item.rarityLabel, item.rarityLabelEn || item.rarityLabel), color: qualities[item.rarity]?.color || '#aebaa7'}; return qualities[item.rarity] || {name:item.rarityLabel || '—',color:'#aebaa7'}; }
 function media(item) { if (betaMode() || auctionMode()) return {}; return state.media[item.id] || item.media || {}; }
-function animation(item) { const a = media(item).animation; return a?.src && a.status !== 'pending' ? a : null; }
+function animation(item) { const record = media(item), a = record.animation?.src ? record.animation : state.media[record.sharedAnimationFrom]?.animation; return a?.src && a.status !== 'pending' ? a : null; }
 function motionStatus(item) { return animation(item) ? 'animated' : media(item).animation?.status === 'pending' || item.hasAnimation || item.displayResource ? 'pending' : 'static'; }
 function icon(item) { if (auctionMode()) return item.icon || item.original; if (betaMode()) return collections[state.version].icons[item.iconKey] || state.media[item.id]?.icon || null; const m = media(item); return m.icon || m.thumbnail || item.icon || null; }
 function normalize(item) {
@@ -237,6 +237,7 @@ function sourceMarkup(item) {
   lines.push(`客户端版本：${state.metadata.version || '版本待核对'}。物资数值与文本按正式配置编号关联。`);
   if (item.source)lines.push(typeof item.source === 'string' ? item.source : JSON.stringify(item.source));
   if (m.evidence)lines.push(typeof m.evidence === 'string' ? m.evidence : JSON.stringify(m.evidence));
+  if (m.sharedAnimationFrom) lines.push(localized(`同款 Lv.60 武备动画 · 物资 ${m.sharedAnimationFrom}`, `Matching Lv.60 gear animation · Item ${m.sharedAnimationFrom}`));
   if (a)lines.push(`动画：${a.frameCount || a.frames?.length || (a.columns || 8) * (a.rows || 8)} 帧。${a.fpsVerified ? `原配置播放速度 ${a.fps} 帧/秒。` : `网页浏览速度 ${a.fps || 24} 帧/秒；原作播放速度尚待核对。`}序列帧来自客户端原始图集。起始方向和循环方式采用网页浏览设置，尚未恢复原作参数。`);
   if (item.evidence)lines.push(`配置记录：物品 ${item.evidence.globalItem?.rowId || item.id}；模式表 ${item.evidence.modeItem?.table || '见原始资料'}。`);
   return lines.map(line=>`<p>${escape(line)}</p>`).join('') + `<a href="${escape(item.evidence.sourceUrl)}/FileCfg/ZKItemTemplateTb.json" target="_blank" rel="noreferrer" data-i18n-en="Release item configuration ↗">正式物资配置 ↗</a>`;
@@ -339,7 +340,7 @@ async function setMedia(kind) {
   let waiting=false, playbackError=false;
   const updateNote=()=>{
     if(generation!==mediaGeneration||!player)return;
-    $('media-note').textContent=playbackError?'后续动画暂未加载成功，点击播放重试。':waiting?'正在缓冲后续画面…':`原始物资动画 · ${player.count} 帧${a.fpsVerified ? '' : ` · 浏览速度 ${player.fps} 帧/秒（原速待核对）`}${reducedMotion.matches&&!player.playing ? ' · 点击播放' : ''}`;
+    $('media-note').textContent=playbackError?'后续动画暂未加载成功，点击播放重试。':waiting?'正在缓冲后续画面…':`${media(item).sharedAnimationFrom ? localized('同款 Lv.60 武备动画','Matching Lv.60 gear animation') : localized('原始物资动画','Original item animation')} · ${player.count} 帧${a.fpsVerified ? '' : ` · 浏览速度 ${player.fps} 帧/秒（原速待核对）`}${reducedMotion.matches&&!player.playing ? ' · 点击播放' : ''}`;
   };
   try {
     const created=await createSpritePlayer(canvas,a,{
@@ -356,7 +357,7 @@ async function setMedia(kind) {
     updateNote();
   } catch(error) {
     if(generation!==mediaGeneration)return;
-    stage.innerHTML=imageMarkup(item,true);handleImageErrors(stage);$('media-note').textContent=`动画读取失败，已显示原始图标。${error.message}`;
+    stage.innerHTML=imageMarkup(item,true);handleImageErrors(stage);$('media-note').textContent=`${localized('动画读取失败，已显示首帧。','Animation unavailable. Showing the first frame. ')}${error.message}`;
   }
 }
 function renderVersionComparison(item) {
@@ -494,7 +495,7 @@ function setCollection(version, auctionFilters) {
 }
 
 async function loadBagel() {
-    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261225-program-1'),fetch('assets/items/manifest.json?v=20261202-native-R20975646')]);
+    const [catalogResponse,mediaResponse]=await Promise.all([fetch('item-catalog.json?v=20261225-program-1'),fetch('assets/items/manifest.json?v=20261230-program-1')]);
     if(!catalogResponse.ok)throw new Error('物资清单读取失败');
     if(!mediaResponse.ok)throw new Error('物资媒体索引读取失败');
     const catalog=await catalogResponse.json(),mediaData=await mediaResponse.json();
@@ -571,17 +572,6 @@ $('item-grid').addEventListener('click',event=>{const b=event.target.closest('[d
 function warmItem(id) {
   const item=state.items.find(item=>item.id===String(id));
   if(item)prefetchAnimation(animation(item));
-}
-function intentTarget(event) { return event.target.closest('[data-id]'); }
-{
-  const container=$('item-grid');
-  container.addEventListener('pointerover',event=>{
-    const target=intentTarget(event);if(!target||target.contains(event.relatedTarget)||event.pointerType==='touch')return;
-    clearTimeout(intentTimer);intentTimer=setTimeout(()=>warmItem(target.dataset.id),180);
-  });
-  container.addEventListener('pointerout',event=>{const target=intentTarget(event);if(target&&!target.contains(event.relatedTarget))clearTimeout(intentTimer);});
-  container.addEventListener('focusin',event=>{const target=intentTarget(event);if(target)warmItem(target.dataset.id);});
-  container.addEventListener('pointerdown',event=>{const target=intentTarget(event);if(target){clearTimeout(intentTimer);warmItem(target.dataset.id);}}, {passive:true});
 }
 for(const [id,delta] of [['previous-item',-1],['next-item',1]]) {
   const warmNext=()=>{const list=selectedList(),index=list.findIndex(item=>item.id===state.selected?.id);if(index>=0&&list.length>1)warmItem(list[(index+delta+list.length)%list.length].id);};
@@ -706,14 +696,7 @@ async function syncItemFromURL() {
 window.addEventListener('popstate', syncItemFromURL);
 window.addEventListener('hashchange', syncItemFromURL);
 $('retry-load').addEventListener('click',syncItemFromURL);
-// A still from the existing sprite atlas, independent of the detail viewer's playback.
-function previewSprite(id,canvas,signal) {
-  if(state.version!=='release')return;
-  const item=state.items.find(item=>item.id===id);
-  const atlas=item&&animation(item);
-  if(atlas)return createSpritePlayer(canvas,atlas,{signal});
-}
-window.itemGallery={state,showItem,previewSprite,getPlayback:()=>player?{playing:player.playing,frame:player.frame,count:player.count,fps:player.fps}:null};
+window.itemGallery={state,showItem,getPlayback:()=>player?{playing:player.playing,frame:player.frame,count:player.count,fps:player.fps}:null};
 syncItemFromURL();
 
 (() => {
