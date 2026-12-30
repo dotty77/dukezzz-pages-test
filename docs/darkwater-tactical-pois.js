@@ -1,3 +1,4 @@
+import {mountFilterDrawer} from './duke-os/darkwater-filters.js?v=20261231-filter-1';
 import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261223-roam-1';
 import * as THREE from 'three';
 import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261216-routes-1';
@@ -252,6 +253,42 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
   const submap=p=>submapLabel(p.layer,getLanguage()==='en');
   const planner=mountRoutePlanner({tools,detail,markers,stage,camera,pointById,visibleFloors,isMapPartVisible,
     select:(p,focus)=>{lastFocus=null;routes.reset();select(p,focus);},choose,pointName,roomName,submap,invalidate});
+  const original={types:[...enabled],zones:[...enabledZones],
+    sub:Object.fromEntries(Object.entries(subfilters).map(([kind,g])=>[kind,[...g.active]]))};
+  let preset='all';
+  function applyPreset(key) {
+    const presets={
+      all:original.types, loot:['spawn','exit','container','facility'],
+      combat:['spawn','exit',...Object.keys(bossGroups)],
+      doors:['spawn','exit','power','portal','elevator','door'],
+      everything:pointTypes, none:[]
+    };
+    const replace=(set,values)=>{set.clear();for(const value of values)set.add(value);};
+    replace(enabled,presets[key]);
+    replace(enabledZones,key==='all'?original.zones:key==='everything'?Object.keys(zoneColors):[]);
+    for (const [kind,group] of Object.entries(subfilters)) {
+      if(key==='all')replace(group.active,original.sub[kind]);
+      else if(enabled.has(kind))replace(group.active,key==='doors' && kind==='door'
+        ? ['reader','keyed'] : Object.keys(group.labels));
+    }
+    preset=key;
+    if(key==='none'||key==='everything')saveSelection();
+    if (selected)closeDetails();else updateMarkers();
+    updateZones();
+    updateOptions();
+  }
+  // Quick views are temporary. Restore the user's choices on All or reload.
+  function saveSelection() {
+    preset='all';
+    original.types=[...enabled];
+    original.zones=[...enabledZones];
+    store(pointKey,enabled);
+    store(zoneKey,enabledZones);
+    for(const [kind,group] of Object.entries(subfilters)) {
+      original.sub[kind]=[...group.active];
+      store(group.key,group.active);
+    }
+  }
   const urlPoint = () => {
     const params = new URLSearchParams(location.search);
     return params.get('point') || params.get('marker') || '';
@@ -539,11 +576,16 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       section.panel.querySelector('summary small').textContent=!data ? '…' : !available.length ? choose('本层无','None here') :
         choose('已选 '+checked+'/'+available.length,checked+'/'+available.length+' on');
     }
+    drawer?.refresh(floorPoints?.length,floorPoints?.filter(p=>{
+      const sub=subfilters[p.kind];
+      return enabled.has(p.kind) && (!sub || sub.active.has(sub.type(p)));
+    }).length,preset);
     window.DUKEPointVisibility.renderList(hiddenPanel,'darkwater',data||[]);
   }
+  const standalone=stage.querySelector('.scene-heading')&&!stage.hasAttribute('data-roam');
   function appendFilterLabel(row,input,label,count,type) {
     row.append(input);
-    if (Object.hasOwn(bossGroups,type)||type==='elevator'||extraTypes[type]||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
+    if (standalone||Object.hasOwn(bossGroups,type)||type==='elevator'||extraTypes[type]||window.DUKEMapSymbols.nativeIcon(type)) row.insertAdjacentHTML('beforeend',window.DUKEMapSymbols.svg(type));
     row.append(label,count);
   }
   for (const section of Object.values(sections)) for (const kind of section.kinds) {
@@ -562,9 +604,9 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       const group=subfilters[kind];
       if (group && input.checked) {
         for (const type of Object.keys(group.labels)) group.active.add(type);
-        store(group.key,group.active);
+        if(!drawer)store(group.key,group.active);
       }
-      store(zone?zoneKey:pointKey,set);
+      if(drawer)saveSelection(); else store(zone?zoneKey:pointKey,set);
       updateOptions();
       if (zone) updateZones(); else {
         if (!input.checked && selected?.kind===kind) closeDetails();
@@ -585,7 +627,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
         if (!enabled.has(kind)) group.active.clear();
         if (input.checked) group.active.add(type); else group.active.delete(type);
         if (group.active.size) enabled.add(kind); else enabled.delete(kind);
-        store(pointKey,enabled);store(group.key,group.active);
+        if(drawer)saveSelection();else {store(pointKey,enabled);store(group.key,group.active);}
         if (!input.checked && selected?.kind===kind && group.type(selected)===type) closeDetails();
         else updateMarkers();
         updateOptions();
@@ -603,7 +645,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       mountAuthorGuide(guideHost,lang);
       guideLanguage = lang;
     }
-    summary.textContent=choose('点位筛选','Map markers');
+    if(!drawer)summary.textContent=choose('点位筛选','Map markers');
     references.querySelector('summary').textContent=choose('攻略与公告','Guides & notices');
     for (const section of Object.values(sections)) section.panel.querySelector('summary span').textContent=choose(...section.title);
     rallyIssue.querySelector('summary').textContent=choose('迷宫诡域 · 已知问题与修复','Labyrinth · Known issues and fixes');
@@ -622,6 +664,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
     }
     hide.textContent=choose('隐藏此点位','Hide this marker');
     search.placeholder=search.ariaLabel=choose('搜索点位','Search markers');
+    drawer?.translate();
     if (!loadState.hidden) loadState.querySelector('button').textContent=choose('重新加载点位','Retry markers');
     updateOptions(); searchResults(); showDetail(); updateMarkers(); planner.refresh();
   }
@@ -669,6 +712,7 @@ export function createTacticalPois({stage,scene,camera,invalidate,selectFloor,fo
       else {filters.open=false;summary.focus();}
     }
   });
+  const drawer=mountFilterDrawer({stage,filters,choose,applyPreset});
   clear(); setLanguage();
   function refreshVisibility() {
     if (selected && !isMapPartVisible(selected.floor,selected.layer)) closeDetails();

@@ -1,0 +1,199 @@
+/* Standalone Darkwater map. The embedded roaming map keeps its compact controls. */
+html.duke-ui.proxy-map #tactical-map:has(#dw-filter-dock) {
+  --dw-bar:clamp(46px,3.6vw,64px);
+  --dw-dock-height:calc(var(--dw-bar) + 16px);
+  --dw-gap:10px;
+}
+#tactical-map:has(#dw-filter-dock) .map-dock {
+  bottom:var(--ms-bottom);left:var(--ms-margin);right:var(--ms-margin);
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-areas:". . actions" "floor filters zoom";
+  gap:var(--dw-gap);align-items:center;justify-items:start;
+}
+#tactical-map:has(#dw-filter-dock) .map-dock > #floor-switcher { grid-area:floor;align-self:center }
+#tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions { grid-area:actions;justify-self:end }
+#tactical-map:has(#dw-filter-dock) .map-dock > .map-navigation { grid-area:zoom;justify-self:end }
+#tactical-map:has(#dw-filter-dock) .gesture-hint { left:var(--ms-margin);bottom:calc(env(safe-area-inset-bottom) + 6px) }
+#tactical-map:has(#dw-filter-dock) .map-dock:has(#tactical-filters[open]) { z-index:32 }
+#tactical-map:has(#dw-filter-dock) .map-dock:has(#tactical-actions details[open]) { z-index:30 }
+#tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions :is(.map-layer-panel,.tactical-drawing-panel,.tactical-export-menu) {
+  right:0;left:auto;max-height:min(65dvh,calc(100dvh - var(--dock-height) - var(--ms-top) - var(--ms-bottom) - 14px));
+  overflow:auto;overscroll-behavior:contain;
+}
+#tactical-map:has(#dw-filter-dock) #tactical-actions > :is(details,div) { position:static }
+#tactical-map:has(#dw-filter-dock) .map-dock #tactical-actions { position:relative }
+#tactical-map:has(#tactical-filters[open]) .scene-heading,
+#tactical-map:has(#tactical-filters[open]) :is(.dw-follow,#floor-switcher,.gesture-hint) { visibility:hidden }
+#tactical-map #dw-filter-dock {
+  grid-area:filters;justify-self:center;display:flex;align-items:center;gap:2px;
+  padding:7px;background:#141418f7;color:white;border-radius:100px;
+  border:1px solid #ffffff20;box-shadow:0 10px 28px #11112322,0 2px 3px #11122319;
+  pointer-events:auto;animation:none;
+}
+#tactical-map #dw-filter-dock:has(#tactical-filters[hidden]) { visibility:hidden }
+#tactical-map #dw-filter-dock :is(button,summary) { cursor:pointer }
+#tactical-map #dw-filter-dock :is(button,summary,input):focus-visible { outline:2px solid var(--os-blue);outline-offset:-2px }
+html.duke-ui #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button) {
+  display:flex;align-items:center;justify-content:center;gap:.65em;
+  min-height:var(--dw-bar);padding:0 1.32em;white-space:nowrap;
+  font:900 clamp(14px,1.04vw,19px)/1.05 var(--os-bold);
+  border:0;color:white;background:none;box-shadow:none;border-radius:100px!important;
+  transition:background-color .18s,color .18s;
+}
+html.duke-ui #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button):hover { background:#ffffff20 }
+html.duke-ui #tactical-map #dw-filter-dock :is(.dw-preset[aria-pressed=true],#tactical-filters[open]>summary.map-button) {
+  color:#151417;background:var(--os-lime);
+}
+#dw-filter-dock .atlas-layer-icon { display:grid;place-items:center;width:1.35em;height:1.35em }
+#dw-filter-dock .atlas-layer-icon :is(img,svg) { width:100%;height:100% }
+#dw-filter-dock .atlas-layer-icon img { background:#191a20;border-radius:5px }
+#dw-filter-dock .dw-preset[aria-pressed=true] svg { filter:brightness(0) }
+#dw-filter-dock #tactical-filters { margin-left:6px }
+#dw-filter-dock #tactical-filters:not([open])>summary::before {
+  content:"";width:1px;height:1.5em;background:#ffffff50;position:absolute;left:0;
+}
+html.duke-ui #tactical-map #dw-filter-panel {
+  position:fixed;inset:var(--ms-top) auto auto var(--ms-margin);z-index:31;
+  display:flex;flex-direction:column;box-sizing:border-box;
+  width:clamp(325px,25vw,464px);max-width:calc(100% - 2 * var(--ms-margin));
+  max-height:calc(100dvh - var(--ms-top) - 24px);padding:16px 20px 0;
+  border:1px solid var(--ms-line);border-radius:24px!important;background:var(--os-paper);
+  box-shadow:0 16px 55px #100d2021,0 4px 10px #1310140a;
+  color:var(--os-ink);font:500 14px/1.4 "Microsoft YaHei",Arial,sans-serif;overflow:hidden;
+}
+#dw-filter-panel :is(.dw-filter-back,.dw-filter-plan) {
+  display:block;padding:10px 12px;border:0;flex:none;width:100%;border-radius:12px;
+  background:var(--os-soft);color:var(--os-ink);font:800 14px/1.3 var(--os-bold);text-align:left;
+}
+#dw-filter-panel :is(.dw-filter-back,.dw-filter-plan):hover { color:var(--ms-accent) }
+#dw-filter-panel h2 {
+  margin:17px 0 4px;color:var(--os-ink);font:900 clamp(21px,1.7vw,25px)/1.25 var(--os-bold);
+  transform:skewX(-9deg);transform-origin:left bottom;letter-spacing:-.035em;
+}
+#dw-filter-panel .dw-filter-count { font-weight:600;font-size:12px;color:var(--atlas-gray);font-variant-numeric:tabular-nums }
+#dw-filter-panel .dw-filter-tabs {
+  display:grid;grid-template-columns:repeat(3,1fr);border-radius:30px;flex:none;
+  padding:4px;margin:18px 0 12px;background:var(--os-soft);
+}
+#dw-filter-panel .dw-filter-tabs button {
+  min-height:38px;padding:0 3px;border:0;border-radius:30px!important;background:transparent;
+  font:800 13px/1.2 var(--os-bold);color:var(--atlas-gray);
+}
+#dw-filter-panel .dw-filter-tabs button:hover { color:var(--ms-accent) }
+#dw-filter-panel .dw-filter-tabs button[aria-pressed=true],#dw-filter-panel .dw-filter-plan {
+  color:white;background:var(--ms-key);
+}
+#dw-filter-panel .dw-filter-content {
+  min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:var(--os-rule) transparent;margin:0 -17px;padding:0 17px 18px;scroll-padding-top:58px;
+}
+#dw-filter-panel .dw-filter-content>section { margin:0;padding:0;border:none }
+#dw-filter-panel .dw-filter-content>section[hidden] { display:none }
+#dw-filter-panel .poi-search-wrap { z-index:3;top:0;padding:0 0 9px;background:var(--os-paper) }
+#dw-filter-panel .poi-search-wrap svg { position:absolute;top:12px;left:13px;pointer-events:none;width:18px;height:18px }
+#dw-filter-panel input.poi-search {
+  display:block;min-height:42px;border-radius:40px!important;padding:6px 12px 6px 37px;font:inherit;
+  color:var(--os-ink);background:var(--os-paper);border:1px solid var(--os-rule);
+}
+#dw-filter-panel .dw-types-head { display:flex;gap:12px;align-items:center;margin:2px 0 6px }
+#dw-filter-panel .dw-types-head strong { margin-right:auto;font:800 15px/1.2 var(--os-bold) }
+#dw-filter-panel .dw-types-head button { padding:7px 0;color:var(--ms-accent);background:none;border:0;font:800 13px/1.3 var(--os-bold) }
+#tactical-filters.poi-searching .dw-types-head { display:none }
+#tactical-filters.poi-searching .dw-filter-info .poi-references { display:block }
+#dw-filter-panel .poi-categories { display:flex;flex-direction:column;gap:10px }
+#dw-filter-panel .poi-category { border:0 }
+#dw-filter-panel .poi-category>summary { padding:5px 6px;font-size:13px;min-height:34px }
+#dw-filter-panel .poi-category>summary small { color:var(--atlas-gray) }
+#dw-filter-panel .poi-category>.poi-options { padding:0;gap:0 }
+#dw-filter-panel .poi-options label {
+  box-sizing:border-box;gap:8px;min-height:40px;padding:6px 7px;font-size:14px;
+  border-bottom:1px solid var(--ms-line);color:var(--os-ink);
+}
+#dw-filter-panel .poi-options label:has(:checked) { background:var(--os-soft) }
+#dw-filter-panel .poi-options label:hover { background:color-mix(in srgb,var(--ms-accent) 10%,var(--os-paper)) }
+#dw-filter-panel .poi-options label>:is(svg,img) { width:18px;height:18px;box-sizing:border-box;flex:none;background:#252730;border-radius:4px }
+#dw-filter-panel .poi-options small { font-size:12px;color:var(--atlas-gray);opacity:1 }
+#dw-filter-panel input[type=checkbox] { width:14px;height:14px;accent-color:var(--os-blue) }
+#dw-filter-panel .poi-subtypes>summary { min-height:40px;color:var(--ms-accent);font-weight:800 }
+#dw-filter-panel .poi-subtypes>.poi-options { padding:0 0 0 6px;margin:0 0 5px;border-color:var(--ms-line) }
+#dw-filter-panel .dw-filter-plan { margin-bottom:12px }
+#dw-filter-panel .poi-references { margin:0;padding:0;border:0 }
+#dw-filter-panel .poi-results button { min-height:45px;border-bottom:1px solid var(--ms-line) }
+#dw-filter-panel .poi-results button:hover { color:var(--ms-accent) }
+
+@media (min-width:1241px) and (max-width:1660px) {
+  html.duke-ui #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button) { padding-inline:1em }
+  #tactical-map:has(#dw-filter-dock) .map-dock #floor-switcher button { padding-inline:1.15em }
+}
+@media (min-width:1241px) and (max-width:1429px) {
+  html.duke-ui:lang(en) #tactical-map:has(#dw-filter-dock) .map-dock #floor-switcher button { padding-inline:.55em }
+  html.duke-ui:lang(en) #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button) { padding-inline:.8em }
+  #tactical-map:has(#dw-filter-dock) .map-navigation input { max-width:102px }
+}
+@media (max-width:1240px) {
+  #tactical-map:has(#dw-filter-dock) .map-dock {
+    grid-template-columns:auto minmax(0,1fr);
+    grid-template-areas:". actions" "floor zoom" "filters filters";
+    align-items:center;gap:6px;
+  }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions { grid-area:actions;justify-self:end }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #floor-switcher { grid-area:floor }
+  #tactical-map:has(#dw-filter-dock) .map-dock > .map-navigation { grid-area:zoom }
+  #tactical-map:has(#tactical-filters[open]) .map-dock > :not(#dw-filter-dock) { visibility:hidden }
+  html.duke-ui #tactical-map #dw-filter-panel { max-height:calc(100dvh - var(--ms-top) - var(--ms-bottom) - var(--dw-dock-height) - 12px) }
+}
+@media (min-width:1050px) and (max-width:1240px) {
+  #tactical-map:has(#dw-filter-dock) .map-dock {
+    grid-template-columns:1fr auto 1fr;grid-template-areas:"floor actions zoom" "filters filters filters";
+  }
+  #tactical-map:has(#dw-filter-dock) .map-dock #floor-switcher button { padding-inline:.65em }
+  #tactical-map:has(#dw-filter-dock) .map-navigation input { max-width:84px }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions { justify-self:center }
+}
+@media (max-width:1049px) {
+  #tactical-map:has(#dw-filter-dock) .map-dock #floor-switcher button { padding-inline:.65em }
+  #tactical-map:has(#dw-filter-dock) .map-navigation input { max-width:72px }
+}
+@media (max-width:760px) {
+  #tactical-map:has(#dw-filter-dock) .map-dock {
+    grid-template-columns:100%;grid-template-areas:"actions" "floor" "filters";gap:5px;
+  }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #floor-switcher { justify-self:stretch }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #floor-switcher button { padding-inline:4px;min-height:34px }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions { justify-self:start }
+  #tactical-map:has(#dw-filter-dock) .map-dock #tactical-actions>details>summary.map-button { min-height:34px }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions :is(.map-layer-panel,.tactical-drawing-panel,.tactical-export-menu) { right:auto;left:0 }
+  #tactical-map #dw-filter-dock { box-sizing:border-box;width:min(100%,475px);padding:5px;gap:1px }
+  #dw-filter-dock #tactical-filters { flex:1;min-width:0;margin-left:0 }
+  html.duke-ui #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button) {
+    flex:1;min-width:0;flex-direction:column;gap:4px;padding:3px 2px;min-height:48px;font-size:12px;
+  }
+  html.duke-ui:lang(en) #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button) { font-size:10px }
+  #dw-filter-dock #tactical-filters:not([open])>summary::before { display:none }
+  html.duke-ui #tactical-map #dw-filter-panel { width:min(370px,100% - 2 * var(--ms-margin));padding:14px 16px 0 }
+  #dw-filter-panel .dw-filter-content { margin:0 -13px;padding:0 13px 15px }
+  #dw-filter-panel h2 { margin-top:11px }
+  #dw-filter-panel .dw-filter-tabs { margin:12px 0 10px }
+  #dw-filter-panel .dw-filter-tabs button { min-height:34px;font-size:12px }
+  #dw-filter-panel input.poi-search { font-size:16px }
+}
+@media (min-width:620px) and (max-width:760px) {
+  #tactical-map:has(#dw-filter-dock) .map-dock { grid-template-columns:1fr auto;grid-template-areas:"floor actions" "filters filters" }
+  #tactical-map:has(#dw-filter-dock) .map-dock > #tactical-actions :is(.map-layer-panel,.tactical-drawing-panel,.tactical-export-menu) { right:0;left:auto }
+}
+@media (max-height:600px) {
+  html.duke-ui #tactical-map #dw-filter-panel { top:calc(var(--proxy-bar) + 4px);max-height:calc(100dvh - var(--proxy-bar) - 12px);padding-top:8px }
+  #dw-filter-panel :is(h2,.dw-filter-count) { display:none }
+  #dw-filter-panel .dw-filter-tabs { margin:7px 0 }
+  #dw-filter-panel .dw-filter-tabs button,#dw-filter-panel .dw-filter-back { min-height:30px;padding-block:4px }
+  #tactical-map:has(#dw-filter-dock) .map-dock { bottom:calc(6px + env(safe-area-inset-bottom));gap:3px }
+  #tactical-map:has(#dw-filter-dock) .gesture-hint { display:none }
+  #tactical-map #dw-filter-dock { padding:3px }
+  html.duke-ui #tactical-map #dw-filter-dock :is(.dw-preset,#tactical-filters>summary.map-button) { min-height:36px;flex-direction:row;gap:4px }
+  #dw-filter-panel .poi-options label,#dw-filter-panel .poi-subtypes>summary { min-height:34px }
+  #dw-filter-panel .dw-filter-back { width:31% }
+  #dw-filter-panel .dw-filter-tabs { position:absolute;top:8px;right:16px;width:57%;margin:0;padding:1px }
+  #dw-filter-panel .dw-filter-tabs button { font-size:11px }
+  #dw-filter-panel .dw-filter-content { margin-top:7px }
+  #tactical-map:has(#tactical-filters[open]) #dw-filter-dock>.dw-preset { visibility:hidden }
+}
