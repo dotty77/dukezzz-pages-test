@@ -25,7 +25,10 @@
  bar.append(more,viewOptions);
  toolbar.append(bar);
  new ResizeObserver(([entry])=>{
-  const wide=entry.contentRect.width>=710;
+  // Keep the primary actions within reach on portrait phones as well.
+  const wide=window.top===window && document.documentElement.classList.contains('duke-ui')
+   ? entry.contentRect.height>=540 || entry.contentRect.width>=540
+   : entry.contentRect.width>=710;
   if(wide&&quickActions.parentElement!==bar)more.before(quickActions);
   if(!wide&&quickActions.parentElement!==viewOptions)viewOptions.prepend(quickActions);
  }).observe(toolbar);
@@ -58,6 +61,9 @@
  dialog.innerHTML=`<form id="map-marker-form"><h2 id="map-marker-title">添加个人标记</h2><p id="map-marker-space" class="small muted"></p><label>名称<input id="map-marker-name" maxlength="80" required placeholder="例如：先去这里"></label><div class="map-marker-grid"><label>类型<select id="map-marker-kind"></select></label><input id="map-marker-color" type="color" value="#ffb65e"></div><label id="map-marker-height-label">高度 Y<input id="map-marker-height" type="number" step="any" min="-100000" max="100000"><small>俯视点击无法确定楼层，请按附近点位或高度筛选填写。</small></label><label>备注<textarea id="map-marker-note" maxlength="2000" placeholder="位置说明、路线或注意事项"></textarea></label><p class="small muted">保存在当前浏览器，可通过“备份”导出到其他设备。</p><div class="map-marker-actions"><button id="map-marker-delete" type="button" hidden>删除标记</button><button id="map-marker-move" type="button" data-i18n-skip hidden>移动位置</button><button id="map-marker-cancel" type="button">取消</button><button class="primary-button" type="submit">保存标记</button></div></form>`;
  // Dialogs belong to the fullscreen element so they remain visible there.
  workspace.append(dialog);
+ const feedback=document.createElement('small');
+ feedback.setAttribute('role','alert');feedback.dataset.i18nSkip='';feedback.hidden=true;
+ dialog.querySelector('.map-marker-actions').before(feedback);
  const kindPicker=window.DUKEMapSymbols.personalKindPicker($('map-marker-kind'),$('map-marker-color'));
  const listDialog=document.createElement('dialog');listDialog.id='map-marker-list-dialog';workspace.append(listDialog);
  const restoreDialog=document.createElement('dialog');restoreDialog.id='map-restore-dialog';workspace.append(restoreDialog);
@@ -74,7 +80,7 @@
  function closePlacement(){endGesture();placement=null;atlas.state.adding=false;$('map-canvas').classList.remove('adding');sync();}
  function cancelMovePlacement(){
   const id=placement?.moveId;closePlacement();
-  if(id===editing?.id&&custom().some(p=>p.id===id)){
+  if(id&&id===editing?.id){
    dialog.showModal();$('map-marker-move').focus();
   }
  }
@@ -105,22 +111,58 @@
  }
  const formFields=['map-marker-name','map-marker-kind','map-marker-color','map-marker-note','map-marker-height'];
  function fieldValues(){return formFields.map(id=>$(id).value);}
- function updatePosition(id,pos,view){
-  atlas.refreshPersonal();
-  const index=custom().findIndex(p=>p.id===id&&p.map===atlas.state.map&&isWorld(p)===(view==='native')&&(p.map!=='darkwater'||p.layer===atlas.state.darkwaterLayer));
-  if(index<0){toast(tr('找不到此个人标记','This personal marker no longer exists.'));return null;}
-  const previous=structuredClone(atlas.personal),point=custom()[index];
-  const change=view==='native'?{worldPosition:{...point.worldPosition,x:pos.x,z:pos.z}}:{x:pos.x,y:pos.y};
-  custom()[index]={...point,...change};
-  if(!persist(previous))return null;
-  toast(tr('标记位置已更新','Marker position updated.'));
-  return custom().find(p=>p.id===id);
+ // Use the same lock as sketch and Darkwater writes to this shared record.
+ const withMarkerWrite=fn=>navigator.locks?navigator.locks.request('bagel-atlas-local-v1:sketches',fn):fn();
+ function snapshot(point){
+  return {...structuredClone(point),note:atlas.personal.notes[point.id]??point.note??'',
+   type:point.type||'custom',color:/^#[\da-f]{6}$/i.test(point.color||'')?point.color.toLowerCase():'#ffb65e'};
  }
- function edit(point){
-  window.mapSketch?.setActive(false);closePlacement();editing=structuredClone(point);const world=isWorld(point),position=world?point.worldPosition:point;
-  existingEdit=custom().some(p=>p.id===point.id);
-  $('map-marker-title').textContent=existingEdit?'编辑个人标记':'添加个人标记';
+ function markerError(message){
+  if(!dialog.open){toast(message);return;}
+  feedback.textContent=message;feedback.hidden=false;
+ }
+ function writeMarker(original,changes){
+  atlas.refreshPersonal();
+  const id=original?.id??changes.id,index=custom().findIndex(p=>p.id===id);
+  const current=index<0?null:snapshot(custom()[index]);
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  let conflict=!original?!!current:!current||current.map!==original.map;
+  if(!conflict&&original){
+   if(!changes)conflict=!same(original,current);
+   else{
+    // A position is one edit. Never mix axes from two separate moves.
+    const position=['x','y','worldPosition','coordinateSpace','layer'];
+    const keys=Object.keys(changes);
+    if(position.some(key=>Object.hasOwn(changes,key)))keys.push(...position);
+    conflict=keys.some(k=>!same(current[k],original[k])&&(!Object.hasOwn(changes,k)||!same(current[k],changes[k])));
+   }
+  }
+  if(conflict)return tr('其他页面已更改或删除这个标记，本次未保存。请先复制需要保留的内容，再重新打开标记。','This marker changed or was deleted in another tab. Your edits were not saved. Copy what you need, then reopen the marker.');
+  const previous=structuredClone(atlas.personal);
+  if(!changes){
+   custom().splice(index,1);delete atlas.personal.notes[id];delete atlas.personal.observations[id];
+   for(const map of ['janus','suburbs','darkwater'])atlas.personal.routes[map]=(atlas.personal.routes[map]||[]).filter(p=>p!==id);
+  }else{
+   if(original)Object.assign(custom()[index],changes);else custom().push(changes);
+   if(Object.hasOwn(changes,'note'))atlas.personal.notes[id]=changes.note;
+  }
+  if(!persist(previous))return tr('无法保存个人记录，原有记录已保留。','Could not save personal records. Existing records were kept.');
+ }
+ function showPosition(point){
+  const world=isWorld(point),position=world?point.worldPosition:point;
   $('map-marker-space').textContent=world?`游戏坐标图 · X ${position.x.toFixed(2)} / Z ${position.z.toFixed(2)}`:`资料图 · ${(point.x*100).toFixed(2)}%, ${(point.y*100).toFixed(2)}%`;
+ }
+ function edit(point,creating=false){
+  if(!creating){
+   atlas.refreshPersonal();
+   const latest=custom().find(p=>p.id===point.id);
+   if(!latest)return toast(tr('找不到此个人标记','This personal marker no longer exists.'));
+   point=latest;
+  }
+  window.mapSketch?.setActive(false);closePlacement();editing=snapshot(point);const world=isWorld(point),position=world?point.worldPosition:point;
+  existingEdit=!creating;feedback.hidden=true;
+  $('map-marker-title').textContent=existingEdit?'编辑个人标记':'添加个人标记';
+  showPosition(point);
   $('map-marker-name').value=point.label||'';
   const kind=$('map-marker-kind');kind.querySelector('[data-existing-type]')?.remove();
   if(point.type&&!Array.from(kind.options).some(option=>option.value===point.type)){
@@ -128,11 +170,11 @@
    option.dataset.existingType='';kind.add(option);
   }
   kind.value=point.type||'custom';
-  $('map-marker-color').value=/^#[\da-f]{6}$/i.test(point.color||'')?point.color:'#ffb65e';
+  $('map-marker-color').value=editing.color;
   kindPicker.reset(!existingEdit);
-  $('map-marker-note').value=atlas.personal.notes[point.id]||point.note||'';
+  $('map-marker-note').value=editing.note;
   $('map-marker-height-label').hidden=!world;$('map-marker-height').required=world;$('map-marker-height').value=world?position.y:'';
-  $('map-marker-delete').hidden=$('map-marker-move').hidden=!custom().some(p=>p.id===point.id);
+  $('map-marker-delete').hidden=$('map-marker-move').hidden=!existingEdit;
   initialFields=fieldValues();dialog.showModal();$('map-marker-name').focus();
   atlas.onRoamEdit?.(existingEdit?point.id:null,()=>
     (dialog.open||placement?.moveId===point.id)&&fieldValues().some((value,i)=>value!==initialFields[i]));
@@ -142,24 +184,28 @@
   if(view==='native')return {...base,coordinateSpace:'source-world',worldPosition:position};
   return {...base,...(map==='darkwater'?{layer:atlas.state.darkwaterLayer}:{}),coordinateSpace:'source-image-normalized',x:position.x,y:position.y};
  }
+ function saveEdit(changes,values){
+  const source=editing;
+  withMarkerWrite(()=>{
+   if(!dialog.open||editing!==source||fieldValues().some((v,i)=>v!==values[i]))return;
+   const error=writeMarker(existingEdit?source:null,changes);
+   if(error)return markerError(error);
+   dialog.close();toast(changes?'个人标记已保存':'已删除此个人标记');
+  });
+ }
  $('map-marker-form').onsubmit=e=>{
   e.preventDefault();if(!editing)return;const label=$('map-marker-name').value.trim();if(!label)return;
-  atlas.refreshPersonal();
-  const index=custom().findIndex(p=>p.id===editing.id);
-  if(existingEdit&&index<0){dialog.close();toast(tr('找不到此个人标记','This personal marker no longer exists.'));return;}
-  const previous=structuredClone(atlas.personal),updated=structuredClone(index<0?editing:custom()[index]);
-  const values=fieldValues(),dirty=i=>index<0||values[i]!==initialFields[i];
+  const updated=existingEdit?{}:structuredClone(editing);
+  const values=fieldValues(),dirty=i=>!existingEdit||values[i]!==initialFields[i];
   if(dirty(0))updated.label=label;
   if(dirty(1)){updated.type=values[1];updated.useTypeIcon=true;}
   if(dirty(2))updated.color=values[2];
   if(dirty(3))updated.note=values[3].trim();
-  if(isWorld(updated)&&dirty(4)){const y=Number(values[4]);if(!Number.isFinite(y))return;updated.worldPosition.y=y;}
-  if(index<0)custom().push(updated);else custom()[index]=updated;
-  if(dirty(3))atlas.personal.notes[updated.id]=updated.note;
-  options.showPersonal=true;if(persist(previous)){dialog.close();toast('个人标记已保存');}
+  if(isWorld(editing)&&dirty(4)){const y=Number(values[4]);if(!Number.isFinite(y))return;updated.worldPosition={...editing.worldPosition,y};}
+  options.showPersonal=true;saveEdit(updated,values);
  };
  $('map-marker-cancel').onclick=()=>dialog.close();
- $('map-marker-delete').onclick=()=>{const previous=structuredClone(atlas.personal),id=editing.id;atlas.personal.custom=custom().filter(p=>p.id!==id);delete atlas.personal.notes[id];delete atlas.personal.observations[id];for(const map of ['janus','suburbs','darkwater'])atlas.personal.routes[map]=(atlas.personal.routes[map]||[]).filter(p=>p!==id);if(persist(previous)){dialog.close();toast('已删除此个人标记');}};
+ $('map-marker-delete').onclick=()=>{if(existingEdit)saveEdit(null,fieldValues());};
  $('map-marker-move').onclick=()=>{
   if(editing&&beginPlacement(editing.id)){
    dialog.close();document.body.classList.remove('filters-open');document.body.classList.add('detail-collapsed');
@@ -249,7 +295,7 @@
    const point=a.hit(e.offsetX,e.offsetY);
    if(point){
     const anchor=a.project(point);
-    capture(e,'drag-marker',{id:point.id,dx:anchor.x-e.offsetX,dy:anchor.y-e.offsetY});
+    capture(e,'drag-marker',{id:point.id,original:snapshot(point),dx:anchor.x-e.offsetX,dy:anchor.y-e.offsetY});
    }
   },true);
   canvas.addEventListener('pointermove',e=>{
@@ -273,20 +319,27 @@
    const inside=e.offsetX>=0&&e.offsetY>=0&&e.offsetX<=canvas.clientWidth&&e.offsetY<=canvas.clientHeight;
    const pos=inside&&destination(a,view,e.offsetX+(g.dx||0),e.offsetY+(g.dy||0));
    if(!pos){toast(tr('请在底图范围内选择位置','Choose a position inside the map.'));return;}
-   const moveId=g.kind==='drag-marker'?g.id:placement.moveId;
-   if(moveId){
-    const draft=placement?.moveId?fieldValues():null;
-    const changed=draft?.map((value,i)=>value!==initialFields[i]);
-    closePlacement();
-    const saved=updatePosition(moveId,pos,view);
-    if(saved&&changed?.some(Boolean)){
-     edit(saved);
-     changed.forEach((dirty,i)=>{if(dirty)$(formFields[i]).value=draft[i];});
-    }
+   if(g.kind==='drag-marker'||placement.moveId){
+    const move=g.kind==='place'?placement:null,original=move?editing:g.original;
+    const change=view==='native'?{worldPosition:{...original.worldPosition,x:pos.x,z:pos.z}}:{x:pos.x,y:pos.y};
+    withMarkerWrite(()=>{
+     if(source()!==view||atlas.state.map!==original.map||(move&&placement!==move))return;
+     const error=writeMarker(original,change);
+     if(error){if(move)cancelMovePlacement();markerError(error);return;}
+     if(move){
+      closePlacement();
+      // Keep the form, its picker state and pre-edit baseline for unsaved fields.
+      if(fieldValues().some((value,i)=>value!==initialFields[i])){
+       Object.assign(editing,change);showPosition(editing);feedback.hidden=true;
+       dialog.showModal();$('map-marker-name').focus();
+      }
+     }
+     toast(tr('标记位置已更新','Marker position updated.'));
+    });
     return;
    }
    if(view==='native')pos.y=Math.round((a.state.minY+a.state.maxY)/2*10)/10;
-   edit(freshPoint(view,placement.map,pos));
+   edit(freshPoint(view,placement.map,pos),true);
   },true);
   for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
    if(gesture?.pointerId===e.pointerId&&gesture.adapter===a)endGesture();

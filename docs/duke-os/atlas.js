@@ -81,6 +81,22 @@ const arrow='<svg class="ico"><use href="#i-next"/></svg>';
 const num=i=>'0'+(i+1);
 const title=(m,lang)=>lang==='en'?m.en:m.zh;
 
+// Both rails accept small hand movements. Once a swipe starts, coming
+// back to the starting point cancels it without turning it into a tap.
+export function beginSlide(e,at,hit){
+  const {clientX:x,clientY:y,pointerId}=e;
+  const slop=e.pointerType==='touch'?16:12;
+  let axis;
+  return {
+    pointerId,at,hit,
+    read(event){
+      const dx=x-event.clientX,dy=y-event.clientY;
+      if(!axis&&Math.max(Math.abs(dx),Math.abs(dy))>slop)axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      return axis==='x'?dx:axis==='y'?dy:null;
+    }
+  };
+}
+
 export function makeAtlas(host,maps,actions) {
   host.innerHTML='<div class="fold-area"><div class="sheet-center"></div></div>'+
     '<div class="atlas-caption"><div class="atlas-no"></div><div class="atlas-name" aria-live="polite"><h1></h1><p></p></div>'+
@@ -178,8 +194,7 @@ export function makeAtlas(host,maps,actions) {
     const mobile=mobileLayout.matches;
     const progress=openStart?(reduce?1:bound((now-openStart)/openingDuration,0,1)):0;
     const align=ease(0,.68,progress),depart=ease(.02,.48,progress);
-    const zoom=ease(.4,1,progress),fade=ease(.83,1,progress);
-    if(openStart)host.style.setProperty('--atlas-fade',fade.toFixed(3));
+    const zoom=ease(.4,1,progress);
     const fill=bound(Math.max(innerWidth*1.19,innerHeight*1.79)/width,1.6,3.35);
     const landing=arrivalStart?(now-arrivalStart)/740:2;
     if(landing>1.24)arrivalStart=0;
@@ -205,7 +220,13 @@ export function makeAtlas(host,maps,actions) {
       solid.style.zIndex=String(100-Math.round(far*80));
       if(visibility>0)pleat(slices,width/6,abs,arrive,chosen?progress:0);
     });
-    if(progress>=1){openStart=0;actions.open(index);return;}
+    if(progress>=1){
+      // Keep the unfolded map visible while the next document loads.
+      openStart=0;
+      host.classList.add('awaiting-map');
+      actions.open(index);
+      return;
+    }
     if(openStart || arrivalStart || !reduce && !drag &&
         Math.abs(velocity)+Math.abs(current-target)+Math.abs(tiltX-tiltAimX)+Math.abs(tiltY-tiltAimY)>.002)ask();
     else last=0;
@@ -243,8 +264,9 @@ export function makeAtlas(host,maps,actions) {
     if (e.touches.length===1 && e.cancelable) e.preventDefault();
   },{passive:false});
   stage.onpointerdown=e=>{
-    if(e.button || !e.isPrimary || openStart)return;
-    drag={x:e.clientX,y:e.clientY,at:index,hit:e.target.closest('.paper-sheet')?.dataset.index};
+    if(!e.isPrimary){drag=null;select(index);return;}
+    if(e.button || host.classList.contains('expanding'))return;
+    drag=beginSlide(e,index,e.target.closest('.paper-sheet')?.dataset.index);
     stage.setPointerCapture(e.pointerId);
   };
   stage.onpointermove=e=>{
@@ -253,20 +275,29 @@ export function makeAtlas(host,maps,actions) {
       if(e.pointerType==='mouse'){tiltAimX=e.clientX/innerWidth*2-1;tiltAimY=e.clientY/innerHeight*2-1;ask();}
       return;
     }
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    drag.delta=Math.abs(dx)>Math.abs(dy)?dx:dy;
-    if(!reduce) current=bound(drag.at-drag.delta/(mount.clientWidth*.72),0,2);
+    if(e.pointerId!==drag.pointerId)return;
+    const delta=drag.read(e);
+    if(delta===null)return;
+    if(!reduce) current=bound(drag.at+delta/(mount.clientWidth*.72),0,items.length-1);
     velocity=0;ask();
   };
   stage.onpointerleave=()=>{tiltAimX=tiltAimY=0;ask();};
   stage.onpointerup=e=>{
-    if(!drag||!e.isPrimary)return;
-    const {delta=0,at,hit}=drag;drag=null;
-    if(Math.abs(delta)>28) select(at-Math.sign(delta));
-    else if(Math.abs(delta)<9 && hit!=null) Number(hit)===index?open():select(Number(hit));
-    else select(at);
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    const {at,hit}=drag,delta=drag.read(e);
+    drag=null;
+    if(at!==index){ask();return;}
+    if(delta!==null){
+      select(Math.abs(delta)>=28?at+Math.sign(delta):at);
+      return;
+    }
+    const released=document.elementFromPoint(e.clientX,e.clientY)?.closest('.paper-sheet')?.dataset.index;
+    if(hit!=null && hit===released)Number(hit)===index?open():select(Number(hit));
+    else ask();
   };
-  stage.onlostpointercapture=()=>{if(drag){drag=null;select(index);}};
+  stage.onpointercancel=stage.onlostpointercapture=e=>{
+    if(drag?.pointerId===e.pointerId){drag=null;select(index);}
+  };
   let lastWheel=-Infinity,sum=0;
   host.addEventListener('wheel',e=>{
     if(e.ctrlKey || e.metaKey)return;
@@ -280,12 +311,11 @@ export function makeAtlas(host,maps,actions) {
   observer.observe(mount);
   return {
     show(i,language,lessMotion) {
-      const entering=!active || host.classList.contains('expanding');
+      const entering=!active;
       lang=language;reduce=lessMotion;active=true;velocity=0;
       index=target=current=bound(i,0,items.length-1);
-      last=openStart=0;drag=null;
-      host.classList.remove('expanding');
-      host.style.removeProperty('--atlas-fade');
+      last=openStart=arrivalStart=0;drag=null;
+      host.classList.remove('expanding','awaiting-map');
       if(entering){
         entryIndex=index;
         tiltAimX=tiltAimY=tiltX=tiltY=0;
@@ -294,6 +324,7 @@ export function makeAtlas(host,maps,actions) {
       display();ask();
     },
     hide(){
+      host.classList.remove('expanding','awaiting-map');
       active=false;drag=null;cancelAnimationFrame(frame);
       frame=last=openStart=arrivalStart=0;
     },

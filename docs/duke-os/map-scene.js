@@ -209,6 +209,65 @@
     return {container,update};
   }
 
+  // The ring and hand share one animation. Keep the translated link and its hit area intact.
+  function installRoamCue() {
+    const flight=$('.scene-flight');
+    if(!flight || window.top!==window)return;
+    const tactical=$('#tactical-map');
+    let current, timer;
+    const clear=()=>{
+      clearTimeout(timer);
+      flight.querySelector('.scene-roam-cue')?.remove();
+    };
+    const show=()=>{
+      if(document.hidden || $('#duke-language-boot') || !flight.getClientRects().length)return;
+      const zone=tactical ? (tactical.dataset.state==='ready' && 'darkwater')
+                          : (window.atlas.state.ready && window.atlas.state.map);
+      if(!zone || current===zone)return;
+      current=zone;
+      clear();
+      const cue=make('span','scene-roam-cue',`
+        <svg viewBox="0 0 64 54" stroke-linecap="round" stroke-linejoin="round">
+          <defs>
+            <linearGradient id="scene-mitten" x2="0" y2="1">
+              <stop stop-color="#ff7781"/><stop offset=".45" stop-color="#ff3849"/><stop offset="1" stop-color="#ef193d"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#scene-mitten)" stroke="#fff" stroke-width="3" d="M10 19C17 17 21 4 30 3c6-1 9 5 5 10l-2 2h22c9 0 9 13 0 13H45c5 2 4 8-1 9 2 4 0 8-4 8-1 5-5 6-11 6-9 0-13-2-19-6Z"/>
+          <path fill="none" stroke="#c51338" stroke-width="2" d="M45 29h-4m3 8h-3m-1 7-2-.4"/>
+          <path fill="none" stroke="#ffb0b6" stroke-width="3" d="M40 19h14M24 12l4-3"/>
+          <rect x="2" y="18" width="11" height="30" rx="5.5" fill="#ffd2d5" stroke="#fff" stroke-width="3"/>
+          <path stroke="#fff" stroke-width="3" d="M6 24v12"/>
+          <g fill="#48142a">
+            <ellipse cx="20" cy="28" rx="2.7" ry="3.6"/><ellipse cx="33" cy="28" rx="2.7" ry="3.6"/>
+            <path fill="none" stroke="#48142a" stroke-width="2.4" d="M23.5 33q3 5 6 0"/>
+          </g>
+          <g fill="#ffadb2">
+            <ellipse cx="18" cy="34" rx="3.2" ry="2"/><ellipse cx="35" cy="34" rx="3.2" ry="2"/>
+          </g>
+        </svg>`);
+      cue.setAttribute('aria-hidden','true');
+      cue.dataset.i18nSkip='';
+      flight.append(cue);
+      timer=setTimeout(clear,5000);
+    };
+    if(tactical && tactical.dataset.state!=='ready'){
+      const loaded=new MutationObserver(()=>{
+        if(tactical.dataset.state!=='ready')return;
+        loaded.disconnect();
+        show();
+      });
+      loaded.observe(tactical,{attributes:true,attributeFilter:['data-state']});
+    }
+    window.addEventListener('atlasmapchange',show);
+    // Language initialization removes its loading screen just after the event.
+    if($('#duke-language-boot'))window.addEventListener('dukelanguagechange',()=>requestAnimationFrame(show),{once:true});
+    document.addEventListener('visibilitychange',show);
+    window.addEventListener('pagehide',()=>{clear();current=null;});
+    window.addEventListener('pageshow',event=>{if(event.persisted)show();});
+    show();
+  }
+
   function outdoor() {
     const atlas=window.atlas, workspace=$('.workspace');
     if(!atlas||!workspace)return;
@@ -371,6 +430,7 @@
     else if(page.endsWith('-3d'))roaming();
     else return;
     root.classList.add('proxy-map');
+    if(page==='index'||page==='darkwater-tactical')installRoamCue();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();

@@ -1,4 +1,4 @@
-import {makeAtlas,prepareAtlas} from './atlas.js?v=20261231-reel-1';
+import {beginSlide,makeAtlas,prepareAtlas} from './atlas.js?v=20270101-maps-1';
 
 const route=()=>location.hash==='#showcase'?'discs':location.hash.slice(1)||'shelf';
 let sheet, serial=0;
@@ -180,6 +180,22 @@ function loadShelf() {
 }
 
 const atlas=$('#atlas');
+// A cancelled navigation (including a 204 response) can leave this document
+// active. Restore the controls on failure, or after a bounded wait on older browsers.
+let recovery;
+function openDocument(href){
+  clearTimeout(recovery);
+  const reset=()=>{if(recovery===ticket)renderView(true);};
+  const ticket=recovery=setTimeout(reset,3500);
+  // A previous request can report its cancellation as a retry begins.
+  // Listen only to the navigation initiated by this call.
+  const watch=e=>e.signal.addEventListener('abort',reset,{once:true});
+  window.navigation?.addEventListener('navigate',watch,{once:true});
+  try{location.assign(href);}
+  catch(error){reset();throw error;}
+  finally{window.navigation?.removeEventListener('navigate',watch);}
+}
+window.addEventListener('pagehide',()=>{clearTimeout(recovery);recovery=0;});
 function go(key) {
   quick.close();
   prefs.close();
@@ -192,6 +208,9 @@ function go(key) {
 }
 function back(){ go('shelf'); }
 function renderView(rebuilding=false) {
+  clearTimeout(recovery);
+  recovery=0;
+  drag=null;
   const key=route();
   document.body.classList.remove('leaving');
   ++serial;
@@ -219,7 +238,7 @@ function renderView(rebuilding=false) {
   }
   model?.hide();
   sheet??=makeAtlas(atlas,maps,{
-    sound:clickSound, open:k=>location.assign(url(maps[k].id)),
+    sound:clickSound, open:k=>openDocument(url(maps[k].id)),
     remember:n=>history.replaceState({...history.state,map:n},'')
   });
   const requested=new URL(location.href).searchParams.get('sheet');
@@ -274,7 +293,7 @@ document.addEventListener('click',e=>{
     setTimeout(()=>{
       if(before!==serial)return;
       if(toMaps)go('maps');
-      else location.assign(href);
+      else openDocument(href);
     },typeof delay==='number' ? delay : 245);
   }else if(toMaps){
     e.preventDefault();
@@ -283,8 +302,11 @@ document.addEventListener('click',e=>{
 });
 window.addEventListener('keydown',e=>{
   if(e.defaultPrevented || e.altKey || e.isComposing || prefs.open) return;
-  if(document.body.classList.contains('leaving')){
-    if(e.key==='Escape')renderView(true);
+  if(document.body.classList.contains('leaving')||atlas.classList.contains('expanding')){
+    if(e.key==='Escape'){
+      if(recovery)window.stop();
+      renderView(true);
+    }
     return;
   }
   if(quick.open||e.ctrlKey||e.metaKey) return;
@@ -334,10 +356,16 @@ stage.addEventListener('touchstart',e=>{
 },{passive:false});
 let drag;
 stage.onpointerdown=e=>{
-  if (e.button || !e.isPrimary) return;
-  drag={x:e.clientX,y:e.clientY,at:position,moved:false};
+  if(!e.isPrimary){drag=null;return;}
+  if(e.button||document.body.classList.contains('leaving'))return;
+  drag=beginSlide(e,position,model?.pick(e.clientX,e.clientY));
   stage.setPointerCapture(e.pointerId);
 };
+function slide(delta){
+  const step=Math.max(64,Math.min(innerWidth*.14,148));
+  const count=Math.abs(delta)<28?0:Math.max(1,Math.round(Math.abs(delta)/step));
+  select(drag.at+Math.sign(delta)*count);
+}
 stage.onpointermove=e=>{
   if (!e.isPrimary) return;
   const x=e.clientX,y=e.clientY;
@@ -345,24 +373,21 @@ stage.onpointermove=e=>{
     if (e.pointerType==='mouse') model?.tilt(x,y);
     return;
   }
-  const dx=drag.x-x,dy=drag.y-y;
-  const d=Math.abs(dx)>Math.abs(dy)?dx:dy;
-  if (Math.abs(d)>8) drag.moved=true;
-  if (drag.moved) {
-    const step=Math.max(64,Math.min(innerWidth*.14,148));
-    select(drag.at+Math.round(d/step));
-  }
+  if(e.pointerId!==drag.pointerId)return;
+  const delta=drag.read(e);
+  if(delta!==null)slide(delta);
 };
 stage.onpointerleave=()=>model?.tilt();
-stage.onlostpointercapture=()=>{drag=null;};
+stage.onpointercancel=stage.onlostpointercapture=e=>{
+  if(drag?.pointerId===e.pointerId)drag=null;
+};
 stage.onpointerup=e=>{
-  if (!drag || !e.isPrimary) return;
-  const wasTap=!drag.moved;
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const {at,hit}=drag,delta=drag.read(e);
+  if(delta!==null)slide(delta);
   drag=null;
-  if (!wasTap) return;
-  const hit=model?.pick(e.clientX,e.clientY);
-  if (hit==null) return;
-  if (hit===position) $('#open').click(); else select(hit);
+  if(delta!==null||at!==position||hit==null||hit!==model?.pick(e.clientX,e.clientY))return;
+  if(hit===position)$('#open').click();else select(hit);
 };
 
 applyMotion();

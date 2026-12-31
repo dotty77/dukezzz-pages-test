@@ -1,5 +1,5 @@
-import {normalizeSketches, simplifySketchPoints, createSketchEraser, applySketchErase, drawSketchArrow,
-        drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=20261210-map-update-1';
+import {normalizeSketches, simplifySketchPoints, createSketchEraser, applySketchErase, drawSketchArrow, drawFreehandTip,
+        drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=20270101-maps-1';
 
 const visibilityKey='duke.darkwater.sheet-personal.v1';
 // A closed sheet misses storage events. Recheck both on mount and at export.
@@ -37,6 +37,7 @@ function line(ctx,points,color,width,arrow){
   for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);
   ctx.lineWidth=width+1.8;ctx.strokeStyle='#101827cb';ctx.stroke();
   ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  drawFreehandTip(ctx,points,color,width);
 }
 function clip(ctx,p){
   const [x,y,w,h]=p.crop;

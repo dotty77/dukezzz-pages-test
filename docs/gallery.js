@@ -171,6 +171,9 @@ function renderGrid() {
     const q = quality(item), motion = motionStatus(item);
     return `<button class="item-card" type="button" data-id="${escape(item.id)}" data-rarity="${escape(item.rarity)}" style="--quality:${q.color}" aria-label="查看${escape(item.name)}${motion === 'animated' ? '，含动态展示' : ''}"><div class="card-art"><span class="game-item-tile">${imageMarkup(item)}</span>${favorites.has(item.id)?'<span class="card-favorite" aria-label="已收藏">★</span>':''}${motion === 'animated'?'<span class="card-motion">▷ 动态</span>':''}</div><div class="card-copy"><span class="card-meta"><span class="card-rarity">${escape(q.name)} 级</span><span class="card-category">${escape(item.category)}</span></span><b class="card-name">${escape(item.name)}</b><span class="card-price"><span>${priceText(item)}</span><small>${item.price !== null ? '配置价值' : '未标价值'}</small></span></div></button>`;
   }).join('');
+  // A native image drag cancels a mouse click after just a few pixels.
+  // Only disable thumbnail dragging, leaving full-size exhibit art alone.
+  for(const img of $('item-grid').querySelectorAll('img'))img.draggable=false;
   handleImageErrors($('item-grid'));
   const showSeasonMatch = filterSeasonNotes();
   renderResultCount(showSeasonMatch);
@@ -568,6 +571,27 @@ $('category-tabs').addEventListener('click', event => {
   state.shown = 72;
   updateFilters();
 });
+// Keep a deliberate drag over one thumbnail from opening its dialog.
+let cardPress;
+document.addEventListener('pointerdown',e=>{
+  const card=e.target.closest('#item-grid .item-card');
+  cardPress=card&&e.isPrimary&&!e.button?{card,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}:null;
+},true);
+function checkCardDrag(e){
+  if(!cardPress||cardPress.id!==e.pointerId)return;
+  const limit=e.pointerType==='touch'?16:12;
+  if(Math.max(Math.abs(e.clientX-cardPress.x),Math.abs(e.clientY-cardPress.y))>limit)cardPress.moved=true;
+}
+document.addEventListener('pointermove',checkCardDrag,true);
+document.addEventListener('pointerup',checkCardDrag,true);
+document.addEventListener('pointercancel',()=>{cardPress=null;},true);
+document.addEventListener('click',e=>{
+  if(e.detail&&cardPress?.moved&&cardPress.card.contains(e.target)){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  cardPress=null;
+},true);
 $('item-grid').addEventListener('click',event=>{const b=event.target.closest('[data-id]');if(b)showItem(b.dataset.id);});
 function warmItem(id) {
   const item=state.items.find(item=>item.id===String(id));

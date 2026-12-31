@@ -41,10 +41,13 @@
 #last-sheet svg{transform:rotate(180deg)}
 html[data-view=atlas]:has(#atlas.expanding) header {opacity:0;transition:opacity .21s}
 html[data-view=atlas]:has(#atlas.expanding) header * {pointer-events:none}
-#atlas.expanding::after {
-  content:"";position:absolute;inset:0;background:var(--paper);pointer-events:none;
-  opacity:var(--atlas-fade,0);
+#atlas.awaiting-map::after {
+  content:"";position:absolute;left:50%;bottom:max(6dvh,env(safe-area-inset-bottom));pointer-events:none;
+  width:clamp(94px,14vw,180px);height:4px;border-radius:4px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,var(--paper),transparent) right/200% 100% no-repeat #1715209c;
+  box-shadow:0 0 0 1px #ffffff38;animation:atlas-loading 1s .25s ease-in-out infinite alternate
 }
+@keyframes atlas-loading{to{background-position:left}}
 .expanding .atlas-caption,.expanding .atlas-nav{opacity:0;pointer-events:none}
 .expanding .atlas-caption{translate:0 2.5vh}
 .expanding :is(.fold-area,.sheet-leaf){pointer-events:none}

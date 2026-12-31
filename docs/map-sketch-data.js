@@ -56,6 +56,36 @@ function sketch(value){
   return {id:`D-${match[1].toLowerCase()}`,map,view,...(map==='darkwater'?{layer}:{}),coordinateSpace,color:rawColor.toLowerCase(),width,...(arrow?{shape:'arrow'}:{}),points,createdAt:timestamp(field(value,'createdAt'))};
 }
 
+// A freehand head is a decoration, never a second stroke. Use the projected
+// tail so turns follow camera rotation and the last tiny pointer jitter is ignored.
+export function drawFreehandTip(ctx,points,color,width){
+  if(points.length<2)return;
+  const end=points.at(-1);
+  let length=0,angle=0;
+  for(let i=points.length-2;i>=0;i--){
+    const dx=end.x-points[i].x,dy=end.y-points[i].y;
+    const distance=Math.hypot(dx,dy);
+    if(distance>length){length=distance;angle=Math.atan2(dy,dx);}
+    if(length>=width*3)break;
+  }
+  if(!Number.isFinite(length)||length<width*.75)return;
+  const head=Math.min(width*4,length*1.2),half=head*.52;
+  ctx.save();
+  ctx.translate(end.x,end.y);ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(width*.5,0);
+  ctx.lineTo(-head*.88,-half);
+  ctx.lineTo(-head*.66,0);
+  ctx.lineTo(-head*.88,half);
+  ctx.closePath();
+  // Keep the chosen ink readable over both pale concrete and dark rooms.
+  const rim=Math.min(width,head*.31);
+  ctx.lineJoin='round';
+  ctx.strokeStyle='#fff';ctx.lineWidth=rim*1.4;ctx.stroke();
+  ctx.strokeStyle='#11121c';ctx.lineWidth=rim*.85;ctx.stroke();
+  ctx.fillStyle=color;ctx.fill();ctx.restore();
+}
+
 // Project both endpoints before drawing so the tip stays legible at every zoom and rotation.
 export function drawSketchArrow(ctx,start,end,color,width){
   const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);

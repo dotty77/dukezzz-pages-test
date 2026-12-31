@@ -1,11 +1,13 @@
 import * as THREE from 'three';
-import {normalizeSketches, simplifySketchPoints, createSketchEraser, applySketchErase, drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=20261210-map-update-1';
+import {normalizeSketches, simplifySketchPoints, drawFreehandTip, createSketchEraser, applySketchErase, drawEraserCursor, withSketchWrite, SKETCH_LIMITS} from './map-sketch-data.js?v=20270101-maps-1';
 
 const store = 'bagel-atlas-local-v1';
 const inkPreference='duke.darkwater.drawing-color.v1';
 const safeColor = value => /^#[\da-f]{6}$/i.test(value) ? value : '#ffb65e';
 const symbols=window.DUKEMapSymbols;
 const words = {
+  tools:['工具','Tools'], quickDraw:['手绘路线','Draw route'],
+  markOn:['选择标记楼层','Choose a floor to mark'], drawOn:['选择绘制楼层','Choose a floor to draw on'],
   title:['我的标记与手绘','My markers & drawings'], add:['添加标记','Add marker'], drawingTools:['标注与绘图','Draw & mark'], draw:['手绘路线','Draw a route'], arrow:['直线箭头','Straight arrow'],
   chooseFloor:['进入楼层后可添加标记和绘制路线。','Open a floor to place markers and draw routes.'], showSection:['勾选至少一张分图后可绘制。','Show at least one section to draw.'],
   empty:['暂无个人记录','No personal records yet'], strokes:['笔手绘','strokes'],
@@ -69,7 +71,7 @@ function floorHeightLookup(mesh) {
   };
 }
 
-export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorSurfaces,getFloorOffset,getLayer,isMapPartVisible,selectFloor,canvas,invalidate,arrows,bindJump}) {
+export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,getFloorSurfaces,getFloorOffset,getLayer,isMapPartVisible,selectFloor,getFloorLabel,canvas,invalidate,arrows,bindJump}) {
   const shortcuts=document.querySelector('#tactical-actions .tactical-personal-shortcuts');
   const menu=element('details',shortcuts,{id:'tactical-drawing-menu',name:'darkwater-map-panels'});
   const strings = [];
@@ -99,7 +101,9 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   label(element('h3',panel),'title');
   const list=element('div',panel,{className:'tactical-note-list'});
   function placeMenu() {
-    if(!menu.open)return;
+    // The responsive standalone dock sizes its panel in CSS. Keep the old
+    // measured placement only for the embedded viewer.
+    if(!menu.open || stage.querySelector('#dw-filter-dock'))return;
     const anchor=panel.offsetParent?.getBoundingClientRect(), area=stage.getBoundingClientRect();
     if(!anchor)return;
     const viewportLeft=Math.max(area.left+8,Math.min(anchor.left,area.right-8-panel.offsetWidth));
@@ -144,7 +148,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   const remove=button(actions,'remove',()=>{
     if(original)saveMarker(editing.id,null,original);
   });
-  const move=button(actions,'move',()=>{const point=edited();dialog.close();void begin('marker',point);});
+  const move=button(actions,'move',()=>{const point=edited();dialog.close();void begin('marker',{point});});
   button(actions,'cancel',()=>dialog.close());
   label(element('button',actions,{type:'submit'}),'save');
   let floor=null, slices=[], meta, load, editing=null, original=null, mode='', moving=null, draft=null, pointer=null, lastScreen=null;
@@ -192,8 +196,109 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     exitTool.textContent=t(drawing()?'finish':'cancel');
   }
   const modeHint={marker:'tap',draw:'stroke',arrow:'dragArrow',erase:'eraseHint'};
+  // Standalone map only. These shortcuts use the same modes, pins, drawing
+  // surfaces and export handlers as the original floor toolbar.
+  function mountShortcuts() {
+    if(window.top!==window || stage.hasAttribute('data-roam') || !stage.querySelector('.scene-flight'))return;
+    const rail=element('div',stage.querySelector('#tactical-tools'),{id:'tactical-quick-actions'});
+    const add=element('button',rail,{id:'tactical-add-marker',type:'button'});
+    const draw=element('button',rail,{id:'tactical-sketch-toggle',type:'button'});
+    const exports=stage.querySelector('#tactical-export');
+    rail.append(exports);
+    const summary=exports.querySelector('summary');
+    summary.replaceChildren();
+    label(summary,'tools');
+    const chooser=element('div',rail,{className:'tactical-floor-choice',id:'tactical-floor-choice',hidden:true});
+    chooser.setAttribute('role','group');
+    const heading=element('strong',chooser);
+    const options=[1,2,3].map(level=>{
+      const item=element('button',chooser,{type:'button'});
+      item.onclick=()=>{
+        pendingTool={level,tool:choosing};
+        dismiss(true);
+        selectFloor(level);
+      };
+      return item;
+    });
+    let choosing='';
+    function dismiss(focus=false){
+      if(!choosing)return;
+      const opener=choosing==='marker'?add:draw;
+      choosing='';
+      chooser.hidden=true;
+      opener.setAttribute('aria-expanded','false');
+      if(focus)opener.focus({preventScroll:true});
+    }
+    function activate(tool,opener){
+      exports.open=false;
+      menu.open=false;
+      if(floor==='all'){
+        const same=choosing===tool;
+        dismiss();
+        if(same)return;
+        choosing=tool;
+        chooser.hidden=false;
+        opener.setAttribute('aria-expanded','true');
+        sync();
+        options[0].focus({preventScroll:true});
+        return;
+      }
+      if(tools.hidden){
+        stage.querySelector('#map-layer-visibility').open=true;
+        setMessage('showSection');
+        return;
+      }
+      if(moving){cancelMode();return;}
+      if(mode===tool || (tool==='draw' && mode==='arrow'))stop();
+      else void begin(tool,{fromShortcut:true});
+    }
+    add.onclick=()=>activate('marker',add);
+    draw.onclick=()=>activate('draw',draw);
+    rail.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||!choosing)return;
+      event.preventDefault();event.stopPropagation();dismiss(true);
+    });
+    document.addEventListener('pointerdown',event=>{
+      if(!rail.contains(event.target)||exports.contains(event.target))dismiss();
+    },true);
+    rail.addEventListener('focusout',event=>{if(event.relatedTarget&&!rail.contains(event.relatedTarget))dismiss();});
+    function sync(){
+      if(floor!=='all')dismiss();
+      const marking=mode==='marker';
+      add.textContent=marking?'× '+t('cancel'):'＋ '+t('add');
+      draw.textContent=drawing()?'✓ '+t('finish'):'✎ '+t('quickDraw');
+      add.setAttribute('aria-pressed',String(marking));
+      draw.setAttribute('aria-pressed',String(drawing()));
+      for(const entry of [add,draw]){
+        entry.disabled=floor===null;
+        if(floor==='all'){
+          entry.setAttribute('aria-controls',chooser.id);
+          entry.setAttribute('aria-expanded',String((entry===add?'marker':'draw')===choosing));
+        }else if(entry===draw){
+          entry.setAttribute('aria-controls',menu.id);
+          entry.setAttribute('aria-expanded',String(menu.open));
+        }else{
+          entry.removeAttribute('aria-controls');entry.removeAttribute('aria-expanded');
+        }
+      }
+      if(choosing){
+        heading.textContent=t(choosing==='marker'?'markOn':'drawOn');
+        chooser.setAttribute('aria-label',heading.textContent);
+        options.forEach((item,i)=>{item.textContent=(i+1)+'F · '+getFloorLabel(i+1);});
+      }
+    }
+    menu.addEventListener('toggle',()=>{
+      if(Number.isInteger(floor))draw.setAttribute('aria-expanded',String(menu.open));
+    });
+    return sync;
+  }
+  let pendingTool=null;
+  const syncShortcuts=mountShortcuts();
   function syncToolButtons() {
+    syncShortcuts?.();
     trigger.classList.toggle('drawing-active',Boolean(mode));
+    overlay.classList.toggle('placing-marker',mode==='marker');
+    overlay.classList.toggle('drawing-route',drawing());
     markerTool.setAttribute('aria-pressed',String(mode==='marker'));
     routeTool.setAttribute('aria-pressed',String(mode==='draw'));
     arrowTool.setAttribute('aria-pressed',String(mode==='arrow'));
@@ -344,7 +449,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       .then(data=>meta=data.layers).catch(e=>{load=null;throw e;});
     return load;
   }
-  async function begin(next,point=null) {
+  async function begin(next,{point=null,fromShortcut=false}={}) {
     if(!Number.isInteger(floor))return;
     stop();mode=next;moving=point;syncToolButtons();
     menu.open=false;
@@ -357,6 +462,10 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     slices=activeSlices(meta);
     overlay.classList.add('editing');
     setMessage(moving?'moveTap':modeHint[mode]);
+    if(fromShortcut && next==='draw'){
+      menu.open=true;
+      panel.scrollTop=0;
+    }
   }
   function mapPosition(point,slice) {
     const key=slice.id+'/'+point.x+'/'+point.y;
@@ -450,11 +559,14 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
     for(const path of draft ? [...paths,draft] : paths){
       if(onlyFloor && path.floor!==onlyFloor)continue;
       if(path.shape==='arrow')continue;
-      context.beginPath();context.lineWidth=path.width;context.strokeStyle=path.color;context.lineJoin=context.lineCap='round';
+      context.lineWidth=path.width;context.strokeStyle=path.color;context.lineJoin=context.lineCap='round';
       for(const piece of preview?.pieces(path.id,path.points)||[path.points]){
-        piece.forEach((p,i)=>{const {x,y}=project(p);if(i)context.lineTo(x,y);else context.moveTo(x,y);});
+        const points=piece.map(project);
+        context.beginPath();
+        points.forEach(({x,y},i)=>{if(i)context.lineTo(x,y);else context.moveTo(x,y);});
+        context.stroke();
+        drawFreehandTip(context,points,path.color,path.width);
       }
-      context.stroke();
     }
     if(preview)drawEraserCursor(context,preview.point);
   }
@@ -700,6 +812,7 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   }
   function syncDrawingMenu() {
     tools.hidden=!Number.isInteger(floor) || (Boolean(meta)&&!slices.length);
+    syncShortcuts?.();
     floorHint.hidden=!tools.hidden;
     floorHint.textContent=t(Number.isInteger(floor)?'showSection':'chooseFloor');
     placeMenu();
@@ -707,6 +820,8 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
   function setFloor(value) {
     clear();
     floor=value;
+    const requested=pendingTool;
+    pendingTool=null;
     if(pendingPin && pendingPin.floor!==floor)pendingPin=null;
     shortcuts.hidden=false;syncDrawingMenu();
     return layers().then(data=>{
@@ -714,6 +829,10 @@ export function createPersonalMapTools({stage,camera,getLanguage,getFloorMesh,ge
       slices=activeSlices(data);
       syncDrawingMenu();
       refresh();
+      if(requested?.level===floor && !mode && !dialog.open){
+        if(!tools.hidden)void begin(requested.tool,{fromShortcut:true});
+        else setMessage('showSection');
+      }
       if(pendingPin){
         const point=markers.find(p=>p.id===pendingPin.id);pendingPin=null;
         if(point)open(point);

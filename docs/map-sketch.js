@@ -1,4 +1,4 @@
-import {normalizeSketches,simplifySketchPoints,drawSketchArrow,createSketchEraser,applySketchErase,drawEraserCursor,withSketchWrite,SKETCH_LIMITS} from './map-sketch-data.js?v=20261210-map-update-1';
+import {normalizeSketches,simplifySketchPoints,drawSketchArrow,drawFreehandTip,createSketchEraser,applySketchErase,drawEraserCursor,withSketchWrite,SKETCH_LIMITS} from './map-sketch-data.js?v=20270101-maps-1';
 
 // Personal sketches describe drawing positions, never traversable game paths.
 const atlas=window.atlas,$=id=>document.getElementById(id),workspace=document.querySelector('.workspace');
@@ -7,12 +7,37 @@ const view=()=>atlas.state.source2d,map=()=>atlas.state.map,key=()=>`${map()}:${
 const adapter=()=>window.mapToolAdapters?.[view()];
 const colors=[['#a397ff','紫色','Purple'],['#ffc470','金色','Gold'],['#61d9ed','蓝色','Cyan'],['#ff8198','粉色','Pink']];
 let active=false,shown=true,color=colors[0][0],shape='freehand',draft=null,pendingFrame=false,status='';
+const inkKey='duke.atlas.drawing-color.v1';
+try{
+ const saved=localStorage.getItem(inkKey);
+ if(/^#[\da-f]{6}$/i.test(saved))color=saved.toLowerCase();
+}catch{/* Color selection also works without storage. */}
+function selectColor(value){
+ color=value;
+ try{localStorage.setItem(inkKey,value);}catch{/* Keep using the color for this session. */}
+ sync();
+}
 const histories=new Map();
 atlas.personal.sketches=normalizeSketches(atlas.personal.sketches);
 const strokes=()=>atlas.personal.sketches||[];
 const inScope=(s,m=map(),v=view())=>s.map===m&&s.view===v&&(m!=='darkwater'||s.layer===atlas.state.darkwaterLayer);
 const own=()=>strokes().filter(s=>inScope(s));
-const history=()=>{if(!histories.has(key()))histories.set(key(),{undo:[],redo:[]});return histories.get(key());};
+function history(scope=key()){
+ if(!histories.has(scope))histories.set(scope,{undo:[],redo:[]});
+ return histories.get(scope);
+}
+// Only drawings present when this tab loaded (or restored a backup) may seed undo.
+// Do not treat another tab's later strokes as edits made in this tab.
+function rememberSaved(){
+ histories.clear();
+ for(const stroke of strokes()){
+  if(stroke.map==='darkwater')continue;
+  const {undo}=history(stroke.map+':'+stroke.view+':');
+  undo.push({kind:'add',stroke});
+  if(undo.length>50)undo.shift();
+ }
+}
+rememberSaved();
 
 const button=document.createElement('button');button.id='map-sketch-toggle';button.type='button';button.setAttribute('data-i18n-skip','');
 button.setAttribute('aria-controls','map-sketch-tools');$('map-add-marker').after(button);
@@ -25,7 +50,7 @@ for(const name of ['freehand','arrow','erase']){
  const b=document.createElement('button');b.type='button';b.dataset.sketchShape=name;
  b.onclick=()=>{cancelDraft();shape=name;sync();};shapeTools.append(b);
 }
-for(const [value,zh,en] of colors){const b=document.createElement('button');b.type='button';b.dataset.sketchColor=value;b.style.setProperty('--sketch-color',value);b.dataset.labelZh=zh;b.dataset.labelEn=en;b.onclick=()=>{color=value;sync();};$('map-sketch-colors').append(b);}
+for(const [value,zh,en] of colors){const b=document.createElement('button');b.type='button';b.dataset.sketchColor=value;b.style.setProperty('--sketch-color',value);b.dataset.labelZh=zh;b.dataset.labelEn=en;b.onclick=()=>selectColor(value);$('map-sketch-colors').append(b);}
 const customColorLabel=document.createElement('label');
 customColorLabel.className='sketch-custom-color';
 const colorPicker=document.createElement('input');
@@ -33,7 +58,7 @@ colorPicker.type='color';colorPicker.id='map-sketch-custom-color';
 const customColorText=document.createElement('span');
 customColorLabel.append(colorPicker,customColorText);
 $('map-sketch-colors').append(customColorLabel);
-function useCustomColor(){color=colorPicker.value;sync();}
+function useCustomColor(){selectColor(colorPicker.value);}
 colorPicker.oninput=useCustomColor;
 colorPicker.onchange=useCustomColor;
 
@@ -58,7 +83,12 @@ function sync(){
  // Keep the caption stable during a stroke so mobile wrapping cannot resize
  // the canvas and change its projection underneath the pointer.
  $('map-sketch-status').textContent=status==='failed'?tr('未能保存，请先导出备份后重试','Could not save. Export a backup and try again.'):status==='limit'?tr('绘制数量已达上限，请先备份并清理','Drawing limit reached. Back up and clear drawings first.'):`${scope} · ${count} ${tr('笔','strokes')}`;
- $('map-canvas').classList.toggle('is-sketching',active);
+ for(const canvas of [$('map-canvas'),$('native-map-canvas')]){
+  if(!canvas)continue;
+  const editing=active&&canvas===adapter()?.canvas;
+  canvas.classList.toggle('is-sketching',editing);
+  canvas.classList.toggle('drawing-route',editing&&shape!=='erase');
+ }
 }
 function redraw(){if(pendingFrame)return;pendingFrame=true;requestAnimationFrame(()=>{pendingFrame=false;atlas.draw();});}
 function releaseDraft(){const d=draft;draft=null;if(d?.canvas.hasPointerCapture(d.pointerId))d.canvas.releasePointerCapture(d.pointerId);return d;}
@@ -77,8 +107,12 @@ function persist(action,reverse=false){
   if(!next){atlas.toast(tr('路线已在其他页面更改','This route changed in another tab'));return false;}
  }else{
   const affected=action.kind==='add'?[action.stroke]:action.strokes,adding=(action.kind==='add')!==reverse;
-  const ids=new Set((adding?current:affected).map(s=>s.id));
-  next=adding?[...current,...affected.filter(s=>!ids.has(s.id))]:current.filter(s=>!ids.has(s.id));
+  const latest=new Map(current.map(s=>[s.id,s]));
+  if(affected.some(s=>adding?latest.has(s.id):JSON.stringify(latest.get(s.id))!==JSON.stringify(s))){
+   atlas.toast(tr('路线已在其他页面更改','This route changed in another tab'));return false;
+  }
+  const ids=new Set(affected.map(s=>s.id));
+  next=adding?[...current,...affected]:current.filter(s=>!ids.has(s.id));
  }
  let clean;try{clean=normalizeSketches(next,{strict:true});}catch{status='limit';sync();atlas.toast(tr('手绘路线超出保存上限，请先备份并清理','Drawing storage limit reached. Back up and clear drawings first.'));return false;}
  const previous=atlas.personal.sketches;atlas.personal.sketches=clean;
@@ -101,7 +135,14 @@ function changeHistory(reverse){
  });
 }
 const undo=()=>changeHistory(true),redo=()=>changeHistory(false);
-function clear(){cancelDraft();const removed=own();if(removed.length)commit({kind:'clear',strokes:removed});}
+function clear(){
+ cancelDraft();
+ const removed=own();
+ if(!removed.length)return;
+ const zone=$('map-name').textContent;
+ if(window.confirm(tr('清空「'+zone+'」当前视图的全部 '+removed.length+' 笔手绘？',
+   'Clear all '+removed.length+' drawings in the current view of '+zone+'?')))commit({kind:'clear',strokes:removed});
+}
 function screenPoint(event,canvas){const r=canvas.getBoundingClientRect();return {x:event.clientX-r.left,y:event.clientY-r.top};}
 function projectionStamp(a,v){
  const s=a.state,fields=v==='source'?['map','rotation','zoom','tx','ty','baseScale','w','h']:['map','loadedMap','rotation','zoom','panX','panY','scale','width','height','viewSign'];
@@ -183,6 +224,11 @@ function finishDraft(){
  commit({kind:'add',stroke});sync();redraw();
 }
 function end(event){if(!active||event.target!==adapter()?.canvas)return;intercept(event);if(!draft||draft.pointerId!==event.pointerId)return;addSample(event,true);finishDraft();}
+// Keep touch drawing from swallowing the next tap on a tool. Leave normal
+// map gestures, placement taps and interactions outside the canvas alone.
+workspace.addEventListener('touchstart',event=>{
+ if(active && event.target===adapter()?.canvas && event.touches.length===1 && event.cancelable)event.preventDefault();
+},{capture:true,passive:false});
 workspace.addEventListener('pointerdown',begin,true);
 workspace.addEventListener('pointermove',move,true);
 workspace.addEventListener('pointerup',end,true);
@@ -210,9 +256,8 @@ function draw(ctx,project,v,{exporting=false}={}){
   painted=true;
   if(s.shape==='arrow'){drawSketchArrow(ctx,points[0],points[1],s.color,s.width);continue;}
   for(const [stroke,width] of [['#121628d9',s.width+3],[s.color,s.width]]){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
-  const start=points[0],end=points.at(-1);ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(start.x,start.y,3.5,0,Math.PI*2);ctx.fill();
-  const previous=[...points].reverse().find(p=>Math.hypot(p.x-end.x,p.y-end.y)>12);
-  if(previous){const angle=Math.atan2(end.y-previous.y,end.x-previous.x);ctx.beginPath();ctx.moveTo(end.x+Math.cos(angle)*2,end.y+Math.sin(angle)*2);ctx.lineTo(end.x-Math.cos(angle-.55)*11,end.y-Math.sin(angle-.55)*11);ctx.lineTo(end.x-Math.cos(angle+.55)*11,end.y-Math.sin(angle+.55)*11);ctx.closePath();ctx.strokeStyle='#121628';ctx.lineWidth=2;ctx.stroke();ctx.fill();}
+  const start=points[0];ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(start.x,start.y,3.5,0,Math.PI*2);ctx.fill();
+  drawFreehandTip(ctx,points,s.color,s.width);
  }
  if(current?.eraser)drawEraserCursor(ctx,current.eraser.point);
  ctx.restore();return painted;
@@ -225,6 +270,6 @@ for(const event of ['dukelanguagechange','dukelanguageready'])window.addEventLis
 window.addEventListener('atlasready',()=>{sync();redraw();});
 window.mapSketch={draw,setActive,normalizeSketches,activeFor:v=>active&&view()===v,
  onExternalChange(){sync();redraw();},
- onPersonalRestored(){cancelDraft();histories.clear();status='';shown=true;sync();redraw();},
+ onPersonalRestored(){cancelDraft();rememberSaved();status='';shown=true;sync();redraw();},
  getState:()=>({active,shown,map:map(),view:view(),shape,color,count:own().length,drawing:!!draft,undo:history().undo.length,redo:history().redo.length,status})};
 sync();redraw();

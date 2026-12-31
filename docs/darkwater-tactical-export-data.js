@@ -1,5 +1,5 @@
 import './map-personal-backup.js?v=5c0cb44ca84a7d22';
-import {normalizeSketches} from './map-sketch-data.js?v=20261210-map-update-1';
+import {normalizeSketches} from './map-sketch-data.js?v=20270101-maps-1';
 import {readPoints} from './darkwater-tactical-pois.js?v=20261231-filter-1';
 import {regionsForLayer} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 

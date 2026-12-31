@@ -1,7 +1,7 @@
 /* Presentation-only localization. IDs, source data, calculations and saved user input stay unchanged. */
 (() => {
   'use strict';
-  const KEY='duke-language-v1', VERSION='20261114-refresh-launch-1';
+  const KEY='duke-language-v1';
   const root=document.documentElement, HAN=/[\u3400-\u9fff]/;
   const valid=v=>v==='en'||v==='zh-CN';
   const requested=new URLSearchParams(location.search).get('lang');
@@ -25,6 +25,40 @@
   };
   for(const[k,v]of Object.entries(builtin))messages.set(normalize(k),v);
   root.lang=language;root.dataset.language=language;
+
+  // The HTML already has the requested locale at first paint. Keep the
+  // source-language markup behind a localized status until the initial walk.
+  const page=root.dataset.page;
+  const screens={
+    index:['探索地图','Explore Maps'],gallery:['物资图鉴','Item Archive'],
+    materials:['养成计算','Material Planner'],agents:['代理人资料','Agents'],
+    'disc-planner':['驱动盘规划','Drive Disc Planner'],team:['配队检查','Team Check'],
+    banners:['卡池日历','Banner Calendar'],oracle:['绳匠灵签','Proxy’s Fortune'],updates:['更新日志','Updates']
+  };
+  let cover;
+  if(screens[page]&&(language==='en'||['index','materials','gallery'].includes(page))){
+    const en=language==='en';
+    cover=document.createElement('div');
+    cover.id='duke-language-boot';
+    cover.dataset.i18nSkip='';
+    cover.setAttribute('role','status');
+    const heading=document.createElement('strong'),status=document.createElement('span');
+    heading.textContent=screens[page][en?1:0];
+    status.textContent=en?'Loading…':'正在加载…';
+    cover.append(heading,status);
+    const attach=()=>{
+      if(!document.body)return;
+      waitForBody.disconnect();
+      document.body.prepend(cover);
+    };
+    const waitForBody=new MutationObserver(attach);
+    waitForBody.observe(root,{childList:true});
+    attach();
+  }
+  // Start the three anonymous requests in the head. Keep the original
+  // ready/change events at mount, when the page controllers can receive them.
+  let retryCatalogs=false,preload=language==='en'?readCatalogs():null;
+  preload?.catch(()=>{}); // A rejection is handled by setLanguage at mount.
 
   function register(catalog){
     const dict=catalog.messages||catalog;
@@ -95,10 +129,19 @@
     for(const node of nodes){if(!node.isConnected)continue;let ancestor=node.parentNode,covered=false;while(ancestor){if(pending.has(ancestor)||nodes.includes(ancestor)){covered=true;break;}ancestor=ancestor.parentNode;}if(!covered)walk(node);}
     observer?.takeRecords();
   }
-  function schedule(node){pending.add(node);if(!scheduled){scheduled=true;requestAnimationFrame(flush);}}
+  function schedule(node){
+    pending.add(node);
+    if(scheduled)return;
+    scheduled=true;
+    // A picker or item list may itself render inside rAF. Translate its new
+    // nodes before that frame commits, without waiting for another paint.
+    if(language==='en'&&loaded)queueMicrotask(flush);
+    else requestAnimationFrame(flush);
+  }
   function apply(){
     root.lang=language;root.dataset.language=language;
     for(const select of document.querySelectorAll('[data-language-select]')){select.value=language;select.setAttribute('aria-label',language==='en'?'Site language':'网站语言');}
+    pending.clear();scheduled=false;
     walk(document.documentElement);observer?.takeRecords();
     for(const input of document.querySelectorAll('input[data-i18n-value]'))if(document.activeElement!==input)input.value=t(input.dataset.i18nValue);
     for(const link of document.querySelectorAll('a[href]'))updateLink(link);
@@ -110,11 +153,25 @@
     let node=document.getElementById('language-status');if(!node){node=document.createElement('div');node.id='language-status';node.className='language-status';node.dataset.i18nSkip='';node.setAttribute('role','status');document.body?.append(node);}
     node.textContent=message;node.hidden=!message;node.classList.toggle('is-error',error);
   }
+  async function readCatalogs(retry=false){
+    const versions={'map-tuning-en':'20261114-refresh-launch-1','tools-en':'20261230-os-1','game-en':'20261219-refresh-1'};
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      return await Promise.all(Object.entries(versions).map(async ([name,version])=>{
+        const r=await fetch(`locales/${name}.json?v=${version}`,{cache:retry?'reload':'default',signal:controller.signal});
+        if(!r.ok)throw Error('English catalog unavailable');
+        return r.json();
+      }));
+    }finally{clearTimeout(timer);}
+  }
   async function load(){
     if(loaded)return;if(loading)return loading;
     loading=(async()=>{
-      const names=['map-tuning-en','tools-en','game-en'];
-      const data=await Promise.all(names.map(async name=>{const r=await fetch(`locales/${name}.json?v=${name==='game-en'?'20261219-refresh-1':name==='tools-en'?'20261230-os-1':VERSION}`,{cache:'no-cache'});if(!r.ok)throw Error('English catalog unavailable');return r.json();}));
+      const request=preload||readCatalogs(retryCatalogs);
+      preload=null;
+      retryCatalogs=true;
+      const data=await request;
       for(const d of data)register(d);compile();loaded=true;
       window.dispatchEvent(new Event('dukelanguageready'));
     })().finally(()=>{loading=null;});return loading;
@@ -131,7 +188,20 @@
       announce('');apply();return true;
     }catch{
       if(request!==languageRequest)return false;
-      language='zh-CN';apply();announce('English text could not be loaded. Chinese is shown. Select English to retry.',true);return false;
+      language='zh-CN';apply();
+      announce('English text could not be loaded. Chinese is shown.',true);
+      const retry=document.createElement('button');
+      retry.type='button';retry.textContent='Retry English';retry.lang='en';
+      retry.addEventListener('click',()=>setLanguage('en'));
+      const dismiss=document.createElement('button');
+      dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label','Dismiss');
+      dismiss.addEventListener('click',()=>announce(''));
+      document.getElementById('language-status')?.append(' ',retry,' ',dismiss);
+      return false;
+    }finally{
+      if(cover&&request===languageRequest&&document.readyState!=='loading'){
+        cover.remove();cover=null;
+      }
     }
   }
   function updateLink(link){

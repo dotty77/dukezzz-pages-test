@@ -1,4 +1,4 @@
-import {withSketchWrite} from './map-sketch-data.js?v=20261210-map-update-1';
+import {withSketchWrite} from './map-sketch-data.js?v=20270101-maps-1';
 import {createMinimapProjection} from './map-3d-minimap-data.js?v=20261202-darkwater';
 
 const store='bagel-atlas-local-v1';

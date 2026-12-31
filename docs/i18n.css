@@ -25,3 +25,56 @@ html[lang=en] .map-page .toolbar-note{font-size:10px}
 .i18n-english-only{display:none}html[lang=en] .i18n-english-only{display:block}
 @media(max-width:570px){html[lang=en] .site-header .preview-badge:before{content:"Preview"}}
 @media(max-width:700px){html[lang=en] .agent-page-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;gap:3px;box-sizing:border-box}html[lang=en] .agent-page-switch a{display:flex;align-items:center;justify-content:center;text-align:center;padding:9px 7px;font-size:11px;line-height:1.45;min-width:0}}
+
+/* Paint a small, local first view while the page and dictionaries arrive.
+   The real controls still take part in layout, including canvas sizing. */
+body:has(>#duke-language-boot)>:not(#duke-language-boot){interactivity:inert}
+body:has(>#duke-language-boot) dialog[open]{visibility:hidden!important}
+body>#duke-language-boot{
+  --boot-bg:#19191f;--boot-text:#fafafc;--boot-panel:#25252e;--boot-accent:#a4aaff;
+  position:fixed;inset:0;z-index:2147483646;display:grid;box-sizing:border-box;
+  grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
+  align-items:center;gap:clamp(14px,2.5vw,32px);isolation:isolate;
+  padding:clamp(45px,9vh,100px) clamp(20px,5vw,94px);
+  background:var(--boot-bg);color:var(--boot-text);font:600 14px/1.35 system-ui,sans-serif;
+}
+html[data-theme=light] body>#duke-language-boot{
+  --boot-bg:#f5f6fb;--boot-text:#17171e;--boot-panel:#e5e7ef;--boot-accent:#3743de;
+}
+#duke-language-boot strong{font:italic 900 clamp(23px,3.3vw,54px)/1.12 system-ui,sans-serif;letter-spacing:-.035em}
+#duke-language-boot span{display:flex;align-items:center;gap:.65em;color:var(--boot-accent)}
+#duke-language-boot span::before{
+  content:"";width:.75em;height:.75em;border:.16em solid currentColor;
+  border-right-color:transparent;border-radius:50%;animation:duke-boot-turn .9s linear infinite;
+}
+#duke-language-boot::after{
+  content:"";grid-column:1/-1;align-self:stretch;border-radius:16px;
+  background:linear-gradient(90deg,var(--boot-panel) 38%,var(--boot-bg) 38% 40%,transparent 40%),
+    repeating-linear-gradient(90deg,transparent 0 18%,var(--boot-bg) 18% 20%),
+    repeating-linear-gradient(0deg,var(--boot-panel) 0 30%,var(--boot-bg) 30% 33.333%);
+}
+html[data-page=index] #duke-language-boot::after{
+  background-color:var(--boot-bg);
+  background-image:linear-gradient(var(--boot-panel) 1px,transparent 1px),linear-gradient(90deg,var(--boot-panel) 1px,transparent 1px);
+  background-size:38px 38px;border:1px solid var(--boot-panel);
+}
+@keyframes duke-boot-turn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#duke-language-boot span::before{animation:none}}
+@media(max-width:540px){
+  body>#duke-language-boot{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);font-size:13px}
+  #duke-language-boot::after{background:repeating-linear-gradient(var(--boot-panel) 0 17%,var(--boot-bg) 17% 20%)}
+}
+html body #language-status.is-error{
+  z-index:2147483645;display:block;max-height:45vh;overflow:auto;
+  bottom:calc(84px + env(safe-area-inset-bottom));padding-right:42px;
+}
+#language-status button[aria-label=Dismiss]{position:absolute;top:4px;right:5px;font-size:20px;line-height:1.2;text-decoration:none}
+#language-status button{background:none;border:0;padding:4px;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+/* Give slow data its own place after the page shell has become interactive. */
+.gallery-page .sc-shelf:has(#empty-state[hidden]):has(#load-error[hidden]) #item-grid:empty::before,
+.materials-page #bench:has(#materials-status:empty):has(#materials-picker:empty) #materials-cards:empty::before{
+  content:"正在加载…";display:block;grid-column:1/-1;padding:2em 1em;
+  border-radius:12px;background:var(--surface-muted,#25252e);color:var(--text);text-align:center;
+}
+html[lang=en] .gallery-page .sc-shelf:has(#empty-state[hidden]):has(#load-error[hidden]) #item-grid:empty::before{content:"Loading items…"}
+html[lang=en] .materials-page #bench:has(#materials-status:empty):has(#materials-picker:empty) #materials-cards:empty::before{content:"Loading agents…"}
