@@ -1,18 +1,14 @@
-import {sleeve} from './sleeves.js?v=20261230-os-1';
 import {makeAtlas,prepareAtlas} from './atlas.js?v=20261231-reel-1';
 
 const route=()=>location.hash==='#showcase'?'discs':location.hash.slice(1)||'shelf';
 let sheet, serial=0;
 const $ = s => document.querySelector(s);
 const root = document.documentElement;
-let reelCut = root.dataset.cut==='pv';
 const library = $('#library'), stage = $('#stage');
 const quick = $('#quick'), prefs = $('#prefs');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const portrait = matchMedia('(max-aspect-ratio: 9/10)');
 const { maps, tapes, destinations, url } = window.dukeTools;
 const count = tapes.length;
-library.style.setProperty('--tape-count',count);
 $('#total').textContent=String(count).padStart(2,'0');
 const wrap = k => (k % count + count) % count;
 const number = i => String(wrap(i) + 1).padStart(2,'0');
@@ -75,63 +71,38 @@ const slots = tapes.map((t,i)=>{
     const step=i-wrap(position);
     select(position+(Math.abs(step)>count/2 ? step-Math.sign(step)*count : step));
   };
-  button.onfocus=()=>reveal(i);
+  // Moving the strip between pointerdown and click can send the release
+  // to a different button. Center pointer selections only after a click.
+  button.onfocus=()=>{if(button.matches(':focus-visible'))reveal(i);};
   $('#reel').append(button);
   return button;
 });
-// On short screens keep full-sized, tappable rows and slide whole rows into view.
-const rail=$('#reel'), viewport=$('#window');
-let visible=count, firstRow=0;
+// Center the selected tape in the horizontally scrolling tool strip.
+const viewport=$('#window');
 function reveal(i) {
-  if(reelCut){
-    const button=slots[i];
-    const left=button.offsetLeft + (button.offsetWidth-viewport.clientWidth)/2;
-    viewport.scrollTo({left,behavior:reduce?'instant':'smooth'});
-    return;
-  }
-  if(visible===count)return;
-  const row=viewport.clientHeight/visible;
-  // Base a reversal on the last destination, even during a smooth scroll.
-  firstRow=Math.min(i,Math.max(firstRow,i-visible+1));
-  viewport.scrollTo({top:row*firstRow,behavior:reduce?'instant':'smooth'});
+  const button=slots[i];
+  const left=button.offsetLeft + (button.offsetWidth-viewport.clientWidth)/2;
+  viewport.scrollTo({left,behavior:reduce?'instant':'smooth'});
 }
-function fitRail(){
-  if(!viewport.clientHeight)return;
-  if(reelCut){reveal(wrap(position));return;}
-  visible=Math.min(count,Math.max(1,Math.floor(viewport.clientHeight/30)));
-  rail.style.height=(100*count/visible)+'%';
-  firstRow=Math.max(0,wrap(position)-visible+1);
-  viewport.scrollTop=firstRow*viewport.clientHeight/visible;
-}
-new ResizeObserver(fitRail).observe(viewport);
+new ResizeObserver(()=>reveal(wrap(position))).observe(viewport);
 function layout() {
   const i=wrap(position);
   reveal(i);
   slots.forEach((button,index)=>{
-    const distance=Math.min(4,Math.abs(index-i));
-    button.style.setProperty('--depth',distance);
     button.setAttribute('aria-current',String(index === i));
     steps[index].classList.toggle('passed',index<i);
     steps[index].classList.toggle('current',index===i);
   });
-  const title = $('#titles h1');
-  const short = lang === 'en' ? [4.45,6.3,5.45,3.95,6.05,5.85,3.48,4.2,6.05][i] : 26.2/title.textContent.length;
-  title.style.setProperty('--size',portrait.matches?'min('+(short*2.83)+'vw, 9dvh)': 'min('+short+'vw, 16dvh)');
 }
 function describe(animate=0) {
   const i=wrap(position);
-  const [file,zh,en,sub,enter,open]=tapes[i];
+  const [file,zh,en,,enter,open]=tapes[i];
   $('#num').textContent=number(i);
   $('#titles h1').textContent = text(zh,en.toUpperCase());
-  $('#titles p').textContent=text(sub,zh);
   $('#open').href = url(file);
   $('#open span').textContent = text(enter,open);
   layout();
   if (!reduce && animate) {
-    for (const el of document.querySelectorAll('.hubs circle')){
-      el.getAnimations().forEach(a=>a.cancel());
-      el.animate([{rotate:'0deg'},{rotate:(animate*180)+'deg'}],{duration:470,easing:'ease-out'});
-    }
     for (const [el,travel] of [[$('#titles'),16],[$('#num'),10],[$('#open span'),7]]) {
       el.getAnimations().forEach(a=>a.cancel());
       el.animate([{opacity:.25,transform:'translateY('+(animate*travel)+'px) rotateX('+(-animate*22)+'deg)'},{opacity:1,transform:'none'}],
@@ -181,31 +152,30 @@ function select(k) {
 }
 $('#prev').onclick = ()=>select(position-1);
 $('#next').onclick = ()=>select(position+1);
+// The same horizontal navigation stays usable if artwork cannot load.
+function textCover(){
+  library.classList.remove('cut-intro','cut-full','cut-out');
+  document.querySelector('.meta .cut-replay')?.remove();
+  const cover=document.createElement('div');
+  cover.className='cut-hero cut-static';
+  const id=document.createElement('b'),name=document.createElement('strong');
+  cover.append('DUKE   /   PROXY OS',id,name);
+  stage.replaceChildren(cover);
+  function draw(k){
+    const i=wrap(k);
+    id.textContent=number(i);
+    name.textContent=text(tapes[i][1],tapes[i][2]);
+  }
+  return {show:draw,select:draw,refresh(){draw(position);},motion(){},hide(){},tilt(){},
+    pick(x,y){return cover.contains(document.elementFromPoint(x,y))?position:null;}};
+}
 function loadShelf() {
-  pending ??= import('./reel-cut.js?v=20261231-reel-1').then(async ({createShelf})=>{
-    model=await createShelf(stage,position,reduce,count,tapes);
-    if (onShelf) model.show(position);
+  pending ??= import('./reel-cut.js?v=20261231-reel-1').then(({createShelf})=>{
+    model=createShelf(stage,position,reduce,count,tapes);
+    if(onShelf)model.show(position);
   }).catch(()=>{
-    // Keep the catalogue navigable when 3D is unavailable.
-    if(reelCut){
-      reelCut=false;
-      delete root.dataset.cut;
-      document.querySelector('link[href*="reel-cut.css"]')?.remove();
-      stage.replaceChildren();
-      fitRail();
-    }
-    stage.classList.add('poster');
-    const cover=document.createElement('div');
-    stage.append(cover);
-    model={ show:draw,select:draw,refresh(){},motion(){},hide(){},pick(x,y){return cover.contains(document.elementFromPoint(x,y))?position:null;},tilt(){} };
-    const posters=new Map();
-    let current;
-    function draw(k) {
-      const i=current=wrap(k);
-      if(!posters.has(i))posters.set(i,sleeve(i));
-      posters.get(i).then(canvas=>{ if(i===current)cover.replaceChildren(canvas); });
-    }
-    draw(position);
+    model=textCover();
+    if(onShelf)model.show(position);
   });
 }
 
@@ -362,23 +332,6 @@ library.addEventListener('wheel',e=>{
 stage.addEventListener('touchstart',e=>{
   if (e.touches.length===1 && e.cancelable) e.preventDefault();
 },{passive:false});
-let slide;
-rail.onpointerdown=e=>{
-  if(e.button || !e.isPrimary)return;
-  if(reelCut)return; // Native horizontal scroll keeps taps and focus in sync.
-  slide={y:e.clientY,at:position,dragging:false};
-};
-rail.onpointermove=e=>{
-  if(!slide||!e.isPrimary)return;
-  const dy=slide.y-e.clientY;
-  if(!slide.dragging && Math.abs(dy)>9){
-    slide.dragging=true;
-    rail.setPointerCapture(e.pointerId);
-  }
-  if(slide.dragging)select(slide.at+Math.round(dy/(rail.offsetHeight/count)));
-};
-window.addEventListener('pointerup',()=>{slide=null;});
-window.addEventListener('pointercancel',()=>{slide=null;});
 let drag;
 stage.onpointerdown=e=>{
   if (e.button || !e.isPrimary) return;
@@ -396,7 +349,7 @@ stage.onpointermove=e=>{
   const d=Math.abs(dx)>Math.abs(dy)?dx:dy;
   if (Math.abs(d)>8) drag.moved=true;
   if (drag.moved) {
-    const step=reelCut?Math.max(64,Math.min(innerWidth*.14,148)):Math.max(92,Math.min(innerWidth*.18,186));
+    const step=Math.max(64,Math.min(innerWidth*.14,148));
     select(drag.at+Math.round(d/step));
   }
 };

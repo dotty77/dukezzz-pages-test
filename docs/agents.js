@@ -1,7 +1,7 @@
 const {carryBuildState,loadTrainingUI,loadBundledGear}=(()=>{
 // The URL is authoritative on reload and on shared links, including hash-only navigation.
 const tiers=['starter','advanced','peak'];
-const selectionKeys=['cinema','rank','tier','gains','playstyle'];
+const selectionKeys=['cinema','rank','tier','gains','playstyle','four','two'];
 const remembered=new Map();
 function buildState(id){
   const query=new URLSearchParams(location.hash.slice(1));
@@ -12,13 +12,14 @@ function buildState(id){
     return own&&/^\d$/.test(raw)&&Number(raw)<=max?Number(raw):fallback;
   };
   const index=own?tiers.indexOf(query.get('tier')):-1;
-  return {cinema:pick('cinema',6,0),rank:pick('rank',5,1),stage:index<0?1:index,
+  const setId=key=>own&&/^\d{5}$/.test(query.get(key))?query.get(key):'';
+  return {four:setId('four'),two:setId('two'),cinema:pick('cinema',6,0),rank:pick('rank',5,1),stage:index<0?1:index,
     delta:own&&query.get('gains')==='1',alt:own&&query.get('playstyle')==='alt'};
 }
 function syncBuildState(id,state){
   const params=new URLSearchParams(location.hash.slice(1));
   if(params.get('agent')!==String(id))return;
-  const values=[state.cinema,state.rank,tiers[state.stage],state.delta?'1':null,state.alt?'alt':null];
+  const values=[state.cinema,state.rank,tiers[state.stage],state.delta?'1':null,state.alt?'alt':null,state.four||null,state.two||null];
   for(const [i,key] of selectionKeys.entries()){
     if(values[i]!=null)params.set(key,values[i]);else params.delete(key);
   }
@@ -486,7 +487,7 @@ return Promise.resolve({renderTraining});
 }
 let pendingGear;
 function loadBundledGear(){
-return pendingGear??=import('./disc-planner-core.js?v=20261231-graduation-1').then(({samples,propNames,statLabels,STAT_GROUPS,formatProperty})=>{
+return pendingGear??=import('./disc-planner-core.js?v=20261231-builds-1').then(({samples,propNames,statLabels,stages,STAT_GROUPS,formatProperty,calculatePanel})=>{
 const stateFor=buildState;
 
 const el=(tag,cls='',zh='',en='')=>{
@@ -497,6 +498,28 @@ const el=(tag,cls='',zh='',en='')=>{
 const btn=(cls,...text)=>{const b=el('button',cls,...text);b.type='button';return b;};
 const label=(pair,cls='')=>el('span',cls,...pair);
 const subName=(id,sharp)=>sharp&&id===21103?['普通暴伤','Initial CRIT DMG']:propNames[id];
+function plannerLink(gear,state){
+  const query=new URLSearchParams({agent:gear.id,tier:stages[state.stage][0],cinema:state.cinema,rank:state.rank,
+    four:gear.discs[0].setId,two:gear.discs[5].setId});
+  const lang=new URLSearchParams(location.search).get('lang');
+  if(lang)query.set('lang',lang);
+  return 'disc-planner.html?'+query;
+}
+const formatRate=raw=>Number((raw/100).toFixed(2))+'%';
+function triggerNote(column,short=false){
+  const c=column.config;
+  if(c.discs[0].setId!=='34400')return null;
+  const extra=c.id==='1391'&&c.cinema>0;
+  const rolls=column.rolls[20103],rate=Number((column.values[201]/100).toFixed(2));
+  if(short){
+    const base=formatRate(column.values[201]-rolls*240),formula=base+' + '+rolls+' × 2.4% = '+rate+'%';
+    return el('p','gear-window','暴击率 · '+formula+(extra?'，1 影入场另加 12%':''),
+      'CRIT Rate · '+formula+(extra?' plus 12% from M1 on entry':''));
+  }
+  return el('p','gear-window',
+    '暴击率词条 × '+rolls+'，场外 '+rate+'%'+(extra?'，1 影入场另加 12%':'')+'。发动强化特殊技或连携技时暴击率需达 50%，才能为全队提供 8% 锐化增伤，持续 25 秒。',
+    rolls+' CRIT Rate rolls give '+rate+'% on the stat screen'+(extra?' plus 12% from M1 on entry':'')+'. At 50% CRIT Rate or more, EX Specials and Chain Attacks grant the squad 8% Sharp DMG for 25s.');
+}
 function slots(ids){
   const box=el('div','gear-slots');
   ids.forEach((id,i)=>{
@@ -513,6 +536,18 @@ function setBadge(disc,count,picture){
 const summary=(zh,en)=>{
   const box=el('details','gear-more');box.append(el('summary','',zh,en));return box;
 };
+function sourceSheet(sample,column,sources,data,equipment){
+  const sheet=summary('查看场外属性来源','Stat panel breakdown');
+  sheet.classList.add('gear-source-sheet');
+  const groups=sample.focus.map(key=>STAT_GROUPS[key]);
+  if(sample.sharp)groups.push(211,213);
+  const pair=equipment.discs[column.config.discs[5].setId];
+  sheet.append(el('p','gear-fine','两件套 · '+pair.name+' · '+pair.twoPiece,'2pc '+pair.nameEn+' · '+pair.twoPieceEn));
+  for(const group of groups)sheet.append(statBreakdown(column,group,sources,data,equipment));
+  sheet.append(el('p','gear-fine','以上为实装数值。生命的百分比加成向上取整，其他基础属性及各项转化分别向下取整。战斗增益另计。',
+    'These are the actual equipped stats. Percentage HP gains round up. Other base calculations and individual conversions round down. Combat buffs are separate.'));
+  return sheet;
+}
 function allocation(sample,column){
   const box=el('div','gear-allocation');
   const header=el('div','gear-mark'),bar=el('div','gear-bar'),legend=el('div','gear-rolls');
@@ -554,6 +589,13 @@ function allocation(sample,column){
   // equipment table and planner comparison in their original stat units.
   const id=column.config.id,v=column.values;
   const effect=(zh,en)=>box.append(el('p','gear-window',zh,en));
+  const trigger=triggerNote(column);
+  if(trigger)box.append(trigger);
+  if(sample.window&&v[201]>column.targets[201]){
+    const actual=formatRate(v[201]),combat=formatRate(v[201]+sample.window.rate);
+    effect('配装实际暴击率 '+actual+'，指定招式实战 '+combat+'。超过 100% 的部分不计收益，表内只列所需值。',
+      'Actual CRIT Rate is '+actual+' on the stat screen and '+combat+' for the specified attacks. The table excludes excess above 100% in combat.');
+  }
   const bonus=group=>column.effects.filter(x=>x.group===group).reduce((n,x)=>n+x.bonus,0);
   if(['1501','1511','1541','1641','1651'].includes(id)){
     const mastery=id==='1651'?90:bonus(312);
@@ -579,7 +621,7 @@ function allocation(sample,column){
   return box;
 }
 // Keep the rollable panel separate from the capped benchmark used by the planner.
-function armorerSummary(column,data){
+function armorerSummary(column,data,equipment,sources){
   const box=el('aside','gear-ceiling gear-armorer');
   const {combatRate,chance,conversion,crit,cap}=column.armorer;
   const fmt=n=>formatProperty(201,n,data);
@@ -601,7 +643,12 @@ function armorerSummary(column,data){
   const additional=column.config.id==='1601'?
     ['队内有击破、防护或另一位锋御时，众愿一心使锐暴伤害从 150% 提至 175%，持续 45 秒。','With a Stun, Defense or another Armorer teammate, the Additional Ability raises Laceration DMG from 150% to 175% for 45s.']:
     ['队内有击破、同属性或另一位锋御时，自身或队友触发毁伤可使锐暴伤害从 150% 提至 175%，持续 40 秒。','With a Stun, same-attribute or another Armorer teammate, triggering the Additional Ability raises Laceration DMG from 150% to 175% for 40s.'];
-  rules.append(el('p','',crit.note,crit.noteEn),el('p','',...trigger),
+  const pair=equipment.discs[column.config.discs[5].setId],bonus=combatRate-column.values[201];
+  const equation=fmt(column.values[201])+' + '+fmt(bonus)+' = '+fmt(combatRate);
+  rules.append(statBreakdown(column,201,sources,data,equipment),
+    el('p','gear-pair-effect','两件套 · '+pair.name+' · '+pair.twoPiece,'2pc '+pair.nameEn+' · '+pair.twoPieceEn),
+    el('strong','', '实战暴击率 · '+equation,'Combat CRIT Rate · '+equation),
+    el('p','gear-combat-bonuses',crit.note,crit.noteEn),el('p','',...trigger),
     el('p','','每 1% 初始暴伤转为 0.35% 暴击率。实战暴击率超过 100% 的部分决定额外锐暴概率，达到 200% 时必定触发。场外面板未计队友和额外能力增益。',
       'Every 1% of initial CRIT DMG gives 0.35% CRIT Rate. The portion above 100% is the chance of an extra Laceration, guaranteed at 200%. The stat panel excludes squad and Additional Ability buffs.'),el('p','',...additional));
   box.append(title,line,base,rules);
@@ -653,7 +700,7 @@ function capSummary(sample,column,data,alternative){
       '1661':['守护咏叹的防御加成上限随特殊技等级变化，生命门槛固定。额外生命仍能提高护盾上限。','Special level changes Guardian Aria’s DEF cap. The HP threshold stays fixed. Extra HP can still improve shields.'],
       '1621':['触发浸染或净化后，对应属性和风属性伤害可享受分享，持续 50 秒。普通队友最多获得 40% 暴伤，锋御队友最多获得 20% 锐暴伤害。','For 50s after Contamination or Cleanse, matching and Wind damage benefit from up to 40% CRIT DMG or 20% Laceration DMG for Armorers.'],
       '1631':['暴击转攻击需要支援、击破或同阵营队友激活额外能力。','CRIT converts to ATK with a Support, Stun or same-faction teammate.'],
-      '1361':['按如影相随三层和额外能力激活计算，达标后优先补暴伤和攻击。','Assumes three Shadow Harmony stacks and the Additional Ability. Favor CRIT DMG and ATK next.']
+      '1361':sample.plan.fourPieceId==='34400'?['额外能力激活时，实战暴击达到 90% 即可吃满追加失衡。','With the Additional Ability, Aftershock Daze caps at 90% combat CRIT Rate.']:['按如影相随三层和额外能力激活计算，达标后优先补暴伤和攻击。','Assumes three Shadow Harmony stacks and the Additional Ability. Favor CRIT DMG and ATK next.']
     }[column.config.id];
     if(note)box.append(el('p','',...note));
     else if(value>cap&&group===201)box.append(el('p','',
@@ -665,13 +712,188 @@ function capSummary(sample,column,data,alternative){
   }
   return box;
 }
+const pairReasons={
+  sharp:['极限档先比较额外锐暴概率，再选防御力高的搭配。穿透收益取决于敌方防御。','At Peak, compare extra Laceration chance first, then DEF. PEN depends on enemy DEF.'],
+  offense:['同类输出套先比较极限档的攻击力或贯穿力 × 暴击期望。同分再比较大毕业和小毕业。属性增伤、穿透和回能需另看敌人与循环。','Compare ATK or Sheer Force × the expected CRIT multiplier at Peak. Advanced and Starter break ties. Elemental DMG, PEN and Regen need a separate matchup or rotation check.'],
+  share:['先看各档能否达到分享或护盾门槛。小毕业就能达标时，优先回能，再看还剩多少词条。','Check the buff or shield cap at each tier. If Starter already meets it, favor Energy Regen, then spare rolls.'],
+  impact:['先保虎啸分享和套装所需的暴击率。小毕业就能达标时，优先冲击力。','Meet Tiger’s Roar and set requirements first. If Starter meets both, favor Impact.'],
+  daze:['先比较各档的追加失衡门槛，均达标时优先冲击力。','Compare each tier against the Aftershock Daze cap, then favor Impact.'],
+  regen:['优先保证回能转化，回能相同的套装可按词条质量选择。','Prioritize the Energy Regen conversion. If Regen is equal, choose the better substats.'],
+  conversion:['极限档优先满暴，再比较攻击与含核心 F 60% 暴伤的期望。未计队友或额外能力的攻击加成。','Aim for full combat CRIT at Peak, then compare ATK and CRIT including 60% CRIT DMG from Core F. Squad and Additional Ability ATK buffs are excluded.'],
+  stun:['优先满足极限档暴击转化。洛克茜同时看回能转化，其他角色再看前两档暴击率。','Prioritize the Peak CRIT conversion. Also check Regen conversion for Roxy, or CRIT at lower tiers for other Stunners.'],
+  proficiency:['先保分享门槛，再看异常精通。循环和异常触发频率会改变实际收益。','Prioritize any share cap, then Anomaly Proficiency. Actual results depend on the rotation and Anomaly frequency.'],
+  mastery:['优先考虑技能需要的攻击与异常掌控，临时掌控增益另计。','Prioritize ATK and Anomaly Mastery requirements. Temporary Mastery buffs are separate.'],
+  route:['沿用当前打法的推荐顺序。实际收益还取决于配队、敌人或技能循环，可按下方实装值选择。','This order follows the selected playstyle. Squad, enemy and rotation can change the result. Compare the equipped stats below.']
+};
+// Both tabs expose the same pairs and recommendation. Choose a reviewed
+// pair to rebuild all tiers, unlike the fixed-roll trial below the panel.
+function pairPicker(plan,preferred,active,equipment,picture,onPick){
+  const choices=el('div','gear-options');
+  if(plan.twoPieceIds.length<2)return choices;
+  const title=el('span','','选择二件套','Select a pair');
+  choices.setAttribute('role','group');
+  choices.setAttribute('aria-label','选择二件套');
+  choices.dataset.i18nAriaLabelEn='Select a pair';
+  choices.append(title);
+  for(const id of plan.twoPieceIds){
+    const disc=equipment.discs[id],option=btn('gear-choice');
+    option.dataset.id=id;
+    option.setAttribute('aria-pressed',String(id===active));
+    option.append(picture(disc.icon),el('span','',disc.name,disc.nameEn));
+    if(id===preferred)option.append(el('small','','推荐','Auto'));
+    option.onclick=()=>onPick(id);
+    choices.append(option);
+  }
+  return choices;
+}
+function pairComparison(sample,index,data,equipment,choose){
+  const preferred=equipment.discs[sample.automatic],active=sample.config.discs[5].setId;
+  const auto=sample.options.find(x=>x.config.discs[5].setId===sample.automatic);
+  const mode=auto.rating?.kind||'route';
+  const box=summary('对比两件套 · 推荐'+preferred.name,'Compare pairs · Recommended '+preferred.nameEn);
+  box.classList.add('gear-comparison');
+  box.append(el('p','gear-fine',...pairReasons[mode]));
+  const column=sample.columns[index];
+  const basis=el('div','gear-pair-basis');
+  basis.append(el('strong','',column.zh+' · '+column.count+' 次有效词条',column.en+' · '+column.count+' useful rolls'));
+  if(sample.pinned){
+    const reset=btn('gear-back','恢复自动选择','Use automatic selection');
+    reset.onclick=()=>choose('');
+    basis.append(reset);
+  }
+  box.append(basis);
+  for(const option of sample.options){
+    const c=option.columns[index],id=c.config.discs[5].setId,set=equipment.discs[id];
+    const button=btn('gear-candidate');
+    button.dataset.id=id;
+    button.setAttribute('aria-pressed',String(active===id));
+    const name=el('strong','',set.name,set.nameEn);
+    const kind=id===active?(sample.pinned?['手选','Manual']:['当前','Current']):id===sample.automatic?['推荐','Auto']:['试用','Try'];
+    const header=el('span','gear-pair-basis');
+    header.append(name,label(kind));
+    const detail=i=>{
+      const stats=option.focus.map(key=>statLabels[key][i]+' '+formatProperty(STAT_GROUPS[key],c.values[STAT_GROUPS[key]],data));
+      if(c.armorer)stats.push(['实战暴击 ','Combat CRIT '][i]+formatRate(c.armorer.combatRate));
+      if(mode==='offense'&&option.rating){
+        const relative=100*(option.rating.values[2-index]/auto.rating.values[2-index]-1);
+        const delta=relative===0?'0%':Math.abs(relative)<.01?'<0.01%':(relative>0?'+':'')+Number(relative.toFixed(2))+'%';
+        stats.push(['同档期望差 ','vs. auto at this tier '][i]+delta);
+      }
+      return stats.join(' · ');
+    };
+    const main=i=>c.config.discs.slice(3).map(d=>propNames[d.mainId][i]).join(' / ');
+    button.append(header,el('span','',set.twoPiece+' · '+main(0),set.twoPieceEn+' · '+main(1)),
+      el('span','gear-pair-stats',detail(0),detail(1)));
+    button.onclick=()=>choose(id);
+    box.append(button);
+  }
+  return box;
+}
+// Trial changes only the set IDs. Keep the sample immutable and separate
+// from both the planner save and the optimized 4+2 recommendations.
+function trialSets(trial,sample,column,agent,profile,equipment,data){
+  const view=summary('试换任意套装','Try other Drive Disc sets');
+  view.classList.add('gear-custom');
+  const original=column.config;
+  const defaults=original.discs.map(d=>d.setId);
+  const patterns=[[4,2],[2,2,2],[1,1,1,1,1,1]];
+  const controls=el('div','gear-patterns'),picks=el('div','gear-picks'),out=el('div','gear-result');
+  out.setAttribute('aria-live','polite');
+  const reset=btn('gear-restore','恢复本档','Reset');
+  const tabs=patterns.map((pattern,i)=>{
+    const tab=i===2?btn('','逐盘','By slot'):btn('',pattern.join(' + '));
+    tab.onclick=()=>{trial.mode=i;selectors();};
+    return tab;
+  });
+  reset.onclick=()=>{trial.ids=null;selectors();render();};
+  controls.append(...tabs,reset);
+  function selectors(){
+    const ids=trial.ids||defaults;
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(trial.mode===i)));
+    let offset=0;
+    picks.replaceChildren();
+    const groups=patterns[trial.mode];
+    picks.dataset.count=groups.length;
+    for(const length of groups){
+      const start=offset,end=offset+=length;
+      const slots='0'+(start+1)+(length===1?'':'–0'+end);
+      const field=el('label'),select=el('select');
+      const id=ids.slice(start,end).every(k=>k===ids[start])?ids[start]:'';
+      if(!id){
+        const mixed=el('option','','混搭','Mixed');mixed.value='';mixed.disabled=true;select.append(mixed);
+      }
+      for(const [key,set] of Object.entries(equipment.discs)){
+        const item=el('option','',set.name,set.nameEn);item.value=key;select.append(item);
+      }
+      select.value=id;
+      select.onchange=()=>{
+        trial.ids=(trial.ids||defaults).slice();
+        trial.ids.fill(select.value,start,end);
+        select.querySelector('option[disabled]')?.remove();
+        render();
+      };
+      field.append(el('span','',slots),select);picks.append(field);
+    }
+  }
+  function render(){
+    const ids=trial.ids||defaults;
+    const c={...original,discs:original.discs.map(d=>({...d,setId:ids[d.slot-1]}))};
+    const panel=calculatePanel(c,data,true);
+    const groups=new Set(sample.focus.map(k=>STAT_GROUPS[k]));
+    if(sample.sharp){groups.add(213);groups.add(211);}
+    for(const g of Object.keys(panel.values).map(Number)){
+      if(g!==30502&&panel.values[g]!==column.values[g]&&panelStatName(g))groups.add(g);
+    }
+    const table=el('table','gear-trial-table'),header=table.createTHead().insertRow(),body=table.createTBody();
+    for(const pair of [['场外属性','Stat'],['原配装','Original'],['试换后','Trial'],['变化','Change']]){
+      const th=el('th','',...pair);th.scope='col';header.append(th);
+    }
+    const math=summary('试换后的属性来源','Trial stat breakdown');
+    math.open=Boolean(out.querySelector('details')?.open);
+    for(const g of groups){
+      const row=body.insertRow(),before=column.values[g],after=panel.values[g],delta=after-before;
+      const th=el('th','',...panelStatName(g,sample.sharp));th.scope='row';row.dataset.stat=g;row.append(th);
+      for(const [i,n] of [before,after,delta].entries()){
+        const cell=row.insertCell(),fmt=lang=>i===2&&!n?'—':(i===2&&n>0?'+':'')+formatPanelValue(g,n,lang);
+        cell.append(el('span','',fmt('zh-CN'),fmt('en-US')));
+      }
+      math.append(statBreakdown({...panel,armorer:sample.sharp},g,panel.sources,data,equipment));
+    }
+    out.replaceChildren(table);
+    if(sample.sharp){
+      const resolved=resolveGraduation(agent,profile,equipment,c.cinema,c.weaponId?c.refinement:0,
+        {...c,initialDefense:panel.values[131]});
+      const crit=resolved.rows.find(row=>row.key==='critRate');
+      const {rate,chance,cap}=armorerCombat(panel,crit);
+      const formula=formatRate(panel.values[201])+' + '+formatRate(20000-cap)+' = '+formatRate(rate);
+      out.append(el('p','gear-trial-crit',
+        '实战暴击率 '+formula+'，额外锐暴概率 '+formatRate(chance)+'。场外目标 '+formatRate(cap)+'。',
+        'Combat CRIT Rate '+formula+'. Extra Laceration chance '+formatRate(chance)+'. Panel target '+formatRate(cap)+'.'),
+        el('p','gear-fine',crit.note,crit.noteEn));
+    }
+    out.append(renderSetEffects(panel,equipment),math);
+  }
+  function init(){
+    if(view.children.length>1)return;
+    view.append(el('p','gear-fine',column.zh+' · 只更换套装，保留当前音擎和六张盘的主副词条。百分比变化按百分点计算。试换不写入存档。',
+      column.en+' · Test set bonuses with the same W-Engine, main stats and rolls. Changes to % stats are in percentage points. Your saved build stays unchanged.'),
+      controls,picks,out);
+    selectors();render();
+  }
+  view.open=trial.open;
+  if(view.open)init();
+  view.ontoggle=()=>{if(view.isConnected){trial.open=view.open;if(view.open)init();}};
+  return view;
+}
 function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
   const state=stateFor(agent.id);
   let firstRender=true;
-  return {state,render(config,planner){
+  let compareOpen=false;
+  const trial={mode:0,open:false,ids:null};
+  return {state,render(config,planner,rerender){
     if(!firstRender)syncBuildState(agent.id,state);
     firstRender=false;
-    const sample=samples(build,agent,profile,equipment,data,config.cinema,config.refinement);
+    const sample=samples(build,agent,profile,equipment,data,config.cinema,config.refinement,{...state,compare:true});
     const {columns,focus}=sample,gear=sample.config;
     // The legacy guide renders below this view. Match its equipment assumption
     // to the real six discs instead of inferring a high DEF set bonus.
@@ -682,7 +904,7 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
         configurationNoteEn:'Uses the DEF of these discs. Initial CRIT DMG conversion is already included in panel CRIT Rate.'
       });
     }
-    const alternative=sample.share&&config.refinement?samples(build,agent,profile,equipment,data,config.cinema,0).columns:null;
+    const alternative=sample.share&&config.refinement?samples(build,agent,profile,equipment,data,config.cinema,0,state).columns:null;
     const root=el('div','gear-view'),info=el('div','gear-info'),engine=equipment.engines[gear.weaponId];
 
     info.append(el('span','gear-engine',engine?'专武 · '+engine.name+' '+gear.refinement+' 阶':'未装备音擎',
@@ -695,9 +917,20 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
     jump.append(setBadge(equipment.discs[gear.discs[0].setId],4,picture),el('span','gear-plus','+'),
       setBadge(equipment.discs[gear.discs[5].setId],2,picture),el('span','gear-arrow','配盘依据 →','Build notes →'));
     jump.onclick=()=>navigate('discs');
+    if(sample.options.length>1){
+      const picker=pairPicker(sample.plan,sample.automatic,gear.discs[5].setId,equipment,picture,two=>{
+        if(two===gear.discs[5].setId)return;
+        const host=root.parentElement;
+        const focus=picker.contains(document.activeElement);
+        selectPair(two);
+        if(focus)host?.querySelector('.gear-options [aria-pressed=true]')?.focus({preventScroll:true});
+      });
+      toolbar.append(picker);
+    }
     toolbar.append(jump,slots(gear.discs.slice(3).map(d=>d.mainId)));
     const capBox=el('div');capBox.setAttribute('aria-live','polite');
     const details=el('div','gear-selection');details.setAttribute('aria-live','polite');
+    const comparisons=el('div','gear-comparison-host'),trialHost=el('div');
     const buttons=columns.map((column,i)=>{
       const th=el('th'),button=btn('gear-stage');th.scope='col';
       const bars=el('span','gear-signal');
@@ -712,21 +945,39 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
       };
       th.append(button);head.append(th);return button;
     });
+    function selectPair(two){
+      state.four=(two||sample.plan!==build.sets[0])?sample.plan.fourPieceId:'';
+      state.two=two;
+      compareOpen=Boolean(comparisons.querySelector('details')?.open);
+      rerender();
+    }
     function choose(index,initial=false){
       state.stage=index;
       if(!initial)syncBuildState(agent.id,state);
       table.dataset.stage=columns[index].key;
       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
       const open=details.querySelector('details')?.open;
-      details.replaceChildren(allocation(sample,columns[index]));
+      const keepSources=details.querySelector('.gear-source-sheet')?.open;
+      const sources=calculatePanel(columns[index].config,data,true).sources;
+      const sheet=sourceSheet(sample,columns[index],sources,data,equipment);
+      sheet.open=Boolean(keepSources);
+      details.replaceChildren(allocation(sample,columns[index]),sheet);
       if(sample.sharp){
         const open=capBox.querySelector('details')?.open;
-        capBox.replaceChildren(armorerSummary(columns[index],data));
+        capBox.replaceChildren(armorerSummary(columns[index],data,equipment,sources));
         capBox.querySelector('details').open=Boolean(open);
       }else if(sample.comparison)capBox.replaceChildren(capSummary(sample,columns[index],data,alternative?.[index]));
       details.querySelector('details').open=Boolean(open);
-      const query=new URLSearchParams({agent:agent.id,tier:columns[index].key,cinema:config.cinema,rank:config.refinement});
-      planner.href='disc-planner.html?'+query;
+      trialHost.replaceChildren(trialSets(trial,sample,columns[index],agent,profile,equipment,data));
+      planner.href=plannerLink(gear,state);
+      if(sample.options.length>1){
+        const open=comparisons.querySelector('details')?.open??compareOpen;
+        const view=pairComparison(sample,index,data,equipment,selectPair);
+        comparisons.replaceChildren(view);
+        view.open=open;
+        compareOpen=open;
+        view.ontoggle=()=>{if(view.isConnected)compareOpen=view.open;};
+      }
     }
     function renderNumbers(){
       delta.setAttribute('aria-pressed',String(state.delta));
@@ -758,30 +1009,33 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
     }else if(!sample.sharp&&sample.comparison?.group!==201&&focus.includes('critRate')&&sample.limit<100){
       root.append(el('p','gear-callout','按指定招式和增益全覆盖估算，面板暴击留到 '+Number(sample.limit.toFixed(2))+'% 即可。覆盖不足时可提高。','With full trigger coverage, budget '+Number(sample.limit.toFixed(2))+'% CRIT Rate on the stat screen. Allow more for lower uptime.'));
     }
-    root.append(toolbar,details);
+    root.append(toolbar,comparisons,trialHost,details);
     const mechanism=el('div','gear-advice');
-    if(agent.id!=='1661'&&!sample.sharp){
-      mechanism.append(el('p','',build.sets[0].conditions[0],build.sets[0].conditionsEn[0]));
+    if(agent.id!=='1661'&&!sample.sharp&&sample.plan.conditions?.[0]){
+      mechanism.append(el('p','',sample.plan.conditions[0],sample.plan.conditionsEn[0]));
       root.append(mechanism);
     }
     const method=summary('三档目标怎么算','How the tiers work');
     if(sample.sharp)method.append(el('p','',
-      '小毕业和大毕业保留防御词条，极限追求优先保证额外锐暴。先用最少词条达标，同样次数下尽量少溢出，其余分配给防御。规划器只看所需暴击率和防御，不单独要求普通暴伤。',
-      'Starter and Advanced reserve DEF rolls. Peak prioritizes guaranteed Laceration with the fewest rolls, then the least excess. Remaining rolls go to DEF. The planner counts the conversion once and sets no separate CRIT DMG goal.'));
+      '自动配装先比较极限档的额外锐暴概率，概率相同时优先防御更高的两件套。小毕业和大毕业保留防御词条，极限追求优先保证额外锐暴。先用最少词条达标，同样次数下尽量少溢出，其余分配给防御。规划器只看所需暴击率和防御，不单独要求普通暴伤。',
+      'Auto selection compares CRIT and DEF pairs by Peak Laceration chance, then DEF. Starter and Advanced reserve DEF rolls. Peak prioritizes guaranteed Laceration with the fewest rolls, then the least excess. Remaining rolls go to DEF. The planner counts the conversion once and sets no separate CRIT DMG goal.'));
     else if(sample.comparison?.group===201&&agent.id!=='1361')method.append(el('p','',
       '极限追求优先达到转化门槛。表中只列所需暴击率，所选配装的实际数值见表下方。',
       'Peak prioritizes the conversion cap. The table shows the required CRIT Rate. The selected build’s actual value appears below.'));
     if(sample.window){
       const bonuses=sample.window.active;
       method.append(el('p','',
-        '固定主属性和双暴词条总数后，先满足技能与套装条件，再比较暴击率与暴伤的乘积。只估算对应招式，不包含队友额外增益。',
-        'With fixed main stats and CRIT rolls, satisfy skill and set breakpoints first, then maximize CRIT Rate × CRIT DMG for the specified attacks. Extra squad buffs are excluded.'));
+        '先满足技能与套装条件。普通暴击期望倍率为 1 + 实战暴击率（最多 100%）× 实战暴伤。只估算指定招式，不计队友增益。',
+        'After skill and set requirements, compare 1 + combat CRIT Rate (capped at 100%) × combat CRIT DMG. Applies to the listed attacks without squad buffs.'));
+      if(['Attack','Rupture'].includes(data.agents[agent.id].ProfessionType)||agent.id==='1091')method.append(el('p','',
+        '在主属性不变的前提下，比较场外攻击力或贯穿力乘以暴击期望的结果，分配输出词条。实战中额外的攻击力或贯穿力会改变最合适的分配。',
+        'With main stats fixed, compare initial ATK or Sheer Force × the expected CRIT multiplier. Extra ATK or Sheer Force in combat can shift the best split.'));
       if(bonuses.length)method.append(el('p','',
         '分配时计入的实战暴伤为 '+bonuses.map(x=>x.zh+' +'+x.amount+'%').join('、')+'。这些增益不计入场外值。',
         'Combat CRIT DMG used for allocation only · '+bonuses.map(x=>x.en+' +'+x.amount+'%').join(', ')+'.'));
     }
     if(sample.share)method.append(el('p','','优先用最少词条达到分享门槛。若该档无法达标，按本套主属性下能达到的数值计算。','Meet share caps with as few rolls as possible. When out of reach, use the best achievable value for this tier and these main stats.'));
-    method.append(el('p','','DUKE 在首选 4 + 2 上分别分配 21、31、39 次有效副词条，包含初始词条。三档分别模拟成型、进阶和高投入配装，极限追求代表高投入样例。','DUKE allocates 21, 31 and 39 useful rolls including starting lines to the featured 4 + 2. Peak is a high-investment example.'),
+    method.append(el('p','','DUKE 在所选 4 + 2 上分别分配 21、31、39 次有效副词条，包含初始词条。三档分别模拟成型、进阶和高投入配装，极限追求代表高投入样例。','DUKE allocates 21, 31 and 39 useful rolls including starting lines to the selected 4 + 2. Peak is a high-investment example.'),
       el('p','','角色与所选专武均为 60 级。不装备音擎时不计任何音擎属性或效果。场外值包含初始转化，触发增益只影响词条分配。冲击力、回能等没有副词条的属性可保持相同。','Agent and signature are Lv. 60. An empty W-Engine slot grants no stats or effects. Initial conversions are included. Conditional buffs inform roll choices only. Stats without substats, such as Impact and Energy Regen, can stay fixed.'),
       el('p','gear-fine','技能与套装依据 · Gachabase 正式服 · 面板复核 2026-12-31','Skills and sets · Gachabase release · Panels reviewed 2026-12-31'));
     root.append(method);
@@ -793,9 +1047,11 @@ function renderBuild(agent,build,equipment,tools){
   const {picture,sourceLink,renderSlotFiveGuide,renderSlotFiveSources,navigate}=tools;
   const root=el('section','gear-view gear-build');
   const state=stateFor(agent.id);
-  const gear=tools.profile?samples(build,agent,tools.profile,equipment,tools.panelData,state.cinema,state.rank).config:null;
-  const main=gear?gear.discs.slice(3).map(d=>d.mainId):[4,5,6].map(i=>build.mainStatIds[i][0]);
-  const header=el('div','gear-title'),go=btn('gear-back','查看首选面板 →','Featured build →');
+  const header=el('div','gear-title'),go=btn('gear-back','查看此方案面板 →','View build stats →');
+  const recommendation=el('div','gear-recommendation'),link=el('a','graduation-planner');
+  recommendation.setAttribute('aria-live','polite');
+  const calculate=(four,two)=>tools.profile?
+    samples(build,agent,tools.profile,equipment,tools.panelData,state.cinema,state.rank,{four,two}):null;
   go.onclick=()=>navigate('graduation');
   header.append(el('h3','','驱动盘搭配','Drive Discs'),go);
   const planList=el('div','gear-switch'),stage=el('div','gear-sets');
@@ -812,16 +1068,25 @@ function renderBuild(agent,build,equipment,tools){
     if(disc.source?.provider==='Gachabase')part.append(sourceLink(disc.source));
     return part;
   }
-  function preview(index){
+  function preview(index,initial=false){
     const plan=build.sets[index];
     [...planList.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
     const copy=el('div','gear-reason');
     copy.append(el('p','',plan.reason,plan.reasonEn));
     if(plan.conditions?.length)copy.append(el('p','gear-note',plan.conditions[0],plan.conditionsEn[0]));
-    const choices=el('div','gear-options'),group=el('div','gear-pair'),two=el('div','gear-two');
+    const group=el('div','gear-pair'),two=el('div','gear-two');
     two.setAttribute('aria-live','polite');
-    const preferred=!index&&gear&&plan.twoPieceIds.includes(gear.discs[5].setId)?gear.discs[5].setId:plan.twoPieceIds[0];
-    function choose(id){
+    const automatic=calculate(plan.fourPieceId);
+    const preferred=automatic?.config.discs[5].setId||plan.twoPieceIds[0];
+    const pinned=initial&&plan.fourPieceId===state.four&&plan.twoPieceIds.includes(state.two);
+    function choose(id,manual=true){
+      const sample=id===preferred?automatic:calculate(plan.fourPieceId,id);
+      recommend(sample,plan,id);
+      if(manual||!initial){
+        state.four=manual||index?plan.fourPieceId:'';
+        state.two=manual?id:'';
+        syncBuildState(agent.id,state);
+      }
       for(const b of choices.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.id===id));
       const part=card(id,2);
       if(id!==preferred){
@@ -833,16 +1098,9 @@ function renderBuild(agent,build,equipment,tools){
       }
       two.replaceChildren(part);
     }
-    if(plan.twoPieceIds.length>1){
-      choices.append(el('span','','预览二件套 · 选一组','Preview one pair'));
-      plan.twoPieceIds.forEach((id,i)=>{
-        const disc=equipment.discs[id],option=btn('gear-choice');option.dataset.id=id;
-        option.append(picture(disc.icon),el('span','',disc.name,disc.nameEn));
-        if(id===preferred)option.append(el('small','','首选','First'));
-        option.onclick=()=>choose(id);choices.append(option);
-      });
-    }
-    group.append(card(plan.fourPieceId,4),two);choose(preferred);
+    const selected=pinned?state.two:preferred;
+    const choices=pairPicker(plan,preferred,selected,equipment,picture,choose);
+    group.append(card(plan.fourPieceId,4),two);choose(selected,false);
     stage.replaceChildren(copy,choices,group);
   }
   if(build.sets.length>1){
@@ -853,29 +1111,46 @@ function renderBuild(agent,build,equipment,tools){
       button.onclick=()=>preview(i);planList.append(button);
     });
   }
-  preview(0);
-  const sub=el('div','gear-priorities');
-  sub.append(el('strong','',build.effectiveSubstats.primaryIds.length?'副词条优先级':'补充个人输出',
-    build.effectiveSubstats.primaryIds.length?'Substat priority':'Personal damage only'));
-  build.review.sub.forEach((id,i)=>{
-    const item=el('span','gear-prio');item.append(el('b','',String(i+1)),label(subName(id,['1601','1611'].includes(agent.id))));sub.append(item);
-  });
-  root.append(el('h4','','推荐主词条','Recommended main stats'));
-  if(gear&&(main[0]!==build.mainStatIds[4][0]||gear.discs[5].setId!==build.sets[0].twoPieceIds[0])){
-    root.append(el('p','gear-fine','已按毕业面板选择的影画与音擎调整暴击配装。','CRIT setup adjusted for the selected Mindscape and W-Engine.'));
+  function recommend(sample,plan,id){
+    const model=sample?.model||build,gear=sample?.config;
+    const main=gear?gear.discs.slice(3).map(d=>d.mainId):[4,5,6].map(i=>model.mainStatIds[i][0]);
+    const sub=el('div','gear-priorities'),primary=model.effectiveSubstats.primaryIds.length;
+    sub.append(el('strong','',primary?'副词条优先级':'补充个人输出',primary?'Substat priority':'Personal damage only'));
+    const guaranteed=state.cinema===6&&['1451','1491','1661'].includes(agent.id);
+    const priority=model.review.sub.filter(k=>!guaranteed||k!==20103);
+    priority.forEach((key,i)=>{
+      const item=el('span','gear-prio');item.append(el('b','',String(i+1)),label(subName(key,sample?.sharp)));sub.append(item);
+    });
+    const extra=summary('主词条备选与取舍','Main stat alternatives');
+    extra.open=Boolean(recommendation.querySelector('details')?.open);
+    for(const slot of [4,5,6]){
+      const ids=model.mainStatIds[slot].filter(key=>key!==main[slot-4]),guide=slot===5&&renderSlotFiveGuide(model);
+      if(!ids.length&&!guide)continue;
+      const line=el('p');line.append(el('strong','',slot+' 号位  ','Slot '+slot+'  '));
+      if(guide)line.append(guide);
+      else ids.forEach((key,i)=>{if(i)line.append(' / ');line.append(label(propNames[key]));});
+      extra.append(line);
+    }
+    if(guaranteed)extra.append(el('p','gear-fine','6 影指定招式必定暴击，优先补暴伤。其他招式仍看暴击率。','At M6, favor CRIT DMG for guaranteed critical hits. Other moves still use CRIT Rate.'));
+    else if(priority.includes(20103)&&!sample?.sharp)extra.append(el('p','gear-fine','满足技能和套装的暴击率要求后，优先补其他有效属性。','After meeting skill and set CRIT Rate requirements, invest in other useful stats.'));
+    recommendation.replaceChildren(el('h4','','推荐主词条','Recommended main stats'),slots(main),sub);
+    if(sample){
+      const column=sample.columns[state.stage],trigger=triggerNote(column,true);
+      if(trigger)recommendation.append(trigger);
+      if(sample.sharp){
+        const rate=formatRate(column.armorer.combatRate);
+        recommendation.append(el('p','gear-fine',column.zh+' · 防御 '+column.values[131]+'，指定招式实战暴击率 '+rate+'。额外锐暴在 200% 时必定触发。',
+          column.en+' · '+column.values[131]+' DEF and '+rate+' combat CRIT Rate on the specified attacks. The second Laceration check is guaranteed at 200%.'));
+      }else if(!trigger&&main[0]!==model.mainStatIds[4][0]&&!guaranteed){
+        recommendation.append(el('p','gear-fine','4 号主词条已按当前影画、音擎和套装调整。','Disc 4 accounts for the selected Mindscape, W-Engine and sets.'));
+      }
+    }
+    if(extra.children.length>1)recommendation.append(extra);
+    link.href=plannerLink(gear||{id:agent.id,discs:{0:{setId:plan.fourPieceId},5:{setId:id}}},state)+'#disc-farming';
   }
-  root.append(slots(main),sub);
-  const extra=summary('主词条备选与取舍','Main stat alternatives');
-  for(const slot of [4,5,6]){
-    const ids=build.mainStatIds[slot].filter(id=>id!==main[slot-4]),guide=slot===5&&renderSlotFiveGuide(build);
-    if(!ids.length&&!guide)continue;
-    const line=el('p');line.append(el('strong','',slot+' 号位  ','Slot '+slot+'  '));
-    if(guide)line.append(guide);
-    else ids.forEach((id,i)=>{if(i)line.append(' / ');line.append(label(propNames[id]));});
-    extra.append(line);
-  }
-  extra.append(el('p','gear-fine','暴击接近目标后，优先把多余的暴击词条换成其他有效属性。三档样例会按音擎和影画调整暴击预算。','Move spare CRIT Rate rolls to other useful stats when close to target. Sample budgets account for Mindscape and W-Engine.'));
-  root.append(extra);
+  const first=build.sets.findIndex(p=>p.fourPieceId===state.four);
+  preview(Math.max(0,first),true);
+  root.append(recommendation);
   const proof=summary('技能依据与延伸阅读','Skill details and further reading');
   if(build.mechanicsSource)proof.append(sourceLink(build.mechanicsSource));
   for(const record of build.evidence||[]){
@@ -883,8 +1158,6 @@ function renderBuild(agent,build,equipment,tools){
     proof.append(el('p','agent-prose',record.text,record.textEn));
   }
   if(build.slot5Guide)proof.append(el('p','gear-fine','外部攻略供延伸阅读。上方排序由 DUKE 按技能和套装效果评估。','External guides are provided for context. DUKE ranks the builds using skills and set effects.'),renderSlotFiveSources(build.slot5Guide));
-  const link=el('a','graduation-planner');
-  link.href='disc-planner.html?agent='+encodeURIComponent(agent.id)+'#disc-farming';
   link.append(el('strong','','查看刷盘建议 ↗','View farming advice ↗'),el('span','','按现有配装找出更值得替换的号位','Identify the best slots to improve with your current gear'));
   root.append(proof,link);
   return root;
@@ -895,8 +1168,9 @@ return {graduationOptions,renderBuild};
 return {carryBuildState,loadTrainingUI,loadBundledGear};
 })();
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
-import {renderGraduation} from './agent-graduation.js?v=20261231-graduation-1';
-import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
+import {armorerCombat} from './disc-set-effects.js?v=20261231-builds-1';
+import {resolveGraduation,renderGraduation} from './agent-graduation.js?v=20261231-builds-1';
+import {statBreakdown,panelStatName,formatPanelValue,renderSetEffects,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261231-builds-1';
 import {betaTabsFor,previewLabel,renderBetaTab,renderSkills as renderLeveledSkills,statsTable} from './agent-beta.js?v=20261202-pages-live34-1';
 const $ = id => document.getElementById(id);
 const el = (tag, cls = '', text = '') => { const node = document.createElement(tag); node.className = cls; node.textContent = text; return node; };
@@ -929,7 +1203,7 @@ const assets = {
   directory:'agent-previews.json?v=20261230-program-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
-  builds:'agent-builds.json?v=20261229-agents-1',
+  builds:'agent-builds.json?v=20261231-builds-1',
   graduation:'agent-graduation.json?v=20261209-archive-refresh-1',
   beta:'agent-beta.json?v=20261225-program-1',
 };

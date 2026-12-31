@@ -1,3 +1,4 @@
+import {setCounts,fourPiece,passiveSetCrit} from './disc-set-effects.js?v=20261231-builds-1';
 const node = (tag, cls = '', text = '') => {
   const n = document.createElement(tag); n.className = cls; n.textContent = text; return n;
 };
@@ -14,11 +15,9 @@ function resolveCombatCrit(row, rule, equipment, engine, refinement, loadout) {
   const {core, discs, initialDefense} = loadout;
   const coreBonus = rule.coreBonus ? rule.coreBonus[core] : 0;
   if (!Number.isFinite(coreBonus)) return;
-  const setId = discs ? Object.keys(rule.setBonuses || {}).find(id =>
-    discs.filter(d => !d.absent && !d.unsupported && String(d.setId) === id).length >= 4
-  ) : rule.defaultSet;
+  const setId = discs ? fourPiece(setCounts(discs)) : rule.defaultSet;
   const defense = discs ? initialDefense : (initialDefense ?? rule.defaultDefense);
-  const setBonus = rule.setBonuses?.[setId]?.find(([threshold]) => !threshold || defense >= threshold)?.[1] || 0;
+  const setBonus = passiveSetCrit(setId,defense);
   const rank = refinement || loadout.refinement;
   const weaponBonus = rule.engineBonuses[engine?.id]?.[rank - 1] || 0;
   const target = Number((row.min - coreBonus - setBonus - weaponBonus).toFixed(2));
@@ -38,21 +37,19 @@ function resolveCombatCrit(row, rule, equipment, engine, refinement, loadout) {
     en.push(`${engine.nameEn}${triggered ? ' (40s after EX Special)' : ''} +${weaponBonus}%`);
   }
   if (!rule.coreBonus) {
-    const bonusZh=weaponBonus ? `已扣除${engine.name}的 ${weaponBonus}% 常驻暴击。` : '未计入临时暴击增益。';
-    const bonusEn=weaponBonus ? `Includes ${weaponBonus}% passive CRIT Rate from ${engine.nameEn}.` : 'Temporary CRIT buffs are excluded.';
     Object.assign(row, {panelContext:'initial', evaluatedCore:core, min:target,
-      note:`实战目标 ${row.min}%。${bonusZh}`,
-      noteEn:`Aim for ${row.min}% in combat. ${bonusEn}`,
-      configurationNote:engine?'攻略专武参考为 79.4%。一阶禁罪囚笼提供 20% 暴击率，满百需要 80% 场外暴击率。音擎高级属性已计入面板。':'不装备音擎时，未计入音擎属性与被动暴击。',
-      configurationNoteEn:engine?'The guide suggests 79.4% with the signature. Its R1 passive adds 20%, so 80% on the stat screen reaches 100%. The advanced stat is already included.':'No W-Engine stats or passive CRIT bonuses are included.'});
+      note:'实战目标 '+row.min+'%。'+(zh.length?'按'+zh.join('、')+'换算。':'未计额外暴击增益。'),
+      noteEn:'Aim for '+row.min+'% in combat.'+(en.length?' Includes '+en.join(', ')+'.':' No extra CRIT Rate assumed.'),
+      configurationNote:'场外暴击目标 '+target+'%。音擎高级属性已在面板内，其他临时增益另计。',
+      configurationNoteEn:'Panel CRIT Rate target '+target+'%. The advanced stat is already on the panel. Other temporary buffs are excluded.'});
     return;
   }
   Object.assign(row, {
     panelContext:'initial', evaluatedCore:core, min:target,
     note:`实战目标 ${row.min}%。按${zh.join('、')}换算。${rule.condition || ''}`,
     noteEn:`Aim for ${row.min}% CRIT Rate in combat with ${en.join(', ')}.${rule.conditionEn ? ' '+rule.conditionEn : ''}`,
-    configurationNote:rule.guideNote || '面板已含初始暴伤转暴击。队友增益和其他临时套装效果另计。',
-    configurationNoteEn:rule.guideNoteEn || 'Initial CRIT DMG conversion is already included. Squad buffs and other temporary set effects are excluded.'
+    configurationNote:(!discs&&rule.guideNote) || '面板已含初始暴伤转暴击。队友增益和其他临时套装效果另计。',
+    configurationNoteEn:(!discs&&rule.guideNoteEn) || 'Initial CRIT DMG conversion is already included. Squad buffs and other temporary set effects are excluded.'
   });
 }
 function applyEquipmentTargets(rows, profile, equipment, engine, refinement, loadout) {
@@ -65,13 +62,14 @@ function applyEquipmentTargets(rows, profile, equipment, engine, refinement, loa
     const sharpTeam = roles.length === 2 && roles.every(role => role === '锋御');
     const cap = sharpTeam ? sharp : Math.max(ordinary, sharp);
     const bonus = refinement ? share.signatureCrit[refinement - 1] : 0;
-    const target = Number((cap - bonus).toFixed(2));
+    const setBonus=passiveSetCrit(fourPiece(setCounts(loadout.discs)),loadout.initialDefense);
+    const target = Number((cap - bonus - setBonus).toFixed(2));
     const note = `浸染或净化后，对应属性及风属性伤害享受分享，持续 50 秒。${ordinary !== sharp ? `普通队友在 ${ordinary}%、锋御队友在 ${sharp}% 生效暴击率时封顶。` : ''}`;
     Object.assign(crit, {min: target, max: null, upperOpen: false, bound: 'mechanic-threshold',
       panelContext: 'initial', contextExplicit: true, evaluatedCore: core, note,
       noteEn: `The share applies to matching and Wind damage for 50s after Contamination or Cleanse. Effective CRIT caps: ${ordinary}% for other agents, ${sharp}% for Armorers.`,
-      configurationNote: `分享封顶所需生效暴击率 ${cap}% − 专武暴击 ${bonus}% = 面板 ${target}%。`,
-      configurationNoteEn: `Effective CRIT cap ${cap}% − signature CRIT ${bonus}% = ${target}% on the equipment screen.`});
+      configurationNote: `分享封顶所需生效暴击率 ${cap}% − 专武暴击 ${bonus}% − 套装暴击 ${setBonus}% = 面板 ${target}%。`,
+      configurationNoteEn: `Effective CRIT cap ${cap}% − signature CRIT ${bonus}% − set CRIT ${setBonus}% = ${target}% on the equipment screen.`});
   }
   const combat = profile.combatCritLoadout;
   if (crit && combat && refinement) {
@@ -230,7 +228,7 @@ export function renderGraduation(agent, profile, equipment, options=null) {
     };
     const planner=node('a','graduation-planner');planner.href='disc-planner.html?'+new URLSearchParams({agent:agent.id,cinema:config.cinema,rank:config.refinement});
     planner.append(ui('strong','','在驱动盘规划中对比 ↗','Compare in the Drive Disc planner ↗'),ui('span','','已有配装会保留，按规划页的当前装备比较。','Existing builds are kept. Targets follow your gear in the planner.'));
-    if(options)body.append(options.render(config,planner));
+    if(options)body.append(options.render(config,planner,render));
     body.append(planner);
     const reference=options?disclosure('graduation-extra','攻略区间与条件换算','Guide ranges and conditional targets'):body;
     if(mainRows.length){

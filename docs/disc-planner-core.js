@@ -1,4 +1,7 @@
-import {resolveGraduation} from './agent-graduation.js?v=20261231-graduation-1';
+import {offenseValue} from './agent-pair-offense.js?v=20261231-builds-1';
+import {optimizeRolls} from './agent-roll-optimizer.js?v=20261231-builds-1';
+import {setCounts,fourPiece,passiveSetCrit,windowSetCrit,armorerCombat} from './disc-set-effects.js?v=20261231-builds-1';
+import {resolveGraduation} from './agent-graduation.js?v=20261231-builds-1';
 export const STAT_GROUPS={hp:111,atk:121,def:131,impact:122,sheerForce:123,critRate:201,critDmg:211,penRatio:231,pen:232,energyRegen:305,energyRegenBonus:30502,anomalyProficiency:312,anomalyMastery:314};
 const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
 // Shared Gachabase UI unlock table; agrees with all 62 release cultivation records.
@@ -138,21 +141,34 @@ function equipmentProperties(config,data){
   for(const s of weaponStats(config,data))add(s.propertyId,s.value);
   return props;
 }
-export function calculatePanel(config,data){
+export function calculatePanel(config,data,withSources=false){
   const errors=validateConfiguration(config,data);if(errors.length)throw Error(errors.join('；'));
   const props=equipmentProperties(config,data);
   if(!props)throw Error('角色或音擎的基础属性资料不完整');
-  const add=(k,v)=>props[k]=(props[k]||0)+Number(v);
-  const counts={};
+  // Optional trace uses the same additions, set counts and rounding as the panel.
+  const sources=withSources===true?[]:null;
+  if(sources){
+    const base=equipmentProperties({...config,weaponId:''},data);
+    for(const [key,value] of Object.entries(base))if(value)sources.push({kind:'agent',key:Number(key),value});
+    for(const {propertyId:key,value} of weaponStats(config,data))sources.push({kind:'weapon',key,value});
+  }
+  const add=(key,value,kind,id)=>{
+    props[key]=(props[key]||0)+Number(value);
+    if(sources)sources.push({kind,id,key:Number(key),value:Number(value)});
+  };
+  const counts=setCounts(config.discs);
   for(const d of config.discs){
     if(d.absent)continue;
-    add(numericId(d.mainId),Math.floor(data.mainBases[d.slot][numericId(d.mainId)]*(10000+data.discLevels[`4:${d.level}`])/10000));
-    for(const s of d.subs)add(numericId(s.id),data.subBases[numericId(s.id)]*s.rolls);
-    if(d.setId)counts[d.setId]=(counts[d.setId]||0)+1;
+    add(numericId(d.mainId),Math.floor(data.mainBases[d.slot][numericId(d.mainId)]*(10000+data.discLevels[`4:${d.level}`])/10000),'main',d.slot);
+    for(const s of d.subs)add(numericId(s.id),data.subBases[numericId(s.id)]*s.rolls,'sub',s.rolls);
   }
-  for(const[id,n]of Object.entries(counts))if(n>=2)for(const[k,v]of Object.entries(data.setProps[id]))add(k,v);
-  const values=equipmentValues(props,panelGroups,equipmentConversions(config,data));
-  return {...applyPanelMechanics(config,values,data),props,counts};
+  for(const[id,n]of Object.entries(counts))if(n>=2)for(const[k,v]of Object.entries(data.setProps[id]))add(k,v,'set',id);
+  const conversions=equipmentConversions(config,data);
+  const values=equipmentValues(props,panelGroups,conversions);
+  if(sources)for(const rule of conversions){
+    sources.push({kind:'conversion',key:rule.group*100+3,id:rule.input,percent:rule.percent,value:conversionGain(rule,values)});
+  }
+  return {...applyPanelMechanics(config,values,data),props,counts,...(sources?{sources}:{})};
 }
 export function normalizedToConfiguration(agent,data){
   const config={id:String(agent.id),level:sourceNumber(agent.level),promotion:sourceNumber(agent.promotionLevel),core:sourceNumber(agent.coreSkillEnhancement),cinema:sourceNumber(agent.mindscape),
@@ -204,7 +220,7 @@ export function resolveTargets(config,agent,profile,equipment,data,tier='small',
   const signature=String(equipment.agents[config.id]?.signatureEngineId||'');
   const rank=signature&&String(config.weaponId)===signature?config.refinement:0;
   // Thorned Rose checks initial DEF. Never assume its higher tier for an incomplete import.
-  const needsDefense=profile.combatCritTarget && config.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)==='34200').length>=4;
+  const needsDefense=(profile.combatCritTarget||profile.coreCritShare) && config.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)==='34200').length>=4;
   const loadout=needsDefense&&!validateConfiguration(config,data).length
     ? {...config,initialDefense:calculatePanel(config,data).values[131]} : config;
   const resolved=resolveGraduation(agent,profile,equipment,config.cinema,rank,loadout),rows=[];
@@ -691,6 +707,7 @@ function critWindow(config,base,limit,r,share,data){
   if(set==='32700'&&base.values[314]>=115)add(30,'折枝剑歌 · 掌控 ≥ 115','Branch & Blade · 115+ Mastery');
   if(set==='34000'&&data.agents[id].ElementTypes.includes('Ether'))add(30,'拂晓行纪 · 以太','4pc set · Ether');
   if(set==='33200')add(30,'山大王 · 触发时暴击 ≥ 50%','King of the Summit · 50% CRIT on trigger');
+  if(set==='34400')add(30,'赤翼夜曲 · 装备者','Bloodwing Nocturne · wearer');
   const engine={
     14109:[50,57,65,72,80],14116:[30,34.4,39,43.4,48],14129:[45,51.75,58.5,65.25,72],
     14132:[50,57.5,65,72.5,80],14134:[30,34.5,39,43.5,48],14138:[60,69,78,87,96],14143:[25,28.7,32.5,36.2,40],
@@ -725,7 +742,7 @@ function critWindow(config,base,limit,r,share,data){
   const rate=Math.round((100-limit)*100);
   const damage=Math.round(active.reduce((sum,x)=>sum+x.amount,0)*100);
   // The target-bound M1 bonus on Pulchra does not help trigger the set.
-  const minimum=set==='33200'?5000+(id==='1351'?rate:0):['1091','1321'].includes(id)?8000:0;
+  const minimum=['33200','34400'].includes(set)?5000+(id==='1391'?0:rate):['1091','1321'].includes(id)?8000:0;
   return {rate,damage,minimum,active};
 }
 function distribution(config,r,base,edge,data,share,window){
@@ -742,16 +759,24 @@ function distribution(config,r,base,edge,data,share,window){
   const cap=edge??100;
   const room=Math.max(0,Math.round(cap*100)-base.values[201]);
   const critLimit=Math.floor(room/data.subBases[CR]);
-  const needed=critConversions[id]?Math.ceil(room/data.subBases[CR]):0;
+  const set=config.discs[0].setId;
+  const activation=['33200','34400'].includes(set)?5000-(id==='1391'&&cinema?1200:0):0;
+  const dazeCap=set==='32900'?7800:9000;
+  const needed=critConversions[id]?Math.ceil(room/data.subBases[CR]):
+    id==='1361'?Math.ceil((dazeCap-base.values[201])/data.subBases[CR]):0;
   const preferCrit=id==='1361'||Boolean(critConversions[id]);
   const guaranteed=cinema===6&&['1451','1491','1661'].includes(id);
   return (k,rolls,total)=>{
     const n=rolls[k]||0;
+    if(k===CR&&activation){
+      if(base.values[201]+n*data.subBases[CR]<activation)return 500;
+      if(ids.includes(AP))return 0;
+    }
     // A fixed-size roll can cross the breakpoint. Only use it at Peak,
     // reserving earlier rolls if the final eight alone cannot close the gap.
     if(k===CR&&needed>n&&needed-n>=stages.at(-1)[3]-total)return 1000;
     if(k===CR&&n>=critLimit)return 0;
-    if(id==='1481'&&config.weaponId==='14148'){
+    if(id==='1481'&&config.weaponId==='14148'&&config.discs[5].setId==='31000'){
       // With Yesterday Calls, keep 99.4% through Advanced and finish the conversion at Peak.
       if(k===CR)return n<9&&total<21?100/(n+1):n<10&&total>=21?100:0;
       if(total>=21&&total<31&&k===ATK&&n>=6)return 0;
@@ -762,7 +787,9 @@ function distribution(config,r,base,edge,data,share,window){
     if(share){
       const {stat,flat,pct,fixed}=share;
       // Meet the sharing threshold as soon as the budget permits.
-      if(id==='1391'&&k===CR&&base.values[201]/100+n*2.4+100-cap<50)return 500;
+      // A guaranteed-CRIT window has at most six CRIT DMG rolls per
+      // eligible disc. Any surplus can still raise personal ATK or HP.
+      if(guaranteed&&k===stat&&rolls[CD]>=36)return 1;
       if(k===stat||k===flat){
         return k===stat?(n<pct?250:0):(n<fixed?200:0);
       }
@@ -778,7 +805,7 @@ function distribution(config,r,base,edge,data,share,window){
       if(k===ATK)w=reached?52:30;
     }
     if(id==='1121')w=k===DEF?42:k===13103?10:24;
-    if(k===CR&&preferCrit)w=id==='1361'&&base.values[201]+n*data.subBases[CR]>=7800?0:76;
+    if(k===CR&&preferCrit)w=id==='1361'&&base.values[201]+n*data.subBases[CR]>=dazeCap?0:76;
     if(window){
       // Fixed non-CRIT budget: the CR x CD product is concave along
       // the remaining integer splits. Each roll picks the larger gain.
@@ -862,6 +889,16 @@ function allocate(config,r,base,priority,data,share){
   }
   const primary=percentages.find(k=>r.sub.includes(k));
   let total=0;
+  // The main flat-stat disc cannot take a flat substat. Put percentage
+  // upgrades there first, preserving the other five discs for flat rolls.
+  if(share?.fixed&&share.pct){
+    const reserved=config.discs.filter(d=>d.mainId===share.flat);
+    const otherCapacity=config.discs.reduce((n,d)=>n+(d.mainId===share.flat?0:d.mainId===share.stat?6:7),0);
+    const required=Math.max(0,share.cost-otherCapacity);
+    while(rolls[share.stat]<required&&assign(reserved,share.stat)){
+      rolls[share.stat]++;budget[share.stat]++;total++;
+    }
+  }
   return count=>{
     while(total<count){
       const order=r.sub.map(k=>[k,priority(k,budget,total)]).filter(([,w])=>w>0).sort((a,b)=>b[1]-a[1]);
@@ -870,7 +907,10 @@ function allocate(config,r,base,priority,data,share){
         let actual=k;
         if(stronger&&assign(config.discs,stronger))actual=stronger;
         else{
-          const prefer=share?(r.sub.includes(AP)&&k===ATK?AP:undefined):primary;
+          // Leave all five upgrade slots on CR-eligible discs for a
+          // high conversion target, using the CR main for other upgrades.
+          const prefer=share?(r.sub.includes(AP)&&k===ATK?AP:undefined):
+            critConversions[config.id]&&base.values[201]+29*data.subBases[CR]<10000&&k!==CR?CR:primary;
           if(!assign(config.discs,k,prefer))return false;
         }
         budget[k]++;rolls[actual]++;total++;
@@ -902,7 +942,7 @@ function complete(config,r,data){
 
 // The goal is the useful input, not the nearest rollable total above it.
 // Keep actual totals intact for inspecting and reproducing the six discs.
-function comparisonCap(id,share,thresholds,limit,sharp){
+function comparisonCap(id,share,thresholds,limit,sharp,set){
   if(share)return share;
   if(sharp)return {group:201,cap:Math.round(limit*100),zh:'额外锐暴概率',en:'Laceration chance'};
   if(critConversions[id]){
@@ -920,11 +960,94 @@ function comparisonCap(id,share,thresholds,limit,sharp){
   if(!fields[id])return null;
   const [group,key,zh,en]=fields[id],row=thresholds.find(t=>t.key===key);
   if(!row)return null;
-  const cap=group===201?Math.round((row.value-12)*100):group===305?Math.round(row.value*100):row.value;
+  const cap=group===201?Math.round((row.value-(set==='32900'?12:0))*100):group===305?Math.round(row.value*100):row.value;
   return {group,cap,zh,en};
 }
 
-export function samples(build,agent,profile,equipment,data,cinema=0,rank=1){
+// Resolve only documented combinations. Keep all plans available to the editor.
+export function equippedPair(build,discs){
+  const counts=setCounts(discs);
+  const plan=build.sets?.find(p=>counts[p.fourPieceId]>=4);
+  return {four:plan?.fourPieceId,two:plan?.twoPieceIds.find(k=>counts[k]>=2)};
+}
+export function forDiscPlan(build,four){
+  if(four==='34400'&&build.id==='1361')return {...build,review:{...build.review,cap:100}};
+  // Bloodwing needs a CRIT setup even on a normally Proficiency-based Stunner.
+  if(four==='34400'&&build.id==='1511'){
+    return {...build,mainStatIds:{...build.mainStatIds,4:[CR,AP]},
+      review:{...build.review,sub:[CR,AP,ATK,ATK+1],focus:['anomalyMastery','critRate','anomalyProficiency','atk','impact']},
+      effectiveSubstats:{...build.effectiveSubstats,primaryIds:[CR,AP],secondaryIds:[ATK,ATK+1]}};
+  }
+  return build;
+}
+// Compare only alternatives that serve the same purpose. An unmodeled
+// elemental, PEN or squad bonus must not be given a score of zero.
+function rankPair(sample,data){
+  const {config,columns,sharp,share,comparison}=sample;
+  const {id}=config,[starter,advanced,peak]=columns;
+  const score=(kind,...values)=>({kind,values});
+  if(sharp){
+    if(config.discs[5].setId==='31100')return null;
+    return score('sharp',peak.armorer.chance,peak.values[131],advanced.armorer.chance,advanced.values[131]);
+  }
+  const offense=offenseValue(sample,data);
+  if(offense)return score('offense',...offense);
+  if(share){
+    const {group,cap}=share,hit=starter.targets[group]===cap;
+    // A single 4+2 and the same mains must serve all three tiers.
+    const stats=[peak.targets[group],advanced.targets[group],starter.targets[group]];
+    if(id==='1581')return score('proficiency',...stats,peak.values[312],advanced.values[312]);
+    if(id==='1411')return score('mastery',...stats,peak.values[314],-share.cost);
+    if(id==='1391')return score('impact',...stats,hit?starter.values[122]:0,-share.cost);
+    return score('share',...stats,hit?starter.values[305]:0,-share.cost);
+  }
+  if(id==='1361')return score('daze',peak.targets[201],advanced.targets[201],starter.targets[201],peak.values[122]);
+  if(id==='1631'){
+    if(config.discs[5].setId==='31100')return null;
+    // At the combat cap, include the 60% CRIT DMG granted by Core F.
+    return score('conversion',peak.targets[201],peak.values[121]*(16000+peak.values[211]),advanced.targets[201]);
+  }
+  if(['1481','1571','1621'].includes(id)){
+    return score('stun',peak.targets[201],...(id==='1621'?[peak.values[305]]:[]),
+      advanced.targets[201],starter.targets[201],peak.values[305]);
+  }
+  if(comparison?.group===305)return score('regen',peak.targets[305],peak.values[305]);
+  if(id==='1501')return score('mastery',peak.values[314]);
+  if(id==='1261'||id==='1171')return score('proficiency',starter.values[312],peak.values[312]);
+  return null;
+}
+function betterPair(candidate,incumbent){
+  if(!candidate||candidate.kind!==incumbent?.kind)return false;
+  const i=candidate.values.findIndex((value,i)=>value!==incumbent.values[i]);
+  return i>=0&&candidate.values[i]>incumbent.values[i];
+}
+export function samples(build,agent,profile,equipment,data,cinema=0,rank=1,selection={}){
+  const plan=build.sets.find(p=>p.fourPieceId===selection.four)||
+    build.sets.find(p=>p.fourPieceId===build.featuredFourPieceId)||build.sets[0];
+  const pinned=plan.fourPieceId===selection.four&&plan.twoPieceIds.includes(selection.two);
+  const model=forDiscPlan(build,plan.fourPieceId);
+  const options=[];
+  // The four-piece defines the team or playstyle. Optimize the pair and
+  // supporting mains within that route, respecting explicit user choices.
+  const flexible=sharing[model.id]&&!build.alternativeId&&!['1411','1581'].includes(model.id);
+  const mains=flexible?model.mainStatIds[6]:model.mainStatIds[6].slice(0,1);
+  for(const two of pinned&&!selection.compare?[selection.two]:plan.twoPieceIds){
+    let chosen=null;
+    for(const six of mains){
+      const input={...model,featuredFourPieceId:plan.fourPieceId,sets:[{...plan,twoPieceIds:[two]}],
+        mainStatIds:{...model.mainStatIds,6:[six]}};
+      const result=samplePlan(input,agent,profile,equipment,data,cinema,rank);
+      result.rating=rankPair(result,data);
+      if(!chosen||betterPair(result.rating,chosen.rating))chosen=result;
+    }
+    options.push(chosen);
+  }
+  let automatic=options[0];
+  for(const current of options.slice(1))if(betterPair(current.rating,automatic.rating))automatic=current;
+  const selected=pinned?options.find(x=>x.config.discs[5].setId===selection.two):automatic;
+  return {...selected,plan,model,pinned,automatic:automatic.config.discs[5].setId,options};
+}
+function samplePlan(build,agent,profile,equipment,data,cinema,rank){
   const id=String(build.id),r=build.review;
   const config=newConfiguration(id,build,equipment,data);
   config.cinema=cinema;
@@ -955,14 +1078,7 @@ export function samples(build,agent,profile,equipment,data,cinema=0,rank=1){
     else if(disc.mainId===CD&&room>58&&build.mainStatIds[4].includes(CR))disc.mainId=CR;
     if(disc.mainId!==build.mainStatIds[4][0])base=calculatePanel(config,data);
   }
-  if(!sharp&&base.values[201]/100>limit&&config.discs[5].setId==='31000'){
-    const spare=build.sets[0].twoPieceIds.find(id=>id!=='31000');
-    if(spare){
-      config.discs.slice(4).forEach(d=>{d.setId=spare;});
-      base=calculatePanel(config,data);
-    }
-  }
-  const comparison=comparisonCap(id,share,adjusted.thresholds,limit,sharp);
+  const comparison=comparisonCap(id,share,adjusted.thresholds,limit,sharp,config.discs[0].setId);
   const window=critWindow(config,base,limit,r,share,data);
   const byDefense=new Map();
   const critAtDefense=defense=>{
@@ -984,20 +1100,26 @@ export function samples(build,agent,profile,equipment,data,cinema=0,rank=1){
     for(const disc of config.discs)disc.subs=[];
     return allocateRolls(budget)(count);
   };
-  const columns=stages.map(([key,zh,en,count])=>{
+  const tiers=stages.map(([,,,count])=>{
     const rolls=fill(count);
-    const sample=complete(config,r,data);
+    return {rolls,sample:complete(config,r,data)};
+  });
+  let previousRolls=null;
+  const columns=stages.map(([key,zh,en,count],i)=>{
+    const {rolls,sample}=tiers[i];
+    if(window)optimizeRolls(sample,rolls,window,data,base,share,previousRolls,tiers);
+    previousRolls=rolls;
     const panel=calculatePanel(sample,data);
     const targets={...panel.values};
+    if(window)targets[201]=Math.min(targets[201],10000-window.rate);
     if(comparison&&!sharp)targets[comparison.group]=Math.min(targets[comparison.group],comparison.cap);
     const column={key,zh,en,count,config:sample,rolls,targets,...panel};
     if(sharp){
-      const crit=critAtDefense(panel.values[131]),cap=Math.round(crit.min*100);
+      const crit=critAtDefense(panel.values[131]);
+      const {rate,chance,cap}=armorerCombat(panel,crit);
       targets[201]=Math.min(panel.values[201],cap);
-      const combatRate=panel.values[201]+Math.round(profile.stats.find(row=>row.key==='critRate').min*100)-cap;
       column.armorer={
-        combatRate,crit,cap,
-        chance:Math.max(0,Math.min(10000,combatRate-10000)),
+        combatRate:rate,crit,cap,chance,
         conversion:Math.floor(panel.values[211]*data.agents[id].initialCritDamageToRate/100)
       };
     }
@@ -1025,38 +1147,87 @@ export function benchmarkBuild(build,route){
   }
   return build;
 }
-export function resolveBuildGoals(c,agent,profile,equipment,data,tier,build){
+// The benchmark keeps the tier's legal main stats and rolls. For custom gear
+// swap in the actual sets by slot, never an inferred or missing 4pc/2pc.
+// Mechanic breakpoints use the equipped panel, independently of the sample.
+function tierReference(c,sample,index,profile,resolved,data,current){
+  const column=sample.columns[index],original=column.config;
+  const four=fourPiece(current.counts),originalFour=fourPiece(column.counts);
+  const sameSets=Object.keys({...column.counts,...current.counts}).every(k=>column.counts[k]===current.counts[k]);
+  const custom=!sameSets||String(original.weaponId)!==String(c.weaponId)||
+    Boolean(c.weaponId&&(original.weaponLevel!==c.weaponLevel||original.weaponBreak!==c.weaponBreak));
+  const raw=custom?calculatePanel({...original,weaponId:c.weaponId,weaponLevel:c.weaponLevel,
+    weaponBreak:c.weaponBreak,refinement:c.refinement,discs:original.discs.map(d=>{
+      const equipped=c.discs.find(x=>x.slot===d.slot);
+      return {...d,setId:equipped&&!equipped.absent&&!equipped.unsupported?String(equipped.setId||''):''};
+    })},data).values:column.values;
+  const targets={...raw};
+  const passive=passiveSetCrit(four,current.values[131]);
+  const resolvedCrit=resolved.rows.find(row=>row.key==='critRate');
+  const comparison=sample.comparison;
+  let cap=column.armorer?.cap??comparison?.cap;
+  if(sample.window){
+    const role=data.agents[c.id].ProfessionType;
+    const oldBonus=windowSetCrit(originalFour,role);
+    const unchanged=originalFour===four;
+    // Do not assume Burn, Freeze, Veil or stacks when a new set is tried.
+    const rate=sample.window.rate+(passive-(unchanged?0:oldBonus))*100;
+    targets[201]=Math.min(raw[201],Math.max(0,10000-rate));
+  }
+  if(comparison){
+    const group=comparison.group;
+    if(group===201){
+      if(sample.sharp||c.id==='1631'||profile.coreCritShare)cap=Math.round(resolvedCrit.min*100);
+      else if(c.id==='1361')cap=(90-(four==='32900'?12:passive))*100;
+    }
+    const achieved=column.targets[group]===(column.armorer?.cap??comparison.cap);
+    // Do not grade a different DEF tier against the sample's Thorned Rose
+    // buff, even when the player and the example have the same set names.
+    const requireCap=group===201&&(achieved||index===stages.length-1&&
+      (custom||column.armorer&&cap!==column.armorer.cap));
+    targets[group]=requireCap?cap:Math.min(raw[group],cap);
+  }
+  return {targets,cap,custom,four,resolvedCrit};
+}
+export function resolveBuildGoals(c,agent,profile,equipment,data,tier,build,panel=null){
   const idx=stages.findIndex(([k])=>k===tier);
   if(idx<0||!build?.review||!profile?.stats)return resolveTargets(c,agent,profile,equipment,data,tier);
+  if(!panel&&validateConfiguration(c,data).length)return {rows:[],thresholds:[],invalid:true};
+  const current=panel||calculatePanel(c,data);
   const rank=String(equipment.agents[c.id]?.signatureEngineId)===String(c.weaponId)?c.refinement:0;
-  const sample=samples(benchmarkBuild(build,c.route),agent,profile,equipment,data,c.cinema,rank);
-  const {targets,config,armorer}=sample.columns[idx],engine=equipment.engines[config.weaponId];
-  const resolved=resolveGraduation(agent,profile,equipment,c.cinema,rank,c);
+  const pair=equippedPair(build,c.discs);
+  const sample=samples(benchmarkBuild(build,c.route),agent,profile,equipment,data,c.cinema,rank,pair);
+  const resolved=resolveGraduation(agent,profile,equipment,c.cinema,rank,{...c,initialDefense:current.values[131]});
+  const {targets,cap,custom,four,resolvedCrit}=tierReference(c,sample,idx,profile,resolved,data,current);
+  const engine=equipment.engines[c.weaponId],sets=Object.entries(current.counts).sort((a,b)=>b[1]-a[1]);
+  const setText=en=>sets.map(([id,n])=>n+'× '+equipment.discs[id][en?'nameEn':'name']).join(' + ');
+  const reference=custom?
+    ['本档沿用图鉴主副词条，按当前套装和音擎重算。','The tier keeps the archive main stats and rolls, recalculated with your sets and W-Engine. ']:
+    ['本档使用图鉴主副词条。','This tier uses the archive main stats and rolls. '];
   const rows=sample.focus.map(key=>{
     const group=STAT_GROUPS[key],targetRaw=targets[group],property=data.properties[group];
     const target=targetRaw/(property.percent?100:property.divisor||1);
-    const hit=group===sample.comparison?.group&&targetRaw===(armorer?.cap??sample.comparison.cap);
+    const hit=group===sample.comparison?.group&&targetRaw===cap;
     const lucy=key==='atk'&&c.id==='1151',trigger=key==='critRate'&&c.id==='1361',zhao=key==='hp'&&c.id==='1341';
-    const requirement=trigger&&c.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)==='32900').length<4
-      ?['需如影相随四件，满层提供 12% 暴击率','Requires 4pc Shadow Harmony, +12% CRIT Rate at full stacks']:null;
-    const active=(c.core===6||lucy)&&!requirement;
+    const active=c.core===6||lucy;
     const [hint,hintEn]=!hit?['','']:({
       '1151':['按基础特殊技 12 级及当前影画计算加油增益。','Cheer On! assumes base Special Attack Lv. 12 plus the selected Mindscape. '],
       '1341':['需激活额外能力，并处于以太帷幕中。','Requires the Additional Ability and an Ether Veil. '],
-      ...(armorer?{[c.id]:[armorer.crit.note,armorer.crit.noteEn+' ']}:{}),
+      ...(sample.sharp?{[c.id]:[resolvedCrit.note,resolvedCrit.noteEn+' ']}:{}),
       '1621':['按浸染或净化后对应属性及风属性伤害的分享上限计算。','Applies to matching and Wind damage after Contamination or Cleanse. '],
-      '1631':['达到暴击转攻击的门槛，攻击加成需要激活额外能力。','The ATK conversion requires the Additional Ability. '],
-      '1361':['需激活额外能力，如影相随四件叠满后，追加攻击按实战暴击率 90% 计算。','Requires the Additional Ability and full 4pc Shadow Harmony stacks for 90% combat CRIT Rate on Aftershocks. '],
+      '1631':['实战暴击率达到 100% 且激活额外能力时，可获得 850 点攻击力。','With the Additional Ability active, 100% combat CRIT Rate grants 850 ATK. '],
+      '1361':four!=='32900'?['需激活额外能力，追加攻击在实战暴击率 90% 时达到失衡加成上限。','With the Additional Ability, Aftershock Daze caps at 90% combat CRIT Rate. ']:['需激活额外能力，如影相随四件叠满后，追加攻击按实战暴击率 90% 计算。','Requires the Additional Ability and full 4pc Shadow Harmony stacks for 90% combat CRIT Rate on Aftershocks. '],
       '1581':['个人攻击参考。仅在三异常队且额外能力生效时，攻击分享达到 1,600。','Personal ATK benchmark. The 1,600 buff requires three Anomaly Agents and the Additional Ability. ']
     }[c.id]||[sample.comparison.zh+'的面板门槛，超出部分不计入本项要求。',sample.comparison.en+' stat threshold. Excess stats are optional. ']);
     return {key,group,label:statLabels[key][0],targetRaw,target,min:target,unit:property.percent?'%':'',
-      selected:true,active,applicable:!requirement,requirement,referenceOnly:false,scope:'initial',panelContext:'initial',
+      selected:true,active,applicable:true,requirement:null,referenceOnly:false,scope:'initial',panelContext:'initial',
+      ...(hit&&c.id==='1581'?{capCheck:'remielle-three-anomaly'}:hit&&c.id==='1631'?{capCheck:'extra-ability'}:{}),
       requiresAdditionalAbility:trigger||zhao,coreIndependent:lucy,comparable:active,planning:active,
       corePending:c.core!==6&&!lucy,bound:hit?'mechanic-threshold':'reference',evaluatedCore:6,
-      configurationNote:hint+(engine?'图鉴样例采用'+engine.name:'图鉴样例不装备音擎')+'，搭配推荐 4 + 2。更换音擎、主属性或套装会改变可达数值。',
-      configurationNoteEn:hintEn+'Archive sample with '+(engine?.nameEn||'no W-Engine')+' and the featured 4 + 2. Changing gear or main stats changes attainable values.'};
+      configurationNote:hint+reference[0]+[engine?.name||'空音擎',setText(false)].filter(Boolean).join(' · '),
+      configurationNoteEn:hintEn+reference[1]+[engine?.nameEn||'no W-Engine',setText(true)].filter(Boolean).join(' · ')};
   });
-  return {...resolved,rows};
+  return {...resolved,rows,custom,critRequirement:sample.sharp?resolvedCrit:null};
 }
 
 export const goalTiers=[...stages,['usable','能用','Usable'],['small','攻略下限','Guide min'],['large','攻略上沿','Guide max']];

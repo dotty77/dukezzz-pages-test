@@ -110,10 +110,15 @@ export function evaluateContext({config={},team=[],build={},profile={},agent,det
         if(r.members.some(a=>knownString(a.specialty)&&a.specialty!=='异常'))status='unmet';
         else if(r.members.length===2&&r.members.every(a=>a.specialty==='异常'))status='met';
       }
-      if(checks.find(c=>c.id==='extra-ability')?.status!=='met'&&status==='met')status='unknown';
-      checks.push(check('remielle-three-anomaly','三异常队攻击分享上限',status,
+      if(ability?.status!=='met'&&status==='met')status='unknown';
+      const cap=check('remielle-three-anomaly','三异常队攻击分享上限',status,
         status==='met'?'当前为三名不同异常代理人，4000 初始攻击对应额外能力 40% 分享的 1600 上限；并非所有配队的通用攻击毕业线。':
-        '当前队伍未确认三异常和额外能力，4000 攻击只作个人培养参考。',rule?.source));
+        '当前队伍未确认三异常和额外能力，4000 攻击只作个人培养参考。',rule?.source);
+      // The ability can be active with fewer than three Anomaly Agents.
+      if(ability?.status==='met'&&status!=='unknown'&&r.members.length===2&&r.members.every(a=>knownString(a.specialty))){
+        cap.sharePercent=[6,12,40][r.members.filter(a=>a.specialty==='异常').length];
+      }
+      checks.push(cap);
     }
   }
   const altId=typeof alternative==='string'?alternative:alternative?.id;

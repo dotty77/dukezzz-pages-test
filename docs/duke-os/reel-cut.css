@@ -1,10 +1,10 @@
+/* Horizontal reel. Keep the atlas and dialogs independent of the stage. */
 #library{
   --accent:#00e4f7;--cy:43%;--cover:min(52dvh,35vw);--spine:min(39dvh,25vw);
   --pitch:max(5.92vw,calc(var(--spine)*.213));--angle:-23deg;
   --easing:cubic-bezier(.18,.78,.2,1);
   --button:#f7f9f4;--copy:#f7f9f4;--panel:#090c10aa;
 }
-#library .studio,#library .soften{display:none}
 [data-view=shelf] header{align-items:center;color:#fff;--blue:#66edff}
 [data-view=shelf] .logo{width:clamp(119px,12.2vw,276px);gap:.3vw}
 [data-view=shelf] .logo span{font-size:clamp(8px,.77vw,18px)}
@@ -148,7 +148,6 @@
   margin:0;display:grid;grid-template-columns:auto auto auto;gap:.25em;
   color:var(--accent);font-size:clamp(17px,min(2.24vw,4.5dvh),52px)
 }
-#library :is(.cassette,#titles p){display:none}
 #library .index span,#library #total{color:var(--copy);opacity:.8}
 #library .ruler{grid-column:1/-1;margin:0;gap:.1em}
 #library .ruler i{width:.254em;height:.16em;border-radius:0;background:#a8c6f270}
@@ -188,8 +187,6 @@
   justify-content:center;margin:0;transform:none;opacity:1;color:var(--copy);touch-action:pan-x;
   transition:color .25s,background .25s
 }
-#library #reel button::before,#library #reel button::after{display:none}
-#library #reel button span,#library #reel button b{transform:none}
 #library #reel button span{
   width:auto;height:auto;color:inherit;opacity:.65;background:transparent;
   font-size:.78em
@@ -407,3 +404,15 @@ body:has(.cut-full) header .cut-replay svg{display:none}
   .cut-full .cut-lettering{height:min(74dvh,114vw);left:1%;width:98%}
 }
 @media(max-width:350px){[data-view=shelf] .meta :is(.icon-btn,.tool-btn){width:31px;height:31px;min-height:31px}}
+
+/* Keep the current tool selectable when the printed covers are unavailable. */
+#stage .cut-static{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:calc(var(--cover)*.05) 0;pointer-events:auto;cursor:pointer;
+  background:var(--accent);color:#10131c;border:calc(var(--cover)*.014) solid currentColor;
+  box-shadow:0 .7em 2em #0004;rotate:-8deg;transform-origin:0 0;
+  font:900 calc(var(--cover)*.033)/1.1 var(--bold);text-align:center
+}
+#stage .cut-static::before{content:none}
+.cut-static b{font:italic 1000 calc(var(--cover)*.33)/1 var(--bold);letter-spacing:-.08em}
+.cut-static strong{font-size:1.65em;max-width:95%;overflow-wrap:anywhere}

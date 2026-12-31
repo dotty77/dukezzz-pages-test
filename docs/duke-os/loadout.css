@@ -127,6 +127,7 @@ html.duke-ui[data-page=agents] body.agents-page #agent-dialog[open] #agent-detai
   & .gear-cap-title{font-size:var(--body)}
   & .gear-cap-title span{font-size:var(--caption)}
   & .gear-action{display:grid;grid-template-columns:minmax(0,1fr);gap:.85em;margin:var(--gap) 0;padding:0}
+  & .gear-view .gear-action .gear-options{grid-column:1/-1;margin:0}
   & .gear-action .gear-link{
     display:grid;grid-template-columns:minmax(0,auto) max-content minmax(0,auto) 1fr;
     gap:1em;justify-content:start;width:100%;border:0;padding:.4em 0;border-radius:16px;

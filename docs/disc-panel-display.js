@@ -1,5 +1,8 @@
 // Values use the same property groups and raw units as calculatePanel and the showcase.
 const statNames = {
+  213: ['锐暴伤害','Laceration DMG'], 320: ['闪能自动累积','Adrenaline Regen'],
+  322: ['贯穿伤害加成','Sheer DMG Bonus'], 324: ['锐能自动累积','Automatic Sharpness Accumulation'],
+  325: ['锐能获得效率','Sharpness Gain Efficiency'],
   111: ['生命值', 'HP'], 121: ['攻击力', 'ATK'], 122: ['冲击力', 'Impact'],
   123: ['贯穿力', 'Sheer Force'], 131: ['防御力', 'DEF'],
   201: ['暴击率', 'CRIT Rate'], 211: ['暴击伤害', 'CRIT DMG'],
@@ -242,4 +245,67 @@ export function renderPanelEffects(effects = []) {
   if (descriptions.size || sources.size) section.append(original);
   fragment.append(section);
   return fragment;
+}
+
+// These terms come from the exact same six discs as the table. Keep
+// equipment effects apart from bonuses that require a combat trigger.
+export function panelStatName(group,sharp=false){
+  return group===211&&sharp?['普通暴伤','Initial CRIT DMG']:statNames[group];
+}
+export function statBreakdown(column,group,sources,data,equipment){
+  const {values,props}=column;
+  const el=(tag,cls,zh='',en='')=>{
+    const node=en?bilingual(tag,zh,en):document.createElement(tag);
+    if(!en&&zh)node.textContent=zh;
+    node.className=cls;
+    return node;
+  };
+  const fmt=n=>formatPanelValue(group,n);
+  const formatRate=n=>Number((n/100).toFixed(2))+'%';
+  const names=g=>panelStatName(g,column.armorer);
+  const label=names(group);
+  const box=el('div','gear-source');box.dataset.group=group;
+  box.append(el('strong','',label[0]+' '+fmt(values[group]),label[1]+' '+formatPanelValue(group,values[group],'en-US')));
+  const terms=sources.filter(x=>Math.floor(x.key/100)===group),combined=[];
+  for(const term of terms){
+    const line=term.kind==='sub'&&combined.find(x=>x.kind==='sub'&&x.key===term.key);
+    if(line){line.id+=term.id;line.value+=term.value;}else combined.push({...term});
+  }
+  const describe=(term,i)=>{
+    const {kind,id,key,value}=term,number=key%100===2?formatRate:fmt;
+    const set=equipment.discs[id];
+    if(kind==='conversion')return (group===201?['普通暴伤','Initial CRIT DMG']:names(id))[i]+' '+formatPanelValue(id,values[id],i?'en-US':'zh-CN')+' × '+term.percent+'%';
+    if(kind==='sub')return ['副词条 ','Rolls '][i]+id+' × '+number(data.subBases[key]);
+    const title=kind==='set'?[set.name+'两件','2pc '+set.nameEn]:
+      kind==='main'?[id+' 号','Disc '+id]:kind==='weapon'?['音擎','W-Engine']:['角色含核心','Agent incl. Core'];
+    return title[i]+' '+number(value);
+  };
+  const formula=i=>{
+    const parts=key=>combined.filter(x=>x.key%100===key).map(x=>describe(x,i)).join(' + ').replaceAll('/秒',i?'/s':'/秒');
+    const pct=props[group*100+2],base=parts(1),flat=parts(3);
+    if(!pct)return [base,flat].filter(Boolean).join(' + ')||'0';
+    const scale='('+(base||'0')+') × (1 + '+formatRate(pct)+')';
+    return [scale,flat].filter(Boolean).join(' + ')+'\n'+['百分比来源 · ','Percentage bonuses · '][i]+parts(2);
+  };
+  box.append(el('p','',formula(0),formula(1)));
+  return box;
+}
+export function renderSetEffects(panel,equipment){
+  const box=document.createElement('div');
+  box.className='disc-active-effects';
+  for(const [id,n] of Object.entries(panel.counts)){
+    if(n<2)continue;
+    const set=equipment.discs[id];
+    const term=panel.sources.find(x=>x.kind==='set'&&x.id===id);
+    const note=!term?['仅在战斗中生效。','Combat only.']:
+      term.key===30502&&!panel.props[30501]?['基础回能为 0，不增加闪能或锐能。','Base Energy Regen is 0. Does not increase Adrenaline or Sharpness.']:
+      ['已计入一次。','Counted once.'];
+    const line=bilingual('p',set.name+' ×'+n+' · '+set.twoPiece+' '+note[0],
+      set.nameEn+' ×'+n+' · '+set.twoPieceEn+' · '+note[1]);
+    line.dataset.set=id;
+    box.append(line);
+    if(n>=4)box.append(bilingual('p','四件效果 · '+set.fourPiece,'4pc effect · '+set.fourPieceEn));
+  }
+  if(!box.childElementCount)box.append(bilingual('p','尚未凑齐两件套。','No 2pc effect active.'));
+  return box;
 }

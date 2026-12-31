@@ -762,3 +762,10 @@ html[data-theme="dark"] .disc-target-section {
   .disc-trial-fields .disc-slot-fields { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); }
   .disc-trial-fields .disc-field :is(select,input) { padding-inline:5px; font-size:12px; }
 }
+#disc-stat-breakdown{margin-top:12px;border-top:1px solid #ffffff35;padding-top:10px;color:var(--profile-soft);font-size:13px;line-height:1.6}
+#disc-stat-breakdown summary,#disc-stat-breakdown strong{color:#fff}
+#disc-stat-breakdown summary,.disc-equipped-check summary{cursor:pointer;font-weight:650}
+#disc-stat-breakdown .gear-source{margin-top:12px}
+#disc-stat-breakdown p{white-space:pre-line;overflow-wrap:anywhere;margin:3px 0 7px}
+.disc-equipped-crit,.disc-trial-crit{font-weight:650;line-height:1.6;font-variant-numeric:tabular-nums}
+.disc-equipped-check{font-size:13px;line-height:1.6}

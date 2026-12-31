@@ -1,15 +1,16 @@
-import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-planner-core.js?v=20261231-graduation-1';
+import {armorerCombat,setCounts} from './disc-set-effects.js?v=20261231-builds-1';
+import {goalTiers,validTier,resolveBuildGoals,samples,stages,equippedPair,forDiscPlan,propNames} from './disc-planner-core.js?v=20261231-builds-1';
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountExtensionSync} from './disc-extension-sync.js?v=20261230-follow-1';
-import {officialToConfiguration} from './official-equipment.js?v=20261231-graduation-1';
-import {mountVisibleDiscImport} from './disc-visible-import.js?v=20261231-graduation-1';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261231-graduation-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261231-graduation-1';
-import {evaluateContext,assessUsable} from './disc-context.js?v=1ccfed409a0c0838';
-import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
-import {applyPlanningScope} from './disc-scope.js?v=20261229-agents-1';
+import {officialToConfiguration} from './official-equipment.js?v=20261231-builds-1';
+import {mountVisibleDiscImport} from './disc-visible-import.js?v=20261231-builds-1';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261231-builds-1';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261231-builds-1';
+import {evaluateContext,assessUsable} from './disc-context.js?v=20261231-builds-1';
+import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,panelStatName,statBreakdown,renderSetEffects,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261231-builds-1';
+import {applyPlanningScope} from './disc-scope.js?v=20261231-builds-1';
 const $=id=>document.getElementById(id),el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
 const DEFAULT_TIER='advanced';
 let data,builds,equipment,details,graduation,mechanics,abilityCatalog,config,alternative='',planIndex=0,team=['',''],tier=DEFAULT_TIER,busy=false,controller,cacheUntil=0,cacheUid='';
@@ -197,6 +198,9 @@ function setImportStatus(zh,en){$('disc-import-status').replaceChildren(uiText('
 const AGENT_PLAN_PREFIX='duke-disc-planner-agent-v1-';
 const SAVED_PLAN_KEY='duke-disc-planner-current-v1',SAVED_PLAN_LIMIT=16000;
 let planStorageReady=false,planStorageFailed=false,archiveTemplate='';
+// A blank imported or edited disc can match a default template byte for byte.
+// Track ownership separately so changing an engine cannot replace such discs.
+let automaticDiscs=false;
 function savedPlanStatus(zh='',en=''){
   let status=$('disc-save-status');
   if(!status){status=el('p','disc-muted');status.id='disc-save-status';status.setAttribute('role','status');$('disc-import-status').after(status);}
@@ -220,6 +224,7 @@ function savedConfiguration(value){
     for(const sub of disc.subs){if(!object(sub))return null;next.subs.push({id:sub.id,rolls:sub.rolls});}
     result.discs.push(next);
   }
+  result.discs.sort((a,b)=>a.slot-b.slot);
   return validateConfiguration(result,data).length?null:result;
 }
 function savedPlan(value){
@@ -253,13 +258,13 @@ function readSavedPlan(id){
   const plan=readPlanAt(AGENT_PLAN_PREFIX+id);
   return plan?.config.id===id?plan:null;
 }
-function archiveConfiguration(id,cinema,rank){
+function archiveConfiguration(id,cinema=0,rank=1,selection={}){
   const profile=graduation.agents[id],build=builds.agents[id];
   if(!profile||!build?.review){
     const fresh=newConfiguration(id,build,equipment,data);
     return {...fresh,cinema,weaponId:rank?fresh.weaponId:'',refinement:rank||1};
   }
-  const {config:sample}=samples(build,details.agents[id],profile,equipment,data,cinema,rank);
+  const {config:sample}=samples(build,details.agents[id],profile,equipment,data,cinema,rank,selection);
   return {...sample,discs:sample.discs.map(d=>({...d,subs:[]}))};
 }
 function isOldTemplate(plan){
@@ -272,13 +277,23 @@ function isOldTemplate(plan){
   // An empty slot is a deliberate choice, as are other non-signature engines.
   if(!rank&&(!c.weaponId||c.weaponId!==builds.agents[c.id]?.review?.alternateEngine))return false;
   const sample=archiveConfiguration(c.id,c.cinema,rank);
-  return equipmentKey(c)===equipmentKey({...sample,weaponId:c.weaponId});
+  const key=equipmentKey(c);
+  if(key===equipmentKey({...sample,weaponId:c.weaponId}))return true;
+  // Older auto-saves may have used the first listed pair or raw main stats.
+  const build=builds.agents[c.id],first=build.sets[0];
+  const old=archiveConfiguration(c.id,c.cinema,rank,{four:first.fourPieceId,two:first.twoPieceIds[0]});
+  if(key===equipmentKey({...old,weaponId:c.weaponId}))return true;
+  return key===equipmentKey(newConfiguration(c.id,build,equipment,data));
 }
 function syncPlannerAddress(){
   if(activeImport?.demo)return;
   const url=new URL(location.href),q=url.searchParams;
   if(q.get('agent')!==config.id){
-    q.set('agent',config.id);q.delete('cinema');q.delete('rank');
+    q.set('agent',config.id);q.delete('cinema');q.delete('rank');q.delete('four');q.delete('two');
+  }
+  if(q.has('four')||q.has('two')){
+    const pair=equippedPair(builds.agents[config.id],config.discs);
+    for(const key of ['four','two'])if(pair[key])q.set(key,pair[key]);else q.delete(key);
   }
   if(q.has('tier'))q.set('tier',tier);
   if(q.has('cinema')||q.has('rank')||archiveTemplate&&q.has('tier')){
@@ -291,7 +306,7 @@ function saveCurrentPlan(acceptShowcase=false,editedBlank=true){
   if(!planStorageReady||activeImport?.demo&&!(acceptShowcase&&activeImport.canSave))return false;
   syncPlannerAddress();
   if(archiveTemplate){
-    if(!team.some(Boolean)&&!alternative&&planIndex===0&&equipmentKey(config)===archiveTemplate)return;
+    if(!team.some(Boolean)&&!alternative&&planIndex===equippedPlanIndex(config)&&equipmentKey(config)===archiveTemplate)return;
     archiveTemplate='';
   }
   try{
@@ -429,7 +444,7 @@ function numberField(label,value,min,max,onchange){const l=el('label','disc-fiel
 function checkbox(label,checked,onchange){const l=el('label','disc-check'),i=el('input');i.type='checkbox';i.checked=checked;i.onchange=()=>onchange(i.checked);l.append(i,document.createTextNode(label));return l;}
 function button(label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b;}
 function sourceDetails(title,texts){const d=el('details','disc-source-details');d.append(el('summary','',title));for(const t of texts||[]){const p=el('p');for(const part of Array.isArray(t)?t:[t])p.append(el('span','',part));d.append(p);}return d;}
-function currentBuild(){
+function currentBuild(input=config){
   const b=clone(builds.agents[config.id]),alt=mechanics.agents[config.id]?.alternatives?.find(a=>a.id===alternative);
   if(alt){
     b.mainStatIds=alt.mainStatIds;
@@ -441,9 +456,9 @@ function currentBuild(){
     if(alt.sets)b.sets=alt.sets;
     else{b.setsUnverified=true;b.reasons.push('下方套装沿用原搭配，仅作参考；本流派的套装尚未独立核实，请结合原文选择。');}
   }
-  return withDiscScoreDefaults(b);
+  return withDiscScoreDefaults(forDiscPlan(b,equippedPair(b,input.discs).four));
 }
-function currentContext(input=config){return evaluateContext({config:input,team,scope:planningScope,build:currentBuild(),profile:graduation.agents[config.id],agent:details.agents[config.id],details,abilityAgents:abilityCatalog?.agents,alternative:mechanics.agents[config.id]?.alternatives?.find(a=>a.id===alternative)});}
+function currentContext(input=config){return evaluateContext({config:input,team,scope:planningScope,build:currentBuild(input),profile:graduation.agents[config.id],agent:details.agents[config.id],details,abilityAgents:abilityCatalog?.agents,alternative:mechanics.agents[config.id]?.alternatives?.find(a=>a.id===alternative)});}
 function checkList(checks){const root=el('div','disc-context-checks');for(const c of checks){const card=el('details',`disc-context-check is-${c.status}`);card.dataset.check=c.id;card.open=c.status==='unmet';card.append(el('summary','',`${c.status==='met'?'✓ 已确认':c.status==='excluded'?'本次不核对':c.status==='unmet'?'需调整':'待确认'} · ${c.label}`),el('p','',c.reason));root.append(card);}return root;}
 function queueFarmRefresh(){
   clearTimeout(farmTimer);
@@ -467,7 +482,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261231-graduation-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=20261231-builds-1',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -485,8 +500,16 @@ function setAgent(id,imported=null,rememberAgent=true,plan=null,save=true){
   if(!data.agents[id])throw Error('该角色尚未收录正式服配装数据');
   if($('disc-slot-dialog').open)$('disc-slot-dialog').close();
   preferredAgentId=rememberAgent?String(id):'';
-  config=maximumPlanningLevels(imported||newConfiguration(id,builds.agents[id],equipment,data));alternative='';planIndex=equippedPlanIndex(config);setPlanningTeam([]);
-  if(plan){setPlanningTeam(plan.team);alternative=plan.alternative;tier=plan.tier;planIndex=plan.planIndex;}
+  automaticDiscs=!imported;
+  config=maximumPlanningLevels(imported||archiveConfiguration(id));alternative='';planIndex=equippedPlanIndex(config);setPlanningTeam([]);
+  if(plan){
+    setPlanningTeam(plan.team);alternative=plan.alternative;tier=plan.tier;
+    // A saved plan may deliberately reference a different route (e.g. all
+    // slots locked). A new gear import carries settings, not the old route.
+    const plans=currentBuild().sets,actual=equippedPair({sets:plans},config.discs).four;
+    const keepReference=team.some(Boolean)||config.discs.some(d=>d.locked||d.absent||d.unsupported);
+    planIndex=actual&&!keepReference?equippedPlanIndex(config,plans):plan.planIndex??equippedPlanIndex(config,plans);
+  }
   if(hasOutputRoutes()){
     if(!alternative&&config.route)alternative=(config.route==='crit'?'critical':config.route)+'-contribution';
     if(alternative||config.route)config.route=routeForPlan();
@@ -501,10 +524,26 @@ function renderAvailability(){
   const entries=[details.agents[config.id],equipment.engines[config.weaponId]].filter(x=>x?.availability?.status==='announced');
   box.textContent=[...new Set(entries.map(x=>x.availability.label))].join(' · ');box.hidden=!entries.length;
 }
+// Only an untouched, automatic archive template can follow weapon and
+// Mindscape changes. Saved builds, imports and edited or locked discs stay put.
+function changeLoadout(update){
+  const {id,weaponId,cinema,refinement,discs}=config;
+  const signature=String(equipment.agents[id]?.signatureEngineId);
+  const {four,two}=equippedPair(builds.agents[id],discs);
+  const fresh=automaticDiscs&&!alternative&&two&&(!weaponId||weaponId===signature)&&
+    !discs.some(d=>d.locked||d.absent||d.unsupported||d.subs.length)&&
+    equipmentKey(config)===equipmentKey(archiveConfiguration(id,cinema,weaponId?refinement:0,{four}));
+  Object.assign(config,update);
+  if(fresh&&(!config.weaponId||config.weaponId===signature)){
+    config.discs=archiveConfiguration(id,config.cinema,config.weaponId?config.refinement:0,{four}).discs;
+    renderPlans();renderSlots();
+  }
+  invalidate();renderEvidence();
+}
 function renderConfig(){
   const target=$('disc-config-controls');target.replaceChildren();
   target.append(selectField('代理人',Object.values(details.agents).map(a=>[a.id,`${a.name} · ${a.specialty}`]),config.id,selectPlannerAgent, 'disc-agent'),
-    selectField('影画',range(6).map(([n])=>[n,`${n} 影画`]),config.cinema,v=>{config.cinema=Number(v);invalidate();renderEvidence();},'disc-cinema'));
+    selectField('影画',range(6).map(([n])=>[n,`${n} 影画`]),config.cinema,v=>changeLoadout({cinema:Number(v)}),'disc-cinema'));
   const coreField=selectField('核心强化',range(6).map(([n])=>[n,n?'ABCDEF'[n-1]:'基础']),config.core,v=>{config.core=Number(v);invalidate();renderEvidence();},'disc-core');
   coreField.querySelector('select').dataset.i18nAriaLabelEn='Core enhancement';
   target.append(coreField);
@@ -514,8 +553,8 @@ function renderConfig(){
     field.disabled=!config.weaponId;
     field.value=config.weaponId?String(config.refinement):'';
   };
-  target.append(selectField('音擎',[['','不装备音擎','No W-Engine'],...engines.map(w=>[w.id,`${w.name} · ${w.profession}`,`${w.nameEn||w.name} · ${w.professionEn||w.profession}`])],config.weaponId,v=>{config.weaponId=v;syncRefinement();invalidate();renderAvailability();renderEvidence();},'disc-weapon'),
-    selectField('音擎叠影',range(5,1),config.refinement,v=>{config.refinement=Number(v);invalidate();renderEvidence();},'disc-refinement'));
+  target.append(selectField('音擎',[['','不装备音擎','No W-Engine'],...engines.map(w=>[w.id,`${w.name} · ${w.profession}`,`${w.nameEn||w.name} · ${w.professionEn||w.profession}`])],config.weaponId,v=>{changeLoadout({weaponId:v});syncRefinement();renderAvailability();},'disc-weapon'),
+    selectField('音擎叠影',range(5,1),config.refinement,v=>changeLoadout({refinement:Number(v)}),'disc-refinement'));
   syncRefinement();
   const availability=el('p','disc-note');availability.id='disc-availability';availability.style.gridColumn='1 / -1';target.append(availability);renderAvailability();
   renderTeamControls();
@@ -559,18 +598,96 @@ function renderPlans(){
   root.append(selectField('玩法',[['','角色机制推荐'],...alts.map(a=>[a.id,a.label])],alternative,choosePlaystyle,'disc-alternative'));
   const plans=b.sets||[];root.append(selectField('四件套方案',plans.map((p,i)=>[i,`${equipment.discs[p.fourPieceId]?.name||'方案'} · ${p.label||i+1}`]),planIndex,v=>{planIndex=Number(v);applySetPlan();},'disc-set-plan'));
   const p=plans[planIndex]||plans[0];
-  if(p){root.append(button('将此套装应用到未保留号位',applySetPlan));if(p.twoPieceIds?.length>1)root.append(selectField('二件套候选',p.twoPieceIds.map(id=>[id,equipment.discs[id]?.name||id]),config.discs[5].setId,v=>{for(const d of config.discs.filter(d=>d.slot>=5&&!d.locked))d.setId=v;invalidate();renderSlots();renderEvidence();}));}
+  const equipped=equippedPair(b,config.discs);
+  if(p){
+    root.append(button('将此套装应用到未保留号位',()=>applySetPlan()));
+    if(p.twoPieceIds?.length>1){
+      const options=p.twoPieceIds.map(id=>[id,equipment.discs[id]?.name||id,equipment.discs[id]?.nameEn||id]);
+      const selected=p.fourPieceId===equipped.four?equipped.two:'';
+      if(!selected)options.unshift(['','选择二件套','Choose a pair']);
+      const field=selectField('二件套候选',options,selected||'',v=>{if(v)applySetPlan(v);});
+      // A 2+2+2 or mixed build has no unique spare pair to replace.
+      field.querySelector('select').disabled=p.fourPieceId!==equipped.four;
+      root.append(field);
+    }
+  }
   const advice=p?.recommendedWith&&equippedPlanIndex(config,plans)!==planIndex?['锋御队可选赤翼夜曲四件。应用方案后才会更换未保留的驱动盘。']:[];
   const notes=$('disc-build-notes');
   if(!alternative&&p?.reasonEn){
     const list=el('ul');list.append(uiText('li',p.reason,p.reasonEn));
     if(p.conditions?.length)list.append(uiText('li',p.conditions[0],p.conditionsEn[0]));
+    if(p.fourPieceId===equipped.four&&p.fourPieceId==='34400'){
+      const [zh,en]=propNames[b.mainStatIds[4][0]];
+      list.append(uiText('li','建议 4 号位使用'+zh+'。强化特殊技或连携技发动时需达到 50% 暴击率。',
+        'Use '+en+' on Disc 4. Reach 50% CRIT Rate when launching an EX Special or Chain Attack.'));
+    }
     notes.replaceChildren(list);
   }else notes.replaceChildren(textList([...advice,...(p?.conditions||[]),...(b.reasons||[])]));
+  if(p&&p.fourPieceId!==equipped.four){
+    notes.prepend(uiText('p','当前装备与四件套方案不同。可单独编辑任意号位，或先应用方案再选两件套。保留盘和空位不变。',
+      'This four-piece plan differs from the equipped discs. Edit individual slots or apply the plan before choosing a pair. Locked and empty slots stay unchanged.','disc-muted'));
+  }
   if(p?.recommendedWith&&p.sourceUrl)notes.append(link(p.sourceUrl,'查看此流派原文 ↗'));
   if(b.alternativeSource)notes.append(link(b.alternativeSource,'查看此流派原文 ↗'));
 }
-function applySetPlan(){const p=currentBuild().sets?.[planIndex];if(!p)return;for(const d of config.discs)if(!d.locked)d.setId=String(d.slot<=4?p.fourPieceId:p.twoPieceIds?.[0]||'');invalidate();renderPlans();renderSlots();renderEvidence();}
+// Choose the four and two positions by slot, never by array index. Among
+// the 15 partitions prefer a complete four-piece, then the requested pair,
+// then minimal edits. Locked, missing and unsupported slots are read-only.
+function assignPlannedSets(discs,four,pair,pairOnly,previousFour){
+  const slots=[...discs].sort((a,b)=>b.slot-a.slot);
+  let best;
+  for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){
+    let core=0,extra=0,preserved=0;
+    const edits=[];
+    for(const disc of slots){
+      const isPair=disc===slots[i]||disc===slots[j];
+      const target=isPair?pair:four;
+      const blocked=disc.locked||disc.absent||disc.unsupported;
+      const matches=!disc.absent&&!disc.unsupported&&String(disc.setId)===target;
+      if(!isPair&&previousFour&&disc.setId===previousFour)preserved++;
+      const writable=!blocked&&(!pairOnly||isPair);
+      if(!matches&&writable)edits.push([disc,target]);
+      if(matches||writable){
+        if(isPair)extra++;else core++;
+      }
+    }
+    if(!best||core>best.core||core===best.core&&(extra>best.extra||extra===best.extra&&
+      (edits.length<best.edits.length||edits.length===best.edits.length&&preserved>best.preserved))){
+      best={core,extra,edits,preserved};
+    }
+  }
+  // A pair selection is atomic. Never leave a mismatched 4+1+1 because
+  // one of the two requested slots was locked or missing.
+  if(pairOnly&&(best.core<4||best.extra<2))return false;
+  for(const [disc,set] of best.edits)disc.setId=set;
+  return true;
+}
+function applySetPlan(two){
+  const build=currentBuild(),p=build.sets?.[planIndex];
+  if(!p)return;
+  const equipped=equippedPair(build,config.discs);
+  const four=p.fourPieceId;
+  const same=four===equipped.four;
+  const rank=String(equipment.agents[config.id]?.signatureEngineId)===config.weaponId?config.refinement:0;
+  if(two&&!same)return;
+  const fresh=automaticDiscs&&!alternative&&equipped.two&&!config.discs.some(d=>d.locked||d.absent||d.unsupported||d.subs.length)&&
+    equipmentKey(config)===equipmentKey(archiveConfiguration(config.id,config.cinema,rank,equipped));
+  const retained=!fresh&&p.twoPieceIds.find(k=>config.discs.filter(d=>!d.absent&&!d.unsupported&&String(d.setId)===k).length>=2);
+  const selected=two||(same&&equipped.two)||retained||'';
+  const template=!alternative&&archiveConfiguration(config.id,config.cinema,rank,{four,two:selected});
+  const pair=selected||template?.discs[5].setId||p.twoPieceIds?.[0]||'';
+  // A new blank template can follow the suggested mains. Never replace a
+  // recorded main stat, a locked slot or a player's substats on a set change.
+  if(fresh)config.discs=template.discs;
+  else if(!assignPlannedSets(config.discs,four,pair,Boolean(two),equipped.four)){
+    renderPlans();
+    const note=uiText('p','两件套需要两个可用号位。请检查保留盘和空位，原配装未改动。',
+      'The pair needs two available slots. Check locked and empty slots. Your discs are unchanged.','disc-warning');
+    note.setAttribute('role','status');$('disc-build-notes').prepend(note);
+    return;
+  }
+  invalidate();renderPlans();renderSlots();renderEvidence();
+}
 function renderTiers(){
   const root=$('disc-tier-controls'),moveFocus=root.contains(document.activeElement);root.replaceChildren();
   for(const [id,title,en] of goalTiers){
@@ -579,12 +696,12 @@ function renderTiers(){
     if(tier===id&&moveFocus)b.focus({preventScroll:true});
   }
 }
-function targetRows(input=config){
+function targetRows(input=config,panel=null){
   const alt=mechanics.agents[config.id]?.alternatives?.find(a=>a.id===alternative),c={...input};
   if(alt){const map={11102:'hp',12102:'atk',13102:'def',20103:'critRate',21103:'critDmg',31203:'anomalyProficiency'};c.includeOptionalStatKeys=[...new Set(alt.primaryIds.map(id=>map[id]).filter(Boolean))];if(!c.route)c.route=alt.primaryIds.includes(31203)?'anomaly':alt.primaryIds.includes(20103)||alt.primaryIds.includes(21103)?'critical':'';}
   const recipients=new Set(team.filter(id=>id&&id!==config.id&&details.agents[id]));
   c.recipientRoles=planningScope==='team'&&recipients.size===2?[...recipients].map(id=>details.agents[id].specialty):[];
-  const result=resolveBuildGoals(c,details.agents[config.id],graduation.agents[config.id],equipment,data,tier,currentBuild()),context=currentContext(input);
+  const result=resolveBuildGoals(c,details.agents[config.id],graduation.agents[config.id],equipment,data,tier,currentBuild(input),panel),context=currentContext(input);
   const scoped=applyPlanningScope({scope:planningScope,context,rows:result.rows.map(r=>({...r,contextBlocked:context.blockedTargetKeys.includes(r.key)}))});return {...result,...scoped};
 }
 const targetNumber = new Intl.NumberFormat('zh-CN', {maximumFractionDigits:2, useGrouping:false});
@@ -676,16 +793,13 @@ function renderProfileIdentity(){
     center.append(image,uiText('strong',engine.name,engine.nameEn||engine.name),
       uiText('small',`Lv.${config.weaponLevel} · 叠影 ${config.refinement}`,`Lv.${config.weaponLevel} · R${config.refinement}`));
   }else center.append(uiText('strong','不装备音擎','No W-Engine'));
-  const counts=new Map();
-  for(const disc of config.discs){
-    if(!disc.absent&&!disc.unsupported&&equipment.discs[disc.setId])counts.set(disc.setId,(counts.get(disc.setId)||0)+1);
-  }
+  const counts=Object.entries(setCounts(config.discs)).filter(([id])=>equipment.discs[id]);
   const sets=$('disc-profile-sets');
-  sets.replaceChildren(...[...counts].sort((a,b)=>b[1]-a[1]).map(([id,count])=>{
+  sets.replaceChildren(...counts.sort((a,b)=>b[1]-a[1]).map(([id,count])=>{
     const set=equipment.discs[id],item=el('span','disc-profile-set');
     item.append(el('b','',`×${count}`),uiText('span',set.name,set.nameEn||set.name));return item;
   }));
-  if(!counts.size)sets.append(uiText('span','尚无套装记录','No sets recorded'));
+  if(!counts.length)sets.append(uiText('span','尚无套装记录','No sets recorded'));
 }
 function statLabel(tag,group){
   if(Number(group)===213)return uiText(tag,'锐暴伤害','Laceration DMG');
@@ -693,7 +807,10 @@ function statLabel(tag,group){
   return group===30502?uiText(tag,'能量自动回复加成','Energy Regen bonus'):el(tag,'',name(group));
 }
 function renderProfileStats(panel,targets){
-  const stats=$('disc-profile-stats');stats.replaceChildren();
+  const stats=$('disc-profile-stats'),old=$('disc-stat-breakdown');
+  const open=Boolean(old?.open);
+  old?.remove();
+  stats.replaceChildren();
   if(!panel){
     stats.append(uiText('div','请先修正装备输入，再计算面板。','Correct the equipment entries to calculate stats.'));
     return;
@@ -701,9 +818,9 @@ function renderProfileStats(panel,targets){
   const role=details.agents[config.id].specialty;
   const recovery=panel.values[324]>0?324:panel.values[320]>0?320:305;
   // These totals already include the disc main stat, substats and two-piece bonuses.
-  const bonuses=[231,232,315,316,317,318,319,323].filter(id=>panel.values[id]>0);
+  const bonuses=[231,232,315,316,317,318,319,322,323,325].filter(id=>panel.values[id]>0);
   const groups=new Set([...targets.rows.filter(row=>row.applicable!==false).map(row=>Number(row.group)),
-    ...({'异常':[312,314],'击破':[122],'命破':[123],'锋御':[213]}[role]||[]),121,111,131,201,211,recovery,...bonuses]);
+    ...({'异常':[312,314],'击破':[122],'命破':[123],'锋御':[213]}[role]||[]),121,111,131,201,211,122,312,314,recovery,...bonuses]);
   for(const group of groups){
     if(!Number.isFinite(panel.values[group]))continue;
     const entry=el('div');
@@ -711,6 +828,24 @@ function renderProfileStats(panel,targets){
     entry.append(statLabel('dt',group),uiText('dd',formatPanelValue(group,panel.values[group]),formatPanelValue(group,panel.values[group],'en-US')));
     stats.append(entry);
   }
+  const sheet=el('details','disc-source-details');
+  sheet.id='disc-stat-breakdown';
+  sheet.append(uiText('summary','查看场外属性来源与套装效果','Stat breakdown and set effects'));
+  const populate=()=>{
+    if(!sheet.open||sheet.children.length>1)return;
+    sheet.append(uiText('p','按已录入的驱动盘计算。四件套战斗效果另列，不叠入场外面板。',
+      'Uses the recorded discs. Combat effects from four-piece sets are separate from panel stats.'));
+    sheet.append(renderSetEffects(panel,equipment));
+    for(const group of groups){
+      if(!panelStatName(group)||group===30502||!Number.isFinite(panel.values[group]))continue;
+      sheet.append(statBreakdown({...panel,armorer:role==='锋御'},group,panel.sources,data,equipment));
+    }
+  };
+  sheet.ontoggle=populate;
+  stats.after(sheet);sheet.open=open;populate();
+}
+function combatCheck(panel,targets){
+  return targets.critRequirement?armorerCombat(panel,targets.critRequirement):null;
 }
 function updateTargets(){
   renderProfileIdentity();
@@ -720,9 +855,9 @@ function updateTargets(){
   const errors=validateConfiguration(config,data);
   $('disc-validation').textContent=errors.join('；');
   if(errors.length){renderProfileStats(null);return;}
-  const panel=calculatePanel(config,data),targets=targetRows(),rows=targets.rows;
+  const panel=calculatePanel(config,data,true),targets=targetRows(config,panel),rows=targets.rows;
   renderProfileStats(panel,targets);
-  const rollChecks=config.discs.map(d=>inspectDiscRolls(d,data)),partial=rollChecks.filter(r=>r.partial).length;
+  const rollChecks=config.discs.map(d=>inspectDiscRolls(d,data)),partial=rollChecks.filter(r=>!r.complete).length;
   const table=el('table','disc-table disc-target-list'),head=table.createTHead().insertRow(),body=table.createTBody();
   const columns=[['属性','Stat'],['当前','Now'],[tier==='usable'?'培养参考':'本档参考','Ref.'],['差额','Gap']];
   for(const [zh,en] of columns){const th=uiText('th',zh,en);th.scope='col';head.append(th);}
@@ -749,6 +884,7 @@ function updateTargets(){
     else if(r.referenceOnly)tag('范围下限','Range minimum');
     else if(r.corePending)tag('核心 F 参考','Core F');
     else if(r.scopeExcluded||r.contextBlocked)tag('需确认配队','Check squad');
+    else if(r.capCheck&&r.bound==='reference')tag('个人参考','Personal target');
     row.append(stat,
       uiText('td',recorded+(perSecond&&Number.isFinite(value)?'/秒':''),recorded+(perSecond&&Number.isFinite(value)?'/s':'')),
       reference,gapCell);
@@ -765,9 +901,40 @@ function updateTargets(){
   }
   const wrap=el('div','disc-table-wrap');wrap.append(table);root.append(wrap);
   for(const row of rows)if(row.showInOverview&&row.note)root.append(uiText('p',row.note,row.noteEn,'disc-muted'));
+  // The planner starts without the sample's substats. Check the recorded
+  // CRIT Rate separately from the archive example and conditional buffs.
+  const trigger=['34400','33200'].find(id=>panel.counts[id]>=4);
+  if(trigger&&details.agents[config.id].specialty==='击破'){
+    const current=panel.values[201],set=equipment.discs[trigger];
+    const gap=Math.max(0,5000-current),left=Math.ceil(gap/data.subBases[20103]);
+    const text=left?['仅靠场外数值还需 '+left+' 次暴击率词条。','The panel alone needs '+left+' more CRIT Rate '+(left===1?'roll.':'rolls.')]:
+      ['场外暴击率已达标。','The stat panel meets the requirement.'];
+    root.append(uiText('p',set.name+'四件 · 发动强化特殊技或连携技时需 50% 暴击率。'+text[0],
+      '4pc '+set.nameEn+' · Check for 50% CRIT Rate on EX or Chain activation. '+text[1],'disc-muted disc-set-trigger'));
+  }
+  const actual=combatCheck(panel,targets);
+  if(actual){
+    const {rate,chance,cap,crit}=actual;
+    const formula=fmt(201,panel.values[201])+' + '+fmt(201,20000-cap)+' = '+fmt(201,rate);
+    const line=uiText('p','指定招式实战暴击率 '+formula+'，额外锐暴概率 '+fmt(201,chance)+'。',
+      'Combat CRIT Rate on the specified attacks · '+formula+'. Extra Laceration chance '+fmt(201,chance)+'.','disc-equipped-crit');
+    root.append(line);
+    const basis=el('details','disc-equipped-check');
+    basis.append(uiText('summary','当前装备的暴击换算','CRIT calculation for equipped gear'),
+      uiText('p',crit.note,crit.noteEn));
+    if(panel.counts['34200']>=4){
+      const def=panel.values[131];
+      basis.append(uiText('p','当前初始防御 '+def+'。荆棘玫瑰四件在 1,000 / 1,800 防御时分别提供 8% / 16% 暴击率。',
+        'Current initial DEF is '+def+'. 4pc Thorned Rose grants 8% at 1,000 DEF or 16% at 1,800 DEF.'));
+    }
+    root.append(basis);
+  }
+  if(targets.custom)root.append(uiText('p','本档参考按当前套装和音擎重算，主副词条沿用图鉴样例。当前列只计算已录入的装备。',
+    'Reference values use your sets and W-Engine with the archive main stats and rolls. The current column uses only recorded gear.','disc-muted disc-custom-basis'));
   const empty=rollChecks.filter(r=>r.status==='absent').length;
+  const unfinished=partial-empty;
   const missingZh=[],missingEn=[];
-  if(partial){missingZh.push(`${partial} 张盘的副属性未录全`);missingEn.push(`partial substats on ${partial} ${partial===1?'disc':'discs'}`);}
+  if(unfinished){missingZh.push(unfinished+' 张盘的副属性未录全');missingEn.push('partial substats on '+unfinished+(unfinished===1?' disc':' discs'));}
   if(empty){missingZh.push(`${empty} 个号位为空`);missingEn.push(`${empty} empty ${empty===1?'slot':'slots'}`);}
   if(missingZh.length)root.append(uiText('p',`${missingZh.join('，')}，按已录入数值估算。`,`Estimate uses recorded stats (${missingEn.join(', ')}).`,'disc-muted'));
   if(config.core!==6)root.append(uiText('p','当前核心未到 F，部分目标待核对。','Some targets require Core F.','disc-warning'));
@@ -903,7 +1070,10 @@ function renderSlotDetail(d){
   const focused=root.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
   root.replaceChildren();
   const card=el('article','panel disc-slot');card.dataset.slot=d.slot;card.id='disc-card-'+d.slot;
-  const head=el('div','disc-section-head disc-card-toolbar');head.append(checkbox('保留此盘',d.locked,v=>{d.locked=v;invalidate();}));
+  const head=el('div','disc-section-head disc-card-toolbar');
+  const keep=checkbox('保留此盘',d.locked,v=>{d.locked=v;automaticDiscs=false;invalidate();});
+  keep.querySelector('input').disabled=!d.locked&&Boolean(d.absent||d.unsupported);
+  head.append(keep);
   const trial=uiText('button','试换对比','Try a swap','disc-try-slot');
   trial.type='button';trial.setAttribute('aria-haspopup','dialog');trial.onclick=()=>openDiscTrial(d.slot);
   head.append(trial);
@@ -915,11 +1085,17 @@ function renderSlotDetail(d){
   const editor=el('details','disc-slot-editor');editor.dataset.slot=d.slot;editor.open=editing;
   editor.append(activeImport?.canSave?uiText('summary','编辑预览盘 · 尚未保存','Edit preview disc · Unsaved'):
     activeImport?.demo?uiText('summary','编辑示例盘','Edit example disc'):uiText('summary','编辑当前盘 · 自动保存','Edit current disc · Autosave'));
-  if(d.absent)card.append(el('p','disc-warning','展柜未提供此盘。当前不计入面板；下面填写的是待补目标。'),button('加入此号位的目标盘',()=>{d.absent=false;invalidate();renderSlots();}));
-  if(d.unsupported)card.append(el('p','disc-warning',d.unsupportedReason||'原盘为非S级或属性资料不一致，未按金盘计算。'),button('改为S级15级空白目标',()=>{d.unsupported=false;delete d.unsupportedReason;delete d.unsupportedReasons;d.absent=false;d.level=15;d.initial=4;d.subs=[];invalidate();renderSlots();}));
-  mountDiscFields(editor,d,b,kind=>{
-    invalidate();renderSlots();if(kind==='set')renderEvidence();
-  });
+  function changed(kind){
+    automaticDiscs=false;
+    if(kind==='set'){
+      planIndex=equippedPlanIndex(config,currentBuild().sets);
+      renderPlans();renderEvidence();
+    }
+    invalidate();renderSlots();
+  }
+  if(d.absent)card.append(el('p','disc-warning','展柜未提供此盘。当前不计入面板；下面填写的是待补目标。'),button('加入此号位的目标盘',()=>{d.absent=false;changed('set');}));
+  if(d.unsupported)card.append(el('p','disc-warning',d.unsupportedReason||'原盘为非S级或属性资料不一致，未按金盘计算。'),button('改为S级15级空白目标',()=>{d.unsupported=false;delete d.unsupportedReason;delete d.unsupportedReasons;d.absent=false;d.level=15;d.initial=4;d.subs=[];changed('set');}));
+  mountDiscFields(editor,d,b,changed);
   card.append(editor,renderDiscCountDetails(d));root.append(card);
   if(focused)Array.from(editor.querySelectorAll('[aria-label]')).find(field=>field.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
 }
@@ -981,11 +1157,16 @@ function resetSwapUI(){
   swapReceipt.replaceChildren();swapReceipt.hidden=true;
 }
 function commitSwap(candidate,changed){
-  const previous=config.discs;
+  const previous=config.discs,previousPlan=planIndex,previousAuto=automaticDiscs;
   const applied=clone(candidate.discs);
   trialDialog.close();
   if($('disc-slot-dialog').open)$('disc-slot-dialog').close();
   config.discs=applied;
+  automaticDiscs=false;
+  if(applied.some(d=>{
+    const old=previous.find(x=>x.slot===d.slot);
+    return d.setId!==old.setId||d.absent!==old.absent||d.unsupported!==old.unsupported;
+  }))planIndex=equippedPlanIndex(config,currentBuild().sets);
   renderAll();
   const count=changed.length;
   const note=uiText('span','已更换 '+count+' 张盘',count===1?'1 disc replaced':count+' discs replaced');
@@ -993,6 +1174,8 @@ function commitSwap(candidate,changed){
   const undo=trialButton('撤销','Undo',()=>{
     if(config.discs!==applied)return;
     config.discs=previous;
+    planIndex=previousPlan;
+    automaticDiscs=previousAuto;
     renderAll();
     trialLaunch.focus({preventScroll:true});
   });
@@ -1008,7 +1191,8 @@ function trialSnapshot(input){
   if(errors.length)return {errors};
   const panel=calculatePanel(input,data),goals=[];
   const partial=input.discs.some(d=>!inspectDiscRolls(d,data).complete);
-  for(const row of targetRows(input).rows){
+  const targets=targetRows(input,panel);
+  for(const row of targets.rows){
     const gap=targetGap(row,panel.values[row.group],true);
     const state=targetAssessment(row,gap.delta,partial);
     if(!['short','met','over'].includes(state))continue;
@@ -1016,7 +1200,7 @@ function trialSnapshot(input){
     const unit=row.group===305?['/秒','/s']:[row.unit||'',row.unit||''];
     goals.push({row,state,gap,zh:threshold+unit[0],en:threshold+unit[1]});
   }
-  return {panel,goals,partial};
+  return {panel,goals,partial,combat:combatCheck(panel,targets)};
 }
 function trialGoalText(goal){
   if(!goal)return ['—','—'];
@@ -1062,6 +1246,11 @@ function trialChanges(root,before,after,changed){
     row.append(label,cell(a[id]),cell(b[id]),change);
   }
   root.append(table);
+  if(before.combat&&after.combat){
+    const compare=key=>fmt(201,before.combat[key])+' → '+fmt(201,after.combat[key]);
+    root.append(uiText('p','指定招式实战暴击率 '+compare('rate')+'，额外锐暴概率 '+compare('chance')+'。',
+      'Combat CRIT Rate on the specified attacks · '+compare('rate')+'. Extra Laceration chance · '+compare('chance')+'.','disc-trial-crit'));
+  }
   for(const id of new Set([...Object.keys(before.panel.counts),...Object.keys(after.panel.counts)])){
     const from=before.panel.counts[id]||0,to=after.panel.counts[id]||0,set=equipment.discs[id];
     if(!set||![2,4].some(n=>(from>=n)!==(to>=n)))continue;
@@ -1090,7 +1279,7 @@ function trialChanges(root,before,after,changed){
 }
 function openDiscTrial(slot){
   if(!config||trialDialog.open)return;
-  const candidate=clone(config),before=trialSnapshot(config),build=currentBuild();
+  const candidate=clone(config),before=trialSnapshot(config);
   const get=(items,id)=>items.find(d=>d.slot===id);
   const dirty=d=>JSON.stringify(d)!==JSON.stringify(get(config.discs,d.slot));
   let current=slot||[farmResult.priority?.slot,5,4,6,1,2,3].find(id=>id&&!get(candidate.discs,id).locked)||1;
@@ -1151,7 +1340,7 @@ function openDiscTrial(slot){
     }else if(d.absent){
       editor.append(trialButton('试装此号位','Try a disc here',()=>{d.absent=false;render();}));
     }else{
-      mountDiscFields(editor,d,build,render,true);
+      mountDiscFields(editor,d,currentBuild(candidate),render,true);
       const grid=editor.querySelector('.disc-sub-grid');
       const columns=el('div','disc-sub-row disc-trial-columns');
       columns.append(uiText('span','副属性','Substat'),uiText('span','总份数','Rolls'),uiText('span','数值','Value'));
@@ -1525,8 +1714,12 @@ function updateFarmView(){
 }
 function renderEvidence(){
   const root=$('disc-evidence'),a=details.agents[config.id],m=mechanics.agents[config.id]||{},b=currentBuild();root.replaceChildren();
-  root.append(uiText('p','按装备面板估算，技能加成见「条件与换算」。音擎被动、套装战斗效果和队友增益另计。三档面板采用图鉴首选配装。攻略下限、上沿可用于查看不同流派的原始参考。','Estimates follow the equipment screen. See Conditions & calculations for skill bonuses. W-Engine passives, combat set effects and team buffs are evaluated separately. The three archive tiers use the featured build. Guide min and max show the original references for alternative builds.','disc-muted'));
-  const teamOnlyThreshold=r=>planningScope==='solo'&&String(config.id)==='1581'&&(r.key||r.id)==='triple-anomaly-attack-share-cap';
+  root.append(uiText('p','按装备面板估算，技能加成见「条件与换算」。音擎被动、套装战斗效果和队友增益另计。三档参考按当前套装和音擎计算，主副词条使用对应档位样例。攻略下限、上沿可用于查看不同流派的原始参考。','Estimates follow the equipment screen. See Conditions & calculations for skill bonuses. W-Engine passives, combat set effects and team buffs are evaluated separately. Each tier uses your sets and W-Engine with the sample main stats and rolls. Guide min and max show the original references for alternative builds.','disc-muted'));
+  const checks=currentContext().checks;
+  const teamOnlyThreshold=r=>{
+    const check={'triple-anomaly-attack-share-cap':'remielle-three-anomaly','optimal-arrangement-attack-cap':'extra-ability'}[r.key||r.id];
+    return check&&(planningScope!=='team'||!checks.some(c=>c.id===check&&c.status==='met'));
+  };
   for(const r of targetRows().thresholds)root.append(sourceDetails(`${teamOnlyThreshold(r)?'组队参考 · 本次不参与 · ':''}${r.title||r.stat}${r.value!=null?' · '+(r.roundedUpInteger??r.value)+(r.unit||''):''}`,[r.condition,r.formula,r.note].filter(Boolean)));
   if(m.reviewNotes?.length)root.append(textList(m.reviewNotes));root.append(textList(b.cautions));
   const coreSkills=a.skills.filter(s=>s.category==='核心被动'||/核心|额外能力/.test(s.name));
@@ -1670,13 +1863,13 @@ function consumeShowcase(result,isDemo,uid,planAtStart){
   const sameAgent=selected===String(config.id),current=equipmentKey(config);
   const previous=activeImport?.uid===uid&&activeImport.configs.get(selected);
   const unchangedSource=sameAgent&&previous&&current===equipmentKey(previous);
-  const hasLocalPlan=activeImport||current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))||
+  const hasLocalPlan=activeImport||current!==equipmentKey(archiveConfiguration(config.id))||
     team.some(Boolean)||alternative||planIndex!==equippedPlanIndex(config)||tier!==DEFAULT_TIER;
   const sameEquipment=sameAgent&&current===equipmentKey(configs.get(selected));
   const fillsMissing=lastPublicUid===uid&&sameAgent&&
     fillsSavedShowcase(agents.find(a=>String(a.id)===selected),configs.get(selected),current);
   const preserve=planAtStart!==planningInputsKey()||hasLocalPlan&&!unchangedSource&&!sameEquipment&&!fillsMissing;
-  const settings=sameAgent&&hasLocalPlan?{team:[...team],alternative,tier,planIndex}:null;
+  const settings=sameAgent&&hasLocalPlan?{team:[...team],alternative,tier}:null;
   activeImport={configs,notice,uid};$('disc-showcase-agents').replaceChildren(...buttons);
   if(preserve){
     setImportStatus(`已读取 UID ${uid} 的展柜。选择下方角色可载入展柜配装，当前方案已保留。`,`Showcase for UID ${uid} loaded. Select an agent below to use their showcase gear. Current plan kept.`);
@@ -1807,7 +2000,7 @@ $('disc-file').onchange=async e=>{
   }
 };
 try{
-  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261229-agents-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
+  const paths=['disc-planner-data.json?v=96364a05a5fa64cd','agent-builds.json?v=20261231-builds-1','agent-equipment.json?v=20261210-map-update-1','agent-details.json?v=20261219-refresh-1','agent-graduation.json?v=20261209-archive-refresh-1','disc-planner-mechanics.json?v=c63894973eee8707'];
   const read=async p=>{const r=await fetch(p);if(!r.ok)throw Error(`资料读取失败：${p}`);return r.json();};
   const abilities=read('team-abilities.json?v=20261210-map-update-1').catch(()=>null);
   const pending=paths.map(p=>p.startsWith('agent-graduation.json')
@@ -1815,11 +2008,14 @@ try{
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...pending,abilities]);
   const query=new URL(location.href).searchParams,requested=query.get('agent'),stage=query.get('tier');
   const remembered=readSavedPlan(requested),handoff=readHandoff(requested),known=Object.hasOwn(data.agents,requested);
-  const fromArchive=known&&(stages.some(([id])=>id===stage)||query.has('cinema')||query.has('rank'));
-  const restore=remembered&&(!fromArchive||!isOldTemplate(remembered));
+  const selection={four:query.get('four'),two:query.get('two')};
+  const fromArchive=known&&(selection.four||stages.some(([id])=>id===stage)||query.has('cinema')||query.has('rank'));
+  const restore=remembered&&(!known||!isOldTemplate(remembered));
   if(restore){
     if(known&&validTier(stage))remembered.tier=stage;
-    loadSingleAgent(remembered.config,['已恢复此浏览器最近的配装。','Restored the last build saved in this browser.'],remembered);
+    const notice=fromArchive?['已保留本地配装，按现有影画、音擎和驱动盘比较所选档位。','Kept your saved Mindscape, W-Engine and Drive Discs. Comparing them at the selected tier.']:
+      ['已恢复此浏览器最近的配装。','Restored the last build saved in this browser.'];
+    loadSingleAgent(remembered.config,notice,remembered);
   }else if(fromArchive){
     // Use the sample main stats for a new plan. Existing discs stay intact.
     const read=(key,max,fallback)=>{
@@ -1827,8 +2023,9 @@ try{
       return /^\d$/.test(raw)&&Number(raw)<=max?Number(raw):fallback;
     };
     tier=validTier(stage)?stage:DEFAULT_TIER;
-    const fresh=archiveConfiguration(requested,read('cinema',6,0),read('rank',5,1));
+    const fresh=archiveConfiguration(requested,read('cinema',6,0),read('rank',5,1),selection);
     setAgent(requested,fresh);
+    automaticDiscs=true;
     archiveTemplate=equipmentKey(config);
   }else if(known){
     if(validTier(stage))tier=stage;
@@ -1845,16 +2042,18 @@ try{
     if(!Object.hasOwn(data.agents,agentId)||!Array.isArray(discs)||discs.length!==6)throw Error('Invalid drive disc selection');
     const current=!activeImport?.demo&&String(config.id)===String(agentId);
     const remembered=current?null:readSavedPlan(String(agentId));
-    const base=current?config:remembered?.config||newConfiguration(agentId,builds.agents[agentId],equipment,data);
+    const base=current?config:remembered?.config||archiveConfiguration(agentId);
     const imported=maximumPlanningLevels({...base,discs:clone(discs)});
     const errors=validateConfiguration(imported,data);
     if(errors.length)throw Error(errors.join(' / '));
     const notice=['已采用画面中的驱动盘。音擎和影画使用该角色的规划设置。','Drive Discs applied. W-Engine and Mindscape use this agent’s planning settings.'];
     cancelImport();
     useSyncGuide(null);
-    if(!current){loadSingleAgent(imported,notice,remembered);return;}
+    if(!current){loadSingleAgent(imported,notice,remembered&&{...remembered,planIndex:undefined});return;}
     clearPublicShowcase();
     config=imported;
+    automaticDiscs=false;
+    planIndex=equippedPlanIndex(config,currentBuild().sets);
     activeImport={configs:new Map([[String(agentId),clone(imported)]]),notice};
     cacheUid='';cacheUntil=0;$('disc-showcase-agents').replaceChildren();
     renderAll();setImportStatus(...notice);
@@ -1874,12 +2073,12 @@ try{
     const provider=meta.source==='hoyolab'?'HoYoLAB':'米游社',providerEn=meta.source==='hoyolab'?'HoYoLAB':'Miyoushe';
     const sameAgent=!activeImport?.demo&&String(config.id)===String(imported.id);
     const customPlan=team.some(Boolean)||alternative||tier!==DEFAULT_TIER||planIndex!==equippedPlanIndex(config);
-    const settings=sameAgent&&customPlan?{team:[...team],alternative,tier,planIndex}:null;
+    const settings=sameAgent&&customPlan?{team:[...team],alternative,tier}:null;
     const key=equipmentKey(imported);
     if(meta.quick&&sameAgent){
       const current=equipmentKey(config);
       if(current!==key&&current!==syncedEquipment.get(config.id)&&
-          current!==equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data))){
+          current!==equipmentKey(archiveConfiguration(config.id))){
         clearPublicShowcase();
         previewShowcase(new Map([[config.id,imported]]),config.id,[],tier,true,{
           plan:settings,notice:[`正在预览${provider}配装，已保留你的本地方案。`,`Previewing ${providerEn} gear. Your local build is kept.`]
@@ -1908,7 +2107,7 @@ try{
     const current=savedPlan({schema:'duke-disc-planner-current-1',config,team,scope:planningScope,alternative,tier,planIndex,editedBlank:stored?.editedBlank});
     const pristine=!stored&&!activeImport&&!preferredAgentId&&String(config.id)==='1611'
       &&!team.some(Boolean)&&!alternative&&tier===DEFAULT_TIER&&planIndex===equippedPlanIndex(config)
-      &&equipmentKey(config)===equipmentKey(newConfiguration(config.id,builds.agents[config.id],equipment,data));
+      &&equipmentKey(config)===equipmentKey(archiveConfiguration(config.id));
     const editing=$('disc-uid').value.trim()!==lastPublicUid||document.querySelector('dialog[open]')||!swapReceipt.hidden;
     if(!busy&&!editing&&!activeImport?.demo&&!activeImport?.uid&&
       (pristine||(current&&JSON.stringify(current)===JSON.stringify(stored)))){

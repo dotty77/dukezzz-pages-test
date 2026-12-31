@@ -30,23 +30,16 @@ time{display:none}
 .tool-btn{height:1.4em;border-inline:2px solid;padding:0 1.3vw}
 .tool-btn:hover{color:var(--blue)}
 #library{position:absolute;inset:0;isolation:isolate}
-.studio,#stage,.soften{position:absolute;inset:0}
-.studio{background:radial-gradient(ellipse at 28% 56%,#d5c1b7 0%,var(--paper) 68%)}
+#stage{position:absolute;inset:0}
 #stage{cursor:grab;touch-action:none;overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%}
 #stage:active{cursor:grabbing}
-.soften{pointer-events:none;background:linear-gradient(90deg,transparent 20%,color-mix(in srgb,var(--paper) 10%,transparent) 32%,var(--paper) 49%),linear-gradient(0deg,var(--paper),transparent 20%,transparent 80%,color-mix(in srgb,var(--paper) 56%,transparent))}
 .catalogue{
-  position:absolute;right:21.7vw;width:29.2vw;top:51.5%;transform:translateY(-50%);
+  position:absolute;
   perspective:760px;pointer-events:none;transition:opacity .25s,translate .5s var(--ease)
 }
 .catalogue>*{pointer-events:auto}
-.index{
-  display:flex;gap:.38em;align-items:center;margin:0 0 clamp(15px,3.6dvh,46px) 3.5%;
-  color:var(--blue);font:italic 900 clamp(19px,2.22vw,58px)/1 var(--bold)
-}
-.cassette{width:1.32em;transform:skew(-9deg);margin-right:.1em}
-.hubs circle{transform-origin:center;transform-box:fill-box}
+.index{align-items:center;font:italic 900 1em/1 var(--bold)}
 .index span,#total{font-size:.63em;color:var(--ink);opacity:.55}
 .index span{opacity:.32;font-family:Arial,sans-serif;transform:skew(-12deg)}
 .ruler{display:flex;align-items:center;gap:.14em;transform:skew(-17deg);margin-left:.35em}
@@ -58,14 +51,10 @@ time{display:none}
 .ruler .current{transform:scaleY(1.65)}
 #titles{margin:0 2%;text-align:left}
 h1,h2,p{margin:0}
-h1{font:1000 var(--size,6.57vw)/1.15 var(--bold);white-space:nowrap;transform:skew(-10deg);-webkit-text-stroke:.022em;letter-spacing:.035em}
-#titles p{
-  font:900 clamp(10px,1.08vw,25px)/1.1 var(--bold);letter-spacing:.31em;text-transform:uppercase;
-  margin:1.7dvh 0 0 .35vw;color:color-mix(in srgb,var(--ink) 62%,var(--paper))
-}
+h1{font:1000 6.57vw/1.15 var(--bold);white-space:nowrap;transform:skew(-10deg);-webkit-text-stroke:.022em;letter-spacing:.035em}
 #open{
   font:900 clamp(17px,1.72vw,44px)/1 var(--bold);letter-spacing:.045em;-webkit-text-stroke:.015em;
-  margin:clamp(24px,6.1dvh,80px) 0 0 3%;padding:.32em 1.5em .32em .34em;min-height:44px;
+  min-height:44px;
   gap:.88em;color:var(--paper);background:var(--ink);white-space:nowrap;box-shadow:0 .18em .42em #0001
 }
 #open i{
@@ -78,15 +67,12 @@ h1{font:1000 var(--size,6.57vw)/1.15 var(--bold);white-space:nowrap;transform:sk
 #open:is(:hover,:focus-visible) svg{translate:.14em}
 @media(max-width:1000px){
   .tool-btn{gap:.5em}
-  .index{margin-bottom:3dvh}
   #open{margin-top:4dvh;font-size:1.87vw;min-height:36px}
 }
 @media(max-height:520px) and (min-aspect-ratio:11/10){
   :root{--top:10px;--bottom:6px;--pad:18px}
   .logo{width:15vw}
   .logo span{font-size:1vw}
-  .index{font-size:clamp(14px,2.3vw,22px);margin-bottom:2.5dvh}
-  .catalogue{top:51%}
   .meta{gap:5px;font-size:17px}.tool-btn{font-size:13px}
   #open{font-size:1.92vw;min-height:32px;margin-top:4.5dvh}
 }
@@ -96,12 +82,9 @@ h1{font:1000 var(--size,6.57vw)/1.15 var(--bold);white-space:nowrap;transform:sk
   .logo span{font-size:2.28vw;margin-top:.65vw}
   .meta{font-size:clamp(18px,4.7vw,26px);gap:1vw;margin-top:-6px}
   .tool-btn{font-size:13px;padding-inline:2vw;border:0;min-height:40px}
-  .soften{background:linear-gradient(90deg,transparent 42%,var(--paper) 69%),linear-gradient(180deg,var(--paper),transparent 20%,transparent 44%,var(--paper) 59%)}
-  .catalogue{width:86vw;right:7vw;top:77%;text-align:center}
-  .index{font-size:clamp(18px,4.8vw,30px);margin:0 auto 2dvh;justify-content:center}
+  .catalogue{text-align:center}
+  .index{justify-content:center}
   #titles{text-align:center}
-  h1{font-size:var(--size,14vw)}
-  #titles p{font-size:min(3.45vw,1.9dvh);margin:1.4dvh 0 0}
   #open{font-size:clamp(17px,4.9vw,31px);margin:3.4dvh auto 0;min-width:67%;padding:.32em 1em .32em .38em;gap:.62em}
   #open span{flex:1;margin-right:.94em}
   html[lang=en] #open span{margin-right:.15em}
@@ -126,14 +109,8 @@ dialog footer,dialog p{font-size:13px;opacity:.74;margin-top:18px}
 #prefs{width:min(490px,92vw)}
 :root[data-reduced] *,:root[data-reduced] *:after,:root[data-reduced] *:before{animation:none!important;transition:none!important}
 @media(max-height:630px) and (max-aspect-ratio:9/10){
-  .catalogue{top:76%}
-  .index{margin-bottom:1.7dvh}
   #open{margin-top:2.4dvh;min-height:42px}
-  #titles p{margin-top:1dvh}
 }
-/* Lightweight cover mode for browsers without WebGL 2. */
-.poster div{width:min(25vw,44vh);aspect-ratio:4/3;background:#fff9e9;overflow:hidden;position:absolute;left:23%;top:50%;transform:translate(-50%,-50%) rotate(-9deg);border-radius:.4vw;box-shadow:0 0 0 1.65vw #5357d8,0 1vw 0 1.65vw #383781,0 3vw 0 1vw #c9b7ac,0 5vw 0 1vw #ddd0c7,0 8vw 5vw #624a4666}
-@media (max-aspect-ratio:9/10){.poster div{width:min(47vw,37dvh);left:32%;top:33%}}
 :root{view-transition-name:none}
 
 #back{text-shadow:0 0 9px var(--paper),0 0 14px var(--paper)}
@@ -158,82 +135,24 @@ main{background:var(--paper)}
   #return{font-size:14px;gap:.3em}
 }
 @media(max-height:540px){:root{--bar:54px}}
-#library #titles h1{font-size:var(--size)}
-/* Fixed hit areas. The label and number move together along the tape rail. */
 #library nav{
-  position:absolute;z-index:2;right:2.5vw;top:52%;transform:translateY(-50%);
-  height:min(76dvh,67vw);width:16.6vw;display:flex;flex-direction:column;
-  font:900 min(1.24vw,2.65dvh)/1 var(--bold);user-select:none;touch-action:none;
-  transition:opacity .22s,translate .28s var(--ease);
-  --spring:cubic-bezier(.17,1.36,.31,1);
-  --line:color-mix(in srgb,var(--ink) 17%,transparent)
+  position:absolute;z-index:2;display:flex;font:900 1em/1 var(--bold);user-select:none;
+  transition:opacity .22s,translate .28s var(--ease);--spring:cubic-bezier(.17,1.36,.31,1)
 }
 #library nav>.icon-btn{
-  flex:none;width:2.3em;height:2.3em;margin-left:1.44em;border:1px solid var(--line);border-radius:50%;
-  transition:background .2s,color .2s,transform .24s var(--spring)
+  flex:none;border:1px solid;border-radius:50%;transition:background .2s,color .2s,transform .24s var(--spring)
 }
-#library nav>.icon-btn:hover{color:var(--paper);background:var(--ink)}
 #library nav>.icon-btn:active{transform:scale(.86)}
 #library nav .ico{stroke-width:2.7;width:1.02em;height:1.02em}
-#prev .ico{transform:rotate(-90deg)}
-#next .ico{transform:rotate(90deg)}
-#window{flex:1;min-height:0;overflow:hidden;margin:.47em 0;overflow-anchor:none}
-#reel{position:relative;display:grid;grid-template-rows:repeat(var(--tape-count),1fr);height:100%;width:100%;touch-action:none}
-#reel button{
-  position:relative;isolation:isolate;font:inherit;width:91%;height:100%;min-height:0;
-  padding-left:1.51em;justify-content:flex-start;gap:.82em;white-space:nowrap;touch-action:none;
-  transform-origin:left center;color:var(--ink);
-  transform:translateX(calc(var(--depth)*.18em)) scale(calc(1 - var(--depth)*.022));
-  opacity:calc(.96 - .064*var(--depth));
-  transition:transform .42s var(--spring),opacity .25s,color .16s
-}
-#reel button span{
-  font:italic 900 .84em/1 var(--bold);display:grid;place-items:center;
-  width:2.64em;height:2em;flex:none;letter-spacing:.01em;border-radius:2em;
-  color:color-mix(in srgb,currentColor 82%,var(--paper));
-  transition:color .22s,background .22s,transform .36s var(--spring)
-}
-#reel b{font-weight:inherit;letter-spacing:.015em;transition:transform .38s var(--spring)}
-#reel button:focus-visible{outline-offset:-3px;outline-width:2px;border-radius:3em}
-#reel button::before{
-  content:"";position:absolute;z-index:-1;left:.42em;right:.1em;top:50%;transform:translateY(-50%) scaleX(.73);
-  height:min(83%,2.76em);background:#3034ed;border-radius:4em;opacity:0;transform-origin:28% center;
-  transition:transform .32s var(--spring),opacity .15s
-}
-#reel button::after{
-  content:"";position:absolute;right:1.14em;width:.87em;height:.69em;
-  background:var(--lime);clip-path:polygon(0 0,28% 0,55% 50%,28% 100%,0 100%,27% 50%,0 0,45% 0,73% 0,100% 50%,73% 100%,45% 100%,72% 50%,45% 0);
-  opacity:0;transform:translateX(-.6em);transition:opacity .16s,transform .35s var(--spring)
-}
-#reel button[aria-current=true]{color:white;transform:scale(1.084);opacity:1}
-#reel button[aria-current=true] span{transform:translateX(-.55em);color:#17171a;background:var(--lime)}
-#reel button[aria-current=true] b{transform:translateX(-.44em)}
-#reel button[aria-current=true]::before{opacity:1;transform:translateY(-50%) scaleX(1)}
-#reel button[aria-current=true]::after{opacity:1;transform:none}
-@media(hover:hover){
-  #reel button:not([aria-current=true]):hover{opacity:1;transform:translateX(.03em) scale(1.02)}
-  #reel button:not([aria-current=true]):hover::before{opacity:.075;transform:translateY(-50%) scaleX(1);background:var(--ink)}
-  #reel button:not([aria-current=true]):hover span{color:var(--blue)}
-}
-@media(max-height:520px) and (min-aspect-ratio:9/10){
-  #library nav{height:76dvh;top:56%;font-size:min(1.26vw,3.4dvh)}
-  #library nav>.icon-btn{width:26px;height:26px}
-  #window{margin:.26em 0}
-}
-@media(max-aspect-ratio:9/10){
-  #library nav{top:max(66px,10.5dvh);right:1.6vw;width:34vw;height:calc(56dvh - max(66px,10.5dvh));transform:none;font-size:min(2.96vw,1.98dvh)}
-  #library nav>.icon-btn{height:min(4dvh,2.6em);width:min(4dvh,2.6em);margin-left:1em}
-  #window{margin:.18em 0}
-  #reel button{padding-left:1em;gap:.49em}
-  #reel button::before{left:.16em}
-  #reel button::after{right:.68em}
-  html[lang=en] #reel b{font-size:.94em}
-  #reel button[aria-current=true] span{transform:translateX(-.27em)}
-  #reel button[aria-current=true] b{transform:translateX(-.16em)}
-}
+#window{flex:1;min-height:0;overflow-anchor:none}
+#reel{position:relative;height:100%;width:100%}
+#reel button{position:relative;isolation:isolate;font:inherit;min-height:0;white-space:nowrap}
+#reel button span{font:italic 900 .84em/1 var(--bold);display:grid;place-items:center;flex:none;letter-spacing:.01em}
+#reel b{font-weight:inherit;letter-spacing:.015em}
+#reel button:focus-visible{outline-offset:-3px;outline-width:2px}
+@media(max-aspect-ratio:9/10){html[lang=en] #reel b{font-size:.94em}}
 .leaving #library :is(nav,.catalogue){opacity:0;translate:2vw 0;pointer-events:none}
 .leaving #stage{pointer-events:none}
-.leaving .soften{opacity:.76;transition:opacity .24s}
 .leaving header{pointer-events:none}
 .leaving header *{pointer-events:none}
 /* Shared tactile controls. Keep the printed materials and the reel at their native shapes. */

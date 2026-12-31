@@ -1,6 +1,6 @@
 import {sharedTabFrame,screenshotFrame} from './visible-frame.js?v=20261230-os-1';
-import {parseVisibleDiscs} from './disc-equipment-paste.js?v=20261231-graduation-1';
-import {formatProperty} from './disc-planner-core.js?v=20261231-graduation-1';
+import {parseVisibleDiscs} from './disc-equipment-paste.js?v=20261231-builds-1';
+import {formatProperty} from './disc-planner-core.js?v=20261231-builds-1';
 
 const cnGuide='https://act.mihoyo.com/zzz/gt/character-builder-h/index.html';
 const globalGuide='https://act.hoyolab.com/zzz/gt/character-builder-h/index.html';
@@ -130,7 +130,7 @@ export function mountVisibleDiscImport(host,{data,equipment,agents,getAgentId,on
               tr(`正在读取第 ${i+1}/${frames.length} 张截图…`,`Reading screenshot ${i+1} of ${frames.length}…`));
             canvas=await frame(controller.signal);controller.signal.throwIfAborted();
             message(tr('正在本机识别驱动盘…','Reading the discs on this device…'));
-            const {readDiscCards}=await import('./disc-visible-vision.js?v=20261231-graduation-1');
+            const {readDiscCards}=await import('./disc-visible-vision.js?v=20261231-builds-1');
             controller.signal.throwIfAborted();
             const cards=await readDiscCards(canvas,{lang:language.value,signal:controller.signal,data,equipment});controller.signal.throwIfAborted();
             if(!dialog.open)return;
