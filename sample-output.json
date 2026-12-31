@@ -1,0 +1,113 @@
+{
+  "janus": {
+    "marker": "J-E01",
+    "candidate": "171300330:201",
+    "confidence": "medium",
+    "worldPosition": {
+      "x": -8.438555,
+      "y": 5.5104628,
+      "z": -195.89096
+    },
+    "projectedPixel": [
+      907.6590598786976,
+      91.35117486884208
+    ],
+    "markerPixel": [
+      911.5095,
+      96.530616
+    ],
+    "errorPixels": 6.453874770931511,
+    "fromEntry01": {
+      "status": "complete",
+      "walkDistance": 16.07557624755361
+    },
+    "special": {
+      "name": "光映中心电梯：下层 → 一层",
+      "walkOnly": "unreachable",
+      "defaultStatus": "conditional",
+      "withReference": "conditional",
+      "used": [
+        "lumina-elevator-201-202"
+      ]
+    },
+    "groupedBoxes": [
+      {
+        "id": "171300330:201",
+        "suites": [
+          1
+        ]
+      },
+      {
+        "id": "171300330:202",
+        "suites": [
+          2
+        ]
+      },
+      {
+        "id": "171300330:203",
+        "suites": [
+          3
+        ]
+      }
+    ],
+    "firstTwoCompatible": false,
+    "allThreeCompatible": false
+  },
+  "suburbs": {
+    "marker": "S-E01",
+    "candidate": "171200257:202",
+    "confidence": "medium",
+    "worldPosition": {
+      "x": -135.30351,
+      "y": 66.21149,
+      "z": -199.91597
+    },
+    "projectedPixel": [
+      1125.718678531423,
+      241.02731514423064
+    ],
+    "markerPixel": [
+      1119.4577749999999,
+      246.085938
+    ],
+    "errorPixels": 8.049135247136688,
+    "fromEntry01": {
+      "status": "unreachable",
+      "walkDistance": null
+    },
+    "special": {
+      "name": "野人镇 → 绮梦沙滩",
+      "walkOnly": "unreachable",
+      "defaultStatus": "unreachable",
+      "withReference": "conditional",
+      "used": [
+        "suburbs-portal-171200142-201"
+      ]
+    },
+    "groupedBoxes": [
+      {
+        "id": "171200226:201",
+        "suites": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "171200226:202",
+        "suites": [
+          4,
+          6
+        ]
+      },
+      {
+        "id": "171200226:203",
+        "suites": [
+          5,
+          6
+        ]
+      }
+    ],
+    "firstTwoCompatible": true,
+    "allThreeCompatible": false
+  }
+}

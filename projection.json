@@ -1,0 +1,56 @@
+{
+  "commit": "6d2c5136fbfaa91465996e9f4dcdf711b581a446",
+  "from": "Unity XYZ",
+  "to": "top-left normalized image xy",
+  "input": [
+    "worldX",
+    "worldZ",
+    1
+  ],
+  "output": [
+    "u",
+    "v"
+  ],
+  "maps": {
+    "janus": {
+      "image": "assets/source-7.png",
+      "size": [
+        1500,
+        1512
+      ],
+      "normalizedMatrixRows": [
+        [
+          -0.0014111790506253223,
+          -1.6598569082162852e-05,
+          0.589946218253451
+        ],
+        [
+          3.915459840638466e-06,
+          0.001406451200345467,
+          0.33596156034836555
+        ]
+      ],
+      "registration": "research/janus-source-registration.json"
+    },
+    "suburbs": {
+      "image": "assets/source-8.png",
+      "size": [
+        1675,
+        1323
+      ],
+      "normalizedMatrixRows": [
+        [
+          -0.0015560179760189029,
+          1.967044909801998e-05,
+          0.46546859598789386
+        ],
+        [
+          -8.315647251730053e-06,
+          0.0019787434532952206,
+          0.5766396805434291
+        ]
+      ],
+      "registration": "research/suburbs-source-registration.json"
+    }
+  }
+}
