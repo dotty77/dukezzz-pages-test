@@ -6,12 +6,13 @@ const remembered=new Map();
 function buildState(id){
   const query=new URLSearchParams(location.hash.slice(1));
   const own=query.get('agent')===String(id);
-  const pick=(name,max)=>{
+  if(own)remembered.set(String(id),query);
+  const pick=(name,max,fallback)=>{
     const raw=query.get(name);
-    return own&&/^\d$/.test(raw)&&Number(raw)<=max?Number(raw):0;
+    return own&&/^\d$/.test(raw)&&Number(raw)<=max?Number(raw):fallback;
   };
   const index=own?tiers.indexOf(query.get('tier')):-1;
-  return {cinema:pick('cinema',6),rank:pick('rank',5),stage:index<0?1:index,
+  return {cinema:pick('cinema',6,0),rank:pick('rank',5,1),stage:index<0?1:index,
     delta:own&&query.get('gains')==='1',alt:own&&query.get('playstyle')==='alt'};
 }
 function syncBuildState(id,state){
@@ -485,7 +486,7 @@ return Promise.resolve({renderTraining});
 }
 let pendingGear;
 function loadBundledGear(){
-return pendingGear??=import('./disc-planner-core.js?v=20261229-agents-1').then(({samples,propNames,statLabels,STAT_GROUPS,formatProperty})=>{
+return pendingGear??=import('./disc-planner-core.js?v=20261231-graduation-1').then(({samples,propNames,statLabels,STAT_GROUPS,formatProperty})=>{
 const stateFor=buildState;
 
 const el=(tag,cls='',zh='',en='')=>{
@@ -495,6 +496,7 @@ const el=(tag,cls='',zh='',en='')=>{
 };
 const btn=(cls,...text)=>{const b=el('button',cls,...text);b.type='button';return b;};
 const label=(pair,cls='')=>el('span',cls,...pair);
+const subName=(id,sharp)=>sharp&&id===21103?['普通暴伤','Initial CRIT DMG']:propNames[id];
 function slots(ids){
   const box=el('div','gear-slots');
   ids.forEach((id,i)=>{
@@ -521,7 +523,7 @@ function allocation(sample,column){
     const n=column.rolls[id];
     if(!n)return;
     const item=el('span','gear-roll'),dot=el('i'),segment=el('i');
-    item.append(dot,label(propNames[id]),el('b','','× '+n));legend.append(item);
+    item.append(dot,label(subName(id,sample.sharp)),el('b','','× '+n));legend.append(item);
     segment.style.flex=String(n);bar.append(segment);
   });
   const sheet=summary('查看六张盘的词条','Inspect all six discs');
@@ -531,7 +533,7 @@ function allocation(sample,column){
     const lines=el('div');
     d.subs.forEach(s=>{
       const tag=el('span',sample.sub.includes(s.id)?'is-useful':'');
-      tag.append(label(propNames[s.id]),' ×'+s.rolls);lines.append(tag);
+      tag.append(label(subName(s.id,sample.sharp)),' ×'+s.rolls);lines.append(tag);
     });
     row.append(lines);sheet.append(row);
   }
@@ -548,7 +550,61 @@ function allocation(sample,column){
           'Core conversion · +'+bonus+'% CRIT DMG'));
     }
   }
+  // Combat-only effects are annotated next to the exact build. Keep the
+  // equipment table and planner comparison in their original stat units.
+  const id=column.config.id,v=column.values;
+  const effect=(zh,en)=>box.append(el('p','gear-window',zh,en));
+  const bonus=group=>column.effects.filter(x=>x.group===group).reduce((n,x)=>n+x.bonus,0);
+  if(['1501','1511','1541','1641','1651'].includes(id)){
+    const mastery=id==='1651'?90:bonus(312);
+    if(mastery)effect('核心与影画 · 异常精通 +'+mastery+'，未计入场外值。','Core and Mindscape · +'+mastery+' Anomaly Proficiency outside the stat panel.');
+  }
+  if(id==='1511')effect('初始掌控 '+v[314]+'，核心另加 '+bonus(122)+' 冲击力。','Initial Mastery '+v[314]+' grants '+bonus(122)+' additional Impact via the Core.');
+  if(id==='1561')effect('核心转化 · 异常掌控 +'+bonus(314),'Core conversion · +'+bonus(314)+' Anomaly Mastery');
+  if(id==='1651'){
+    if(column.config.cinema>=2)effect('2 影 · 狩猎序曲期间异常精通另加 35 点，退出后保留 20 秒。','M2 · +35 more Proficiency during the hunting state and for 20s afterward.');
+    const am=Math.min(140,10*Math.max(0,Math.floor((v[305]-120)/12)));
+    effect('额外能力触发后，异常掌控 +'+am+'，持续 30 秒。','On Additional Ability trigger, +'+am+' Anomaly Mastery for 30s.');
+  }
+  if(id==='1621')effect('回能转化 · 攻击力 +'+bonus(121)+'，冲击力 +'+bonus(122)+'。','Regen conversion · +'+bonus(121)+' ATK and +'+bonus(122)+' Impact.');
+  if(id==='1301'){
+    const buff=Math.min(700,280+20*Math.max(0,Math.floor((v[305]-160)/10)));
+    effect('准星聚焦生效时，全队攻击力 +'+buff+'。','While the Core buff is active, squad ATK +'+buff+'.');
+  }
+  if(id==='1521'){
+    const ignore=Math.min(25,6+Math.max(0,Math.floor((v[305]-140)/12)));
+    effect('毒素生效时，电属性伤害无视 '+ignore+'% 防御力。','With Toxin active, Electric DMG ignores '+ignore+'% DEF.');
+  }
   box.append(sheet);
+  return box;
+}
+// Keep the rollable panel separate from the capped benchmark used by the planner.
+function armorerSummary(column,data){
+  const box=el('aside','gear-ceiling gear-armorer');
+  const {combatRate,chance,conversion,crit,cap}=column.armorer;
+  const fmt=n=>formatProperty(201,n,data);
+  const title=el('div','gear-cap-title'),gap=cap-column.values[201];
+  title.append(el('strong','','实战暴击率 '+fmt(combatRate),'Combat CRIT Rate '+fmt(combatRate)),
+    el('span',gap<=0?'is-capped':'','额外锐暴概率 '+fmt(chance),'Laceration chance '+fmt(chance)));
+  const amount=Math.abs(gap)/100;
+  const goal='场外暴击目标 '+crit.min+'%',goalEn='Panel CRIT target '+crit.min+'%';
+  const line=el('p','gear-sharp-goal',
+    goal+(gap>0?'，还差 '+amount+' 个百分点。':gap<0?'，溢出 '+amount+' 个百分点。':'，正好达标。'),
+    goalEn+(gap>0?' · '+amount+' pp short.':gap<0?' · '+amount+' pp over.':' · Exact match.'));
+  const base=el('p','gear-sharp-conversion',
+    '普通暴伤 '+fmt(column.values[211])+' 已折算为 '+fmt(conversion)+' 暴击率。锐化攻击暴击时使用锐暴伤害。',
+    fmt(column.values[211])+' initial CRIT DMG already adds '+fmt(conversion)+' CRIT Rate. Sharp hits use Laceration DMG on a CRIT.');
+  const rules=summary('查看暴击换算与触发条件','CRIT calculation and triggers');
+  const trigger=column.config.id==='1601'?
+    ['接战获得极昼，持续 20 秒。强化特殊技或执旌·聚锋可刷新。','Eternal Day lasts 20s from battle start. Refresh with an EX Special or Gathering Blades.']:
+    ['荆棘玫瑰四件按初始防御判定。达到 1,000 时暴击率提升 8%，达到 1,800 时改为 16%。','4pc Thorned Rose grants 8% CRIT Rate at 1,000 initial DEF or 16% at 1,800.'];
+  const additional=column.config.id==='1601'?
+    ['队内有击破、防护或另一位锋御时，众愿一心使锐暴伤害从 150% 提至 175%，持续 45 秒。','With a Stun, Defense or another Armorer teammate, the Additional Ability raises Laceration DMG from 150% to 175% for 45s.']:
+    ['队内有击破、同属性或另一位锋御时，自身或队友触发毁伤可使锐暴伤害从 150% 提至 175%，持续 40 秒。','With a Stun, same-attribute or another Armorer teammate, triggering the Additional Ability raises Laceration DMG from 150% to 175% for 40s.'];
+  rules.append(el('p','',crit.note,crit.noteEn),el('p','',...trigger),
+    el('p','','每 1% 初始暴伤转为 0.35% 暴击率。实战暴击率超过 100% 的部分决定额外锐暴概率，达到 200% 时必定触发。场外面板未计队友和额外能力增益。',
+      'Every 1% of initial CRIT DMG gives 0.35% CRIT Rate. The portion above 100% is the chance of an extra Laceration, guaranteed at 200%. The stat panel excludes squad and Additional Ability buffs.'),el('p','',...additional));
+  box.append(title,line,base,rules);
   return box;
 }
 function capSummary(sample,column,data,alternative){
@@ -556,7 +612,7 @@ function capSummary(sample,column,data,alternative){
   const {group,cap,zh,en}=sample.comparison;
   const value=column.values[group],reached=value>=cap;
   const fmt=n=>formatProperty(group,n,data);
-  const conditional=['1151','1341','1361','1581'].includes(column.config.id);
+  const conditional=['1151','1341','1361','1581','1621','1631'].includes(column.config.id);
   const title=el('div','gear-cap-title'),status=el('span',reached?'is-capped':'',
     reached?(conditional?'面板已达门槛':'已封顶'):'还差 '+fmt(cap-value),
     reached?(conditional?'Stat threshold met':'Cap reached'):fmt(cap-value)+' to cap');
@@ -566,6 +622,9 @@ function capSummary(sample,column,data,alternative){
   const actual=el('div','gear-cap-total');
   actual.append(el('span','',column.zh+'配装实值',column.en+' sample'),el('b','',fmt(value)));
   const share=sample.share;
+  if(group===201&&['1621','1631'].includes(column.config.id)&&cap<10000){
+    actual.append(el('span','','专武另加 '+fmt(10000-cap)+' 暴击率','Signature grants a further '+fmt(10000-cap)+' CRIT Rate'));
+  }
   if(share){
     const n=column.rolls[share.stat]+column.rolls[share.flat];
     const units=group===111?['生命','HP']:['攻击','ATK'];
@@ -573,14 +632,17 @@ function capSummary(sample,column,data,alternative){
       'Before substats '+fmt(share.base)+' + '+n+' '+units[1]+' rolls'));
   }
   box.append(title,actual);
+  if(!reached&&share?.missing)box.append(el('p','',
+    '不装备音擎时，这套主属性在 39 次有效词条内达不到该门槛。表内按实际配装比较。',
+    'Without a W-Engine, 39 useful rolls cannot reach the cap with these main stats. Targets use the actual disc stats.'));
   if(reached&&share&&alternative?.values[group]>=cap){
     const cost=col=>col.rolls[share.stat]+col.rolls[share.flat];
     const saved=cost(alternative)-cost(column);
     if(saved>0){
       const zh=group===111?'生命':'攻击',en=group===111?'HP':'ATK';
       box.append(el('p','gear-savings',
-        '同档仍是 '+column.count+' 次有效词条。比替代音擎少用 '+saved+' 次'+zh+'词条，其余属性可以提高。',
-        'Still '+column.count+' useful rolls. The signature frees '+saved+' '+en+' rolls for other stats compared with the alternative.'));
+        '同档仍是 '+column.count+' 次有效词条。比不装备音擎少用 '+saved+' 次'+zh+'词条，其余属性可以提高。',
+        'Still '+column.count+' useful rolls. The signature frees '+saved+' '+en+' rolls compared with an empty W-Engine slot.'));
     }
   }
   if(reached){
@@ -589,9 +651,14 @@ function capSummary(sample,column,data,alternative){
       '1341':['队内有强攻、异常或支援代理人，且照处于以太帷幕中时，全队增伤才达到 40%。','The 40% squad bonus requires an Attack, Anomaly or Support teammate and an active Ether Veil.'],
       '1581':['三名异常代理人组队且额外能力生效时，可分享 1,600 攻击力。剩余词条优先给异常精通。','With three Anomaly Agents and the Additional Ability, this grants 1,600 ATK. Favor Anomaly Proficiency next.'],
       '1661':['守护咏叹的防御加成上限随特殊技等级变化，生命门槛固定。额外生命仍能提高护盾上限。','Special level changes Guardian Aria’s DEF cap. The HP threshold stays fixed. Extra HP can still improve shields.'],
+      '1621':['触发浸染或净化后，对应属性和风属性伤害可享受分享，持续 50 秒。普通队友最多获得 40% 暴伤，锋御队友最多获得 20% 锐暴伤害。','For 50s after Contamination or Cleanse, matching and Wind damage benefit from up to 40% CRIT DMG or 20% Laceration DMG for Armorers.'],
+      '1631':['暴击转攻击需要支援、击破或同阵营队友激活额外能力。','CRIT converts to ATK with a Support, Stun or same-faction teammate.'],
       '1361':['按如影相随三层和额外能力激活计算，达标后优先补暴伤和攻击。','Assumes three Shadow Harmony stacks and the Additional Ability. Favor CRIT DMG and ATK next.']
     }[column.config.id];
     if(note)box.append(el('p','',...note));
+    else if(value>cap&&group===201)box.append(el('p','',
+      '暴击副词条每次提升 2.4%。超过门槛的部分不计入达标要求。',
+      'Each CRIT Rate roll adds 2.4%. Excess points are optional.'));
     else if(value>cap)box.append(el('p','',
       share?(share.base>=cap?'基础配装已经达标，无需再堆这项属性。':'副词条按整次强化，超出部分不计入达标要求。'):'主属性和套装按固定数值生效，超出部分不计入达标要求。',
       share?(share.base>=cap?'The main build already reaches the cap.':'Substats come in whole rolls. Excess points are optional.'):'Main stats and set bonuses come in fixed amounts. Excess points are optional.'));
@@ -606,16 +673,24 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
     firstRender=false;
     const sample=samples(build,agent,profile,equipment,data,config.cinema,config.refinement);
     const {columns,focus}=sample,gear=sample.config;
+    // The legacy guide renders below this view. Match its equipment assumption
+    // to the real six discs instead of inferring a high DEF set bonus.
+    if(sample.sharp){
+      const chosen=columns[state.stage];
+      Object.assign(config.rows.find(row=>row.key==='critRate'),chosen.armorer.crit,{
+        configurationNote:'按本套驱动盘的实际防御力计算，初始暴伤转化已计入场外暴击率。',
+        configurationNoteEn:'Uses the DEF of these discs. Initial CRIT DMG conversion is already included in panel CRIT Rate.'
+      });
+    }
     const alternative=sample.share&&config.refinement?samples(build,agent,profile,equipment,data,config.cinema,0).columns:null;
     const root=el('div','gear-view'),info=el('div','gear-info'),engine=equipment.engines[gear.weaponId];
 
-    const prefix=config.refinement?'专武':'替代样例';
-    info.append(el('span','gear-engine',prefix+' · '+engine.name+' '+gear.refinement+' 阶',
-      (config.refinement?'Signature':'Example alternative')+' · '+engine.nameEn+' R'+gear.refinement));
+    info.append(el('span','gear-engine',engine?'专武 · '+engine.name+' '+gear.refinement+' 阶':'未装备音擎',
+      engine?'Signature · '+engine.nameEn+' R'+gear.refinement:'No W-Engine equipped'));
     const delta=btn('gear-delta','显示提升','Show gains');
     info.append(delta);
     const table=el('table','gear-table'),head=table.createTHead().insertRow(),body=table.createTBody();
-    const initial=el('th','','场外目标','Stat goal');initial.scope='col';head.append(initial);
+    const initial=el('th','',...(sample.sharp?['场外面板','Stat panel']:['场外目标','Stat goal']));initial.scope='col';head.append(initial);
     const toolbar=el('div','gear-action'),jump=btn('gear-link');
     jump.append(setBadge(equipment.discs[gear.discs[0].setId],4,picture),el('span','gear-plus','+'),
       setBadge(equipment.discs[gear.discs[5].setId],2,picture),el('span','gear-arrow','配盘依据 →','Build notes →'));
@@ -644,7 +719,11 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
       buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
       const open=details.querySelector('details')?.open;
       details.replaceChildren(allocation(sample,columns[index]));
-      if(sample.comparison)capBox.replaceChildren(capSummary(sample,columns[index],data,alternative?.[index]));
+      if(sample.sharp){
+        const open=capBox.querySelector('details')?.open;
+        capBox.replaceChildren(armorerSummary(columns[index],data));
+        capBox.querySelector('details').open=Boolean(open);
+      }else if(sample.comparison)capBox.replaceChildren(capSummary(sample,columns[index],data,alternative?.[index]));
       details.querySelector('details').open=Boolean(open);
       const query=new URLSearchParams({agent:agent.id,tier:columns[index].key,cinema:config.cinema,rank:config.refinement});
       planner.href='disc-planner.html?'+query;
@@ -652,11 +731,15 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
     function renderNumbers(){
       delta.setAttribute('aria-pressed',String(state.delta));
       body.replaceChildren();
-      for(const key of focus){
-        const g=STAT_GROUPS[key],row=body.insertRow(),th=el('th','',...(key==='energyRegen'?['回能 / 秒','Regen/s']:statLabels[key]));
+      const rows=focus.map(key=>[STAT_GROUPS[key],key==='energyRegen'?['回能 / 秒','Regen/s']:statLabels[key]]);
+      if(sample.sharp)rows.push([213,['锐暴伤害','Laceration DMG']],[211,['普通暴伤','Initial CRIT DMG']]);
+      for(const [g,names] of rows){
+        const row=body.insertRow(),th=el('th','',...names);
+        row.dataset.stat=String(g);
         th.scope='row';row.append(th);
         columns.forEach((col,i)=>{
-          const td=row.insertCell(),n=col.targets[g],diff=n-columns[0].targets[g],compare=state.delta&&i;
+          const field=sample.sharp?'values':'targets';
+          const td=row.insertCell(),n=col[field][g],diff=n-columns[0][field][g],compare=state.delta&&i;
           const value=compare?(diff>0?'+':'')+formatProperty(g,diff,data):formatProperty(g,n,data);
           td.append(el('span','',compare&&!diff?'—':value));
           td.onclick=()=>choose(i);
@@ -668,29 +751,39 @@ function graduationOptions(agent,build,profile,equipment,data,picture,navigate){
     const frame=el('div','gear-frame');frame.append(table);
     root.append(info,frame,el('p','gear-fine','点选一列查看配装。提升以小毕业为基准，百分比按百分点计算。','Select a column to inspect the build. Gains are relative to Starter, in percentage points for % stats.'));
     if(sample.comparison)root.append(capBox);
-    if(sample.sharp){
-      const crit=config.rows.find(row=>row.key==='critRate');
-      const tip=el('div','gear-callout');
-      tip.append(el('strong','','场外暴击目标 '+sample.limit+'%','CRIT Rate target '+sample.limit+'%'),
-        el('span','',crit.note,crit.noteEn));root.append(tip);
-    }else if(config.cinema===6&&['1451','1491','1661'].includes(agent.id)){
+    if(config.cinema===6&&['1451','1491','1661'].includes(agent.id)){
       const windowName={'1451':['帷幕内的合唱','Chorus in the Veil'],'1491':['潜心创作期间的攻击','attacks in the 8s EX window'],'1661':['震律齐鸣','the enhanced EX Special']}[agent.id];
       root.append(el('p','gear-callout','6 影下，'+windowName[0]+'必定暴击。此方案优先暴伤，其他招式仍看暴击率。',
         'M6 guarantees a CRIT for '+windowName[1]+'. This build favors CRIT DMG. Other hits still use CRIT Rate.'));
-    }else if(agent.id!=='1361'&&focus.includes('critRate')&&sample.limit<100){
+    }else if(!sample.sharp&&sample.comparison?.group!==201&&focus.includes('critRate')&&sample.limit<100){
       root.append(el('p','gear-callout','按指定招式和增益全覆盖估算，面板暴击留到 '+Number(sample.limit.toFixed(2))+'% 即可。覆盖不足时可提高。','With full trigger coverage, budget '+Number(sample.limit.toFixed(2))+'% CRIT Rate on the stat screen. Allow more for lower uptime.'));
     }
     root.append(toolbar,details);
     const mechanism=el('div','gear-advice');
-    if(agent.id!=='1661'){
+    if(agent.id!=='1661'&&!sample.sharp){
       mechanism.append(el('p','',build.sets[0].conditions[0],build.sets[0].conditionsEn[0]));
       root.append(mechanism);
     }
     const method=summary('三档目标怎么算','How the tiers work');
-    method.append(el('p','','团队增益封顶后，目标按门槛计算。只有部分效果封顶时，仍会考虑属性对其他招式的收益。','Team-buff targets stop at their caps. Stats that also benefit other attacks can still be useful.'),
-      el('p','','DUKE 在首选 4 + 2 上分别分配 21、31、39 次有效副词条，包含初始词条。三档分别模拟成型、进阶和高投入配装，极限追求代表高投入样例。','DUKE allocates 21, 31 and 39 useful rolls including starting lines to the featured 4 + 2. Peak is a high-investment example.'),
-      el('p','','角色和音擎均为 60 级。未选专武时按上方 A 级音擎示例。场外值包含初始转化，触发增益只影响词条分配。冲击力、回能等没有副词条的属性可保持相同。','Both Agent and W-Engine are Lv. 60. Without a signature, the named A-Rank example is used. Initial conversions are included. Conditional buffs inform roll choices only. Stats without substats, such as Impact and Energy Regen, can stay fixed.'),
-      el('p','gear-fine','技能与套装依据 · Gachabase 正式服 · 配盘复核 '+build.review.checkedAt,'Skills and sets · Gachabase release · Build reviewed '+build.review.checkedAt));
+    if(sample.sharp)method.append(el('p','',
+      '小毕业和大毕业保留防御词条，极限追求优先保证额外锐暴。先用最少词条达标，同样次数下尽量少溢出，其余分配给防御。规划器只看所需暴击率和防御，不单独要求普通暴伤。',
+      'Starter and Advanced reserve DEF rolls. Peak prioritizes guaranteed Laceration with the fewest rolls, then the least excess. Remaining rolls go to DEF. The planner counts the conversion once and sets no separate CRIT DMG goal.'));
+    else if(sample.comparison?.group===201&&agent.id!=='1361')method.append(el('p','',
+      '极限追求优先达到转化门槛。表中只列所需暴击率，所选配装的实际数值见表下方。',
+      'Peak prioritizes the conversion cap. The table shows the required CRIT Rate. The selected build’s actual value appears below.'));
+    if(sample.window){
+      const bonuses=sample.window.active;
+      method.append(el('p','',
+        '固定主属性和双暴词条总数后，先满足技能与套装条件，再比较暴击率与暴伤的乘积。只估算对应招式，不包含队友额外增益。',
+        'With fixed main stats and CRIT rolls, satisfy skill and set breakpoints first, then maximize CRIT Rate × CRIT DMG for the specified attacks. Extra squad buffs are excluded.'));
+      if(bonuses.length)method.append(el('p','',
+        '分配时计入的实战暴伤为 '+bonuses.map(x=>x.zh+' +'+x.amount+'%').join('、')+'。这些增益不计入场外值。',
+        'Combat CRIT DMG used for allocation only · '+bonuses.map(x=>x.en+' +'+x.amount+'%').join(', ')+'.'));
+    }
+    if(sample.share)method.append(el('p','','优先用最少词条达到分享门槛。若该档无法达标，按本套主属性下能达到的数值计算。','Meet share caps with as few rolls as possible. When out of reach, use the best achievable value for this tier and these main stats.'));
+    method.append(el('p','','DUKE 在首选 4 + 2 上分别分配 21、31、39 次有效副词条，包含初始词条。三档分别模拟成型、进阶和高投入配装，极限追求代表高投入样例。','DUKE allocates 21, 31 and 39 useful rolls including starting lines to the featured 4 + 2. Peak is a high-investment example.'),
+      el('p','','角色与所选专武均为 60 级。不装备音擎时不计任何音擎属性或效果。场外值包含初始转化，触发增益只影响词条分配。冲击力、回能等没有副词条的属性可保持相同。','Agent and signature are Lv. 60. An empty W-Engine slot grants no stats or effects. Initial conversions are included. Conditional buffs inform roll choices only. Stats without substats, such as Impact and Energy Regen, can stay fixed.'),
+      el('p','gear-fine','技能与套装依据 · Gachabase 正式服 · 面板复核 2026-12-31','Skills and sets · Gachabase release · Panels reviewed 2026-12-31'));
     root.append(method);
     return root;
   }};
@@ -765,7 +858,7 @@ function renderBuild(agent,build,equipment,tools){
   sub.append(el('strong','',build.effectiveSubstats.primaryIds.length?'副词条优先级':'补充个人输出',
     build.effectiveSubstats.primaryIds.length?'Substat priority':'Personal damage only'));
   build.review.sub.forEach((id,i)=>{
-    const item=el('span','gear-prio');item.append(el('b','',String(i+1)),label(propNames[id]));sub.append(item);
+    const item=el('span','gear-prio');item.append(el('b','',String(i+1)),label(subName(id,['1601','1611'].includes(agent.id))));sub.append(item);
   });
   root.append(el('h4','','推荐主词条','Recommended main stats'));
   if(gear&&(main[0]!==build.mainStatIds[4][0]||gear.discs[5].setId!==build.sets[0].twoPieceIds[0])){
@@ -802,7 +895,7 @@ return {graduationOptions,renderBuild};
 return {carryBuildState,loadTrainingUI,loadBundledGear};
 })();
 import portraitAssets from './agent-card-portraits.js?v=20261107-refresh-launch-1';
-import {renderGraduation} from './agent-graduation.js?v=20261229-agents-1';
+import {renderGraduation} from './agent-graduation.js?v=20261231-graduation-1';
 import {renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261121-equipment-scope-launch-1';
 import {betaTabsFor,previewLabel,renderBetaTab,renderSkills as renderLeveledSkills,statsTable} from './agent-beta.js?v=20261202-pages-live34-1';
 const $ = id => document.getElementById(id);

@@ -1,4 +1,4 @@
-import {convertDisc, emptyDisc} from './official-equipment.js?v=20261230-os-1';
+import {convertDisc, emptyDisc} from './official-equipment.js?v=20261231-graduation-1';
 
 export const visibleStatAliases = {
   11102: ['HP', 'HP%', '生命值'], 11103: ['HP'],

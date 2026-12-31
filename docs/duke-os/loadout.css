@@ -268,6 +268,7 @@ html.duke-ui[data-page=agents] body.agents-page #agent-dialog[open] #agent-detai
     & .gear-piece{column-gap:1em}
   }
   @container loadout (max-width: 520px){
+    & .gear-table{width:100%;margin-inline:0}
     & .gear-table tr>:first-child{font-size:var(--caption);width:24%}
     & .gear-table tbody td{font-size:clamp(13px,4.15cqi,17px);padding-block:.77em}
     & .gear-table .gear-stage{font-size:clamp(11px,3.3cqi,13px);padding:0 .15em}

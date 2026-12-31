@@ -214,5 +214,9 @@
 .gear-cap-title .is-capped:before{content:"✓ ";color:color-mix(in srgb,#10ae91 70%,var(--text))}
 .gear-cap-total,.gear-ceiling p{color:var(--muted);font-size:12px;margin:4px 0 0;line-height:1.65}
 .gear-cap-total b{color:var(--text);font-size:15px}
+.gear-armorer .gear-cap-title strong,.gear-armorer .gear-sharp-goal{color:var(--text)}
+.gear-armorer .gear-more{margin-top:8px}
+.gear-armorer .gear-more summary{padding-top:7px}
+.gear-armorer .gear-sharp-conversion{margin-top:3px}
 .gear-cap-total span:last-child{padding-left:12px;border-left:1px solid var(--line)}
 @media(max-width:620px){.gear-cap-total span:last-child{width:100%;border:0;padding:0}.gear-cap-total{gap:1px 8px}.gear-ceiling p,.gear-cap-total{font-size:11px}}

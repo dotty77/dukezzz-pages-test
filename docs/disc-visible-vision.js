@@ -1,5 +1,5 @@
 import {createDiscReader} from './disc-visible-ocr.js?v=20261230-os-1';
-import {identifyDiscFields} from './disc-visible-fields.js?v=20261230-os-1';
+import {identifyDiscFields} from './disc-visible-fields.js?v=20261231-graduation-1';
 import {identifyDiscSet} from './disc-visible-sets.js?v=20261230-os-1';
 import {detectVisibleEmptySlots} from './disc-visible-empty.js?v=20261230-os-1';
 

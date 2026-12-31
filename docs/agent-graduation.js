@@ -43,8 +43,8 @@ function resolveCombatCrit(row, rule, equipment, engine, refinement, loadout) {
     Object.assign(row, {panelContext:'initial', evaluatedCore:core, min:target,
       note:`实战目标 ${row.min}%。${bonusZh}`,
       noteEn:`Aim for ${row.min}% in combat. ${bonusEn}`,
-      configurationNote:'攻略专武参考为 79.4%。一阶禁罪囚笼提供 20% 暴击率，满百需要 80% 场外暴击率。音擎高级属性已计入面板。',
-      configurationNoteEn:'The guide suggests 79.4% with the signature. Its R1 passive adds 20%, so 80% on the stat screen reaches 100%. The advanced stat is already included.'});
+      configurationNote:engine?'攻略专武参考为 79.4%。一阶禁罪囚笼提供 20% 暴击率，满百需要 80% 场外暴击率。音擎高级属性已计入面板。':'不装备音擎时，未计入音擎属性与被动暴击。',
+      configurationNoteEn:engine?'The guide suggests 79.4% with the signature. Its R1 passive adds 20%, so 80% on the stat screen reaches 100%. The advanced stat is already included.':'No W-Engine stats or passive CRIT bonuses are included.'});
     return;
   }
   Object.assign(row, {
@@ -120,11 +120,12 @@ function checkRequirements(row, equipment, loadout, refinement) {
   row.requirement=['需'+parts.map(p=>p[0]).join('和'),'Requires '+parts.map(p=>p[1]).join(' and ')];
   row.applicable=!missing.length;
 }
-export function resolveGraduation(agent, profile, equipment, cinema = 0, refinement = 0, loadout = {core:6}) {
+export function resolveGraduation(agent, profile, equipment, cinema = 0, refinement = 1, loadout = {core:6}) {
   profile ??= {};
   if(!Number.isInteger(cinema) || cinema < 0 || cinema > 6 || !Number.isInteger(refinement) || refinement < 0 || refinement > 5)throw new RangeError('配置超出 00～65');
   const engineId = String(equipment.agents?.[agent.id]?.signatureEngineId || agent.signatureEngineId || '');
-  const engine = equipment.engines?.[engineId];
+  const equippedId = Object.hasOwn(loadout,'weaponId') ? loadout.weaponId : refinement ? engineId : '';
+  const engine = equipment.engines?.[equippedId] ?? null;
   const thresholds = (profile.mechanics?.thresholds || []).filter(t => cinema >= (t.cinemaMin || 0) && cinema <= (t.cinemaMax ?? 6));
   const rows = (profile.stats || []).map(stat => ({...stat, applicable:!stat.requiresSignature || refinement > 0,
     configurationNote:stat.requiresSignature && !refinement ? '此行采用专武方案；当前未装备专武，不能直接套用。' : stat.assumedSignatureRank && refinement!==stat.assumedSignatureRank ? `原参考假定 ${stat.assumedSignatureRank} 阶专武；所选叠影效果见下方。` : stat.requiresSignature && refinement > 1 ? '来源专武方案参考；高叠影增益见下方，请勿重复加算。' : ''}));
@@ -142,8 +143,7 @@ export function resolveGraduation(agent, profile, equipment, cinema = 0, refinem
       }
     }
   }
-  const equippedId = Object.hasOwn(loadout,'weaponId') ? loadout.weaponId : refinement ? engineId : '';
-  applyEquipmentTargets(rows, profile, equipment, equipment.engines?.[equippedId], refinement, loadout);
+  applyEquipmentTargets(rows, profile, equipment, engine, refinement, loadout);
   for(const row of rows)checkRequirements(row,equipment,loadout,refinement);
   // Skill-derived breakpoints take precedence over an author range that assumes another cinema.
   if(agent.id === '1311') {
@@ -188,10 +188,10 @@ export function renderGraduation(agent, profile, equipment, options=null) {
     select.setAttribute('aria-label',zh);select.dataset.i18nAriaLabelEn=en;
     for(let i=0;i<=max;i++){
       const cinema=id==='graduation-cinema';
-      const option=ui('option','',cinema?`${i} 影画`:i?`${i} 阶专武`:'未装备专武',cinema?`M${i}`:i?`Signature R${i}`:'No signature');
+      const option=ui('option','',cinema?`${i} 影画`:i?`${i} 阶专武`:'不装备音擎',cinema?`M${i}`:i?`Signature R${i}`:'No W-Engine');
       option.value=i;select.append(option);
     }
-    if(options)select.value=String(id==='graduation-cinema'?options.state.cinema:options.state.rank);
+    select.value=String(id==='graduation-cinema'?(options?.state.cinema??0):(options?.state.rank??1));
     label.append(select);controls.append(label);selectors.push(select);
   }
   root.append(controls);
@@ -228,7 +228,7 @@ export function renderGraduation(agent, profile, equipment, options=null) {
       }
       return grid;
     };
-    const planner=node('a','graduation-planner');planner.href=`disc-planner.html?agent=${encodeURIComponent(agent.id)}`;
+    const planner=node('a','graduation-planner');planner.href='disc-planner.html?'+new URLSearchParams({agent:agent.id,cinema:config.cinema,rank:config.refinement});
     planner.append(ui('strong','','在驱动盘规划中对比 ↗','Compare in the Drive Disc planner ↗'),ui('span','','已有配装会保留，按规划页的当前装备比较。','Existing builds are kept. Targets follow your gear in the planner.'));
     if(options)body.append(options.render(config,planner));
     body.append(planner);
@@ -270,8 +270,10 @@ export function renderGraduation(agent, profile, equipment, options=null) {
     benefits.append(ui('p','graduation-reading',`技能练至 12 级，影画加成后为 ${config.skillLevel} 级；核心强化独立计算。`,`Skills trained to Lv. 12 become Lv. ${config.skillLevel} with Mindscapes; Core Skill enhancement is separate.`));
     for(const entry of config.unlocked){const box=disclosure('graduation-effect',`影画 ${entry.index} · ${entry.name}`,`M${entry.index} · ${entry.nameEn||window.DUKE_I18N?.english(entry.name)||entry.name}`);const text=node('p','agent-prose',entry.description);if(entry.descriptionEn)text.dataset.i18nEn=entry.descriptionEn;box.append(text);benefits.append(box);}
     if(!config.unlocked.length)benefits.append(ui('p','graduation-reading','0 影画：基础技能机制。','M0: base skill mechanics.'));
-    const weapon=node('div','graduation-weapon');weapon.append(ui('h4','',config.refinement?`${config.engine?.name||'专属音擎'} · ${config.refinement} 阶`:'未装备专武',config.refinement?`${config.engine?.nameEn||window.DUKE_I18N?.english(config.engine?.name||'专属音擎')||'Signature W-Engine'} · R${config.refinement}`:'No signature W-Engine'));
-    weapon.append(node('p','agent-prose',config.refinement?config.engineEffect||'此阶音擎效果暂未读取成功。':'参考目标需结合实际替代音擎调整；专武限定的属性行已单独标注。'));benefits.append(weapon,ui('p','graduation-reading','请勿重复计入目标已包含的战斗增益。','Do not add combat bonuses already included in a target.'));body.append(benefits);
+    const weapon=node('div','graduation-weapon');weapon.append(ui('h4','',config.refinement?`${config.engine?.name||'专属音擎'} · ${config.refinement} 阶`:'不装备音擎',config.refinement?`${config.engine?.nameEn||window.DUKE_I18N?.english(config.engine?.name||'专属音擎')||'Signature W-Engine'} · R${config.refinement}`:'No W-Engine'));
+    if(config.refinement)weapon.append(node('p','agent-prose',config.engineEffect||'此阶音擎效果暂未读取成功。'));
+    else weapon.append(ui('p','agent-prose','三档配装均不计音擎的基础属性、高级属性和被动效果。','All three tiers exclude W-Engine base stats, advanced stats and passive effects.'));
+    benefits.append(weapon,ui('p','graduation-reading','请勿重复计入目标已包含的战斗增益。','Do not add combat bonuses already included in a target.'));body.append(benefits);
     const sources=disclosure('graduation-extra graduation-sources','来源、版本与日期','Sources, versions & dates');
     if(profile.source?.kind==='original-theorycraft-guide'){
       sources.append(ui('p','',`作者培养参考 · ${profile.source?.title||'逐角色攻略'}`,`Guide-author targets · ${profile.source?.titleEn||profile.source?.title||'Character guide'}`));

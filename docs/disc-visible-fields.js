@@ -1,4 +1,4 @@
-import {visibleStatAliases} from './disc-equipment-paste.js?v=20261230-os-1';
+import {visibleStatAliases} from './disc-equipment-paste.js?v=20261231-graduation-1';
 
 const templates = new Map();
 const normalized = text => String(text).normalize('NFKC').toLowerCase().replace(/[\s’‘']/g, '');

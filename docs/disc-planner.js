@@ -1,12 +1,12 @@
-import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-planner-core.js?v=20261229-agents-1';
+import {goalTiers,validTier,resolveBuildGoals,samples,stages} from './disc-planner-core.js?v=20261231-graduation-1';
 // Only the published Pages project uses the fixed DUKE API; never read an API host from input.
 const API_ROOT=globalThis.location?.origin==='https://dotty77.github.io'&&globalThis.location.pathname.startsWith('/dukezzz-pages-test/')?'https://dukezzz.com':'';
 const demoUrl='showcase-demo.json?v=20261117-disc-panel-launch-1';
 import {mountExtensionSync} from './disc-extension-sync.js?v=20261230-follow-1';
-import {officialToConfiguration} from './official-equipment.js?v=20261230-os-1';
-import {mountVisibleDiscImport} from './disc-visible-import.js?v=20261230-os-1';
-import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261229-agents-1';
-import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261229-agents-1';
+import {officialToConfiguration} from './official-equipment.js?v=20261231-graduation-1';
+import {mountVisibleDiscImport} from './disc-visible-import.js?v=20261231-graduation-1';
+import {scoreEquippedDisc,getDiscScoreProfile,SCORE_RULES,withDiscScoreDefaults} from './disc-score.js?v=20261231-graduation-1';
+import {newConfiguration,normalizedToConfiguration,validateConfiguration,calculatePanel,formatProperty,inspectDiscRolls,evaluateDiscContributions} from './disc-planner-core.js?v=20261231-graduation-1';
 import {evaluateContext,assessUsable} from './disc-context.js?v=1ccfed409a0c0838';
 import {renderPanelEffects,renderDiscFitScore,standaloneSubstatScore,discFitMethod,formatPanelValue,renderSlotFiveGuide,renderSlotFiveSources} from './disc-panel-display.js?v=20261202-catalog-parity-1';
 import {applyPlanningScope} from './disc-scope.js?v=20261229-agents-1';
@@ -255,7 +255,10 @@ function readSavedPlan(id){
 }
 function archiveConfiguration(id,cinema,rank){
   const profile=graduation.agents[id],build=builds.agents[id];
-  if(!profile||!build?.review)return null;
+  if(!profile||!build?.review){
+    const fresh=newConfiguration(id,build,equipment,data);
+    return {...fresh,cinema,weaponId:rank?fresh.weaponId:'',refinement:rank||1};
+  }
   const {config:sample}=samples(build,details.agents[id],profile,equipment,data,cinema,rank);
   return {...sample,discs:sample.discs.map(d=>({...d,subs:[]}))};
 }
@@ -265,8 +268,11 @@ function isOldTemplate(plan){
     c.discs.some(d=>d.locked||d.subs.length||d.absent||d.unsupported))return false;
   // Older versions autosaved even a visit. Match the entire untouched six-disc template.
   const rank=String(equipment.agents[c.id]?.signatureEngineId)===c.weaponId?c.refinement:0;
+  // Only the exact legacy A-Rank placeholder can be an old rank=0 template.
+  // An empty slot is a deliberate choice, as are other non-signature engines.
+  if(!rank&&(!c.weaponId||c.weaponId!==builds.agents[c.id]?.review?.alternateEngine))return false;
   const sample=archiveConfiguration(c.id,c.cinema,rank);
-  return sample&&equipmentKey(c)===equipmentKey(sample);
+  return equipmentKey(c)===equipmentKey({...sample,weaponId:c.weaponId});
 }
 function syncPlannerAddress(){
   if(activeImport?.demo)return;
@@ -461,7 +467,7 @@ function estimateFarming(){
     updateFarmView();
   };
   try{
-    worker=new Worker(new URL('./disc-planner-worker.js?v=20261229-agents-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./disc-planner-worker.js?v=20261231-graduation-1',import.meta.url),{type:'module'});
     farmWorker=worker;
     worker.onmessage=({data:message})=>finish(message.result||{status:'unavailable'});
     worker.onerror=event=>{event.preventDefault();finish({status:'unavailable'});};
@@ -503,8 +509,14 @@ function renderConfig(){
   coreField.querySelector('select').dataset.i18nAriaLabelEn='Core enhancement';
   target.append(coreField);
   const engines=Object.values(equipment.engines).sort((a,b)=>Number(b.profession===details.agents[config.id].specialty)-Number(a.profession===details.agents[config.id].specialty));
-  target.append(selectField('音擎',[['','无音擎'],...engines.map(w=>[w.id,`${w.name} · ${w.profession}`,`${w.nameEn||w.name} · ${w.professionEn||w.profession}`])],config.weaponId,v=>{config.weaponId=v;invalidate();renderAvailability();renderEvidence();},'disc-weapon'),
+  const syncRefinement=()=>{
+    const field=$('disc-refinement');
+    field.disabled=!config.weaponId;
+    field.value=config.weaponId?String(config.refinement):'';
+  };
+  target.append(selectField('音擎',[['','不装备音擎','No W-Engine'],...engines.map(w=>[w.id,`${w.name} · ${w.profession}`,`${w.nameEn||w.name} · ${w.professionEn||w.profession}`])],config.weaponId,v=>{config.weaponId=v;syncRefinement();invalidate();renderAvailability();renderEvidence();},'disc-weapon'),
     selectField('音擎叠影',range(5,1),config.refinement,v=>{config.refinement=Number(v);invalidate();renderEvidence();},'disc-refinement'));
+  syncRefinement();
   const availability=el('p','disc-note');availability.id='disc-availability';availability.style.gridColumn='1 / -1';target.append(availability);renderAvailability();
   renderTeamControls();
 }
@@ -663,7 +675,7 @@ function renderProfileIdentity(){
     const image=el('img');image.alt='';image.src=engine.icon;image.onerror=()=>{image.hidden=true;};
     center.append(image,uiText('strong',engine.name,engine.nameEn||engine.name),
       uiText('small',`Lv.${config.weaponLevel} · 叠影 ${config.refinement}`,`Lv.${config.weaponLevel} · R${config.refinement}`));
-  }else center.append(uiText('strong','无音擎','No W-Engine'));
+  }else center.append(uiText('strong','不装备音擎','No W-Engine'));
   const counts=new Map();
   for(const disc of config.discs){
     if(!disc.absent&&!disc.unsupported&&equipment.discs[disc.setId])counts.set(disc.setId,(counts.get(disc.setId)||0)+1);
@@ -676,6 +688,8 @@ function renderProfileIdentity(){
   if(!counts.size)sets.append(uiText('span','尚无套装记录','No sets recorded'));
 }
 function statLabel(tag,group){
+  if(Number(group)===213)return uiText(tag,'锐暴伤害','Laceration DMG');
+  if(Number(group)===211&&data.agents[config.id]?.ProfessionType==='Armorer')return uiText(tag,'普通暴伤','Initial CRIT DMG');
   return group===30502?uiText(tag,'能量自动回复加成','Energy Regen bonus'):el(tag,'',name(group));
 }
 function renderProfileStats(panel,targets){
@@ -1801,16 +1815,19 @@ try{
   [data,builds,equipment,details,graduation,mechanics,abilityCatalog]=await Promise.all([...pending,abilities]);
   const query=new URL(location.href).searchParams,requested=query.get('agent'),stage=query.get('tier');
   const remembered=readSavedPlan(requested),handoff=readHandoff(requested),known=Object.hasOwn(data.agents,requested);
-  const fromArchive=known&&validTier(stage)&&(stages.some(([id])=>id===stage)||query.has('cinema')||query.has('rank'));
+  const fromArchive=known&&(stages.some(([id])=>id===stage)||query.has('cinema')||query.has('rank'));
   const restore=remembered&&(!fromArchive||!isOldTemplate(remembered));
   if(restore){
     if(known&&validTier(stage))remembered.tier=stage;
     loadSingleAgent(remembered.config,['已恢复此浏览器最近的配装。','Restored the last build saved in this browser.'],remembered);
   }else if(fromArchive){
     // Use the sample main stats for a new plan. Existing discs stay intact.
-    const read=(k,max)=>{const v=Number(query.get(k));return Number.isInteger(v)&&v>=0&&v<=max?v:0;};
-    tier=stage;
-    const fresh=archiveConfiguration(requested,read('cinema',6),read('rank',5));
+    const read=(key,max,fallback)=>{
+      const raw=query.get(key);
+      return /^\d$/.test(raw)&&Number(raw)<=max?Number(raw):fallback;
+    };
+    tier=validTier(stage)?stage:DEFAULT_TIER;
+    const fresh=archiveConfiguration(requested,read('cinema',6,0),read('rank',5,1));
     setAgent(requested,fresh);
     archiveTemplate=equipmentKey(config);
   }else if(known){
