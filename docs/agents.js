@@ -1200,12 +1200,12 @@ let gearUI,panelData;
 const loadGearUI=()=>loadBundledGear();
 const assets = {
   panel:'disc-planner-data.json?v=96364a05a5fa64cd',
-  directory:'agent-previews.json?v=20261230-program-1',
+  directory:'agent-previews.json?v=20270101-data-1',
   details:'agent-details.json?v=20261219-refresh-1',
   equipment:'agent-equipment.json?v=20261210-map-update-1',
   builds:'agent-builds.json?v=20261231-builds-1',
   graduation:'agent-graduation.json?v=20261209-archive-refresh-1',
-  beta:'agent-beta.json?v=20261225-program-1',
+  beta:'agent-beta.json?v=20270101-data-1',
 };
 const downloads = new Map(), failures = new Set();
 const dialog = $('agent-dialog');

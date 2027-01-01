@@ -1,5 +1,5 @@
 {
-  "version": "2026-10-11",
+  "version": "2026-12-21",
   "author": "@KELZERO",
   "albumUrl": "https://imgur.com/a/cTlwhvc",
   "coordinateSystem": "normalized-image, top-left origin; original icon centers; not world coordinates",
@@ -36,9 +36,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -72,7 +72,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-02",
@@ -97,9 +97,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -133,7 +133,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-03",
@@ -158,9 +158,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -194,7 +194,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-04",
@@ -219,9 +219,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -255,7 +255,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-05",
@@ -282,9 +282,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -318,7 +318,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-06",
@@ -345,9 +345,9 @@
             2
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -383,7 +383,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-07",
@@ -410,9 +410,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -446,7 +446,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-08",
@@ -471,9 +471,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -507,7 +507,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-09",
@@ -532,9 +532,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -568,7 +568,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-10",
@@ -593,9 +593,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -629,7 +629,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-11",
@@ -654,9 +654,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -690,7 +690,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-12",
@@ -779,9 +779,9 @@
             3
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -819,7 +819,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-14",
@@ -847,9 +847,9 @@
             2
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -896,7 +896,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-15",
@@ -921,9 +921,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -957,7 +957,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-16",
@@ -982,9 +982,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1018,7 +1018,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-17",
@@ -1043,9 +1043,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1079,7 +1079,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-18",
@@ -1106,9 +1106,9 @@
             3
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1149,7 +1149,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-19",
@@ -1174,9 +1174,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1210,7 +1210,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-20",
@@ -1239,9 +1239,9 @@
             3
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1282,7 +1282,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-21",
@@ -1309,9 +1309,9 @@
             1
           ],
           "floorEvidence": "explicit_author_floor_inset",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1350,7 +1350,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-22",
@@ -1377,9 +1377,9 @@
             1
           ],
           "floorEvidence": "explicit_author_floor_inset",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1418,7 +1418,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-23",
@@ -1443,9 +1443,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1479,7 +1479,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-24",
@@ -1504,9 +1504,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1551,7 +1551,7 @@
               "preserveMainMapCoordinate": true
             }
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
           "verifiedChanges": [
             {
               "id": "KZ-J-24",
@@ -1590,9 +1590,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1626,7 +1626,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-J-26",
@@ -1651,9 +1651,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1687,7 +1687,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-27",
@@ -1712,9 +1712,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1748,7 +1748,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-28",
@@ -1777,9 +1777,9 @@
             1
           ],
           "floorEvidence": "explicit_author_floor_inset",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1818,7 +1818,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-29",
@@ -1845,9 +1845,9 @@
             3
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1888,7 +1888,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-30",
@@ -1915,9 +1915,9 @@
             2
           ],
           "floorEvidence": "explicit",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。新版证据在楼层拆分插图中，插图位置不用于移动主地图标记。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -1958,7 +1958,7 @@
             ],
             "floorConfidence": "same named building and relative floor/side; drawing evidence, not client entity linkage"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs. The new evidence is in a floor inset; inset coordinates are not used to move the main-map marker."
         },
         {
           "id": "KZ-J-31",
@@ -1983,9 +1983,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2019,7 +2019,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-J-32",
@@ -2034,7 +2034,7 @@
             "width": 1616,
             "height": 1629
           },
-          "label": "南端 BOSS · Isolde 随机出现",
+          "label": "首领 · Isolde",
           "region": "lumina",
           "enemyClass": "boss",
           "enemyClassOriginal": "boss",
@@ -2046,9 +2046,9 @@
           "status": "random_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2075,14 +2075,16 @@
             ],
             "keepOldId": true,
             "preserveMainMapCoordinate": true,
-            "status": "same-main-map-icon-visually-present",
+            "status": "reviewed-20261221",
             "evidencePixel": [
               800,
               1534
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
+          "labelEn": "Boss · Isolde",
+          "accessCardDrop": false
         },
         {
           "id": "KZ-J-33",
@@ -2114,7 +2116,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2172,7 +2174,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2230,7 +2232,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2288,7 +2290,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2346,7 +2348,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2404,7 +2406,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2462,7 +2464,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2520,7 +2522,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 28,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -2578,9 +2580,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2614,7 +2616,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-02",
@@ -2639,9 +2641,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2675,7 +2677,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-03",
@@ -2700,9 +2702,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2736,7 +2738,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-04",
@@ -2763,7 +2765,7 @@
           "floorEvidence": "unlabelled",
           "note": "新版作者图已移除此标记，作者称近期未见刷新；保留旧位置待核实，不代表客户端删除或永不出现。",
           "sourceImage": 11,
-          "sourceDate": "2026-09-23",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2823,9 +2825,9 @@
           "status": "random_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2859,7 +2861,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-06",
@@ -2884,9 +2886,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2920,7 +2922,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-07",
@@ -2945,9 +2947,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -2981,7 +2983,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-08",
@@ -3008,9 +3010,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3044,7 +3046,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-09",
@@ -3069,9 +3071,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3105,7 +3107,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-10",
@@ -3132,9 +3134,9 @@
           "status": "random_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3168,7 +3170,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-11",
@@ -3196,9 +3198,9 @@
           "status": "random_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3232,7 +3234,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-12",
@@ -3257,9 +3259,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3304,7 +3306,7 @@
               "preserveMainMapCoordinate": true
             }
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
           "verifiedChanges": [
             {
               "id": "KZ-S-12",
@@ -3343,9 +3345,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3379,7 +3381,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-14",
@@ -3404,9 +3406,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3440,7 +3442,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-15",
@@ -3465,9 +3467,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3501,7 +3503,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-16",
@@ -3526,9 +3528,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3562,7 +3564,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-17",
@@ -3587,9 +3589,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3623,7 +3625,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-18",
@@ -3650,9 +3652,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3686,7 +3688,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-19",
@@ -3701,9 +3703,9 @@
             "width": 1805,
             "height": 1426
           },
-          "label": "拟态敌人 · Aria / Manato / Isolde / Jane · 随机",
+          "label": "绮梦沙滩 · 随机敌人",
           "region": "beach",
-          "enemyClass": "doppelganger",
+          "enemyClass": "mixed",
           "enemyClassOriginal": "doppelganger",
           "enemyNames": [
             "Aria",
@@ -3716,9 +3718,9 @@
           "status": "random_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "此处可能出现 Aria、Manato、Isolde 或 Jane。按作者记录，遇到首领 Isolde 时不会掉落门卡。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3745,14 +3747,15 @@
             ],
             "keepOldId": true,
             "preserveMainMapCoordinate": true,
-            "status": "same-main-map-icon-visually-present",
+            "status": "reviewed-20261221",
             "evidencePixel": [
               922,
               933
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Aria, Manato, Isolde or Jane may appear here. According to KELZERO, the boss Isolde does not drop access cards.",
+          "labelEn": "Fantasy Beach · Random enemy"
         },
         {
           "id": "KZ-S-20",
@@ -3777,9 +3780,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3813,7 +3816,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-21",
@@ -3838,9 +3841,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3874,7 +3877,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-22",
@@ -3899,9 +3902,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3935,7 +3938,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-23",
@@ -3960,9 +3963,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -3996,7 +3999,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-24",
@@ -4011,7 +4014,7 @@
             "width": 1805,
             "height": 1426
           },
-          "label": "Billy · 随机",
+          "label": "首领 · Billy（比利）",
           "region": "highway",
           "enemyClass": "boss",
           "enemyClassOriginal": "boss",
@@ -4023,9 +4026,9 @@
           "status": "random_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 的公文包图修订记录，Billy 是独立首领，不掉落门卡。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -4052,14 +4055,16 @@
             ],
             "keepOldId": true,
             "preserveMainMapCoordinate": true,
-            "status": "same-main-map-icon-visually-present",
+            "status": "reviewed-20261221",
             "evidencePixel": [
               388,
               1059
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "KELZERO lists Billy as a designated boss. This boss does not drop access cards.",
+          "labelEn": "Boss · Billy",
+          "accessCardDrop": false
         },
         {
           "id": "KZ-S-25",
@@ -4084,9 +4089,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -4120,7 +4125,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
         },
         {
           "id": "KZ-S-26",
@@ -4135,9 +4140,9 @@
             "width": 1805,
             "height": 1426
           },
-          "label": "拟态敌人 · Isolde",
+          "label": "首领 · Isolde",
           "region": "warehouse",
-          "enemyClass": "doppelganger",
+          "enemyClass": "boss",
           "enemyClassOriginal": "doppelganger",
           "enemyNames": [
             "Isolde"
@@ -4147,9 +4152,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -4176,14 +4181,16 @@
             ],
             "keepOldId": true,
             "preserveMainMapCoordinate": true,
-            "status": "same-main-map-icon-visually-present",
+            "status": "reviewed-20261221",
             "evidencePixel": [
               1562,
               1194
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
+          "labelEn": "Boss · Isolde",
+          "accessCardDrop": false
         },
         {
           "id": "KZ-S-27",
@@ -4208,9 +4215,9 @@
           "status": "fixed_source",
           "floors": [],
           "floorEvidence": "unlabelled",
-          "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+          "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "shardDropConfirmed": false,
           "previousEvidence": {
@@ -4244,7 +4251,7 @@
             ],
             "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
           },
-          "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+          "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
         },
         {
           "id": "KZ-S-28",
@@ -4276,7 +4283,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4334,7 +4341,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4392,7 +4399,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4450,7 +4457,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4508,7 +4515,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4566,7 +4573,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4624,7 +4631,7 @@
           "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
           "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
           "sourceImage": 25,
-          "sourceDate": "2026-10-11",
+          "sourceDate": "2026-12-21",
           "worldPosition": null,
           "routeEligible": false,
           "shardDropConfirmed": false,
@@ -4655,7 +4662,7 @@
       ]
     }
   },
-  "checkedAt": "2026-10-21",
+  "checkedAt": "2027-01-01",
   "gameVersionVerified": false,
   "reviewEvidence": "research/map-update-20261021.json",
   "unplacedInsetPatrolReferences": [

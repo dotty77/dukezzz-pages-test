@@ -170,12 +170,16 @@ function buildCard(plan) {
   engine.classList.add('plan-engine');
   body.append(level, core);
   const guideId = String(agent.gameId || agent.id);
-  if (['1601', '1661', '1651'].includes(guideId)) {
-    const guide = el('p', 'planner-muted', bilingual('官方养成指南 · ', 'Official upgrade guide · '));
+  const materialNotice = {1651: '80532692', 1671: '80628317'}[guideId];
+  if (materialNotice || ['1601', '1661'].includes(guideId)) {
+    const guide = el('p', 'planner-muted', agent.beta
+      ? bilingual('测试服估算 · ', 'Beta estimate · ')
+      : bilingual('官方养成指南 · ', 'Official upgrade guide · '));
     const servers = [
-      [bilingual('国服', 'China'), 'https://act.mihoyo.com/zzz/event/character-builder/index.html?game_biz=nap_cn&mhy_auth_required=1&mhy_presentation_style=fullscreen#/'],
-      guideId === '1651'
-        ? [bilingual('材料预告（国服）', 'Material preview (CN)'), 'https://www.miyoushe.com/zzz/article/80532692']
+      [agent.beta ? bilingual('官方养成指南（国服）', 'Official guide (CN)') : bilingual('国服', 'China'),
+        'https://act.mihoyo.com/zzz/event/character-builder/index.html?game_biz=nap_cn&mhy_auth_required=1&mhy_presentation_style=fullscreen#/'],
+      materialNotice
+        ? [bilingual('材料预告（国服）', 'Material preview (CN)'), `https://www.miyoushe.com/zzz/article/${materialNotice}`]
         : [bilingual('国际服', 'Global'), 'https://act.hoyolab.com/zzz/event/character-builder/index.html?hyl_presentation_style=fullscreen#/'],
     ];
     for (const [label, url] of servers) {
@@ -485,7 +489,7 @@ function renderLoadStatus() {
   $('materials-retry').hidden = !failed;
 }
 
-const loadPreview = () => loadJSON('cultivation-beta.json?v=20261225-program-1');
+const loadPreview = () => loadJSON('cultivation-beta.json?v=20270101-data-1');
 async function retryPreview() {
   const button = $('materials-retry');
   button.disabled = true;
@@ -535,6 +539,6 @@ window.addEventListener('dukelanguagechange', () => {
   renderAll(); renderLoadStatus();
 });
 main();
-loadJSON('banner-calendar.json?v=20261230-program-1')
+loadJSON('banner-calendar.json?v=20270101-data-1')
   .then(calendar => mountTrainingEvent($('training-event'), calendar, () => preferredRegion(calendar.regions)))
   .catch(error => console.warn('Training event unavailable', error));

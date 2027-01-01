@@ -441,6 +441,11 @@ function renderSeasonSchedule() {
   const selected = calendar.regions.find(r => r.id === region);
   const local = (instant) => new Date(instant + selected.timezone * 3600000).toISOString().slice(0, 16).replace('T', ' ');
   const events = [...season.events];
+  // Artwork and videos have publication dates, not event deadlines.
+  const media = seasonActive ? (season.media || []).map(post => ({
+    post, published: Date.parse(en ? post.publishedAtEn : post.publishedAt)
+  })).filter(item => Number.isFinite(item.published)) : [];
+  const published = media.filter(item => item.published <= now);
   if (calendar.trainingEvent?.id === season.trainingEventId) events.push(calendar.trainingEvent);
   const rows = events.map(event => {
     const timezone = event.timezone ?? selected.timezone;
@@ -455,9 +460,11 @@ function renderSeasonSchedule() {
   panel.hidden = !seasonActive && !rows.length;
   if (panel.hidden) return;
   // Switch at the exact boundary, even if the 30-second countdown just refreshed.
-  const nextChange = Math.min(seasonActive ? seasonEnd : Infinity, ...rows.map(row => row.start > now ? row.start : row.end + 1000));
+  const nextChange = Math.min(seasonActive ? seasonEnd : Infinity,
+    ...media.filter(item => item.published > now).map(item => item.published),
+    ...rows.map(row => row.start > now ? row.start : row.end + 1000));
   scheduleTimer = setTimeout(renderSeasonSchedule, Math.min(nextChange - now, 2147483647));
-  const key = JSON.stringify([en, region, seasonActive, rows.map(row => [row.event.id, row.start > now])]);
+  const key = JSON.stringify([en, region, seasonActive, published.length, rows.map(row => [row.event.id, row.start > now])]);
   if (scheduleKey === key) return;
   scheduleKey = key;
   const opened = new Set([...panel.querySelectorAll('details[open]')].map(detail => detail.id));
@@ -521,6 +528,17 @@ function renderSeasonSchedule() {
     }
     groups.push(details);
   }
+  if (published.length) {
+    const title = en ? 'Official videos and artwork' : '官方短片与贺图';
+    const details = section('official-media', title + ' (' + published.length + ')');
+    for (const item of published) {
+      const row = el('div', 'season-row');
+      const stamp = el('small', '', (en ? 'Published ' : '发布于 ') + local(item.published));
+      row.append(sourceLink(item.post), ' · ', stamp);
+      details.append(row);
+    }
+    groups.push(details);
+  }
   const assault = section('season-assault', en ? 'Deadly Assault · Phases I–III' : '危局强袭战 · 三期敌人');
   const note = season.assaultNote;
   if (note) {
@@ -572,7 +590,7 @@ function render() {
 
 async function main() {
   try {
-    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20261230-program-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
+    const [data, tuning] = await Promise.all([loadJSON('banner-calendar.json?v=20270101-data-1'), loadJSON('tuning-catalog.json?v=00c8569ca09b51e1')]);
     calendar = data; catalog = tuning.items;
     region = preferredRegion(calendar.regions);
     const select = $('banner-region');
@@ -627,11 +645,11 @@ async function main() {
       if (location.hash === '#community-code') $('community-code')?.scrollIntoView({block:'start'});
       if (location.hash === '#target-expectation') $('target-expectation').scrollIntoView({block:'start'});
       if (location.hash === '#banner-current') $('banner-current').scrollIntoView({block:'start'});
-      if (['#ongoing-events', '#cn-community-events', '#community-giveaways', '#offline-events'].includes(location.hash)) {
+      if (['#ongoing-events', '#cn-community-events', '#community-giveaways', '#offline-events', '#official-media'].includes(location.hash)) {
         const section = $(location.hash.slice(1));
         if (section) {
           section.open = true;
-          section.scrollIntoView({block:'start'});
+          section.scrollIntoView({block:section.id === 'official-media' ? 'center' : 'start'});
         }
       }
       if (location.hash === '#upcoming-events') {

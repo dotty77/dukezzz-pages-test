@@ -1,0 +1,1142 @@
+{
+  "version": "3.4.0",
+  "sourceCommit": "c767f21763d0359890c0a7b9f24a6ec35347a48b",
+  "viewObjects": [
+    "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/ViewObject_2001406.json",
+    "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/ViewObject_2001590.json"
+  ],
+  "maps": {
+    "suburbs": {
+      "points": [
+        {
+          "id": "C34-S-G009-M201",
+          "map": "suburbs",
+          "type": "event_beacon",
+          "x": 0.351633504,
+          "y": 0.438614893,
+          "worldPosition": {
+            "x": 72.28,
+            "y": 52.8,
+            "z": -69.45
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "事件信标 · 3",
+          "labelEn": "Event Beacon · 3",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "highway",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 35,
+          "positionStatus": "estimated_source_image_position",
+          "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+          "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200009,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200009.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              626,
+              621
+            ],
+            "authorSize": [
+              1805,
+              1426
+            ],
+            "referenceImage": 35,
+            "residualPx": 9.78
+          }
+        },
+        {
+          "id": "C34-S-G306-M201",
+          "map": "suburbs",
+          "type": "event_beacon",
+          "x": 0.535874497,
+          "y": 0.319931464,
+          "worldPosition": {
+            "x": -46.89,
+            "y": 66.21,
+            "z": -129.93
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 47.729958,
+            "z": 0
+          },
+          "label": "事件信标 · 2",
+          "labelEn": "Event Beacon · 2",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "town",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 35,
+          "positionStatus": "estimated_source_image_position",
+          "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+          "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200306,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200306.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              963,
+              471
+            ],
+            "authorSize": [
+              1805,
+              1426
+            ],
+            "referenceImage": 35,
+            "residualPx": 15.38
+          }
+        },
+        {
+          "id": "C34-S-G307-M201",
+          "map": "suburbs",
+          "type": "event_beacon",
+          "x": 0.640992656,
+          "y": 0.254109919,
+          "worldPosition": {
+            "x": -114.87,
+            "y": 66.21,
+            "z": -163.48
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 231.48604,
+            "z": 0
+          },
+          "label": "事件信标 · 1",
+          "labelEn": "Event Beacon · 1",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "town",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 35,
+          "positionStatus": "estimated_source_image_position",
+          "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+          "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200307,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200307.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              1158,
+              352
+            ],
+            "authorSize": [
+              1805,
+              1426
+            ],
+            "referenceImage": 35,
+            "residualPx": 10.41
+          }
+        },
+        {
+          "id": "C34-S-G308-M201",
+          "map": "suburbs",
+          "type": "event_beacon",
+          "x": 0.513729056,
+          "y": 0.826601751,
+          "worldPosition": {
+            "x": -29.42,
+            "y": 20.36,
+            "z": 126.2
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 189.09642,
+            "z": 0
+          },
+          "label": "事件信标 · 4",
+          "labelEn": "Event Beacon · 4",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "beach",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 35,
+          "positionStatus": "estimated_source_image_position",
+          "note": "绮梦沙滩有两个相近的配置点。图上标出常规事件信标，具体出现位置以本局为准。",
+          "noteEn": "Two beacon locations are configured near Fantasy Beach. The reference marks one regular event beacon in this area. Check the current run for its location.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200308,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200308.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              949,
+              1165
+            ],
+            "authorSize": [
+              1805,
+              1426
+            ],
+            "referenceImage": 35,
+            "correspondence": "area only; nearby G436 is a separate configuration candidate",
+            "residualPx": 25.7
+          }
+        },
+        {
+          "id": "C34-S-G316-M201",
+          "map": "suburbs",
+          "type": "event_beacon",
+          "x": 0.907644349,
+          "y": 0.867211209,
+          "worldPosition": {
+            "x": -282.33,
+            "y": 45.18,
+            "z": 145.66
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 91.03187,
+            "z": 0
+          },
+          "label": "事件信标 · 5",
+          "labelEn": "Event Beacon · 5",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "warehouse",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 35,
+          "positionStatus": "estimated_source_image_position",
+          "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+          "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200316,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200316.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": null,
+            "authorCenter": [
+              1623,
+              1229
+            ],
+            "authorSize": [
+              1805,
+              1426
+            ],
+            "referenceImage": 35,
+            "residualPx": 17.1
+          }
+        },
+        {
+          "id": "C34-S-G433-M201",
+          "map": "suburbs",
+          "type": "event_beacon_candidate",
+          "x": 0.193953236,
+          "y": 0.610606278,
+          "worldPosition": {
+            "x": 174.72,
+            "y": 52.77,
+            "z": 17.9
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 1",
+          "labelEn": "Beacon candidate · 1",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200433,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200433.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": null
+          }
+        },
+        {
+          "id": "C34-S-G434-M201",
+          "map": "suburbs",
+          "type": "event_beacon_candidate",
+          "x": 0.891382178,
+          "y": 0.312868131,
+          "worldPosition": {
+            "x": -275.42,
+            "y": 66.24,
+            "z": -134.46
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 2",
+          "labelEn": "Beacon candidate · 2",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200434,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200434.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": null
+          }
+        },
+        {
+          "id": "C34-S-G435-M201",
+          "map": "suburbs",
+          "type": "event_beacon_candidate",
+          "x": 0.827180025,
+          "y": 0.647389774,
+          "worldPosition": {
+            "x": -232.02,
+            "y": 50.5,
+            "z": 34.78
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 3",
+          "labelEn": "Beacon candidate · 3",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200435,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200435.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": null
+          }
+        },
+        {
+          "id": "C34-S-G436-M201",
+          "map": "suburbs",
+          "type": "event_beacon_candidate",
+          "x": 0.543436606,
+          "y": 0.825513971,
+          "worldPosition": {
+            "x": -48.52,
+            "y": 20.23,
+            "z": 125.57
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 4",
+          "labelEn": "Beacon candidate · 4",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171201,
+            "groupId": 171200436,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200436.json",
+            "registration": "research/suburbs-source-registration.json",
+            "questLevelTag": null
+          }
+        }
+      ]
+    },
+    "janus": {
+      "points": [
+        {
+          "id": "C34-J-G356-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.699939399,
+          "y": 0.299286736,
+          "worldPosition": {
+            "x": -77.64,
+            "y": 8.35,
+            "z": -25.86
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "信标候选 · 1",
+          "labelEn": "Beacon candidate · 1",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。作者图未单独标出，尚未实测是否出现。",
+          "noteEn": "An event beacon in the game data. It is not separately marked on the reference map and its availability is unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300356,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300356.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier"
+          }
+        },
+        {
+          "id": "C34-J-G357-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.752764025,
+          "y": 0.316720233,
+          "worldPosition": {
+            "x": -115.22,
+            "y": 16.28,
+            "z": -13.36
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "信标候选 · 2",
+          "labelEn": "Beacon candidate · 2",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "配置高度与现有导航网格不一致，楼层和可达性待核实。",
+          "noteEn": "The configured height differs from the navigation mesh. Floor and accessibility are unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300357,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300357.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier"
+          }
+        },
+        {
+          "id": "C34-J-G358-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.402876762,
+          "y": 0.306889839,
+          "worldPosition": {
+            "x": 132.81,
+            "y": 28.77,
+            "z": -21.04
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 19.429762,
+            "z": 0
+          },
+          "label": "信标候选 · 3",
+          "labelEn": "Beacon candidate · 3",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。作者图未单独标出，尚未实测是否出现。",
+          "noteEn": "An event beacon in the game data. It is not separately marked on the reference map and its availability is unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300358,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300358.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier"
+          }
+        },
+        {
+          "id": "C34-J-G359-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.408428364,
+          "y": 0.315959813,
+          "worldPosition": {
+            "x": 128.8,
+            "y": 28.8,
+            "z": -14.58
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "信标候选 · 4",
+          "labelEn": "Beacon candidate · 4",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。作者图未单独标出，尚未实测是否出现。",
+          "noteEn": "An event beacon in the game data. It is not separately marked on the reference map and its availability is unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300359,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300359.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier"
+          }
+        },
+        {
+          "id": "C34-J-G360-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.320667481,
+          "y": 0.782496941,
+          "worldPosition": {
+            "x": 187.09,
+            "y": 64.06,
+            "z": 316.97
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "信标候选 · 5",
+          "labelEn": "Beacon candidate · 5",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。作者图未单独标出，尚未实测是否出现。",
+          "noteEn": "An event beacon in the game data. It is not separately marked on the reference map and its availability is unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300360,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300360.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier"
+          }
+        },
+        {
+          "id": "C34-J-G361-M201",
+          "map": "janus",
+          "type": "event_beacon",
+          "x": 0.503313349,
+          "y": 0.828879719,
+          "worldPosition": {
+            "x": 57.27,
+            "y": 64.16,
+            "z": 350.31
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "事件信标 · 3",
+          "labelEn": "Event Beacon · 3",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "lumina",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 36,
+          "positionStatus": "estimated_source_image_position",
+          "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+          "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300361,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300361.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              813,
+              1353
+            ],
+            "authorSize": [
+              1616,
+              1629
+            ],
+            "referenceImage": 36,
+            "residualPx": 2.78
+          }
+        },
+        {
+          "id": "C34-J-G396-M201",
+          "map": "janus",
+          "type": "event_beacon",
+          "x": 0.8826808,
+          "y": 0.241918741,
+          "worldPosition": {
+            "x": -206.66,
+            "y": 8.62,
+            "z": -66.29
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 205.05035,
+            "z": 0
+          },
+          "label": "事件信标 · 1",
+          "labelEn": "Event Beacon · 1",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "street",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 36,
+          "positionStatus": "estimated_source_image_position",
+          "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+          "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300396,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300396.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              1425,
+              392
+            ],
+            "authorSize": [
+              1616,
+              1629
+            ],
+            "referenceImage": 36,
+            "residualPx": 2.52
+          }
+        },
+        {
+          "id": "C34-J-G397-M201",
+          "map": "janus",
+          "type": "event_beacon",
+          "x": 0.439016182,
+          "y": 0.420455231,
+          "worldPosition": {
+            "x": 106.25,
+            "y": 17.83,
+            "z": 59.78
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "事件信标 · 2",
+          "labelEn": "Event Beacon · 2",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [
+            1
+          ],
+          "floorEvidence": "KELZERO 1F inset, three matching doors; approximate correspondence",
+          "region": "construction",
+          "routeEligible": false,
+          "configurationOnly": false,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": 36,
+          "positionStatus": "estimated_source_image_position",
+          "note": "白鸽工地 1 楼。原图用分层小图标出，主图位置按游戏坐标投影。实际开启情况以本局为准。",
+          "noteEn": "Dove Street Construction Site, 1F. The reference uses a floor inset. This map projects the game coordinates onto the building. Availability varies by run.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300397,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300397.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+            "authorCenter": [
+              542,
+              601
+            ],
+            "authorSize": [
+              1616,
+              1629
+            ],
+            "referenceImage": 36,
+            "inset": "1F",
+            "insetDoorPixels": [
+              [
+                454,
+                644
+              ],
+              [
+                504,
+                644
+              ],
+              [
+                567,
+                434
+              ]
+            ],
+            "mainDoorPixels": [
+              [
+                623,
+                718
+              ],
+              [
+                674,
+                722
+              ],
+              [
+                747,
+                500
+              ]
+            ],
+            "estimatedMainCenter": [
+              714.55,
+              678.55
+            ],
+            "residualPx": 8.16
+          }
+        },
+        {
+          "id": "C34-J-G398-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.512307494,
+          "y": 0.810501176,
+          "worldPosition": {
+            "x": 51.05,
+            "y": 64.16,
+            "z": 337.26
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 110.70689,
+            "z": 0
+          },
+          "label": "信标候选 · 6",
+          "labelEn": "Beacon candidate · 6",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。作者图未单独标出，尚未实测是否出现。",
+          "noteEn": "An event beacon in the game data. It is not separately marked on the reference map and its availability is unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300398,
+            "configId": 201,
+            "viewObjectId": 2001406,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300398.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": "Zenkov.QuestLevelType.LowTier"
+          }
+        },
+        {
+          "id": "C34-J-G437-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.560439612,
+          "y": 0.92423019,
+          "worldPosition": {
+            "x": 15.99,
+            "y": 64.19,
+            "z": 418.22
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 7",
+          "labelEn": "Beacon candidate · 7",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300437,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300437.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": null
+          }
+        },
+        {
+          "id": "C34-J-G438-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.414363464,
+          "y": 0.321231429,
+          "worldPosition": {
+            "x": 124.55,
+            "y": 12.85,
+            "z": -10.82
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 8",
+          "labelEn": "Beacon candidate · 8",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300438,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300438.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": null
+          }
+        },
+        {
+          "id": "C34-J-G439-M201",
+          "map": "janus",
+          "type": "event_beacon_candidate",
+          "x": 0.907080397,
+          "y": 0.233454803,
+          "worldPosition": {
+            "x": -223.88,
+            "y": 13.99,
+            "z": -72.26
+          },
+          "rotationEuler": {
+            "x": 0,
+            "y": 217.50125,
+            "z": 0
+          },
+          "label": "信标候选 · 9",
+          "labelEn": "Beacon candidate · 9",
+          "status": "conditional",
+          "sourceLayer": "client34",
+          "floors": [],
+          "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+          "region": "unknown",
+          "routeEligible": false,
+          "configurationOnly": true,
+          "runtimeValidated": false,
+          "fixedSpawnConfirmed": false,
+          "sourceImage": null,
+          "positionStatus": "estimated_source_image_position",
+          "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+          "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+          "evidence": {
+            "floorId": 171301,
+            "groupId": 171300439,
+            "configId": 201,
+            "viewObjectId": 2001590,
+            "nameKey": "ZenkovLowQuestGet_01",
+            "coordinateType": "Global",
+            "suiteVersion": "V2",
+            "suites": [
+              1,
+              2
+            ],
+            "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171300439.json",
+            "registration": "research/janus-source-registration.json",
+            "questLevelTag": null
+          }
+        }
+      ]
+    }
+  }
+}

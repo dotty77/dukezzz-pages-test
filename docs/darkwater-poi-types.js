@@ -1,4 +1,4 @@
-import {bossGroups} from './darkwater-boss-rewards.js?v=20261212-planner-1';
+import {bossGroups} from './darkwater-boss-rewards.js?v=20270101-data-1';
 
 export const groups = {
   spawn:['出生点','Spawns'], exit:['撤离点','Exits'], power:['电闸','Power switches'],

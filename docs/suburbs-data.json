@@ -1242,13 +1242,20 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "status": "random_source",
-      "label": "拟态敌人 · Isolde",
+      "label": "绮梦沙滩 · 随机敌人",
       "region": "beach",
-      "note": "保留源图中的伊索德随机位置；其他已排除的拟态变体不计入当前碎片候选。",
+      "note": "此处可能出现 Aria、Manato、Isolde 或 Jane。按作者记录，遇到首领 Isolde 时不会掉落门卡。",
       "sourceImage": 4,
       "enemyNames": [
-        "Isolde"
-      ]
+        "Aria",
+        "Manato",
+        "Isolde",
+        "Jane"
+      ],
+      "labelEn": "Fantasy Beach · Random enemy",
+      "enemyClass": "mixed",
+      "noteEn": "Aria, Manato, Isolde or Jane may appear here. According to KELZERO, the boss Isolde does not drop access cards.",
+      "currentReviewImage": 25
     },
     {
       "id": "S-N06",
@@ -1259,13 +1266,18 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "status": "random_source",
-      "label": "拟态敌人 · Billy",
+      "label": "首领 · Billy（比利）",
       "region": "highway",
-      "note": "源图列为随机敌人；不代表各名字必定同时出现。",
+      "note": "按 KELZERO 的公文包图修订记录，Billy 是独立首领，不掉落门卡。",
       "sourceImage": 4,
       "enemyNames": [
         "Billy"
-      ]
+      ],
+      "labelEn": "Boss · Billy",
+      "enemyClass": "boss",
+      "accessCardDrop": false,
+      "noteEn": "KELZERO lists Billy as a designated boss. This boss does not drop access cards.",
+      "currentReviewImage": 25
     },
     {
       "id": "S-N07",
@@ -1276,13 +1288,18 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "status": "fixed_source",
-      "label": "拟态敌人 · Isolde",
+      "label": "首领 · Isolde",
       "region": "warehouse",
-      "note": "源图不带随机标记；高危难度及具体触发条件未独立验证。",
+      "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
       "sourceImage": 4,
       "enemyNames": [
         "Isolde"
-      ]
+      ],
+      "labelEn": "Boss · Isolde",
+      "enemyClass": "boss",
+      "accessCardDrop": false,
+      "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
+      "currentReviewImage": 25
     },
     {
       "id": "S-K01",

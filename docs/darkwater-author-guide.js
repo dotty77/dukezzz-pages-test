@@ -1,4 +1,4 @@
-import { albumURL, authorPost, authorUpdate, bossMapURL, sourcePath, sources, floors, types, points, rooms } from "./darkwater-author-data.js?v=20261212-planner-1";
+import { albumURL, authorPost, authorUpdate, bossMapURL, sourcePath, sources, floors, types, points, rooms } from "./darkwater-author-data.js?v=20270101-data-1";
 
 const mounted = new WeakMap();
 const source = name => new URL(sourcePath + name, import.meta.url).href;
@@ -61,7 +61,7 @@ export function mountAuthorGuide(host, lang) {
   const legend = section(t("脸形、箭头与游戏内宝石", "Faces, arrows and the in-game gem"));
   for (const [kind, row] of Object.entries(types)) {
     const item = element("div", "", "kz-legend-item"), icon = element("img");
-    icon.src = source("legend-" + kind + ".png");
+    icon.src = new URL("./assets/map-sources/kelzero-20261209/legend-" + kind + ".png",import.meta.url).href;
     icon.alt = "";
     icon.loading = "lazy";
     const copy = element("div");
@@ -75,7 +75,7 @@ export function mountAuthorGuide(host, lang) {
     element("p", t("拉力模式中，敌人的残响容器确实含有赭石碎片时，游戏才标出它的位置。其他容器里的碎片只出现在电子保险箱。", "In Rally mode the game marks an enemy's Reverb Vessel when it contains a shard. Among other containers, only Electronic Strongboxes can hold shards.")));
   gem.append(gemImage, gemText); legend.append(gem);
   legend.append(element("p", t("作者另提到单质目标也有机会掉碎片。多佩冈亚图上的简、波可娜红标只给出遭遇位置，单个红标的碎片掉落仍待核实。", "The author also identifies Mimic Substance targets as possible shard sources. The red Jane and Pulchra icons on the Doppelganger map locate encounters. Their individual shard drops remain unverified.")),
-    link(t("查看作者的箭头图例 ↗", "View the author's arrow legend ↗"), new URL("./assets/map-sources/kelzero-20261011/kelzero-03-4Q3r9Qg.png", import.meta.url).href));
+    link(t("查看作者的箭头图例 ↗", "View the author's arrow legend ↗"), new URL("./assets/map-sources/kelzero-20261223/hRBPnxD.png", import.meta.url).href));
   panel.append(legend);
 
   const cards = section(t("门卡房 · 7 间与专用电梯", "Access cards · 7 rooms and the private elevator"));
@@ -98,16 +98,21 @@ export function mountAuthorGuide(host, lang) {
   cards.append(labeled(t("选择门卡房", "Choose a room"), roomPicker), details,
     element("p", t("顶层专用电梯卡价值 120,000，供通往庄园。进「魂龛」主机区还需对应的房卡。普通房间的随机箱数以作者图中的范围为参考。", "The 120,000 Gear Coin private elevator card grants access to the manor. The Soul Shrine mainframe room takes its own card. For ordinary rooms, the author gives ranges for random boxes.")));
   panel.append(cards);
-  const refs = section(t("六张作者原图与日期", "Six original maps and dates"));
-  refs.append(element("p", t("12 月 11 日更新了整合图和保险箱与赭石首领图。两图均用虚线标出轨道，事件信标图标见右上角图例。日期取自原图落款。", "KELZERO updated the integrated and strongbox maps on December 11. Dashed lines mark railways on both maps. See the top-right legend for the event beacon symbol. Dates are printed on the maps.")));
+  const medical = element("a", t("定位 II 号出生区旁的医疗站 →", "Locate the medical station near spawn II →"));
+  medical.href = tacticalLink("layer01-1","173200021:207");
+  const lower = element("p", t("能源层 · ", "Energy Module · "));
+  lower.append(medical);
+  openButton.after(lower);
+  const refs = section(t("七张作者原图与日期", "Seven original maps and dates"));
+  refs.append(element("p", t("12 月 23 日整合图补充下层医疗站。实验层 05、06 在 B1 四间实验室的独立小图内。出生区编号沿用作者原图。", "The Dec 23 map adds a lower-level medical station. Laboratory markers 05 and 06 are on the B1 inset with four rooms. Spawn numerals follow the reference map.")));
   const refList = element("ul");
   sources.forEach(([key, zh, english, version, date]) => {
     const li = element("li");
-    li.append(link(t(zh,english) + " ↗", source(key + ".png")), element("small", "v" + version + " · 2026-12-" + date));
+    li.append(link(t(zh,english) + " ↗", source(key + ".png")), element("small", (version ? "v" + version + " · " : "") + "2026-12-" + date));
     refList.append(li);
   });
   refs.append(refList, link(t("作者相册 ↗", "Creator's album ↗"), albumURL), document.createTextNode(" · "),
-    link(t("12 月 11 日更新 ↗", "Dec 11 update ↗"), authorUpdate), document.createTextNode(" · "),
+    link(t("12 月 11 日旧版说明 ↗", "Dec 11 notes ↗"), authorUpdate), document.createTextNode(" · "),
     link(t("作者实测说明 ↗", "Field notes ↗"), authorPost));
   panel.append(refs);
   host.append(panel);
@@ -146,7 +151,7 @@ export function mountAuthorGuide(host, lang) {
     const status = element("p", "", "kz-point-status"); status.setAttribute("aria-live", "polite");
     const note = element("small", t("编号按本对照图排列。点击标记或从点位列表选择；放大后可滚动地图。", "Numbers refer to this reference map. Select a marker or use the location list. Scroll to pan when zoomed in."));
     const markers = new Map(); let factor = 1, visible = points;
-    const label = p => floorName(p.floor) + " " + String(p.number).padStart(2,"0") + " · " + name(types[p.type]);
+    const label = p => floorName(p.floor) + (p.inset?" B1":"") + " " + String(p.number).padStart(2,"0") + " · " + name(types[p.type]);
     function scale(next) {
       factor = Math.min(5,Math.max(1,next));
       sheet.style.width = (factor * 100) + "%";

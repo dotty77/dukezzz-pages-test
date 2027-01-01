@@ -76,7 +76,7 @@
   "laser_grid":["激光电网","Laser Security Grid","#ff7175","facility"]
  };
  for(const [type,entry] of Object.entries(darkwaterTypes))colors[type]=entry[2];
- const candidateTypes=new Set(['gem_enemy','trial_table','spooky_box','withdraw_beacon']);
+ const candidateTypes=new Set(['event_beacon_candidate','gem_enemy','trial_table','spooky_box','withdraw_beacon']);
  const paths={
   power:'M1-7L-4 1H0L-1 7L5-2H1Z',door:'M-5 6V-6H5V6 M-2 6V-3H3V6 M0 1H1',container:'M-6-4H6V5H-6Z M-6-1H6 M-2 2H2',dw_spooky:'M-5-4H5V5H-5Z M-5-1H5 M-2 2H-1 M1 2H2',
   electronic:'M-5-5H5V5H-5Z M-5-2H5 M-2 1H2 M0-1V3',
@@ -120,6 +120,8 @@
  paths.elevator='M-7-7H7V7H-7Z M-3 4V-4 M-5-2L-3-4L-1-2 M3-4V4 M1 2L3 4L5 2';
  paths.stairs='M-7 6H-3V2H1V-2H5V-6H7 M-7 0L-1-6 M-5-6H-1V-2';
  colors.data_chassis='#93c9dc';colors.server_rack='#b9a1f0';colors.door_keyed='#eedc90';
+ paths.event_beacon_candidate=paths.event_beacon;
+ colors.event_beacon_candidate='#acafd2';
  paths.data_chassis='M-5-6H5V6H-5Z M-3-3H3 M-3 0H3 M-3 3H-1';
  paths.door_keyed='M-5 6V-6H5V6 M-2 5V-3H3V5 M0 0V2';
  const enemySymbol=type=>type==='ore_boss';
@@ -145,7 +147,7 @@
   if(k==='enemy'){ctx.strokeStyle='#f7eafa';ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(-3.6,-.8);ctx.lineTo(-1.4,.7);ctx.moveTo(3.6,-.8);ctx.lineTo(1.4,.7);ctx.stroke();}
   if(k==='keyroom'){ctx.beginPath();ctx.arc(-3,0,3,0,Math.PI*2);ctx.fill();ctx.stroke();}
   if(k==='portal'){ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.stroke();}
-  if(p.sourceLayer==='client33'){ctx.lineWidth=1;ctx.globalAlpha=.8;ctx.setLineDash([1.4,2.2]);ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();}
+  if(p.sourceLayer==='client33'||p.type==='event_beacon_candidate'){ctx.lineWidth=1;ctx.globalAlpha=.8;ctx.setLineDash([1.4,2.2]);ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();}
   ctx.restore();
  }
  function svg(type,point){

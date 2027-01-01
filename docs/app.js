@@ -7,7 +7,7 @@ const TYPES = {
  door:['门禁与通道','门','#eeaa7c'],container:['其他容器','箱','#a4b3d9'],dw_spooky:['古怪卜卜箱','卜','#ecaf73'],power:['电闸','电','#ebcc70'],
  spawn:['出生点位','生','#b9f17a'],exit:['撤离点位','撤','#8cf0bb'],
  electronic:['电子保险箱','电','#b9a1f0'], mechanical:['机械保险箱','机','#efab73'], gear:['武备箱','装','#eaf2e5'], medical:['医疗站','医','#f17b85'],
- briefcase:['公文包','包','#cba166'],trash:['垃圾桶','桶','#78a6ed'],enemy:['敌人点位','敌','#f26674'],phantom:['幻影巡逻','幻','#58b6f0'],keyroom:['门禁房','卡','#e3d66b'],portal:['传送门','传','#62d6cf'],fissure:['跨区裂隙','隙','#62d6cf'],custom:['个人标记','点','#b4c6ce'],ore_boss:['赭石碎片敌人 · 候选','赭','#dca252'],gem_enemy:['单质奖励敌人','晶','#b796f5'],trial_table:['古怪战术台','台','#a89bf2'],spooky_box:['古怪卜卜箱','箱','#e9ae6a'],withdraw_beacon:['弃考信标','旗','#64c9c4']
+ briefcase:['公文包','包','#cba166'],trash:['垃圾桶','桶','#78a6ed'],enemy:['敌人点位','敌','#f26674'],phantom:['幻影巡逻','幻','#58b6f0'],keyroom:['门禁房','卡','#e3d66b'],portal:['传送门','传','#62d6cf'],fissure:['跨区裂隙','隙','#62d6cf'],event_beacon:['事件信标','标','#85c6ff'],event_beacon_candidate:['信标候选','候','#acafd2'],custom:['个人标记','点','#b4c6ce'],ore_boss:['赭石碎片敌人 · 候选','赭','#dca252'],gem_enemy:['单质奖励敌人','晶','#b796f5'],trial_table:['古怪战术台','台','#a89bf2'],spooky_box:['古怪卜卜箱','箱','#e9ae6a'],withdraw_beacon:['弃考信标','旗','#64c9c4']
 };
 for (const [key,[zh,,color]] of Object.entries(window.DUKEMapSymbols.darkwaterTypes)) {
  TYPES[key]??=[zh,zh[0],color];
@@ -19,8 +19,8 @@ const CLIENT33_TYPES={gem_enemy:['单质奖励敌人','Mimic Substance enemies']
 const isClient33=p=>p?.sourceLayer==='client33';
 const canRoutePoint=p=>p && !isClient33(p) && p.routeEligible!==false;
 const STATUS = {fixed_source:'原图固定',random_source:'随机',conditional:'条件点',unknown:'待核验'};
-const DEFAULT_TYPES=['electronic','mechanical','gear','medical','spawn','exit','enemy','phantom','keyroom','fissure'];
-const LAYERS={overview:DEFAULT_TYPES,containers:['electronic','mechanical','gear','briefcase','trash','medical','spawn','exit'],enemies:['enemy','phantom','spawn','exit'],rooms:['keyroom','portal','fissure','spawn','exit']};
+const DEFAULT_TYPES=['electronic','mechanical','gear','medical','spawn','exit','enemy','phantom','keyroom','fissure','event_beacon'];
+const LAYERS={overview:DEFAULT_TYPES,containers:['electronic','mechanical','gear','briefcase','trash','medical','spawn','exit'],enemies:['enemy','phantom','spawn','exit'],rooms:['keyroom','portal','fissure','event_beacon','spawn','exit']};
 const DEFAULT_STATUSES=['fixed_source','random_source','conditional'];
 const MAPS = {
  darkwater:{name:'黑水基地',base:'darkwater',source:[],bounds:[0,0,1,1],regions:[],spawns:[],routes:[]},
@@ -44,6 +44,9 @@ state.rotation=0;
 state.enemySource='configured';
 state.candidateData={maps:{}};
 state.fissures={};
+state.beacons={};
+const beaconTypes=new Set(['event_beacon','event_beacon_candidate']);
+const isAtlasBeacon=p=>p?.sourceLayer==='client34' && beaconTypes.has(p.type);
 let candidateTypesExpanded=false;
 function rotateVector(x,y,a=state.rotation){return {x:x*Math.cos(a)-y*Math.sin(a),y:x*Math.sin(a)+y*Math.cos(a)}}
 function setRotation(a){const delta=a-state.rotation,q=rotateVector(state.tx,state.ty,delta);state.rotation=a;state.tx=q.x;state.ty=q.y;state.sourceRouteFit=false;draw();window.mapTools?.sync()}
@@ -107,7 +110,7 @@ window.addEventListener('storage',event=>{
  if(event.storageArea===localStorage&&(event.key===STORAGE_KEY||event.key===null))refreshPersonal();
 });
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3300)}
-function allPoints(){return [...(state.data[state.map]?.points||[]).filter(p=>state.map!=='darkwater'||p.layer===state.darkwaterLayer),...(state.sourceLocations[state.map]?.points||[]),...(state.oreSource[state.map]||[]),...(state.communityBoss[state.map]||[]),...(state.kelzeroSource[state.map]||[]),...(state.candidateData.maps[state.map]?.points||[]),...(state.fissures[state.map]?.points||[]),...personal.custom.filter(p=>p.map===state.map&&p.coordinateSpace!=='source-world'&&(state.map!=='darkwater'||p.layer===state.darkwaterLayer))]}
+function allPoints(){return [...(state.data[state.map]?.points||[]).filter(p=>state.map!=='darkwater'||p.layer===state.darkwaterLayer),...(state.sourceLocations[state.map]?.points||[]),...(state.oreSource[state.map]||[]),...(state.communityBoss[state.map]||[]),...(state.kelzeroSource[state.map]||[]),...(state.candidateData.maps[state.map]?.points||[]),...(state.fissures[state.map]?.points||[]),...(state.beacons[state.map]?.points||[]),...personal.custom.filter(p=>p.map===state.map&&p.coordinateSpace!=='source-world'&&(state.map!=='darkwater'||p.layer===state.darkwaterLayer))]}
 // Rendering groups never replace source IDs, world positions or route target kinds.
 function filterType(p){
  if(p.type==='door' && ['reader','keyed','breakable'].includes(p.doorSubtype))return 'door_'+p.doorSubtype;
@@ -145,7 +148,7 @@ async function loadCommunityBoss(){
  state.communityBoss=await communityBossModule.loadCommunityBossPoints();
 }
 async function loadAuthorUpdate(){
- const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20261212-planner-1','research/kelzero-enemies-20261011.json?v=20261021-map-launch-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
+ const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20270101-data-1','research/kelzero-enemies-20261011.json?v=20270101-data-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
  state.authorSources=manifest.images;
  for(const map of ['janus','suburbs']){
   const points=layer.maps[map].points;
@@ -168,6 +171,15 @@ function client33Details(p){
  const evidence=p.evidence||{},world=p.worldPosition||{},radius=p.approximationRadiusPixels;
  return `<section class="client33-detail-note"><b data-i18n-en="Configuration candidate">配置候选</b><p data-i18n-en="Reference position; spawns are unverified. Excluded from navigation.">位置仅供参考，刷新未实测；不参与导航。</p></section><details class="atlas-detail-more"><summary data-i18n-en="Marker details & evidence">点位说明与依据</summary><p class="detail-note" ${p.noteEn?`data-i18n-en="${esc(p.noteEn)}"`:""}>${esc(p.note||'')}</p><dl class="detail-meta"><dt data-i18n-en="World X / Y / Z">世界 X / Y / Z</dt><dd>${['x','y','z'].map(k=>Number(world[k]).toFixed(2)).join(' / ')}</dd><dt data-i18n-en="Configuration group">配置组</dt><dd>${esc(evidence.groupId)}</dd><dt data-i18n-en="Position tolerance reference">位置容差参考</dt><dd data-i18n-en="${esc(radius)} source-image pixels (not a guaranteed bound)">原图 ${esc(radius)} 像素（非误差上限）</dd></dl><p class="small muted" data-i18n-en="The world height and client map ID do not establish a building floor. This candidate is excluded from route planning.">世界高度与客户端地图编号不能直接确定楼层，此候选暂不参与路线规划。</p><a href="research/map-candidates-3.3.json?v=20261111-refresh-launch-1" target="_blank" rel="noreferrer" data-i18n-en="View candidate evidence ↗">查看候选点证据 ↗</a></details>`;
 }
+async function loadBeacons(){
+ const response=await fetch('research/event-beacons-3.4.json?v=20270101-data-1');
+ if(!response.ok)throw Error('事件信标读取失败');
+ const {maps}=await response.json();
+ for(const map of ['janus','suburbs']){
+   if(!Array.isArray(maps[map]?.points) || maps[map].points.some(p=>!isAtlasBeacon(p)||p.map!==map||!p.worldPosition||![p.x,p.y].every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('事件信标坐标无效');
+ }
+ state.beacons=maps;
+}
 async function loadFissures(){
  const response=await fetch('research/map-fissures-3.4.json?v=20261202-pages-live34-1');
  if (!response.ok) throw Error('跨区裂隙图层读取失败');
@@ -175,7 +187,7 @@ async function loadFissures(){
  state.fissures=layer.maps;
 }
 function sourceLocationDetails(p){
- if(p.sourceKind==='darkwater'||p.type==='fissure')return `<dl class="detail-meta"><dt data-i18n-en="World X / Y / Z">世界 X / Y / Z</dt><dd>${['x','y','z'].map(k=>p.worldPosition[k].toFixed(2)).join(' / ')}</dd></dl>`;
+ if(p.sourceKind==='darkwater'||isAtlasBeacon(p)||p.type==='fissure')return `<dl class="detail-meta"><dt data-i18n-en="World X / Y / Z">世界 X / Y / Z</dt><dd>${['x','y','z'].map(k=>p.worldPosition[k].toFixed(2)).join(' / ')}</dd></dl>`;
  if(isClient33(p))return client33Details(p);
  if(p.sourceKind==='kelzero')return `<section class="author-enemy-note"><b>KELZERO · ${esc(p.sourceDate || '2026-09-23')}</b><p data-i18n-en="Enemy markers do not guarantee spawns or shard drops.">敌人标记不保证刷新或掉落碎片。</p>${p.cacophonyDisappears?'<p data-i18n-en="The author marks these as likely to disappear in Cacophony Zones; some may be replaced by Ulidim Phantoms.">作者标注：喧响区内很可能消失，部分位置可能被 Ulidim Phantom 替换。</p>':''}${p.cacophonyOnly?'<p data-i18n-en="Conditional patrol reference: Cacophony Zones only; no verified navigation endpoint.">喧响区条件巡逻参考，尚无已验证的导航端点。</p>':''}${p.gradeChange?`<p>${p.gradeChange==='upgrade'?'可能升级为首领':'可能降为精英'}</p>`:''}</section>`;
  if(p.sourceKind==='community_boss')return communityBossModule?.communityBossDetails(p)||'';
@@ -186,8 +198,8 @@ function sourceLocationDetails(p){
 }
 function regionName(id){if(id==='unknown')return '区域待核验';if(id==='patrol-reference')return '作者巡逻参考';if(id==='ore-config')return '奖励候选位置';return MAPS[state.map].regions.find(r=>r[0]===id)?.[1]||'个人位置'}
 function pointRegion(p){return p.sourceKind==='darkwater'?(window.DUKE_I18N.language==='en'?'Darkwater Research Center':'黑水基地'):regionName(p.region)}
-function floorName(p){if(p.sourceKind==="darkwater")return darkwaterAtlas.label(p.layer);return p.floors?.length?p.floors.map(f=>f===-1?'B1':f+'F').join(' / '):(isClient33(p)||p.type==='fissure')?'楼层待核验':'原图未注明'}
-function matchesQuery(p){return !state.query||window.DUKE_I18N.matches([p.id,p.label,p.labelEn,p.note,p.noteEn,CLIENT33_TYPES[p.type]?.[1],pointRegion(p),TYPES[p.type]?.[0],TYPES[filterType(p)]?.[0],p.enemyClass==='phantom'?'Phantom patrols':'',personal.notes[p.id]],state.query)}
+function floorName(p){if(p.sourceKind==="darkwater")return darkwaterAtlas.label(p.layer);return p.floors?.length?p.floors.map(f=>f===-1?'B1':f+'F').join(' / '):(isClient33(p)||isAtlasBeacon(p)||p.type==='fissure')?'楼层待核验':'原图未注明'}
+function matchesQuery(p){return !state.query||window.DUKE_I18N.matches([p.id,p.label,p.labelEn,p.note,p.noteEn,CLIENT33_TYPES[p.type]?.[1],p.enemyNames?.join?.(' '),pointRegion(p),TYPES[p.type]?.[0],TYPES[filterType(p)]?.[0],p.enemyClass==='phantom'?'Phantom patrols':'',personal.notes[p.id]],state.query)}
 function matchesSourceFilters(p){return matchesEnemySource(p)&&state.statuses.has(p.status)&&(state.floor==='all'||state.floor==='unknown'&&!p.floors?.length||p.floors?.includes(Number(state.floor)))&&matchesQuery(p)}
 function visible(){const hidden=DUKEPointVisibility.hidden(state.map);return allPoints().filter(p=>p.personal ? window.mapTools?.showPersonal!==false : !hidden.has(p.id)&&!window.mapTools?.clean&&state.types.has(filterType(p))&&matchesSourceFilters(p))}
 const sourceCountNote=document.createElement('div');sourceCountNote.id='source-count-note';sourceCountNote.className='callout';
@@ -213,7 +225,7 @@ function setEnemySource(source){
 }
 enemySourceControls.addEventListener('click',event=>{const button=event.target.closest('[data-enemy-source]');if(button)setEnemySource(button.dataset.enemySource);});
 function typeRow(type) {
- const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Hematite Shard candidates',boss_encounter:'Bosses & elites',boss_contract:'Contract targets',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures'})[type];
+ const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Hematite Shard candidates',boss_encounter:'Bosses & elites',boss_contract:'Contract targets',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures',event_beacon_candidate:'Beacon candidates'})[type];
  return `<label class="type-row ${['enemy','phantom'].includes(type)?'enemy-filter-row':''}">
   <input type="checkbox" value="${type}" ${state.types.has(type)?'checked':''}>
   <span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(type)}</span>
@@ -232,6 +244,9 @@ function candidateGroup(types) {
    ${types.map(typeRow).join('')}
    <p class="small muted" data-i18n-en="Estimated positions. Check each marker for floor and spawn details.">位置为估算，楼层与刷新条件见点位详情。</p>
   </div></div>`;
+}
+function beaconCredit(points,en){
+ return points.some(isAtlasBeacon)?(en?' · 3.4 beacons':' · 信标 3.4'):'';
 }
 function syncSourceCounts(){
  const points=sourceDisplayPoints(),shown=visible();
@@ -254,7 +269,8 @@ function syncSourceCounts(){
   if($('candidate-group-count').textContent!==value)$('candidate-group-count').textContent=value;
  }
  const credit=state.map==='darkwater'?(window.DUKE_I18N.language==='en'?'Original game map and configuration · 3.4':'游戏原图与点位配置 · 3.4'):candidateCount?'底图 © 游戏权利方 · 作者标点 @KELZERO · 配置候选 3.3':'底图 © 游戏权利方 · 标点 @KELZERO';
- if($('map-credit-note').textContent!==window.DUKE_I18N.t(credit))$('map-credit-note').textContent=window.DUKE_I18N.t(credit);
+ const caption=window.DUKE_I18N.t(credit)+beaconCredit(shown,window.DUKE_I18N.language==='en');
+ if($('map-credit-note').textContent!==caption)$('map-credit-note').textContent=caption;
 }
 function renderSearchResults(){
  const panel=$('search-results');panel.hidden=!state.query;$('search-clear').hidden=!$('search').value;
@@ -417,8 +433,8 @@ function renderFullMapImage(){
  context.textAlign='left';context.textBaseline='alphabetic';context.fillStyle=dark?'#edf1ff':'#34416a';context.font='bold 17px "Segoe UI","Microsoft YaHei",sans-serif';
  context.fillText(en?`${englishName} · Full map · dukezzz.com`:`${name} · 高清全图 · dukezzz.com`,24,h+26);
  context.fillStyle=dark?'#b7c1dd':'#63718d';context.font='12px "Segoe UI","Microsoft YaHei",sans-serif';
- const candidatesShown=visible().some(isClient33);
- context.fillText(state.map==='darkwater'?(en?'Darkwater Research Center · Game map and configuration © respective owners':'黑水基地 · 地图与配置 © 游戏权利方'):candidatesShown?(en?'Game imagery © owners · Author markers @KELZERO · 3.3 estimated candidates':'底图 © 游戏权利方 · 作者标点 @KELZERO · 3.3 配置候选（估计位置）'):(en?'Game imagery © respective owners · Map annotations @KELZERO · Current filters and drawings':'底图 © 游戏权利方 · 标点 @KELZERO · 保留当前筛选与手绘'),24,h+49);
+ const exportedPoints=visible(),candidatesShown=exportedPoints.some(isClient33);
+ context.fillText((state.map==='darkwater'?(en?'Darkwater Research Center · Game map and configuration © respective owners':'黑水基地 · 地图与配置 © 游戏权利方'):candidatesShown?(en?'Game imagery © owners · Author markers @KELZERO · 3.3 estimated candidates':'底图 © 游戏权利方 · 作者标点 @KELZERO · 3.3 配置候选（估计位置）'):(en?'Game imagery © respective owners · Map annotations @KELZERO · Current filters and drawings':'底图 © 游戏权利方 · 标点 @KELZERO · 保留当前筛选与手绘'))+beaconCredit(exportedPoints,en),24,h+49);
  return {canvas:out,map:state.map,name,geometry:{w,h,footer,density,rotation,baseScale,imageWidth:img.width,imageHeight:img.height},markerCount:renderState.hit.length};
 }
 function renderFilters(){
@@ -427,7 +443,8 @@ function renderFilters(){
  DUKEPointVisibility.renderList($('atlas-hidden-points'),state.map,points);
  const candidates=types.filter(type=>CLIENT33_TYPES[type]);
  const regular=Object.keys(TYPES).filter(type=>!CLIENT33_TYPES[type]&&types.includes(type));
- $('type-filters').innerHTML=candidateGroup(candidates)+regular.map(typeRow).join('');
+ $('type-filters').innerHTML=candidateGroup(candidates)+regular.map(typeRow).join('')+
+    (state.beaconError?'<p class="small muted" role="status" data-i18n-en="Event beacons unavailable. Refresh to retry.">事件信标加载失败，请刷新重试。</p>':'');
  $('status-filters').innerHTML=Object.entries(STATUS).map(([k,v])=>`<button type="button" data-status="${k}" aria-pressed="${state.statuses.has(k)}" class="${state.statuses.has(k)?'active':''}"><span class="status-check" aria-hidden="true"></span><span>${v}</span></button>`).join('');$('count-summary').innerHTML=`<span data-i18n-en="${points.filter(p=>!isClient33(p)).length} map markers">${points.filter(p=>!isClient33(p)).length} 个资料图标记</span>`;$('regions').innerHTML=MAPS[state.map].regions.map(([id,name])=>`<button class="region-btn" data-region="${id}">${name}<span>↗</span></button>`).join('');renderLocationLinks();syncTypeToggle();syncSourceCounts();renderEnemySourceControls()}
 let configuredLocationSummaries=null,locationCountsFailed=false;
 function renderLocationLinks(){
@@ -482,11 +499,11 @@ function overview(){
 function pointNote(p){
  if(isClient33(p))return '';
  const text=`<p class="detail-note" ${p.noteEn?`data-i18n-en="${esc(p.noteEn)}"`:""}>${esc(p.note||'个人记录，未独立核验。')}</p>`;
- return p.type==='briefcase'?`<details class="atlas-detail-more"><summary data-i18n-en="Marker details & sources">点位与来源说明</summary>${text}</details>`:text;
+ return p.type==='briefcase'?`<details class="atlas-detail-more"><summary data-i18n-en="Marker details & sources">点位与来源说明</summary>${text}<p class="small muted" data-i18n-en="KELZERO’s access card guide excludes the bosses Isolde and Billy. Neither drops access cards.">按作者记录，独立首领 Isolde 和比利均不掉落门卡。</p></details>`:text;
 }
 function detailSymbol(p,type) {
  const key=p.enemyClass==='phantom'?'phantom':p.type;
- if(key==='phantom'||isClient33(p)||window.DUKEMapSymbols.nativeIcon(key,p)) {
+ if(key==='phantom'||isClient33(p)||isAtlasBeacon(p)||window.DUKEMapSymbols.nativeIcon(key,p)) {
   return `<span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(key,p)}</span>`;
  }
  return `<span class="type-symbol" style="background:${type[2]}">${type[1]}</span>`;
@@ -526,7 +543,7 @@ let mapRequest = 0, sharedLayers, pendingLayerFrame = 0;
 function loadMapPoints(id) {
   if(id==='darkwater')return darkwaterAtlas.data().then(data=>{state.data[id]=data;});
   if (!pointFiles.has(id)) {
-    const request = fetch(id + '-data.json?v=20261107-refresh-launch-1').then(async response => {
+    const request = fetch(id + '-data.json?v=20270101-data-1').then(async response => {
       if (!response.ok) throw Error('点位文件读取失败');
       const data = await response.json();
       if (data.map !== id || !Array.isArray(data.points)) throw Error('点位文件格式有误');
@@ -617,6 +634,7 @@ async function setMap(id) {
   document.body.dataset.mapId=id;
   const address=new URL(location.href);
   address.searchParams.set('map',id);
+  if(!firstView && address.hash.startsWith('#beacon-'))address.hash='';
   address.searchParams.delete('layer');
   if(address.href!==location.href)history.replaceState(history.state,'',address);
   $('cursor-position').textContent='图像坐标 · 非世界坐标';
@@ -634,7 +652,15 @@ async function setMap(id) {
   renderFilters(); renderSources(); renderRoutes(); overview(); resize();
   state.ready = true;
   window.dispatchEvent(new CustomEvent('atlasmapchange',{detail:{map:id}}));
-  if (firstView) window.dispatchEvent(new CustomEvent('atlasready'));
+  if (firstView) {
+    window.dispatchEvent(new CustomEvent('atlasready'));
+    // Hash-only links are for inspecting a specific event without changing saved filters or routes.
+    const pin=/^#beacon-(C34-[SJ]-G[0-9]+-M[0-9]+)$/.exec(location.hash)?.[1];
+    if(pin) sharedLayers.then(()=>{
+      if(request===mapRequest && !state.selected && state.beacons[id]?.points.some(p=>p.id===pin) &&
+         !DUKEPointVisibility.hidden(id).has(pin)) pickMapPoint(pin,true);
+    });
+  }
   mapLayers(id);
   return true;
 }
@@ -765,8 +791,8 @@ $('export').onclick=async()=>{
  const button=$('export');button.disabled=true;
  try {
   await Promise.all([sharedLayers, ...Object.keys(MAPS).flatMap(id=>[loadMapPoints(id),mapLayers(id).locations])]);
-  if (Object.keys(MAPS).some(id=>!state.sourceLocations[id]) || state.authorLayerError || state.candidateLayerError || state.fissureError) throw Error('图层未完整载入');
-  const payload={schemaVersion:1,exportedAt:new Date().toISOString(),scope:'User supplied source maps, not complete verified game dataset',maps:state.data,sourceLocations:state.sourceLocations,authorEnemies:state.kelzeroSource,authorSources:state.authorSources,client33Candidates:state.candidateData,crossAreaFissures:state.fissures,personal};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='DUKE-点位与个人记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出地图点位与个人记录');
+  if (Object.keys(MAPS).some(id=>!state.sourceLocations[id]) || state.authorLayerError || state.candidateLayerError || state.fissureError || state.beaconError) throw Error('图层未完整载入');
+  const payload={schemaVersion:1,exportedAt:new Date().toISOString(),scope:'User supplied source maps, not complete verified game dataset',maps:state.data,sourceLocations:state.sourceLocations,authorEnemies:state.kelzeroSource,authorSources:state.authorSources,client33Candidates:state.candidateData,crossAreaFissures:state.fissures,eventBeacons:state.beacons,personal};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='DUKE-点位与个人记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出地图点位与个人记录');
  } catch {toast(window.DUKE_I18N.language==='en'?'Map data is incomplete. Refresh and try exporting again.':'地图资料尚未完整载入，请刷新后重新导出。');}
  finally {button.disabled=false;}
 };
@@ -780,6 +806,7 @@ function init() {
   setMap(state.map);
   sharedLayers = Promise.all([
     loadLayer(loadAuthorUpdate().then(() => {if (state.ready) renderSources();}), error => {state.authorLayerError=error.message;}),
+    loadLayer(loadBeacons(), error => {state.beaconError=error.message;}),
     loadLayer(loadFissures(), error => {state.fissureError=error.message;}),
     loadLayer(loadClient33Candidates(), error => {state.candidateLayerError=error.message;}),
     loadLayer(loadCommunityBoss(), error => {state.communityBossError=error.message;})

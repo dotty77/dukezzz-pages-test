@@ -2974,10 +2974,18 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "status": "random_source",
-      "label": "拟态敌人：Isolde",
+      "label": "首领 · Isolde",
       "region": "lumina",
-      "note": "图标含问号。",
-      "sourceImage": 3
+      "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
+      "sourceImage": 3,
+      "labelEn": "Boss · Isolde",
+      "enemyClass": "boss",
+      "enemyNames": [
+        "Isolde"
+      ],
+      "accessCardDrop": false,
+      "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
+      "currentReviewImage": 28
     },
     {
       "id": "J-P01",

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-30",
+ "updatedAt": "2027-01-01",
  "regions": [
   {
    "id": "prod_gf_cn",
@@ -1138,6 +1138,11 @@
      "begin": "2027-01-01 12:00:00",
      "end": "2027-01-21 14:59:59",
      "timezone": 8
+    },
+    "prod_gf_us": {
+     "begin": "2027-01-01 12:00:00",
+     "end": "2027-01-21 14:59:59",
+     "timezone": -5
     }
    },
    "banners": [
@@ -1192,6 +1197,11 @@
      "begin": "2027-01-01 12:00:00",
      "end": "2027-01-12 14:59:59",
      "timezone": 8
+    },
+    "prod_gf_us": {
+     "begin": "2027-01-01 12:00:00",
+     "end": "2027-01-12 14:59:59",
+     "timezone": -5
     }
    },
    "banners": [
@@ -1810,6 +1820,42 @@
       "urlEn": "https://www.hoyolab.com/article/47989076"
      }
     ]
+   },
+   {
+    "id": "v34-hoyolab-wishes",
+    "category": "giveaway",
+    "title": "HoYoLAB · 声动丽都 星愿同庆",
+    "titleEn": "HoYoLAB · Resounding Ridu, Celebration of Wishes",
+    "text": "关注《绝区零》官方账号，在原帖下直接评论，写下拓金日祝福。抽送耀嘉音 1/7 手办（1 人）和妄想天使亚克力插片套组（30 人）。祝福有机会登上 PV 片尾，参与即同意公开社交账号 ID。",
+    "textEn": "Follow the official Zenless Zone Zero account and leave your Gilded Carrot Day wish in a comment on the original post. Prizes include one Astra Yao 1/7 scale figure and 30 Angels of Delusion acrylic card sets. Your wish may appear in the video credits. Entering means you agree to share your social media ID publicly.",
+    "publishedAt": "2026-12-31T18:00:00+08:00",
+    "end": "2027-01-06 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "前往 HoYoLAB 参与",
+      "titleEn": "Join on HoYoLAB",
+      "url": "https://www.hoyolab.com/article/48002249"
+     }
+    ]
+   },
+   {
+    "id": "v34-mys-hot-topics",
+    "category": "cn-community",
+    "title": "咔嚓！热点追踪！· 晒图抽奖",
+    "titleEn": "Snap! Tracking Hot Topics! · Photo giveaway",
+    "text": "在米游社原帖评论区分享活动照片，或按原帖格式在指定话题下投稿。评论和发帖各抽 20 人，送饮茶仙灯牌冰箱贴。1 月 18 日在原帖公布名单。",
+    "textEn": "Share an event photo in the Miyoushe comments or submit it under the designated topic using the required format. Each draw awards fridge magnets to 20 winners. Results will appear in the original post on Jan 18.",
+    "publishedAt": "2027-01-01T10:00:12+08:00",
+    "end": "2027-01-11 23:59:59",
+    "timezone": 8,
+    "sources": [
+     {
+      "title": "米游社活动原帖",
+      "titleEn": "Miyoushe rules (Chinese)",
+      "url": "https://www.miyoushe.com/zzz/article/80650825"
+     }
+    ]
    }
   ],
   "trainingEventId": "v34-combat-simulation",
@@ -1892,7 +1938,25 @@
     "titleEn": "Patch notes",
     "url": "https://www.hoyolab.com/article/47628017"
    }
-  }
+  },
+  "media": [
+   {
+    "title": "丽都片场拍摄花絮",
+    "titleEn": "Ridu Studio Behind-the-Scenes",
+    "url": "https://www.miyoushe.com/zzz/article/80627850",
+    "urlEn": "https://www.hoyolab.com/article/47999546",
+    "publishedAt": "2026-12-31T12:30:09+08:00",
+    "publishedAtEn": "2026-12-31T12:30:06+08:00"
+   },
+   {
+    "title": "赛维里安生日贺图 · 毫无愿言",
+    "titleEn": "Severian’s birthday art · Nothing More to Wish For",
+    "url": "https://www.miyoushe.com/zzz/article/80627621",
+    "urlEn": "https://www.hoyolab.com/article/47999450",
+    "publishedAt": "2026-12-31T12:15:09+08:00",
+    "publishedAtEn": "2026-12-31T12:15:09+08:00"
+   }
+  ]
  },
  "specialProgram": {
   "version": "3.5",
@@ -2117,6 +2181,12 @@
     "titleEn": "Dec 29 artwork",
     "url": "https://www.hoyolab.com/article/47982496",
     "preview": "data:image/webp;base64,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"
+   },
+   {
+    "title": "印度尼西亚篇",
+    "titleEn": "Indonesia",
+    "url": "https://www.hoyolab.com/article/48002525",
+    "preview": "assets/agent-previews/official-20261231-agents/sea-ericx-gasi.webp"
    }
   ]
  }

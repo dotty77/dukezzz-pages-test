@@ -3,7 +3,7 @@
   "map": "suburbs",
   "name": "城郊幻境",
   "nameEn": "Suburbs Illusion",
-  "version": "20261202-release34",
+  "version": "20270101-data-1",
   "coordinateSystem": {
     "name": "three-y-up",
     "units": "game world units",
@@ -170,6 +170,18 @@
       "label": "跨区裂隙",
       "labelEn": "Cross-Area Fissures",
       "color": "#62d6cf"
+    },
+    {
+      "id": "event_beacon",
+      "label": "事件信标",
+      "labelEn": "Event Beacons",
+      "color": "#85c6ff"
+    },
+    {
+      "id": "event_beacon_candidate",
+      "label": "信标候选",
+      "labelEn": "Beacon candidates",
+      "color": "#acafd2"
     }
   ],
   "layers": [
@@ -210,8 +222,8 @@
     },
     {
       "id": "client34",
-      "label": "3.4 跨区裂隙",
-      "labelEn": "3.4 Cross-Area Fissures"
+      "label": "3.4 跨区裂隙与信标",
+      "labelEn": "3.4 Fissures & beacons"
     }
   ],
   "statuses": [
@@ -6725,8 +6737,8 @@
       "type": "enemy",
       "originalType": "enemy",
       "sourceType": "enemy",
-      "name": "拟态敌人 · Isolde",
-      "nameEn": null,
+      "name": "绮梦沙滩 · 随机敌人",
+      "nameEn": "Fantasy Beach · Random enemy",
       "layer": "source",
       "status": "random_source",
       "sourceStatus": "random_source",
@@ -6749,8 +6761,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "保留源图中的伊索德随机位置；其他已排除的拟态变体不计入当前碎片候选。",
-      "noteEn": null,
+      "note": "此处可能出现 Aria、Manato、Isolde 或 Jane。按作者记录，遇到首领 Isolde 时不会掉落门卡。",
+      "noteEn": "Aria, Manato, Isolde or Jane may appear here. According to KELZERO, the boss Isolde does not drop access cards.",
       "conditions": [],
       "sourceId": "suburbs-data.json",
       "sourceImage": 4,
@@ -6814,14 +6826,22 @@
         "floors": [],
         "floorEvidence": "unlabelled",
         "status": "random_source",
-        "label": "拟态敌人 · Isolde",
+        "label": "绮梦沙滩 · 随机敌人",
         "region": "beach",
-        "note": "保留源图中的伊索德随机位置；其他已排除的拟态变体不计入当前碎片候选。",
+        "note": "此处可能出现 Aria、Manato、Isolde 或 Jane。按作者记录，遇到首领 Isolde 时不会掉落门卡。",
         "sourceImage": 4,
         "enemyNames": [
-          "Isolde"
-        ]
-      }
+          "Aria",
+          "Manato",
+          "Isolde",
+          "Jane"
+        ],
+        "labelEn": "Fantasy Beach · Random enemy",
+        "enemyClass": "mixed",
+        "noteEn": "Aria, Manato, Isolde or Jane may appear here. According to KELZERO, the boss Isolde does not drop access cards.",
+        "currentReviewImage": 25
+      },
+      "enemyClass": "mixed"
     },
     {
       "id": "S-N06",
@@ -6829,8 +6849,8 @@
       "type": "enemy",
       "originalType": "enemy",
       "sourceType": "enemy",
-      "name": "拟态敌人 · Billy",
-      "nameEn": null,
+      "name": "首领 · Billy（比利）",
+      "nameEn": "Boss · Billy",
       "layer": "source",
       "status": "random_source",
       "sourceStatus": "random_source",
@@ -6853,8 +6873,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "源图列为随机敌人；不代表各名字必定同时出现。",
-      "noteEn": null,
+      "note": "按 KELZERO 的公文包图修订记录，Billy 是独立首领，不掉落门卡。",
+      "noteEn": "KELZERO lists Billy as a designated boss. This boss does not drop access cards.",
       "conditions": [],
       "sourceId": "suburbs-data.json",
       "sourceImage": 4,
@@ -6894,14 +6914,21 @@
         "floors": [],
         "floorEvidence": "unlabelled",
         "status": "random_source",
-        "label": "拟态敌人 · Billy",
+        "label": "首领 · Billy（比利）",
         "region": "highway",
-        "note": "源图列为随机敌人；不代表各名字必定同时出现。",
+        "note": "按 KELZERO 的公文包图修订记录，Billy 是独立首领，不掉落门卡。",
         "sourceImage": 4,
         "enemyNames": [
           "Billy"
-        ]
-      }
+        ],
+        "labelEn": "Boss · Billy",
+        "enemyClass": "boss",
+        "accessCardDrop": false,
+        "noteEn": "KELZERO lists Billy as a designated boss. This boss does not drop access cards.",
+        "currentReviewImage": 25
+      },
+      "enemyClass": "boss",
+      "accessCardDrop": false
     },
     {
       "id": "S-N07",
@@ -6909,8 +6936,8 @@
       "type": "enemy",
       "originalType": "enemy",
       "sourceType": "enemy",
-      "name": "拟态敌人 · Isolde",
-      "nameEn": null,
+      "name": "首领 · Isolde",
+      "nameEn": "Boss · Isolde",
       "layer": "source",
       "status": "fixed_source",
       "sourceStatus": "fixed_source",
@@ -6933,8 +6960,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "warehouse",
-      "note": "源图不带随机标记；高危难度及具体触发条件未独立验证。",
-      "noteEn": null,
+      "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
+      "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
       "conditions": [],
       "sourceId": "suburbs-data.json",
       "sourceImage": 4,
@@ -6974,14 +7001,21 @@
         "floors": [],
         "floorEvidence": "unlabelled",
         "status": "fixed_source",
-        "label": "拟态敌人 · Isolde",
+        "label": "首领 · Isolde",
         "region": "warehouse",
-        "note": "源图不带随机标记；高危难度及具体触发条件未独立验证。",
+        "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
         "sourceImage": 4,
         "enemyNames": [
           "Isolde"
-        ]
-      }
+        ],
+        "labelEn": "Boss · Isolde",
+        "enemyClass": "boss",
+        "accessCardDrop": false,
+        "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
+        "currentReviewImage": 25
+      },
+      "enemyClass": "boss",
+      "accessCardDrop": false
     },
     {
       "id": "S-K01",
@@ -11371,7 +11405,7 @@
               "monsterId": 31201,
               "name": "秽息行者·蝎骸",
               "viewObjectId": 1000085,
-              "source": "output/dukezzz-local-preview/research/version-3.2-update/items/extraction/map-config/TextAsset/Group_171200300.json",
+              "source": "extraction/map-config/TextAsset/Group_171200300.json",
               "sourceSha256": "260ea5fa4b3656db23d51287235e34fa8aa6b2064091e7010fccf3856c9a0970",
               "suiteIndex": 1,
               "selection213": "fallback_suite_for_unlisted_213",
@@ -11389,7 +11423,7 @@
                 "ZKRewardType": 2
               },
               "graphName": "GroupGraph_171200300_1",
-              "graphSource": "output/dukezzz-local-preview/research/version-3.2-update/items/valuable-map-source-data/current-group-graphs/GroupGraph_171200300_1.txt",
+              "graphSource": "valuable-map-source-data/current-group-graphs/GroupGraph_171200300_1.txt",
               "graphSourceSha256": "17b5067a2a0adfc2b8380f24ab267e417bc79a071f333d4a3aebb4efa24848fc",
               "graphWitnesses": [
                 {
@@ -11495,7 +11529,7 @@
               "monsterId": 31442,
               "name": "「A-H0L0」型高智能战术构造体·幻矢单元",
               "viewObjectId": 1000095,
-              "source": "output/dukezzz-local-preview/research/version-3.2-update/items/extraction/map-config/TextAsset/Group_171200099.json",
+              "source": "extraction/map-config/TextAsset/Group_171200099.json",
               "sourceSha256": "e0c9d05f6398e7f4c30570f9ca05b02b5a9d9d59a6bb9c2045100b0baad68645",
               "suiteIndex": 3,
               "selection213": "fallback_suite_for_unlisted_213",
@@ -11513,7 +11547,7 @@
                 "ZKRewardType": 2
               },
               "graphName": "GroupGraph_171200099_3",
-              "graphSource": "output/dukezzz-local-preview/research/version-3.2-update/items/valuable-map-source-data/current-group-graphs/GroupGraph_171200099_3.txt",
+              "graphSource": "valuable-map-source-data/current-group-graphs/GroupGraph_171200099_3.txt",
               "graphSourceSha256": "1ce3cece56bffabf657bd1505cb3abf2e5f9467c8f643448a50c96e2cafccd5d",
               "graphWitnesses": [
                 {
@@ -11533,7 +11567,7 @@
               "monsterId": 31442,
               "name": "「A-H0L0」型高智能战术构造体·幻矢单元",
               "viewObjectId": 1000095,
-              "source": "output/dukezzz-local-preview/research/version-3.2-update/items/extraction/map-config/TextAsset/Group_171200405.json",
+              "source": "extraction/map-config/TextAsset/Group_171200405.json",
               "sourceSha256": "954e64ded3e3b5fdb72f756e06d1a5e6f8309b838afc71963835b4588ff17c47",
               "suiteIndex": 3,
               "selection213": "fallback_suite_for_unlisted_213",
@@ -11551,7 +11585,7 @@
                 "ZKRewardType": 2
               },
               "graphName": "GroupGraph_171200405_3",
-              "graphSource": "output/dukezzz-local-preview/research/version-3.2-update/items/valuable-map-source-data/current-group-graphs/GroupGraph_171200405_3.txt",
+              "graphSource": "valuable-map-source-data/current-group-graphs/GroupGraph_171200405_3.txt",
               "graphSourceSha256": "d473692a33731c9e3a10753c0f0d2a2921033465a4174b97b6b6b593df118a55",
               "graphWitnesses": [
                 {
@@ -11652,7 +11686,7 @@
               "monsterId": 31191,
               "name": "赫由托",
               "viewObjectId": 1000095,
-              "source": "output/dukezzz-local-preview/research/version-3.2-update/items/extraction/map-config/TextAsset/Group_171200007.json",
+              "source": "extraction/map-config/TextAsset/Group_171200007.json",
               "sourceSha256": "ee4f62ab2c1960df3e0005460a0b60d3d856ec80585181291b2225b76a7ea0db",
               "suiteIndex": 1,
               "selection213": "fallback_suite_for_unlisted_213",
@@ -11670,7 +11704,7 @@
                 "ZKRewardType": "ZKPackage"
               },
               "graphName": "GroupGraph_171200007_1",
-              "graphSource": "output/dukezzz-local-preview/research/version-3.2-update/items/valuable-map-source-data/current-group-graphs/GroupGraph_171200007_1.txt",
+              "graphSource": "valuable-map-source-data/current-group-graphs/GroupGraph_171200007_1.txt",
               "graphSourceSha256": "331b92baa8500d3d2eed14f61428929ce3486df0aa349b6069017ad900754ab3",
               "graphWitnesses": [
                 {
@@ -11810,7 +11844,7 @@
               "monsterId": 11512,
               "name": "匪祸侵蚀体·盛怒恶霸",
               "viewObjectId": 1000091,
-              "source": "output/dukezzz-local-preview/research/version-3.2-update/items/extraction/map-config/TextAsset/Group_171200248.json",
+              "source": "extraction/map-config/TextAsset/Group_171200248.json",
               "sourceSha256": "0bf762abc71c59e357e1a3c9f124067d6a230b1d81a93f439b78025e434cda23",
               "suiteIndex": 4,
               "selection213": "explicit_213_positive_weight",
@@ -11831,7 +11865,7 @@
                 "ZKRewardType": 2
               },
               "graphName": "GroupGraph_171200248_4",
-              "graphSource": "output/dukezzz-local-preview/research/version-3.2-update/items/valuable-map-source-data/current-group-graphs/GroupGraph_171200248_4.txt",
+              "graphSource": "valuable-map-source-data/current-group-graphs/GroupGraph_171200248_4.txt",
               "graphSourceSha256": "302401c016a137986b87564e0af3c53410d65360bfff1fe8ef07c1671906bc56",
               "graphWitnesses": [
                 {
@@ -11851,7 +11885,7 @@
               "monsterId": 11155,
               "name": "杜拉罕",
               "viewObjectId": 1000091,
-              "source": "output/dukezzz-local-preview/research/version-3.2-update/items/extraction/map-config/TextAsset/Group_171200248.json",
+              "source": "extraction/map-config/TextAsset/Group_171200248.json",
               "sourceSha256": "0bf762abc71c59e357e1a3c9f124067d6a230b1d81a93f439b78025e434cda23",
               "suiteIndex": 5,
               "selection213": "explicit_213_positive_weight",
@@ -11872,7 +11906,7 @@
                 "ZKRewardType": 2
               },
               "graphName": "GroupGraph_171200248_5",
-              "graphSource": "output/dukezzz-local-preview/research/version-3.2-update/items/valuable-map-source-data/current-group-graphs/GroupGraph_171200248_5.txt",
+              "graphSource": "valuable-map-source-data/current-group-graphs/GroupGraph_171200248_5.txt",
               "graphSourceSha256": "6de2f2b912b3bd1728234f413172e664da75984d5ac3f4c2eeb2102e40bff9e7",
               "graphWitnesses": [
                 {
@@ -14107,8 +14141,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -14162,9 +14196,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14198,7 +14232,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -14236,8 +14270,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -14291,9 +14325,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14327,7 +14361,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -14365,8 +14399,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -14420,9 +14454,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14456,7 +14490,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -14551,7 +14585,7 @@
         "floorEvidence": "unlabelled",
         "note": "新版作者图已移除此标记，作者称近期未见刷新；保留旧位置待核实，不代表客户端删除或永不出现。",
         "sourceImage": 11,
-        "sourceDate": "2026-09-23",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14622,8 +14656,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -14691,9 +14725,9 @@
         "status": "random_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14727,7 +14761,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "doppelganger",
       "enemyClassOriginal": "doppelganger",
@@ -14765,8 +14799,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -14820,9 +14854,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14856,7 +14890,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -14894,8 +14928,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -14949,9 +14983,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -14985,7 +15019,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -15023,8 +15057,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15092,9 +15126,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15128,7 +15162,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -15166,8 +15200,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15221,9 +15255,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15257,7 +15291,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -15295,8 +15329,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "town",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15352,9 +15386,9 @@
         "status": "random_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15388,7 +15422,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "doppelganger",
       "enemyClassOriginal": "doppelganger",
@@ -15426,8 +15460,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15484,9 +15518,9 @@
         "status": "random_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15520,7 +15554,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "doppelganger",
       "enemyClassOriginal": "doppelganger",
@@ -15558,8 +15592,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15613,9 +15647,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15660,7 +15694,7 @@
             "preserveMainMapCoordinate": true
           }
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
         "verifiedChanges": [
           {
             "id": "KZ-S-12",
@@ -15712,8 +15746,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15773,9 +15807,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15809,7 +15843,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -15847,8 +15881,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -15908,9 +15942,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -15944,7 +15978,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -15982,8 +16016,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16055,9 +16089,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16091,7 +16125,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -16129,8 +16163,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16184,9 +16218,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16220,7 +16254,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -16258,8 +16292,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16319,9 +16353,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16355,7 +16389,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -16393,8 +16427,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16450,9 +16484,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16486,7 +16520,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "doppelganger",
       "enemyClassOriginal": "doppelganger",
@@ -16500,8 +16534,8 @@
       "type": "enemy",
       "originalType": "enemy",
       "sourceType": "enemy",
-      "name": "拟态敌人 · Aria / Manato / Isolde / Jane · 随机",
-      "nameEn": null,
+      "name": "绮梦沙滩 · 随机敌人",
+      "nameEn": "Fantasy Beach · Random enemy",
       "layer": "kelzero",
       "status": "random_source",
       "sourceStatus": "random_source",
@@ -16524,8 +16558,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "此处可能出现 Aria、Manato、Isolde 或 Jane。按作者记录，遇到首领 Isolde 时不会掉落门卡。",
+      "noteEn": "Aria, Manato, Isolde or Jane may appear here. According to KELZERO, the boss Isolde does not drop access cards.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16593,9 +16627,9 @@
           "width": 1805,
           "height": 1426
         },
-        "label": "拟态敌人 · Aria / Manato / Isolde / Jane · 随机",
+        "label": "绮梦沙滩 · 随机敌人",
         "region": "beach",
-        "enemyClass": "doppelganger",
+        "enemyClass": "mixed",
         "enemyClassOriginal": "doppelganger",
         "enemyNames": [
           "Aria",
@@ -16608,9 +16642,9 @@
         "status": "random_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "此处可能出现 Aria、Manato、Isolde 或 Jane。按作者记录，遇到首领 Isolde 时不会掉落门卡。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16637,16 +16671,17 @@
           ],
           "keepOldId": true,
           "preserveMainMapCoordinate": true,
-          "status": "same-main-map-icon-visually-present",
+          "status": "reviewed-20261221",
           "evidencePixel": [
             922,
             933
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Aria, Manato, Isolde or Jane may appear here. According to KELZERO, the boss Isolde does not drop access cards.",
+        "labelEn": "Fantasy Beach · Random enemy"
       },
-      "enemyClass": "doppelganger",
+      "enemyClass": "mixed",
       "enemyClassOriginal": "doppelganger",
       "cacophonyDisappears": false,
       "gradeChange": null,
@@ -16682,8 +16717,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16737,9 +16772,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16773,7 +16808,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -16811,8 +16846,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -16872,9 +16907,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -16908,7 +16943,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -16946,8 +16981,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "warehouse",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -17001,9 +17036,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -17037,7 +17072,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -17075,8 +17110,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "warehouse",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -17142,9 +17177,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -17178,7 +17213,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -17192,8 +17227,8 @@
       "type": "enemy",
       "originalType": "enemy",
       "sourceType": "enemy",
-      "name": "Billy · 随机",
-      "nameEn": null,
+      "name": "首领 · Billy（比利）",
+      "nameEn": "Boss · Billy",
       "layer": "kelzero",
       "status": "random_source",
       "sourceStatus": "random_source",
@@ -17216,8 +17251,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "highway",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 的公文包图修订记录，Billy 是独立首领，不掉落门卡。",
+      "noteEn": "KELZERO lists Billy as a designated boss. This boss does not drop access cards.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -17261,7 +17296,7 @@
           "width": 1805,
           "height": 1426
         },
-        "label": "Billy · 随机",
+        "label": "首领 · Billy（比利）",
         "region": "highway",
         "enemyClass": "boss",
         "enemyClassOriginal": "boss",
@@ -17273,9 +17308,9 @@
         "status": "random_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 的公文包图修订记录，Billy 是独立首领，不掉落门卡。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -17302,20 +17337,23 @@
           ],
           "keepOldId": true,
           "preserveMainMapCoordinate": true,
-          "status": "same-main-map-icon-visually-present",
+          "status": "reviewed-20261221",
           "evidencePixel": [
             388,
             1059
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "KELZERO lists Billy as a designated boss. This boss does not drop access cards.",
+        "labelEn": "Boss · Billy",
+        "accessCardDrop": false
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
       "cacophonyDisappears": false,
       "gradeChange": null,
-      "shardDropConfirmed": false
+      "shardDropConfirmed": false,
+      "accessCardDrop": false
     },
     {
       "id": "KZ-S-25",
@@ -17347,8 +17385,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -17408,9 +17446,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。原图将精英与小怪合并为同一图例。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -17444,7 +17482,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run. The author uses one symbol for elites and mobs."
       },
       "enemyClass": "elite",
       "enemyClassOriginal": "elite_or_mob",
@@ -17458,8 +17496,8 @@
       "type": "enemy",
       "originalType": "enemy",
       "sourceType": "enemy",
-      "name": "拟态敌人 · Isolde",
-      "nameEn": null,
+      "name": "首领 · Isolde",
+      "nameEn": "Boss · Isolde",
       "layer": "kelzero",
       "status": "fixed_source",
       "sourceStatus": "fixed_source",
@@ -17482,8 +17520,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "warehouse",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
+      "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -17527,9 +17565,9 @@
           "width": 1805,
           "height": 1426
         },
-        "label": "拟态敌人 · Isolde",
+        "label": "首领 · Isolde",
         "region": "warehouse",
-        "enemyClass": "doppelganger",
+        "enemyClass": "boss",
         "enemyClassOriginal": "doppelganger",
         "enemyNames": [
           "Isolde"
@@ -17539,9 +17577,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 的公文包图修订记录，Isolde 是独立首领，不掉落门卡。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -17568,20 +17606,23 @@
           ],
           "keepOldId": true,
           "preserveMainMapCoordinate": true,
-          "status": "same-main-map-icon-visually-present",
+          "status": "reviewed-20261221",
           "evidencePixel": [
             1562,
             1194
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "KELZERO lists Isolde as a designated boss. This boss does not drop access cards.",
+        "labelEn": "Boss · Isolde",
+        "accessCardDrop": false
       },
-      "enemyClass": "doppelganger",
+      "enemyClass": "boss",
       "enemyClassOriginal": "doppelganger",
       "cacophonyDisappears": false,
       "gradeChange": null,
-      "shardDropConfirmed": false
+      "shardDropConfirmed": false,
+      "accessCardDrop": false
     },
     {
       "id": "KZ-S-27",
@@ -17613,8 +17654,8 @@
       "floors": [],
       "floorEvidence": "unlabelled",
       "region": "beach",
-      "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
-      "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
+      "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+      "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run.",
       "conditions": [],
       "sourceId": "research/kelzero-enemies-20261011.json",
       "sourceImage": 25,
@@ -17668,9 +17709,9 @@
         "status": "fixed_source",
         "floors": [],
         "floorEvidence": "unlabelled",
-        "note": "按 KELZERO 2026-10-11 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
+        "note": "按 KELZERO 2026-12-21 作者图核对；保留主底图位置，图标不代表本局必刷或确定掉落。",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "shardDropConfirmed": false,
         "previousEvidence": {
@@ -17704,7 +17745,7 @@
           ],
           "pixelMeaning": "old-center within visually matched current icon; minor drawing shifts not physical relocation"
         },
-        "noteEn": "Checked against KELZERO’s Oct 11, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
+        "noteEn": "Checked against KELZERO’s Dec 21, 2026 map. The main-map position is retained; the marker does not guarantee a spawn or a drop in your run."
       },
       "enemyClass": "boss",
       "enemyClassOriginal": "boss",
@@ -17804,7 +17845,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -17931,7 +17972,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -18058,7 +18099,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -18185,7 +18226,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -18312,7 +18353,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -18445,7 +18486,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -18572,7 +18613,7 @@
         "note": "作者标为 Ulidim Phantom 巡逻位置，仅在喧响区出现。这里只是图上位置参考，不是精确刷新点或已测巡逻路线，也不保证本局出现或掉落。",
         "noteEn": "The author marks an Ulidim Phantom patrol location that appears only in Cacophony Zones. This is a map reference, not an exact spawn or a measured patrol route; occurrence and drops are not guaranteed.",
         "sourceImage": 25,
-        "sourceDate": "2026-10-11",
+        "sourceDate": "2026-12-21",
         "worldPosition": null,
         "routeEligible": false,
         "shardDropConfirmed": false,
@@ -22954,10 +22995,925 @@
       "configurationOnly": true,
       "runtimeValidated": false,
       "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G009-M201",
+      "map": "suburbs",
+      "type": "event_beacon",
+      "originalType": "event_beacon",
+      "sourceType": "event_beacon",
+      "name": "事件信标 · 3",
+      "nameEn": "Event Beacon · 3",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        -72.28,
+        52.8,
+        -69.45
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": 72.28,
+        "y": 52.8,
+        "z": -69.45
+      },
+      "sourceImagePosition": {
+        "x": 0.351633504,
+        "y": 0.438614893
+      },
+      "floors": [],
+      "region": "highway",
+      "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+      "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": 35,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200009.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G009-M201",
+        "map": "suburbs",
+        "type": "event_beacon",
+        "x": 0.351633504,
+        "y": 0.438614893,
+        "worldPosition": {
+          "x": 72.28,
+          "y": 52.8,
+          "z": -69.45
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 110.70689,
+          "z": 0
+        },
+        "label": "事件信标 · 3",
+        "labelEn": "Event Beacon · 3",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "highway",
+        "routeEligible": false,
+        "configurationOnly": false,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": 35,
+        "positionStatus": "estimated_source_image_position",
+        "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+        "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200009,
+          "configId": 201,
+          "viewObjectId": 2001406,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200009.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+          "authorCenter": [
+            626,
+            621
+          ],
+          "authorSize": [
+            1805,
+            1426
+          ],
+          "referenceImage": 35,
+          "residualPx": 9.78
+        }
+      },
+      "configurationOnly": false,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G306-M201",
+      "map": "suburbs",
+      "type": "event_beacon",
+      "originalType": "event_beacon",
+      "sourceType": "event_beacon",
+      "name": "事件信标 · 2",
+      "nameEn": "Event Beacon · 2",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        46.89,
+        66.21,
+        -129.93
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -46.89,
+        "y": 66.21,
+        "z": -129.93
+      },
+      "sourceImagePosition": {
+        "x": 0.535874497,
+        "y": 0.319931464
+      },
+      "floors": [],
+      "region": "town",
+      "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+      "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": 35,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200306.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G306-M201",
+        "map": "suburbs",
+        "type": "event_beacon",
+        "x": 0.535874497,
+        "y": 0.319931464,
+        "worldPosition": {
+          "x": -46.89,
+          "y": 66.21,
+          "z": -129.93
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 47.729958,
+          "z": 0
+        },
+        "label": "事件信标 · 2",
+        "labelEn": "Event Beacon · 2",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "town",
+        "routeEligible": false,
+        "configurationOnly": false,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": 35,
+        "positionStatus": "estimated_source_image_position",
+        "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+        "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200306,
+          "configId": 201,
+          "viewObjectId": 2001406,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200306.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+          "authorCenter": [
+            963,
+            471
+          ],
+          "authorSize": [
+            1805,
+            1426
+          ],
+          "referenceImage": 35,
+          "residualPx": 15.38
+        }
+      },
+      "configurationOnly": false,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G307-M201",
+      "map": "suburbs",
+      "type": "event_beacon",
+      "originalType": "event_beacon",
+      "sourceType": "event_beacon",
+      "name": "事件信标 · 1",
+      "nameEn": "Event Beacon · 1",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        114.87,
+        66.21,
+        -163.48
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -114.87,
+        "y": 66.21,
+        "z": -163.48
+      },
+      "sourceImagePosition": {
+        "x": 0.640992656,
+        "y": 0.254109919
+      },
+      "floors": [],
+      "region": "town",
+      "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+      "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": 35,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200307.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G307-M201",
+        "map": "suburbs",
+        "type": "event_beacon",
+        "x": 0.640992656,
+        "y": 0.254109919,
+        "worldPosition": {
+          "x": -114.87,
+          "y": 66.21,
+          "z": -163.48
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 231.48604,
+          "z": 0
+        },
+        "label": "事件信标 · 1",
+        "labelEn": "Event Beacon · 1",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "town",
+        "routeEligible": false,
+        "configurationOnly": false,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": 35,
+        "positionStatus": "estimated_source_image_position",
+        "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+        "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200307,
+          "configId": 201,
+          "viewObjectId": 2001406,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200307.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+          "authorCenter": [
+            1158,
+            352
+          ],
+          "authorSize": [
+            1805,
+            1426
+          ],
+          "referenceImage": 35,
+          "residualPx": 10.41
+        }
+      },
+      "configurationOnly": false,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G308-M201",
+      "map": "suburbs",
+      "type": "event_beacon",
+      "originalType": "event_beacon",
+      "sourceType": "event_beacon",
+      "name": "事件信标 · 4",
+      "nameEn": "Event Beacon · 4",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        29.42,
+        20.36,
+        126.2
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -29.42,
+        "y": 20.36,
+        "z": 126.2
+      },
+      "sourceImagePosition": {
+        "x": 0.513729056,
+        "y": 0.826601751
+      },
+      "floors": [],
+      "region": "beach",
+      "note": "绮梦沙滩有两个相近的配置点。图上标出常规事件信标，具体出现位置以本局为准。",
+      "noteEn": "Two beacon locations are configured near Fantasy Beach. The reference marks one regular event beacon in this area. Check the current run for its location.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": 35,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200308.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G308-M201",
+        "map": "suburbs",
+        "type": "event_beacon",
+        "x": 0.513729056,
+        "y": 0.826601751,
+        "worldPosition": {
+          "x": -29.42,
+          "y": 20.36,
+          "z": 126.2
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 189.09642,
+          "z": 0
+        },
+        "label": "事件信标 · 4",
+        "labelEn": "Event Beacon · 4",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "beach",
+        "routeEligible": false,
+        "configurationOnly": false,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": 35,
+        "positionStatus": "estimated_source_image_position",
+        "note": "绮梦沙滩有两个相近的配置点。图上标出常规事件信标，具体出现位置以本局为准。",
+        "noteEn": "Two beacon locations are configured near Fantasy Beach. The reference marks one regular event beacon in this area. Check the current run for its location.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200308,
+          "configId": 201,
+          "viewObjectId": 2001406,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200308.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": "Zenkov.QuestLevelType.LowTier",
+          "authorCenter": [
+            949,
+            1165
+          ],
+          "authorSize": [
+            1805,
+            1426
+          ],
+          "referenceImage": 35,
+          "correspondence": "area only; nearby G436 is a separate configuration candidate",
+          "residualPx": 25.7
+        }
+      },
+      "configurationOnly": false,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G316-M201",
+      "map": "suburbs",
+      "type": "event_beacon",
+      "originalType": "event_beacon",
+      "sourceType": "event_beacon",
+      "name": "事件信标 · 5",
+      "nameEn": "Event Beacon · 5",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        282.33,
+        45.18,
+        145.66
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -282.33,
+        "y": 45.18,
+        "z": 145.66
+      },
+      "sourceImagePosition": {
+        "x": 0.907644349,
+        "y": 0.867211209
+      },
+      "floors": [],
+      "region": "warehouse",
+      "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+      "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": 35,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200316.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G316-M201",
+        "map": "suburbs",
+        "type": "event_beacon",
+        "x": 0.907644349,
+        "y": 0.867211209,
+        "worldPosition": {
+          "x": -282.33,
+          "y": 45.18,
+          "z": 145.66
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 91.03187,
+          "z": 0
+        },
+        "label": "事件信标 · 5",
+        "labelEn": "Event Beacon · 5",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "warehouse",
+        "routeEligible": false,
+        "configurationOnly": false,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": 35,
+        "positionStatus": "estimated_source_image_position",
+        "note": "激活可追踪常规事件。位置由游戏坐标换算，已对照作者图，实际开启情况以本局为准。",
+        "noteEn": "Activate to track a regular event. The projected location was compared with the author’s map. Availability varies by run.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200316,
+          "configId": 201,
+          "viewObjectId": 2001406,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200316.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": null,
+          "authorCenter": [
+            1623,
+            1229
+          ],
+          "authorSize": [
+            1805,
+            1426
+          ],
+          "referenceImage": 35,
+          "residualPx": 17.1
+        }
+      },
+      "configurationOnly": false,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G433-M201",
+      "map": "suburbs",
+      "type": "event_beacon_candidate",
+      "originalType": "event_beacon_candidate",
+      "sourceType": "event_beacon_candidate",
+      "name": "信标候选 · 1",
+      "nameEn": "Beacon candidate · 1",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        -174.72,
+        52.77,
+        17.9
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": 174.72,
+        "y": 52.77,
+        "z": 17.9
+      },
+      "sourceImagePosition": {
+        "x": 0.193953236,
+        "y": 0.610606278
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+      "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200433.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G433-M201",
+        "map": "suburbs",
+        "type": "event_beacon_candidate",
+        "x": 0.193953236,
+        "y": 0.610606278,
+        "worldPosition": {
+          "x": 174.72,
+          "y": 52.77,
+          "z": 17.9
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 217.50125,
+          "z": 0
+        },
+        "label": "信标候选 · 1",
+        "labelEn": "Beacon candidate · 1",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "positionStatus": "estimated_source_image_position",
+        "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+        "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200433,
+          "configId": 201,
+          "viewObjectId": 2001590,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200433.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": null
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G434-M201",
+      "map": "suburbs",
+      "type": "event_beacon_candidate",
+      "originalType": "event_beacon_candidate",
+      "sourceType": "event_beacon_candidate",
+      "name": "信标候选 · 2",
+      "nameEn": "Beacon candidate · 2",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        275.42,
+        66.24,
+        -134.46
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -275.42,
+        "y": 66.24,
+        "z": -134.46
+      },
+      "sourceImagePosition": {
+        "x": 0.891382178,
+        "y": 0.312868131
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+      "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200434.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G434-M201",
+        "map": "suburbs",
+        "type": "event_beacon_candidate",
+        "x": 0.891382178,
+        "y": 0.312868131,
+        "worldPosition": {
+          "x": -275.42,
+          "y": 66.24,
+          "z": -134.46
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 217.50125,
+          "z": 0
+        },
+        "label": "信标候选 · 2",
+        "labelEn": "Beacon candidate · 2",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "positionStatus": "estimated_source_image_position",
+        "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+        "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200434,
+          "configId": 201,
+          "viewObjectId": 2001590,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200434.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": null
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G435-M201",
+      "map": "suburbs",
+      "type": "event_beacon_candidate",
+      "originalType": "event_beacon_candidate",
+      "sourceType": "event_beacon_candidate",
+      "name": "信标候选 · 3",
+      "nameEn": "Beacon candidate · 3",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        232.02,
+        50.5,
+        34.78
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -232.02,
+        "y": 50.5,
+        "z": 34.78
+      },
+      "sourceImagePosition": {
+        "x": 0.827180025,
+        "y": 0.647389774
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+      "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200435.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G435-M201",
+        "map": "suburbs",
+        "type": "event_beacon_candidate",
+        "x": 0.827180025,
+        "y": 0.647389774,
+        "worldPosition": {
+          "x": -232.02,
+          "y": 50.5,
+          "z": 34.78
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 217.50125,
+          "z": 0
+        },
+        "label": "信标候选 · 3",
+        "labelEn": "Beacon candidate · 3",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "positionStatus": "estimated_source_image_position",
+        "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+        "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200435,
+          "configId": 201,
+          "viewObjectId": 2001590,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200435.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": null
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
+    },
+    {
+      "id": "C34-S-G436-M201",
+      "map": "suburbs",
+      "type": "event_beacon_candidate",
+      "originalType": "event_beacon_candidate",
+      "sourceType": "event_beacon_candidate",
+      "name": "信标候选 · 4",
+      "nameEn": "Beacon candidate · 4",
+      "layer": "client34",
+      "status": "conditional",
+      "sourceStatus": "conditional",
+      "statusFlags": [
+        "conditional"
+      ],
+      "position": [
+        48.52,
+        20.23,
+        125.57
+      ],
+      "heightStatus": "original-world",
+      "positionStatus": "original-world",
+      "approximate": false,
+      "worldPosition": {
+        "x": -48.52,
+        "y": 20.23,
+        "z": 125.57
+      },
+      "sourceImagePosition": {
+        "x": 0.543436606,
+        "y": 0.825513971
+      },
+      "floors": [],
+      "region": "unknown",
+      "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+      "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+      "conditions": [],
+      "sourceId": "research/event-beacons-3.4.json",
+      "sourceImage": null,
+      "sourceUrl": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200436.json",
+      "heightEvidence": {
+        "method": "original-world",
+        "source": "research/event-beacons-3.4.json"
+      },
+      "routeEligible": false,
+      "sourceRecord": {
+        "id": "C34-S-G436-M201",
+        "map": "suburbs",
+        "type": "event_beacon_candidate",
+        "x": 0.543436606,
+        "y": 0.825513971,
+        "worldPosition": {
+          "x": -48.52,
+          "y": 20.23,
+          "z": 125.57
+        },
+        "rotationEuler": {
+          "x": 0,
+          "y": 217.50125,
+          "z": 0
+        },
+        "label": "信标候选 · 4",
+        "labelEn": "Beacon candidate · 4",
+        "status": "conditional",
+        "sourceLayer": "client34",
+        "floors": [],
+        "floorEvidence": "unknown_building_floor; world Y does not identify a room or level",
+        "region": "unknown",
+        "routeEligible": false,
+        "configurationOnly": true,
+        "runtimeValidated": false,
+        "fixedSpawnConfirmed": false,
+        "sourceImage": null,
+        "positionStatus": "estimated_source_image_position",
+        "note": "游戏配置中的事件信标。事件类型和开启条件尚未核实。",
+        "noteEn": "Event beacon in the game data. The event type and activation requirements are unverified.",
+        "evidence": {
+          "floorId": 171201,
+          "groupId": 171200436,
+          "configId": 201,
+          "viewObjectId": 2001590,
+          "nameKey": "ZenkovLowQuestGet_01",
+          "coordinateType": "Global",
+          "suiteVersion": "V2",
+          "suites": [
+            1,
+            2
+          ],
+          "source": "https://git.mero.moe/dimbreath/ZenlessData/src/commit/c767f21763d0359890c0a7b9f24a6ec35347a48b/Data/_unsorted/Group_171200436.json",
+          "registration": "research/suburbs-source-registration.json",
+          "questLevelTag": null
+        }
+      },
+      "configurationOnly": true,
+      "runtimeValidated": false,
+      "fixedSpawnConfirmed": false
     }
   ],
   "summary": {
-    "total": 203,
+    "total": 212,
     "byType": {
       "electronic": 29,
       "mechanical": 14,
@@ -22976,7 +23932,9 @@
       "spooky_box": 16,
       "gem_enemy": 4,
       "withdraw_beacon": 5,
-      "fissure": 4
+      "fissure": 4,
+      "event_beacon": 5,
+      "event_beacon_candidate": 4
     },
     "byLayer": {
       "source": 97,
@@ -22985,25 +23943,25 @@
       "community": 18,
       "kelzero": 34,
       "client33": 31,
-      "client34": 4
+      "client34": 13
     },
     "byStatus": {
       "random_source": 41,
       "fixed_source": 75,
-      "conditional": 84,
+      "conditional": 93,
       "unknown": 3
     },
     "byPositionStatus": {
       "registered-image": 141,
       "landmark-correspondence": 8,
-      "original-world": 54
+      "original-world": 63
     },
     "byHeightStatus": {
       "navmesh-estimated": 141,
       "landmark-correspondence": 8,
-      "original-world": 54
+      "original-world": 63
     },
-    "source2DStaticPointCount": 203,
+    "source2DStaticPointCount": 212,
     "missingSourceIds": [],
     "personalCount": "read from browser at runtime",
     "knownFloorPointCount": 5,
@@ -23013,7 +23971,7 @@
     {
       "id": "suburbs-data.json",
       "path": "suburbs-data.json",
-      "sha256": "9cf4926da7ab80fd932867f397234a5ccfb81789b528a43b9058a721f9427936"
+      "sha256": "d07f0ec2afbcbf4b722eae48b3b38eb31bfaf0f9bd84bb1002f56db425ddf3f7"
     },
     {
       "id": "research/suburbs-source-locations.json",
@@ -23033,7 +23991,7 @@
     {
       "id": "research/kelzero-enemies-20261011.json",
       "path": "research/kelzero-enemies-20261011.json",
-      "sha256": "f33daa17b9f10221acc45a5ae06abd0bb08cd5fca2926700d7b484059456e6c8"
+      "sha256": "472ca4e7982c1df4543b8ea41fcb84a60c4b4872a3750b9ffddf72cfa9894bf5"
     },
     {
       "id": "research/map-candidates-3.3.json",
@@ -23043,7 +24001,7 @@
     {
       "id": "research/kelzero-20261011.json",
       "path": "research/kelzero-20261011.json",
-      "sha256": "1b9a850e7adb3d3cb44e937b0e4dcacd2f8f017ee6451b510561c6b45cfa904d"
+      "sha256": "89dbbc9ed7a57a053375e8dfa1178dd1c9658186f580dd9c73484347a0bca5db"
     },
     {
       "id": "research/suburbs-source-registration.json",
@@ -23059,6 +24017,11 @@
       "id": "research/map-fissures-3.4.json",
       "path": "research/map-fissures-3.4.json",
       "sha256": "c7d48d8212daf270a068b0b780ed8f3495d5064f15028b05b2c494d37d42b182"
+    },
+    {
+      "id": "research/event-beacons-3.4.json",
+      "path": "research/event-beacons-3.4.json",
+      "sha256": "1937d4515e5a22781d9c79d2289fc06cbb399ce93b2fd0c77bd14af182d5e73a"
     }
   ],
   "credits": [
@@ -23083,80 +24046,107 @@
       "title": "城郊 · 古怪卜卜箱（作者参考）",
       "titleEn": "Suburbs · Spookies Carrot Containers (author reference)",
       "path": "assets/map-sources/kelzero-20261111/spooky-containers-suburbs.png",
-      "url": "https://i.imgur.com/fnwrFVX.png",
+      "url": "https://i.imgur.com/rQqpLlQ.png",
       "sourceUrl": "https://imgur.com/a/cTlwhvc",
-      "date": "2026-11-05",
+      "date": "2026-11-20",
       "albumAddedDate": "2026-11-11",
-      "reviewedDate": "2026-11-11",
-      "dateBasis": "Nov 5 is printed on the image; added to the author album Nov 11. Community evidence, not a per-run spawn guarantee.",
+      "reviewedDate": "2026-11-28",
+      "dateBasis": "Recolor dated Nov 20 in the author’s album changelog; previousRevision records the earlier point reference.",
       "width": 1805,
       "height": 1426,
       "originalName": null,
-      "sha256": "cc042c97fd5f14db71387c627626fc369432b8da01a37433b4f19850c0375c2f",
+      "sha256": "54b426b650bce706700c97c2290004159535b227aec7bd0c94a5fdbd5893260e",
       "author": "@KELZERO",
-      "albumIndex": 13,
+      "albumIndex": 21,
       "archived": false,
       "reusesEvidenceId": null,
       "eventVersion": "3.3",
       "eventName": "古怪试炼",
-      "eventNameEn": "Spooky Trials"
+      "eventNameEn": "Spooky Trials",
+      "previousRevision": {
+        "url": "https://i.imgur.com/fnwrFVX.png",
+        "sourceUrl": "https://imgur.com/a/cTlwhvc",
+        "date": "2026-11-05",
+        "sha256": "cc042c97fd5f14db71387c627626fc369432b8da01a37433b4f19850c0375c2f"
+      }
     },
     {
       "id": 39,
       "map": "janus",
       "title": "雅努斯 · 敌人及掉落",
       "titleEn": "Janus · enemies and drops",
-      "path": "assets/map-sources/kelzero-20261106/vBN3ZOf.png",
-      "url": "https://i.imgur.com/vBN3ZOf.png",
-      "date": "2026-10-26",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/YVqQ9fz.png",
+      "url": "https://i.imgur.com/YVqQ9fz.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
       "originalName": null,
-      "sha256": "172c97e10d00b9c3682eb9896a43fe6d6b197a63f5e515bd4a4a75ed6686d700",
+      "sha256": "83bce1cb4c8fef179f7e1087ae6da62806943bf84305a9619f710293a9bb4856",
       "author": "@KELZERO",
-      "albumIndex": 4,
+      "albumIndex": 14,
       "reusesEvidenceId": null,
       "archived": false,
-      "supersedesEvidenceId": 26
+      "supersedesEvidenceId": 26,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261106/vBN3ZOf.png",
+        "url": "https://i.imgur.com/vBN3ZOf.png",
+        "date": "2026-10-26",
+        "sha256": "172c97e10d00b9c3682eb9896a43fe6d6b197a63f5e515bd4a4a75ed6686d700"
+      },
+      "version": "6"
     },
     {
       "id": 40,
       "map": "janus",
       "title": "雅努斯 · 敌人与部分掉落",
       "titleEn": "Janus · enemies and selected drops",
-      "path": "assets/map-sources/kelzero-20261106/wfgmbHh.png",
-      "url": "https://i.imgur.com/wfgmbHh.png",
-      "date": "2026-10-26",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/2rbZpgi.png",
+      "url": "https://i.imgur.com/2rbZpgi.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
       "originalName": null,
-      "sha256": "074a4d081659bae356e6ba452a507e1135b5a3a48a85d1d9ee1a63f7f7a15190",
+      "sha256": "f4020d1230bcdbdf32f67ed1bd0cebc6f038974dfc9a1dda31f1e72ab24f582c",
       "author": "@KELZERO",
-      "albumIndex": 5,
+      "albumIndex": 15,
       "reusesEvidenceId": null,
       "archived": false,
-      "supersedesEvidenceId": 27
+      "supersedesEvidenceId": 27,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261106/wfgmbHh.png",
+        "url": "https://i.imgur.com/wfgmbHh.png",
+        "date": "2026-10-26",
+        "sha256": "074a4d081659bae356e6ba452a507e1135b5a3a48a85d1d9ee1a63f7f7a15190"
+      },
+      "version": "6"
     },
     {
       "id": 41,
       "map": "janus",
       "title": "雅努斯 · 公文包、垃圾桶与拟态敌人",
       "titleEn": "Janus · briefcases, trash and doppelgangers",
-      "path": "assets/map-sources/kelzero-20261106/jmHlNn0.png",
-      "url": "https://i.imgur.com/jmHlNn0.png",
-      "date": "2026-10-26",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/3Nq7l3C.png",
+      "url": "https://i.imgur.com/3Nq7l3C.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
       "originalName": null,
-      "sha256": "735e2a74728328df94f05fbafa6e30ec91464a6d6330e04b92a28066bc3f3569",
+      "sha256": "277187823e72c0411fdc86367921a1d37f1406990e670b8e10a2680f013fe1b7",
       "author": "@KELZERO",
-      "albumIndex": 10,
+      "albumIndex": 18,
       "reusesEvidenceId": null,
       "archived": false,
-      "supersedesEvidenceId": 32
+      "supersedesEvidenceId": 32,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261106/jmHlNn0.png",
+        "url": "https://i.imgur.com/jmHlNn0.png",
+        "date": "2026-10-26",
+        "sha256": "735e2a74728328df94f05fbafa6e30ec91464a6d6330e04b92a28066bc3f3569"
+      },
+      "version": "9"
     },
     {
       "id": 42,
@@ -23164,71 +24154,100 @@
       "title": "雅努斯 · 古怪卜卜箱（作者参考）",
       "titleEn": "Janus · Spookies Carrot Containers (author reference)",
       "path": "assets/map-sources/kelzero-20261106/spooky-containers-janus.png",
-      "url": "https://i.redd.it/31tvld3fjxzh1.png",
-      "sourceUrl": "https://www.reddit.com/r/EnigmaLabyrinthZZZ/comments/1xp55db/spooky_carrot_containers_locations/",
-      "date": "2026-11-06",
-      "dateBasis": "date printed by author; community observation, not a spawn guarantee",
+      "url": "https://i.imgur.com/YkaRZEL.png",
+      "sourceUrl": "https://imgur.com/a/cTlwhvc",
+      "date": "2026-11-20",
+      "dateBasis": "Recolor dated Nov 20 in the author’s album changelog; previousRevision records the earlier point reference.",
       "width": 1616,
       "height": 1629,
       "originalName": null,
-      "sha256": "ba148803c4b1b999cd95ddaa0cb9b62e93b1322defccdcd6e3b8065b8b6ba0a4",
+      "sha256": "1ec7353fbc3c43165d893f20f0712286e7abb9d7bd963b2782bd08a5a26be09c",
       "author": "@KELZERO",
       "archived": false,
-      "reusesEvidenceId": null
+      "reusesEvidenceId": null,
+      "previousRevision": {
+        "url": "https://i.redd.it/31tvld3fjxzh1.png",
+        "sourceUrl": "https://www.reddit.com/r/EnigmaLabyrinthZZZ/comments/1xp55db/spooky_carrot_containers_locations/",
+        "date": "2026-11-06",
+        "sha256": "ba148803c4b1b999cd95ddaa0cb9b62e93b1322defccdcd6e3b8065b8b6ba0a4"
+      },
+      "albumIndex": 22,
+      "reviewedDate": "2026-11-28"
     },
     {
       "id": 23,
       "map": "suburbs",
       "title": "城郊 · 敌人及掉落",
       "titleEn": "Suburbs · enemies and drops",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-01-8JUYUd6.png",
-      "url": "https://i.imgur.com/8JUYUd6.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/Lw7dLPd.png",
+      "url": "https://i.imgur.com/Lw7dLPd.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Bosses Elites alt0 v6.png",
-      "sha256": "0b90f685262487c29203b98ceb0b79740b80101c5b5ce1737becac2db474e2ad",
+      "originalName": null,
+      "sha256": "399d981910b7e75d98e0320c23291e417bf34446aaf816f314df7a5220a875f6",
       "author": "@KELZERO",
-      "albumIndex": 1,
+      "albumIndex": 7,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-01-8JUYUd6.png",
+        "url": "https://i.imgur.com/8JUYUd6.png",
+        "date": "2026-10-11",
+        "sha256": "0b90f685262487c29203b98ceb0b79740b80101c5b5ce1737becac2db474e2ad"
+      },
+      "version": "8"
     },
     {
       "id": 24,
       "map": "suburbs",
       "title": "城郊 · 敌人与部分掉落",
       "titleEn": "Suburbs · enemies and selected drops",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-02-A2l6HrJ.png",
-      "url": "https://i.imgur.com/A2l6HrJ.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/aRJjRcX.png",
+      "url": "https://i.imgur.com/aRJjRcX.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Bosses Elites alt1 v6.png",
-      "sha256": "f33ea810a2e8630b9b782b48097369230793491dd309d439c1ad723473a15152",
+      "originalName": null,
+      "sha256": "2ba28ab4a3d057197c03410916078b54ff1901c80fa87084357d295a2eb78be9",
       "author": "@KELZERO",
-      "albumIndex": 2,
+      "albumIndex": 8,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-02-A2l6HrJ.png",
+        "url": "https://i.imgur.com/A2l6HrJ.png",
+        "date": "2026-10-11",
+        "sha256": "f33ea810a2e8630b9b782b48097369230793491dd309d439c1ad723473a15152"
+      },
+      "version": "8"
     },
     {
       "id": 25,
       "map": "suburbs",
       "title": "城郊 · 敌人",
       "titleEn": "Suburbs · enemies",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-03-4Q3r9Qg.png",
-      "url": "https://i.imgur.com/4Q3r9Qg.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/hRBPnxD.png",
+      "url": "https://i.imgur.com/hRBPnxD.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Bosses Elites alt2 v6.png",
-      "sha256": "dc0c86c12648c6e3466fe10a121d72bace199c5ac0e14ac009ae3721c5c22a8c",
+      "originalName": null,
+      "sha256": "ec407bebd33f039a49323c867deca982fe43953bef2e75153e9caf8b55043327",
       "author": "@KELZERO",
-      "albumIndex": 3,
+      "albumIndex": 9,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-03-4Q3r9Qg.png",
+        "url": "https://i.imgur.com/4Q3r9Qg.png",
+        "date": "2026-10-11",
+        "sha256": "dc0c86c12648c6e3466fe10a121d72bace199c5ac0e14ac009ae3721c5c22a8c"
+      },
+      "version": "8"
     },
     {
       "id": 26,
@@ -23273,72 +24292,100 @@
       "map": "janus",
       "title": "雅努斯 · 敌人",
       "titleEn": "Janus · enemies",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-06-SdBNkVT.png",
-      "url": "https://i.imgur.com/SdBNkVT.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/JGdfr6y.png",
+      "url": "https://i.imgur.com/JGdfr6y.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
-      "originalName": "Janus Illusion Bosses Elites alt2 v5.1.png",
-      "sha256": "4b0af850f5f2766ac3490a74ffa9089c0ad3c9c3a7ce82aa8358b1df27b6c7dc",
+      "originalName": null,
+      "sha256": "e4708dbd728b79c052e20b8f927b67cd3dd0d02ffb62cc43d51068a73981414a",
       "author": "@KELZERO",
-      "albumIndex": 6,
+      "albumIndex": 16,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-06-SdBNkVT.png",
+        "url": "https://i.imgur.com/SdBNkVT.png",
+        "date": "2026-10-11",
+        "sha256": "4b0af850f5f2766ac3490a74ffa9089c0ad3c9c3a7ce82aa8358b1df27b6c7dc"
+      },
+      "version": "6"
     },
     {
       "id": 29,
       "map": "suburbs",
       "title": "城郊 · 保险箱、武备箱与医疗站",
       "titleEn": "Suburbs · strongboxes, gear boxes and medic stations",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-07-FbAXuoO.png",
-      "url": "https://i.imgur.com/FbAXuoO.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/fHieqVu.png",
+      "url": "https://i.imgur.com/fHieqVu.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Strongboxes v10.png",
-      "sha256": "d4c7fb79b3d76d3d5a9d22ab4543dc74fcc9c193f3ce89142ad74495cb6703bd",
+      "originalName": null,
+      "sha256": "8f2f9511df45c80301d82f42177aedcabe031d2b71c1e6273d6cf26966a74af8",
       "author": "@KELZERO",
-      "albumIndex": 7,
+      "albumIndex": 10,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-07-FbAXuoO.png",
+        "url": "https://i.imgur.com/FbAXuoO.png",
+        "date": "2026-10-11",
+        "sha256": "d4c7fb79b3d76d3d5a9d22ab4543dc74fcc9c193f3ce89142ad74495cb6703bd"
+      },
+      "version": "11"
     },
     {
       "id": 30,
       "map": "janus",
       "title": "雅努斯 · 保险箱、武备箱与医疗站",
       "titleEn": "Janus · strongboxes, gear boxes and medic stations",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-08-Ehh2pdq.png",
-      "url": "https://i.imgur.com/Ehh2pdq.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/EdVGkj9.png",
+      "url": "https://i.imgur.com/EdVGkj9.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
-      "originalName": "Janus Illusion Strongboxes v9.1.png",
-      "sha256": "6e7b5e24922f8ba0232bea9a7961ae77b3015f2d16a3e11e79a44ae70ce6aa98",
+      "originalName": null,
+      "sha256": "314f625a69952a2156def9fb21c0443a722f54894fe8d72cf224c3057ddb6b4e",
       "author": "@KELZERO",
-      "albumIndex": 8,
+      "albumIndex": 17,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-08-Ehh2pdq.png",
+        "url": "https://i.imgur.com/Ehh2pdq.png",
+        "date": "2026-10-11",
+        "sha256": "6e7b5e24922f8ba0232bea9a7961ae77b3015f2d16a3e11e79a44ae70ce6aa98"
+      },
+      "version": "10"
     },
     {
       "id": 31,
       "map": "suburbs",
       "title": "城郊 · 公文包、垃圾桶与拟态敌人",
       "titleEn": "Suburbs · briefcases, trash and doppelgangers",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-09-61cO1Ax.png",
-      "url": "https://i.imgur.com/61cO1Ax.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/K4E2g6Z.png",
+      "url": "https://i.imgur.com/K4E2g6Z.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Briefcase v11.png",
-      "sha256": "72c53b09d62ba8379423a82852481e004fa5119fc7caa4fa7d3346350f2b61b5",
+      "originalName": null,
+      "sha256": "7f01f22512efba8ca25b1a9f551ed20b278e4c7565c2b2340c9bb6bcfbaf0b39",
       "author": "@KELZERO",
-      "albumIndex": 9,
+      "albumIndex": 11,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-09-61cO1Ax.png",
+        "url": "https://i.imgur.com/61cO1Ax.png",
+        "date": "2026-10-11",
+        "sha256": "72c53b09d62ba8379423a82852481e004fa5119fc7caa4fa7d3346350f2b61b5"
+      },
+      "version": "13"
     },
     {
       "id": 32,
@@ -23364,72 +24411,100 @@
       "map": "suburbs",
       "title": "城郊 · 门禁房",
       "titleEn": "Suburbs · access-card rooms",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-11-tWWWGB8.png",
-      "url": "https://i.imgur.com/tWWWGB8.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/j95Nrfw.png",
+      "url": "https://i.imgur.com/j95Nrfw.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Access Cards v8.png",
-      "sha256": "c4ac8ee0460c8b2cdabe7f7da2e0a3927dd729d27877256d41a69a72d239d944",
+      "originalName": null,
+      "sha256": "6631574b98de98f0534b22965bbdb08fa615515b6ce95ea8a11c19a0f9eebb8a",
       "author": "@KELZERO",
-      "albumIndex": 11,
+      "albumIndex": 12,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-11-tWWWGB8.png",
+        "url": "https://i.imgur.com/tWWWGB8.png",
+        "date": "2026-10-11",
+        "sha256": "c4ac8ee0460c8b2cdabe7f7da2e0a3927dd729d27877256d41a69a72d239d944"
+      },
+      "version": "9"
     },
     {
       "id": 34,
       "map": "janus",
       "title": "雅努斯 · 门禁房",
       "titleEn": "Janus · access-card rooms",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-12-oJm8FrM.png",
-      "url": "https://i.imgur.com/oJm8FrM.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/7EZv304.png",
+      "url": "https://i.imgur.com/7EZv304.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
-      "originalName": "Janus Illusion map Access Cards v7.1.png",
-      "sha256": "8204c8417464dc58f9104ff866dba74ed4d8ed3783701168490aef421fb4d463",
+      "originalName": null,
+      "sha256": "2aa70a096b25774b713476eecd265103879a6c2e4342c737a76a8686e763cf9b",
       "author": "@KELZERO",
-      "albumIndex": 12,
+      "albumIndex": 19,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-12-oJm8FrM.png",
+        "url": "https://i.imgur.com/oJm8FrM.png",
+        "date": "2026-10-11",
+        "sha256": "8204c8417464dc58f9104ff866dba74ed4d8ed3783701168490aef421fb4d463"
+      },
+      "version": "8"
     },
     {
       "id": 35,
       "map": "suburbs",
       "title": "城郊 · 出生、撤离与巡逻概览",
       "titleEn": "Suburbs · spawn, extraction and patrol overview",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-13-YQzVYQF.png",
-      "url": "https://i.imgur.com/YQzVYQF.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/6UluohZ.png",
+      "url": "https://i.imgur.com/6UluohZ.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1805,
       "height": 1426,
-      "originalName": "Suburbs Illusion Simple v3.png",
-      "sha256": "c293b3bdbb3f6aa66b52fb894c90848356c74d1f7ed8be8ae0ab0bdcce49991c",
+      "originalName": null,
+      "sha256": "66249c470127545cc553185a5294308492d703630385cf1a2cc8d994c26ed156",
       "author": "@KELZERO",
       "albumIndex": 13,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-13-YQzVYQF.png",
+        "url": "https://i.imgur.com/YQzVYQF.png",
+        "date": "2026-10-11",
+        "sha256": "c293b3bdbb3f6aa66b52fb894c90848356c74d1f7ed8be8ae0ab0bdcce49991c"
+      },
+      "version": "4"
     },
     {
       "id": 36,
       "map": "janus",
       "title": "雅努斯 · 出生、撤离与巡逻概览",
       "titleEn": "Janus · spawn, extraction and patrol overview",
-      "path": "assets/map-sources/kelzero-20261011/kelzero-14-z4k8wGa.png",
-      "url": "https://i.imgur.com/z4k8wGa.png",
-      "date": "2026-10-11",
-      "dateBasis": "author album changelog; not a game-version verification",
+      "path": "assets/map-sources/kelzero-20261223/5jRQchx.png",
+      "url": "https://i.imgur.com/5jRQchx.png",
+      "date": "2026-12-21",
+      "dateBasis": "Date printed on the reference image",
       "width": 1616,
       "height": 1629,
-      "originalName": "Janus Illusion Simple v2.1.png",
-      "sha256": "4a76d30f6685a4553cf2c45fc3b8e8fef6a91890ea738996db8c08fbced5b416",
+      "originalName": null,
+      "sha256": "005b2387c0beeeea633fb710ffd29523c8146991a9a1a10b36be8bbd3878337d",
       "author": "@KELZERO",
-      "albumIndex": 14,
+      "albumIndex": 20,
       "reusesEvidenceId": null,
-      "archived": false
+      "archived": false,
+      "previousRevision": {
+        "path": "assets/map-sources/kelzero-20261011/kelzero-14-z4k8wGa.png",
+        "url": "https://i.imgur.com/z4k8wGa.png",
+        "date": "2026-10-11",
+        "sha256": "4a76d30f6685a4553cf2c45fc3b8e8fef6a91890ea738996db8c08fbced5b416"
+      },
+      "version": "3"
     },
     {
       "id": 37,
@@ -23445,7 +24520,7 @@
       "originalName": "Suburbs Illusion RAW.png",
       "sha256": "60d4edeeeb7af8238aa6323e83a9101b2a0ad995075bd853d949cd4b6bb1e085",
       "author": "@KELZERO",
-      "albumIndex": 15,
+      "albumIndex": 24,
       "reusesEvidenceId": 21,
       "archived": false
     },
@@ -23463,7 +24538,7 @@
       "originalName": "Janus Illusion RAW.png",
       "sha256": "b9c735647cfd52af05a65eac8c62e69cb9c53f9ec610bc80132f8c41103b09f4",
       "author": "@KELZERO",
-      "albumIndex": 16,
+      "albumIndex": 25,
       "reusesEvidenceId": 22,
       "archived": false
     },

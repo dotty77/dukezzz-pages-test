@@ -1,4 +1,4 @@
-import {bossMapURL} from './darkwater-author-data.js?v=20261212-planner-1';
+import {bossMapURL} from './darkwater-author-data.js?v=20270101-data-1';
 
 export const bossRewardTitle=['赭石碎片怪（候选）','Hematite Shard candidates'];
 export const bossGroups={
