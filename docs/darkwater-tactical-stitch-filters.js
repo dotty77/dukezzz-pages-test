@@ -1,4 +1,4 @@
-import {groups,filterSections,subtypeLabels,pointSubtype} from './darkwater-poi-types.js?v=20270101-data-1';
+import {groups,filterSections,subtypeLabels,pointSubtype} from './darkwater-poi-types.js?v=20270102-retire-1';
 
 const defaults=['exit','elevator','power','portal'];
 const storageKey='duke.darkwater.stitch-filters.v1';

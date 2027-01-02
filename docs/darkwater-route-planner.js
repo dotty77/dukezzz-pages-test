@@ -1,5 +1,5 @@
 import {routeConnections} from './darkwater-tactical-routes.js?v=20261216-routes-1';
-import {createRouteData, ROUTE_KEY, ROUTE_LIMITS} from './darkwater-route-data.js?v=20261217-resume-2';
+import {createRouteData, ROUTE_KEY, ROUTE_LIMITS} from './darkwater-route-data.js?v=20270102-retire-1';
 import {createRouteOverlay} from './darkwater-route-overlay.js?v=20261216-routes-1';
 
 const labels={
@@ -135,7 +135,9 @@ export function mountRoutePlanner({tools,detail,markers,stage,camera,pointById,v
     }
     // Repeated visits to the same marker are distinct stops. Never infer the
     // ordinal from the selected point, which may also be off the route.
-    if (Number.isInteger(state.index) && point(state.index)) index=state.index;
+    // Dropping retired stops may shift the saved follow index.
+    if (Number.isInteger(state.index) && point(state.index) &&
+        (preview ? data.encode(preview)===state.code : state.draft.points.length===draft.points.length)) index=state.index;
     following=state.following===true && index>=0;
     previewDrawn=state.drawn!==false; metaOpen=state.metaOpen===true;
     mode=preview?'preview':'edit';

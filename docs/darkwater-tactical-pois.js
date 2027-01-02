@@ -1,13 +1,13 @@
 import {mountFilterDrawer} from './duke-os/darkwater-filters.js?v=20261231-filter-1';
-import {mountRoutePlanner} from './darkwater-route-planner.js?v=20261223-roam-1';
+import {mountRoutePlanner} from './darkwater-route-planner.js?v=20270102-retire-1';
 import * as THREE from 'three';
 import {createRouteGuide} from './darkwater-tactical-routes.js?v=20261216-routes-1';
 import {submapLabel} from './darkwater-tactical-slices.js?v=20261212-darkwater-1';
 import {mountAuthorGuide} from './darkwater-author-guide.js?v=20270101-data-1';
-import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
+import {markerColor, pinBackground, mountColorPicker} from './darkwater-marker-colors.js?v=20270102-retire-1';
 import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20270101-data-1';
 
-import {groups,filterSections,containerIcons,extraTypes,boxTypes,extraBoxes,facilityTypes,doorTypes,pointSubtype} from './darkwater-poi-types.js?v=20270101-data-1';
+import {groups,filterSections,containerIcons,extraTypes,boxTypes,extraBoxes,facilityTypes,doorTypes,pointSubtype} from './darkwater-poi-types.js?v=20270102-retire-1';
 
 const zoneColors = {alert:0x8055da,burn:0xeb742d};
 const zoneKey = 'duke.darkwater.hazard-layers.v1', pointKey = 'duke.darkwater.tactical-point-types.v3';
@@ -23,7 +23,7 @@ function store(key,set) {
   try { localStorage.setItem(key,JSON.stringify([...set])); } catch { /* Keep the current tab's selection. */ }
 }
 async function read(name) {
-  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=20261210-map-update-1' : 'research/' + name + '-3.4.json';
+  const url = name === 'darkwater' ? 'research/darkwater-3.4.json?v=20270102-retire-1' : 'research/' + name + '-3.4.json';
   const response = await fetch(url);
   if (!response.ok) throw Error(name + ' ' + response.status);
   return response.json();

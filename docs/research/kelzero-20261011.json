@@ -169,36 +169,6 @@
       "dateBasis": "Album upload date"
     },
     {
-      "id": 43,
-      "map": "suburbs",
-      "title": "城郊 · 古怪卜卜箱（作者参考）",
-      "titleEn": "Suburbs · Spookies Carrot Containers (author reference)",
-      "path": "assets/map-sources/kelzero-20261111/spooky-containers-suburbs.png",
-      "url": "https://i.imgur.com/rQqpLlQ.png",
-      "sourceUrl": "https://imgur.com/a/cTlwhvc",
-      "date": "2026-11-20",
-      "albumAddedDate": "2026-11-11",
-      "reviewedDate": "2026-11-28",
-      "dateBasis": "Recolor dated Nov 20 in the author’s album changelog; previousRevision records the earlier point reference.",
-      "width": 1805,
-      "height": 1426,
-      "originalName": null,
-      "sha256": "54b426b650bce706700c97c2290004159535b227aec7bd0c94a5fdbd5893260e",
-      "author": "@KELZERO",
-      "albumIndex": 21,
-      "archived": false,
-      "reusesEvidenceId": null,
-      "eventVersion": "3.3",
-      "eventName": "古怪试炼",
-      "eventNameEn": "Spooky Trials",
-      "previousRevision": {
-        "url": "https://i.imgur.com/fnwrFVX.png",
-        "sourceUrl": "https://imgur.com/a/cTlwhvc",
-        "date": "2026-11-05",
-        "sha256": "cc042c97fd5f14db71387c627626fc369432b8da01a37433b4f19850c0375c2f"
-      }
-    },
-    {
       "id": 39,
       "map": "janus",
       "title": "雅努斯 · 敌人及掉落",
@@ -275,32 +245,6 @@
         "sha256": "735e2a74728328df94f05fbafa6e30ec91464a6d6330e04b92a28066bc3f3569"
       },
       "version": "9"
-    },
-    {
-      "id": 42,
-      "map": "janus",
-      "title": "雅努斯 · 古怪卜卜箱（作者参考）",
-      "titleEn": "Janus · Spookies Carrot Containers (author reference)",
-      "path": "assets/map-sources/kelzero-20261106/spooky-containers-janus.png",
-      "url": "https://i.imgur.com/YkaRZEL.png",
-      "sourceUrl": "https://imgur.com/a/cTlwhvc",
-      "date": "2026-11-20",
-      "dateBasis": "Recolor dated Nov 20 in the author’s album changelog; previousRevision records the earlier point reference.",
-      "width": 1616,
-      "height": 1629,
-      "originalName": null,
-      "sha256": "1ec7353fbc3c43165d893f20f0712286e7abb9d7bd963b2782bd08a5a26be09c",
-      "author": "@KELZERO",
-      "archived": false,
-      "reusesEvidenceId": null,
-      "previousRevision": {
-        "url": "https://i.redd.it/31tvld3fjxzh1.png",
-        "sourceUrl": "https://www.reddit.com/r/EnigmaLabyrinthZZZ/comments/1xp55db/spooky_carrot_containers_locations/",
-        "date": "2026-11-06",
-        "sha256": "ba148803c4b1b999cd95ddaa0cb9b62e93b1322defccdcd6e3b8065b8b6ba0a4"
-      },
-      "albumIndex": 22,
-      "reviewedDate": "2026-11-28"
     },
     {
       "id": 23,
@@ -899,10 +843,8 @@
     "12 月 23 日，黑水整合图补充下层 II 号出生区旁的医疗站。实验室 B1 单列，两枚首领图标移到插图内。",
     "城郊与雅努斯 12 月 21 日版新增事件信标。公文包图移除作为独立首领的 Isolde 和 Billy，敌人图仍保留对应位置。",
     "12 月 11 日，黑水基地整合图更新至 v1.3，保险箱与赭石首领图更新至 v1.2。其余四张黑水图不变。",
-    "12 月 6–9 日，作者加入并修订黑水基地六幅图。12 月 9 日相册更新收录三幅专题图；公文包图本身落款为 12 月 8 日。城郊与雅努斯的 18 幅现行原图内容未变。",
-    "11 月 20 日，作者调整两张古怪卜卜箱参考图的背景配色，使标记更清楚。",
-    "11 月 11 日相册新增双地图古怪卜卜箱图；城郊补充作者依据，雅努斯图与 11 月 6 日已收录图像素相同。仅适用 3.3 古怪试炼期间。",
-    "作者 10 月 26 日修订雅努斯公文包；11 月 6 日补充古怪卜卜箱参考图。",
+    "12 月 6–9 日，作者加入并修订黑水基地六幅图。12 月 9 日相册更新收录三幅专题图；公文包图本身落款为 12 月 8 日。",
+    "作者 10 月 26 日修订雅努斯公文包。",
     "保留旧证据、编号与坐标；作者观察不等于每局刷新或掉落保证。"
   ],
   "limitations": [
@@ -913,18 +855,6 @@
   ],
   "reviewEvidence": "research/map-update-20261021.json",
   "latestSupplementDate": "2026-12-23",
-  "authorReview20261111": {
-    "map": "suburbs",
-    "sourceImage": 43,
-    "matchedCandidates": 15,
-    "unmatchedCandidates": 1,
-    "newPoints": 0,
-    "janusImageReusesEvidenceId": 42,
-    "janusOriginalPixelsUnchanged": true,
-    "positionsChanged": 0,
-    "floorReferencesAdded": 0,
-    "runtimeValidated": false
-  },
   "darkwaterReview": {
     "source": "https://imgur.com/a/cTlwhvc",
     "legendSource": "https://i.imgur.com/hRBPnxD.png",

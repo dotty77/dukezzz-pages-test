@@ -12,7 +12,7 @@ export const filterSections = {
   combat: {title:['战斗','Combat'], kinds:Object.keys(bossGroups)},
   hazards: {title:['危险区','Hazards'], kinds:['alert','burn']}
 };
-export const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
+export const containerIcons = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear'};
 export const extraTypes = window.DUKEMapSymbols.darkwaterTypes;
 const labelsFor = kind => Object.fromEntries(Object.entries(extraTypes)
   .filter(([,v])=>v[3]===kind).map(([k,v])=>[k,v.slice(0,2)]));
@@ -21,7 +21,7 @@ export const boxTypes = {
   electronic:['电子保险箱','Electronic strongboxes'], mechanical:['机械保险箱','Mechanical strongboxes'],
   briefcase:['公文包','Briefcases'], gear:['武备箱','Gear Box'],
   data_chassis:['数据机箱','Data Chassis'], server_rack:['存盘机柜','Server Rack'],
-  dw_spooky:['古怪卜卜箱','Spooky boxes'], ...extraBoxes, container:['其他容器','Other containers']
+  ...extraBoxes, container:['其他容器','Other containers']
 };
 export const doorTypes = {reader:['刷卡处','Card readers'],keyed:['刷卡器关联门','Doors linked to card readers'],breakable:['可破坏门','Destructible doors'],other:['其他门与通道','Other doors and passages']};
 

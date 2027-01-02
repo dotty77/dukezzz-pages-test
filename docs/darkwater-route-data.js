@@ -59,7 +59,11 @@ function readCode(input) {
 }
 
 export function createRouteData(pointById, storage) {
-  function validate(route,draft=false) {
+  const retired = new Set(['173200137:201', '173200138:201']);
+  function available(route) {
+    return {...route,points:route.points.filter(id=>!retired.has(id))};
+  }
+  function validate(route,draft=false,legacy=false) {
     if (!route || typeof route!=='object' || Array.isArray(route) ||
         Object.keys(route).some(key=>!savedFields.includes(key)) ||
         !fields.every(key=>Object.hasOwn(route,key))) fail('invalid');
@@ -72,7 +76,7 @@ export function createRouteData(pointById, storage) {
         !Array.from(tags).every(t=>allowedTags.has(t))) fail('tags');
     if (!Array.isArray(points) || (!draft && !points.length) || points.length>ROUTE_LIMITS.points) fail('points');
     for (const id of points) {
-      if (typeof id!=='string' || !pointById.has(id) || !pointCode(id)) fail('unknown');
+      if (typeof id!=='string' || (!pointById.has(id) && !(legacy && retired.has(id))) || !pointCode(id)) fail('unknown');
     }
     return {name,note,tags:[...tags],points:[...points]};
   }
@@ -91,12 +95,13 @@ export function createRouteData(pointById, storage) {
       const key = pointCode(id);
       if (key) ids.set(key,id);
     }
+    for (const id of retired) ids.set(pointCode(id),id);
     const points = path.match(/.{4}/g).map(key=>ids.get(key));
-    return validate({name,note,tags,points});
+    return validate(available({name,note,tags,points}));
   }
 
   function record(row) {
-    const clean=validate(row);
+    const clean=validate(row,false,true);
     const {id,revision}=row;
     if (![id,revision].every(v=>typeof v==='string' && /^[a-f0-9]{24}$/.test(v))) fail('corrupt');
     return {...clean,id,revision};
@@ -144,5 +149,6 @@ export function createRouteData(pointById, storage) {
   function remove(original) {
     write(withoutOriginal(original));
   }
-  return {encode,decode,list,save,remove,record,readDraft:route=>validate(route,true)};
+  return {encode,decode,list:()=>list().map(available),save,remove,
+    record:row=>available(record(row)),readDraft:route=>available(validate(route,true,true))};
 }

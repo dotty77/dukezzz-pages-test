@@ -1,10 +1,10 @@
 (() => {
   'use strict';
-  const typeNames = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
+  const typeNames = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear'};
   const floorPicker = window.DUKE_DARKWATER_LAYERS;
   const extra=kind=>Object.keys(window.DUKEMapSymbols.darkwaterTypes).filter(k=>window.DUKEMapSymbols.darkwaterTypes[k][3]===kind);
   const facilities=extra('facility');
-  const containers = [...extra('container'),'electronic','mechanical','gear','data_chassis','server_rack','briefcase','dw_spooky','container'];
+  const containers = [...extra('container'),'electronic','mechanical','gear','data_chassis','server_rack','briefcase','container'];
   const doors = ['door_reader','door_keyed','door_breakable','door'];
   const layers = {
     overview:[...containers,...facilities,...doors,'boss_reward','boss_encounter','boss_contract','gem_enemy','power','portal','elevator','spawn','exit'],
@@ -114,7 +114,7 @@
     return hasZones;
   }
   function data() {
-    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=20261210-map-update-1'),read('research/darkwater-minimap-3.4.json')])
+    if(!loading)loading=Promise.all([read('research/darkwater-3.4.json?v=20270102-retire-1'),read('research/darkwater-minimap-3.4.json')])
       .then(([config,atlas])=>{
         all=atlas.layers;
         const points=config.points.map(p=>{

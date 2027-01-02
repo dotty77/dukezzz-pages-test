@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=1b5ebb41e3aeab00';
-import './map-symbols.js?v=20270101-data-1';
+import {markerColor, pinBackground, watchColors} from './darkwater-marker-colors.js?v=20270102-retire-1';
+import './map-symbols.js?v=20270102-retire-1';
 import {bossGroups,battleEvidence,investmentCondition,shardDropStatus,rallyContainerHint} from './darkwater-boss-rewards.js?v=20270101-data-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadMapScene } from './map-3d-loader.js?v=20261223-continuity-1';
@@ -17,7 +17,7 @@ const MAPS = {
 const MAP = MAPS[document.body.dataset.map] || MAPS.suburbs;
 let layerId = MAP.id === 'darkwater' ? window.DUKE_DARKWATER_LAYERS.fromSearch(location.search) : null;
 const DATA_ROOT = `./assets/maps3d/${MAP.id}/` + (layerId ? `layers/${layerId}/` : '');
-const POINTS_VERSION = MAP.id === 'darkwater' ? '20261210-map-update-1' : '20270101-data-1';
+const POINTS_VERSION = '20270102-retire-1';
 const FILTER_KEY = `duke-${MAP.id}-3d-filters-v1`;
 const LANGUAGE_KEY = 'duke-language-v1';
 const DEFAULT_MAX_POLAR_ANGLE = Math.PI*.495;
@@ -58,11 +58,11 @@ const UI = {
 };
 const SYMBOLS = {
   data_chassis:'M-5-6H5V6H-5Z M-3-3H3 M-3 0H3 M-3 3H-1',
-  electronic:'M-5-5H5V5H-5Z M-5-2H5 M-2 1H2 M0-1V3', mechanical:'M-5-4H5V5H-5Z M-5-1H5 M-2-4V-6H2V-4 M-1 1H1V3H-1Z', gear:'M-6-3H6V5H-6Z M-3-3V-5H3V-3 M-6 0H6 M-2 0V2H2V0', medical:'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z', briefcase:'M-6-3H6V5H-6Z M-2-3V-5H2V-3 M-6 0H6', trash:'M-4-3H4L3 6H-3Z M-6-5H6 M-2-5V-7H2V-5 M-1-1V3 M2-1V3', keyroom:'M-1 0H6 M3 0V3 M6 0V2', spawn:'M0-6L5 5L0 2L-5 5Z', exit:'M0-6H-5V6H0 M-1 0H7 M4-3L7 0L4 3', portal:'M-2-6L5-2L2 5L-5 2Z', custom:'M0-6V6 M-6 0H6', gem_enemy:'M0-6L4-2L3 4L0 6L-3 4L-4-2Z M-4-2H4 M0-6V6', trial_table:'M-5-4H5V2H-5Z M-3 2L-4 6 M3 2L4 6 M-2-1H2 M0-3V1', spooky_box:'M-5-4H5V5H-5Z M-5-1H5 M-2 2H-1 M1 2H2 M-2-4L0-6L2-4', withdraw_beacon:'M-4 6V-6L5-4L1-1L-4-2 M-6 6H-1', enemy:'M-6-5L-2-3H2L6-5V5H-6Z M-4-1L-1 1 M4-1L1 1', phantom:'M0-7L7 0L0 7L-7 0Z M-3-1V2 M3-1V2'
+  electronic:'M-5-5H5V5H-5Z M-5-2H5 M-2 1H2 M0-1V3', mechanical:'M-5-4H5V5H-5Z M-5-1H5 M-2-4V-6H2V-4 M-1 1H1V3H-1Z', gear:'M-6-3H6V5H-6Z M-3-3V-5H3V-3 M-6 0H6 M-2 0V2H2V0', medical:'M-2-6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z', briefcase:'M-6-3H6V5H-6Z M-2-3V-5H2V-3 M-6 0H6', trash:'M-4-3H4L3 6H-3Z M-6-5H6 M-2-5V-7H2V-5 M-1-1V3 M2-1V3', keyroom:'M-1 0H6 M3 0V3 M6 0V2', spawn:'M0-6L5 5L0 2L-5 5Z', exit:'M0-6H-5V6H0 M-1 0H7 M4-3L7 0L4 3', portal:'M-2-6L5-2L2 5L-5 2Z', custom:'M0-6V6 M-6 0H6', gem_enemy:'M0-6L4-2L3 4L0 6L-3 4L-4-2Z M-4-2H4 M0-6V6', withdraw_beacon:'M-4 6V-6L5-4L1-1L-4-2 M-6 6H-1', enemy:'M-6-5L-2-3H2L6-5V5H-6Z M-4-1L-1 1 M4-1L1 1', phantom:'M0-7L7 0L0 7L-7 0Z M-3-1V2 M3-1V2'
 };
 SYMBOLS.event_beacon='M-5-6Q-9-2-5 2 M5-6Q9-2 5 2 M-2-4Q-4-2-2 0 M2-4Q4-2 2 0 M0-2V6 M-3 6H3';
 SYMBOLS.event_beacon_candidate=SYMBOLS.event_beacon;
-const CANDIDATE_TYPES = new Set(['event_beacon_candidate','gem_enemy','trial_table','spooky_box','withdraw_beacon']);
+const CANDIDATE_TYPES = new Set(['event_beacon_candidate','gem_enemy','withdraw_beacon']);
 const state = { data:null, points:[], filtered:[], filteredMarkers:[], filteredPlaced:0, markerRevision:0, markers:new Map(), types:new Set(), statuses:new Set(), layers:new Set(), query:'', floor:'all', labels:false, quality:null, selected:null, language:'zh-CN', sceneReady:false, ready:false, modelStats:null, textureFailures:[], top:false, onScreen:0, renderRequested:false, pointPositions:new Map(), loading:{kind:'loadingData'}, error:null };
 let roam=null,roamBusy=false,roamGeneration=0,lastFrameTime=0;
 let minimap=null,roamTools=null;

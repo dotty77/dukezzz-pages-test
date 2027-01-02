@@ -6,7 +6,6 @@
   electronic:'assets/map-symbols/PointIconZenkovSafebox.png',
   exit:'assets/map-symbols/PointIconEvacuate.png',
   encounterExit:'assets/map-symbols/Zenkov_MapIcon33.png',
-  trial_table:'assets/map-symbols/Zenkov_MapIcon03.png',
   fissure:'assets/map-symbols/Zenkov_MapIcon12.png',
   portal:'assets/map-symbols/Zenkov_MapIcon27.png',
   finalBattlePortal:'assets/map-symbols/PointIconBoss03.png',
@@ -21,7 +20,7 @@
   door_reader:['刷卡处','Card reader'],door_keyed:['刷卡门','Keycard door'],door_breakable:['可破坏门','Destructible door'],
   medical:['医疗站','Medical station'],briefcase:['公文包','Briefcase'],trash:['垃圾桶','Trash can'],
   enemy:['敌人点位','Enemy'],power:['电闸','Power switch'],portal:['传送门','Portal'],fissure:['跨区裂隙','Cross-area fissure'],
-  trial_table:['古怪战术台','Spookies Tactics Table'],spooky_box:['古怪卜卜箱','Spookies Carrot Container'],withdraw_beacon:['弃考信标','Abandoned Exam Beacon'],
+  withdraw_beacon:['弃考信标','Abandoned Exam Beacon'],
   encounterExit:['撤离锚点·奇遇','Evacuation Anchor: Encounter'],finalBattlePortal:['撤离锚点·终结之役','Evacuation Anchor: Final Battle']
  };
  function nativeIcon(type,point) {
@@ -57,7 +56,7 @@
   ctx.drawImage(image,x,y,w,h);
   return true;
  }
- const colors={door:'#eeaa7c',container:'#a4b3d9',dw_spooky:'#ecaf73',power:'#ebcc70',spawn:'#b7ed83',exit:'#67d8b3',electronic:'#bbb0eb',mechanical:'#e7a267',gear:'#ecebe4',medical:'#f08092',briefcase:'#c5975d',trash:'#80a6df',enemy:'#da6597',phantom:'#58b6f0',gem_enemy:'#b79aff',trial_table:'#a69df5',spooky_box:'#efaa66',withdraw_beacon:'#60d4ca',ore_boss:'#da6597',keyroom:'#efcc60',portal:'#68c8d0',fissure:'#62d6cf',custom:'#a7b5fa'};
+ const colors={door:'#eeaa7c',container:'#a4b3d9',power:'#ebcc70',spawn:'#b7ed83',exit:'#67d8b3',electronic:'#bbb0eb',mechanical:'#e7a267',gear:'#ecebe4',medical:'#f08092',briefcase:'#c5975d',trash:'#80a6df',enemy:'#da6597',phantom:'#58b6f0',gem_enemy:'#b79aff',withdraw_beacon:'#60d4ca',ore_boss:'#da6597',keyroom:'#efcc60',portal:'#68c8d0',fissure:'#62d6cf',custom:'#a7b5fa'};
  const darkwaterTypes = {
   "workstation":["工程电脑","Engineering Workstations","#70dafa","container"],
   "luggage":["提包与行李箱","Handbags & Suitcases","#f5bd72","container"],
@@ -76,9 +75,9 @@
   "laser_grid":["激光电网","Laser Security Grid","#ff7175","facility"]
  };
  for(const [type,entry] of Object.entries(darkwaterTypes))colors[type]=entry[2];
- const candidateTypes=new Set(['event_beacon_candidate','gem_enemy','trial_table','spooky_box','withdraw_beacon']);
+ const candidateTypes=new Set(['event_beacon_candidate','gem_enemy','withdraw_beacon']);
  const paths={
-  power:'M1-7L-4 1H0L-1 7L5-2H1Z',door:'M-5 6V-6H5V6 M-2 6V-3H3V6 M0 1H1',container:'M-6-4H6V5H-6Z M-6-1H6 M-2 2H2',dw_spooky:'M-5-4H5V5H-5Z M-5-1H5 M-2 2H-1 M1 2H2',
+  power:'M1-7L-4 1H0L-1 7L5-2H1Z',door:'M-5 6V-6H5V6 M-2 6V-3H3V6 M0 1H1',container:'M-6-4H6V5H-6Z M-6-1H6 M-2 2H2',
   electronic:'M-5-5H5V5H-5Z M-5-2H5 M-2 1H2 M0-1V3',
   mechanical:'M-5-4H5V5H-5Z M-5-1H5 M-2-4V-6H2V-4 M-1 1H1V3H-1Z',
   gear:'M-6-3H6V5H-6Z M-3-3V-5H3V-3 M-6 0H6 M-2 0V2H2V0',
@@ -104,8 +103,6 @@
   laser_grid:'M-6-5V5 M6-5V5 M-6-3H6 M-6 0H6 M-6 3H6',
   custom:'M0-6V6 M-6 0H6',
   gem_enemy:'M0-6L4-2L3 4L0 6L-3 4L-4-2Z M-4-2H4 M0-6V6',
-  trial_table:'M-5-4H5V2H-5Z M-3 2L-4 6 M3 2L4 6 M-2-1H2 M0-3V1',
-  spooky_box:'M-5-4H5V5H-5Z M-5-1H5 M-2 2H-1 M1 2H2 M-2-4L0-6L2-4',
   withdraw_beacon:'M-4 6V-6L5-4L1-1L-4-2 M-6 6H-1',
   enemy:'M-6-5L-2-3H2L6-5V5H-6Z M-4-1L-1 1 M4-1L1 1',
   elite:'M0-6C1-2 6-2 5 2C5 7-5 7-5 2C-6-2-1-2 0-6Z M-2 1H-1 M1 1H2',
@@ -199,7 +196,7 @@
  const markerDefaults={
   custom:0,spawn:2,exit:3,elevator:4,stairs:1,electronic:5,mechanical:0,gear:1,server_rack:6,data_chassis:3,
   keyroom:1,door_reader:4,door_keyed:2,door_breakable:7,medical:7,briefcase:2,trash:4,enemy:7,power:1,
-  portal:5,fissure:3,trial_table:4,spooky_box:0,withdraw_beacon:6,encounterExit:3,finalBattlePortal:7
+  portal:5,fissure:3,withdraw_beacon:6,encounterExit:3,finalBattlePortal:7
  };
  const markerColor=type=>markerPalette[markerDefaults[type]]?.[0]||markerPalette[0][0];
  // Browsers with customizable selects show icons in the menu. Native mobile pickers

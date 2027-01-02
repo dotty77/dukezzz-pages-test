@@ -4,10 +4,10 @@ const TYPES = {
  elevator:['电梯 / 升降台','梯','#67e8fe'],stairs:['楼梯','阶','#a5ef81'],
  data_chassis:['数据机箱','数','#93c9dc'],server_rack:['存盘机柜','柜','#b9a1f0'],
  door_reader:['刷卡处','卡','#e3d66b'],door_keyed:['刷卡器关联门','门','#eedc90'],door_breakable:['可破坏门','门','#eeaa7c'],
- door:['门禁与通道','门','#eeaa7c'],container:['其他容器','箱','#a4b3d9'],dw_spooky:['古怪卜卜箱','卜','#ecaf73'],power:['电闸','电','#ebcc70'],
+ door:['门禁与通道','门','#eeaa7c'],container:['其他容器','箱','#a4b3d9'],power:['电闸','电','#ebcc70'],
  spawn:['出生点位','生','#b9f17a'],exit:['撤离点位','撤','#8cf0bb'],
  electronic:['电子保险箱','电','#b9a1f0'], mechanical:['机械保险箱','机','#efab73'], gear:['武备箱','装','#eaf2e5'], medical:['医疗站','医','#f17b85'],
- briefcase:['公文包','包','#cba166'],trash:['垃圾桶','桶','#78a6ed'],enemy:['敌人点位','敌','#f26674'],phantom:['幻影巡逻','幻','#58b6f0'],keyroom:['门禁房','卡','#e3d66b'],portal:['传送门','传','#62d6cf'],fissure:['跨区裂隙','隙','#62d6cf'],event_beacon:['事件信标','标','#85c6ff'],event_beacon_candidate:['信标候选','候','#acafd2'],custom:['个人标记','点','#b4c6ce'],ore_boss:['赭石碎片敌人 · 候选','赭','#dca252'],gem_enemy:['单质奖励敌人','晶','#b796f5'],trial_table:['古怪战术台','台','#a89bf2'],spooky_box:['古怪卜卜箱','箱','#e9ae6a'],withdraw_beacon:['弃考信标','旗','#64c9c4']
+ briefcase:['公文包','包','#cba166'],trash:['垃圾桶','桶','#78a6ed'],enemy:['敌人点位','敌','#f26674'],phantom:['幻影巡逻','幻','#58b6f0'],keyroom:['门禁房','卡','#e3d66b'],portal:['传送门','传','#62d6cf'],fissure:['跨区裂隙','隙','#62d6cf'],event_beacon:['事件信标','标','#85c6ff'],event_beacon_candidate:['信标候选','候','#acafd2'],custom:['个人标记','点','#b4c6ce'],ore_boss:['赭石碎片敌人 · 候选','赭','#dca252'],gem_enemy:['单质奖励敌人','晶','#b796f5'],withdraw_beacon:['弃考信标','旗','#64c9c4']
 };
 for (const [key,[zh,,color]] of Object.entries(window.DUKEMapSymbols.darkwaterTypes)) {
  TYPES[key]??=[zh,zh[0],color];
@@ -15,7 +15,7 @@ for (const [key,[zh,,color]] of Object.entries(window.DUKEMapSymbols.darkwaterTy
 TYPES.boss_reward=['赭石碎片怪（候选）','赭','#ff91ae'];
 TYPES.boss_encounter=['首领与强敌','首','#ffc078'];
 TYPES.boss_contract=['委托目标','委','#81c9ff'];
-const CLIENT33_TYPES={gem_enemy:['单质奖励敌人','Mimic Substance enemies'],trial_table:['古怪战术台','Spookies Tactics Tables'],spooky_box:['古怪卜卜箱','Spookies Carrot Containers'],withdraw_beacon:['弃考信标','Abandoned Exam Beacons']};
+const CLIENT33_TYPES={gem_enemy:['单质奖励敌人','Mimic Substance enemies'],withdraw_beacon:['弃考信标','Abandoned Exam Beacons']};
 const isClient33=p=>p?.sourceLayer==='client33';
 const canRoutePoint=p=>p && !isClient33(p) && p.routeEligible!==false;
 const STATUS = {fixed_source:'原图固定',random_source:'随机',conditional:'条件点',unknown:'待核验'};
@@ -148,7 +148,7 @@ async function loadCommunityBoss(){
  state.communityBoss=await communityBossModule.loadCommunityBossPoints();
 }
 async function loadAuthorUpdate(){
- const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20270101-data-1','research/kelzero-enemies-20261011.json?v=20270101-data-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
+ const [manifest,layer]=await Promise.all(['research/kelzero-20261011.json?v=20270102-retire-1','research/kelzero-enemies-20261011.json?v=20270101-data-1'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('新版作者地图读取失败');return r.json()}));
  state.authorSources=manifest.images;
  for(const map of ['janus','suburbs']){
   const points=layer.maps[map].points;
@@ -157,7 +157,7 @@ async function loadAuthorUpdate(){
  }
 }
 async function loadClient33Candidates(){
- const r=await fetch('research/map-candidates-3.3.json?v=20261111-refresh-launch-1');if(!r.ok)throw Error('配置候选暂未加载，请刷新重试');
+ const r=await fetch('research/map-candidates-3.3.json?v=20270102-retire-1');if(!r.ok)throw Error('配置候选暂未加载，请刷新重试');
  const layer=await r.json(),ids=new Set();
  for(const map of ['janus','suburbs']){
   if(!Array.isArray(layer.maps?.[map]?.points))throw Error('配置候选格式无效');
@@ -169,7 +169,7 @@ async function loadClient33Candidates(){
 }
 function client33Details(p){
  const evidence=p.evidence||{},world=p.worldPosition||{},radius=p.approximationRadiusPixels;
- return `<section class="client33-detail-note"><b data-i18n-en="Configuration candidate">配置候选</b><p data-i18n-en="Reference position; spawns are unverified. Excluded from navigation.">位置仅供参考，刷新未实测；不参与导航。</p></section><details class="atlas-detail-more"><summary data-i18n-en="Marker details & evidence">点位说明与依据</summary><p class="detail-note" ${p.noteEn?`data-i18n-en="${esc(p.noteEn)}"`:""}>${esc(p.note||'')}</p><dl class="detail-meta"><dt data-i18n-en="World X / Y / Z">世界 X / Y / Z</dt><dd>${['x','y','z'].map(k=>Number(world[k]).toFixed(2)).join(' / ')}</dd><dt data-i18n-en="Configuration group">配置组</dt><dd>${esc(evidence.groupId)}</dd><dt data-i18n-en="Position tolerance reference">位置容差参考</dt><dd data-i18n-en="${esc(radius)} source-image pixels (not a guaranteed bound)">原图 ${esc(radius)} 像素（非误差上限）</dd></dl><p class="small muted" data-i18n-en="The world height and client map ID do not establish a building floor. This candidate is excluded from route planning.">世界高度与客户端地图编号不能直接确定楼层，此候选暂不参与路线规划。</p><a href="research/map-candidates-3.3.json?v=20261111-refresh-launch-1" target="_blank" rel="noreferrer" data-i18n-en="View candidate evidence ↗">查看候选点证据 ↗</a></details>`;
+ return `<section class="client33-detail-note"><b data-i18n-en="Configuration candidate">配置候选</b><p data-i18n-en="Reference position; spawns are unverified. Excluded from navigation.">位置仅供参考，刷新未实测；不参与导航。</p></section><details class="atlas-detail-more"><summary data-i18n-en="Marker details & evidence">点位说明与依据</summary><p class="detail-note" ${p.noteEn?`data-i18n-en="${esc(p.noteEn)}"`:""}>${esc(p.note||'')}</p><dl class="detail-meta"><dt data-i18n-en="World X / Y / Z">世界 X / Y / Z</dt><dd>${['x','y','z'].map(k=>Number(world[k]).toFixed(2)).join(' / ')}</dd><dt data-i18n-en="Configuration group">配置组</dt><dd>${esc(evidence.groupId)}</dd><dt data-i18n-en="Position tolerance reference">位置容差参考</dt><dd data-i18n-en="${esc(radius)} source-image pixels (not a guaranteed bound)">原图 ${esc(radius)} 像素（非误差上限）</dd></dl><p class="small muted" data-i18n-en="The world height and client map ID do not establish a building floor. This candidate is excluded from route planning.">世界高度与客户端地图编号不能直接确定楼层，此候选暂不参与路线规划。</p><a href="research/map-candidates-3.3.json?v=20270102-retire-1" target="_blank" rel="noreferrer" data-i18n-en="View candidate evidence ↗">查看候选点证据 ↗</a></details>`;
 }
 async function loadBeacons(){
  const response=await fetch('research/event-beacons-3.4.json?v=20270101-data-1');
@@ -225,7 +225,7 @@ function setEnemySource(source){
 }
 enemySourceControls.addEventListener('click',event=>{const button=event.target.closest('[data-enemy-source]');if(button)setEnemySource(button.dataset.enemySource);});
 function typeRow(type) {
- const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Hematite Shard candidates',boss_encounter:'Bosses & elites',boss_contract:'Contract targets',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',dw_spooky:'Spookies Carrot Containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures',event_beacon_candidate:'Beacon candidates'})[type];
+ const english=CLIENT33_TYPES[type]?.[1]||window.DUKEMapSymbols.darkwaterTypes[type]?.[1]||({boss_reward:'Hematite Shard candidates',boss_encounter:'Bosses & elites',boss_contract:'Contract targets',elevator:'Elevators / lifts',stairs:'Stairs',door:'Other doors and passages',door_reader:'Card readers',door_keyed:'Doors linked to card readers',door_breakable:'Destructible doors',data_chassis:'Data Chassis',server_rack:'Server Rack',container:'Other containers',power:'Power switches',enemy:'Enemies',phantom:'Phantom patrols',fissure:'Cross-Area Fissures',event_beacon_candidate:'Beacon candidates'})[type];
  return `<label class="type-row ${['enemy','phantom'].includes(type)?'enemy-filter-row':''}">
   <input type="checkbox" value="${type}" ${state.types.has(type)?'checked':''}>
   <span class="type-symbol atlas-type-symbol">${window.DUKEMapSymbols.svg(type)}</span>
@@ -476,7 +476,7 @@ function renderSources(){
   const maps=state.authorSources.filter(s=>s.map==='darkwater'&&!s.archived);
   $('source-links').innerHTML='<a href="darkwater-tactical.html#kelzero-bosses" data-i18n-en="KELZERO · interactive boss reference">KELZERO · 首领对照图</a>'+
     maps.map(s=>`<button class="source-button" data-source="${s.id}" data-i18n-en="${esc(s.titleEn)} · ${esc(s.date)}">${esc(s.title)} · ${esc(s.date)} ↗</button>`).join('')+
-    '<a href="research/darkwater-3.4.json?v=20261210-map-update-1" target="_blank" rel="noopener" data-i18n-en="Darkwater game configuration ↗">黑水基地点位配置 ↗</a>';
+    '<a href="research/darkwater-3.4.json?v=20270102-retire-1" target="_blank" rel="noopener" data-i18n-en="Darkwater game configuration ↗">黑水基地点位配置 ↗</a>';
   return;
  }
  const current=state.authorSources.filter(s=>s.map===state.map&&!s.archived);const archived=state.authorSources.filter(s=>s.map===state.map&&s.archived);

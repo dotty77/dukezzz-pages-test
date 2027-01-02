@@ -1,7 +1,7 @@
 // These are display preferences, separate from shared map points and personal notes.
 const key = 'duke.darkwater.marker-colors.v1';
 const valid = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
-const names = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear','古怪卜卜箱':'dw_spooky'};
+const names = {'电子保险箱':'electronic','机械保险箱':'mechanical','公文包':'briefcase','武备箱':'gear'};
 const accents = {
   elevator:'#67e8fe', door_reader:'#ffe477', door_keyed:'#81e0ff', door_breakable:'#ff858e',
   door_other:'#b5b7ff', server_rack:'#c2a2ff', electronic:'#ffdd76', mechanical:'#ffac77',
